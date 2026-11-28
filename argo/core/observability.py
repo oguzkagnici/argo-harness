@@ -46,7 +46,7 @@ def summarize(paths: Iterable[str | Path], model_prices: dict | None = None,
               since: float | None = None) -> dict[str, Any]:
     sessions = 0
     runs: list[float] = []
-    prompt_tokens = completion_tokens = total_tokens = 0
+    prompt_tokens = completion_tokens = total_tokens = cached_tokens = 0
     tool_calls = tool_errors = 0
     tool_times: dict[str, list[float]] = {}
     compactions = resets = 0
@@ -68,6 +68,7 @@ def summarize(paths: Iterable[str | Path], model_prices: dict | None = None,
                 prompt_tokens += prompt
                 completion_tokens += completion
                 total_tokens += total
+                cached_tokens += int(ev.get("cached_tokens") or ev.get("cached") or 0)
                 run_tokens += total
                 if model_prices:
                     pin, pout = _price_for(str(ev.get("model") or ""), model_prices)
@@ -109,6 +110,9 @@ def summarize(paths: Iterable[str | Path], model_prices: dict | None = None,
         "sessions": sessions,
         "runs": len(runs),
         "tokens": {"prompt": prompt_tokens, "completion": completion_tokens, "total": total_tokens},
+        # Prompt-cache telemetry: a stable prefix (system + tool schemas + early turns) should make this climb.
+        "cache": {"cached_tokens": cached_tokens,
+                  "hit_ratio": round(cached_tokens / prompt_tokens, 4) if prompt_tokens else 0.0},
         "tokens_per_run": {"mean": round(statistics.mean(runs), 1) if runs else 0,
                            "max": round(max(runs), 1) if runs else 0},
         "tools": {"calls": tool_calls, "errors": tool_errors,

@@ -186,3 +186,93 @@ def test_otel_spans_from_session_events(tmp_path):
     payload = otel_payload(spans, "argo-test")
     resource = payload["resourceSpans"][0]["resource"]["attributes"]
     assert {"key": "service.name", "value": {"stringValue": "argo-test"}} in resource
+
+
+def test_summarize_reports_prompt_cache_hit_ratio(tmp_path):
+    p = write_session(tmp_path / "c.jsonl", [
+        {"ts": 1.0, "type": "usage", "prompt_tokens": 1000, "completion_tokens": 10,
+         "total_tokens": 1010, "cached_tokens": 0},
+        {"ts": 2.0, "type": "usage", "prompt_tokens": 3000, "completion_tokens": 10,
+         "total_tokens": 3010, "cached": 2400},
+        {"ts": 3.0, "type": "run_end", "stop_reason": "final"},
+    ])
+    stats = summarize([p])
+    assert stats["cache"] == {"cached_tokens": 2400, "hit_ratio": 0.6}
+
+
+def test_warm_turn_reuses_the_same_system_and_tool_prefix(tmp_path):
+    """A second turn must serialize exactly the same system + tool-schema prefix (cacheable)."""
+    import asyncio
+    import json as _json
+
+    from argo.config import ArgoConfig
+    from argo.core.agent import Agent
+    from argo.core.types import LLMResponse, Message, ToolCall, Usage
+
+    class Recorder:
+        def __init__(self):
+            self.payloads = []
+
+        async def chat(self, messages, tools=None, **kwargs):
+            self.payloads.append(_json.dumps({"messages": [__import__("dataclasses").asdict(m) for m in messages],
+                                              "tools": tools}, sort_keys=True))
+            if len(self.payloads) == 1:
+                return LLMResponse(message=Message(role="assistant", content=None,
+                                                   tool_calls=[ToolCall(id="c1", name="inspect",
+                                                                        arguments='{"key": "a"}')]),
+                                   usage=Usage(prompt_tokens=10, completion_tokens=1, total_tokens=11))
+            return LLMResponse(message=Message(role="assistant", content="done"),
+                               usage=Usage(prompt_tokens=10, completion_tokens=1, total_tokens=11))
+
+        async def collect_stream(self, *a, **k):
+            return await self.chat(*a, **k)
+
+        async def embed(self, texts, model=None):
+            return [[0.0] for _ in texts]
+
+        async def rerank(self, query, docs, top_n=None):
+            return list(range(len(docs)))
+
+    cfg = ArgoConfig(workspace=tmp_path, data_dir=tmp_path / "d", session_dir=tmp_path / "s",
+                     index_dir=tmp_path / "i", workflow_dir=tmp_path / "w", skill_dir=tmp_path / "k",
+                     spool_dir=tmp_path / "p", max_iterations=5, daily_token_budget=0,
+                     compaction_threshold=0.99, reset_threshold=0.999)
+    cfg.ensure_dirs()
+    llm = Recorder()
+    agent = Agent(cfg, llm=llm)
+
+    from argo.tools.base import ToolContext, ToolRegistry
+
+    def registry() -> ToolRegistry:
+        reg = ToolRegistry(agent.tool_ctx)
+
+        async def inspect(ctx: ToolContext, key: str = ""):
+            from argo.core.types import ToolResult
+            return ToolResult(f"observed {key}")
+
+        reg.add("inspect", "read", {"type": "object", "properties": {"key": {"type": "string"}}},
+                inspect, read_only=True)
+        reg.add("second_tool", "read", {"type": "object", "properties": {}}, inspect, read_only=True)
+        return reg
+
+    agent._build_registry = registry  # type: ignore[method-assign]
+    asyncio.run(agent.run("research the vendor"))
+    first = _json.loads(llm.payloads[0])
+    second = _json.loads(llm.payloads[1])
+    n = len(first["messages"])
+    assert second["messages"][:n] == first["messages"], "warm turn must replay the exact same prefix"
+    assert second["tools"] == first["tools"], "tool schema order must be stable across turns"
+
+
+def test_cli_module_entrypoint_runs_metrics(tmp_path):
+    """`python -m argo.cli` executes main() at import tail; helpers must already be defined."""
+    import os
+    import subprocess
+    import sys
+
+    env = dict(os.environ, ARGO_SESSION_DIR=str(tmp_path), ARGO_DATA_DIR=str(tmp_path / "d"))
+    proc = subprocess.run([sys.executable, "-m", "argo.cli", "metrics", "--limit", "1", "--json"],
+                          cwd=Path(__file__).resolve().parents[1], env=env,
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr[-800:]
+    assert '"cache"' in proc.stdout

@@ -81,7 +81,10 @@ when necessary.
 **Prompt-cache alignment.** The system prompt and tool schemas are byte-stable at the front of the request and
 the conversation is append-only until compaction. DeepSeek Harness reports large savings from prefix-cache
 alignment (`deepseekharness.dev`); the same structure benefits any provider with automatic prefix caching.
-Compaction intentionally invalidates the cache once, then stabilizes again.
+Compaction intentionally invalidates the cache once, then stabilizes again. Telemetry is now measured, not
+assumed: `argo metrics` reports cached prompt tokens and the hit ratio from the provider's
+`prompt_tokens_details.cached_tokens`, and a regression test asserts that the system message and tool-schema
+list sent on turn 2 are byte-identical to turn 1 (a cache-busting reorder would fail it).
 
 **Token estimation.** Provider-reported prompt tokens are authoritative; the local estimator is only used for
 budget decisions. `argo/core/tokens.py` handles mixed Latin/CJK text.

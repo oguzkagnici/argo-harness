@@ -643,6 +643,10 @@ def metrics(dir: Optional[str] = typer.Option(None, "--dir", help="Directory of 
             row = tools["by_tool"][name]
             table.add_row(name, str(calls), f"{row['p50']:.2f}", f"{row['p95']:.2f}", f"{seconds:.2f}")
         console.print(table)
+    cache = stats.get("cache") or {}
+    if cache.get("cached_tokens"):
+        console.print(f"[bold]prompt cache[/] {cache['cached_tokens']:,} cached tokens "
+                      f"({cache['hit_ratio'] * 100:.1f}% of prompt)")
     if stats["tokens_per_tool_call"]:
         console.print(f"[bold]tokens / tool call[/] {stats['tokens_per_tool_call']:,.1f}")
     if stats["stop_reasons"]:
@@ -834,14 +838,6 @@ def trigger_rm(name: str = typer.Argument(...), workspace: Optional[str] = typer
     console.print("removed" if q.remove_trigger(name) else "not found")
 
 
-def main() -> None:
-    app()
-
-
-if __name__ == "__main__":
-    main()
-
-
 def _parse_since(value: Optional[str]) -> Optional[float]:
     """Parse '90m' / '24h' / '7d' / 'YYYY-MM-DD' into an epoch cutoff."""
     if not value:
@@ -857,3 +853,11 @@ def _parse_since(value: Optional[str]) -> Optional[float]:
         except ValueError:
             continue
     raise typer.BadParameter(f"cannot parse --since {value!r} (use 90m, 24h, 7d, or YYYY-MM-DD)")
+
+
+def main() -> None:
+    app()
+
+
+if __name__ == "__main__":
+    main()

@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 216 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+Current state: 220 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -109,10 +109,11 @@ Test: `test_review_failure_triggers_in_place_repair_and_recheck`.
 **Still open:** the trap-task measurement (slugify/intervals) showed baseline generalization 2/2, so review and
 repair had no headroom. The weaker model (`gemma-4-31b`) also resolved 2/2, so both small-task traps are exhausted.
 The worktree arm is now runnable end to end (`adopt=true` merges the reviewed branch; `--modes wtrepair`): it resolved
-`intervals` 1/1 at +45% tokens / 2.5× wall. A multi-file spec task (`ledger`, three rules, hidden boundary/validation/
-cache tests) was added and validated (`--self-check` 8/8): baseline **1/1** (66k tok, 8 iter) and review **1/1**
-(178k tok, 16 iter, one PASS review) — still no headroom. **Next:** harder SWE-bench-Lite instances that the baseline
-fails, plus 3 seeds per arm.
+`intervals` 1/1 at +45% tokens / 2.5× wall. A multi-file spec task (`ledger`) was added (`--self-check` 8/8).
+**3-seed arms done:** baseline 5/6 resolved (0.83 ± 0.24, mean 66,157 tok, SD 9,779) vs review 6/6 (± 0.00, mean
+76,856 tok, SD 52,476) — but review completed only 2/6 runs and made 0 review calls on ledger, so the difference is
+quota latency, not the reviewer (DECISIONS §3ae). **Next:** harder SWE-bench-Lite instances the baseline fails; all
+future repair arms use `--repeats 3`.
 
 ---
 
@@ -235,9 +236,10 @@ Approvals exist in the CLI and the daemon queue; a served session has no way to 
 and `POST /approvals/<id>` with the same key protection as `/trace`, plus a test that a mutating tool blocks until the
 approval arrives.
 
-### F12. Prompt-cache telemetry
-Prefix stability is designed for caching but never measured. **Closure:** per-session cache-hit ratio in `argo metrics`
-and a regression test that a warm session reuses the same tool/system prefix.
+### ~~F12. Prompt-cache telemetry~~ — done (DECISIONS §3ad, `tests/test_observability.py`)
+Prefix stability is designed for caching but never measured. Now `argo metrics` reports cached prompt tokens and the
+hit ratio, and a warm-prefix regression test asserts turn-2 replays an identical system + tool-schema prefix. Open:
+a live warm-session field check on a provider that reports cached tokens.
 
 **Done:** F1 (review-only cheap reviewer), F11 (served approvals), F2 (per-subagent MCP scoping). **Suggested order
 now:** F12 (prompt-cache telemetry), then F3/F4 (the computer-use automation story), then F5/F6 (production

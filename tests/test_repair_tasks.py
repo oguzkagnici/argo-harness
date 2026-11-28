@@ -38,3 +38,32 @@ def test_task_definitions_are_well_formed():
 def test_ledger_task_is_multi_file():
     task = next(t for t in BENCH.TASKS if t["id"] == "ledger")
     assert set(task["fix_files"]) == {"app/pricing.py", "app/store.py"}
+
+
+def test_repeats_are_kept_and_summarized_with_spread(tmp_path, monkeypatch):
+    import argparse
+    import asyncio
+    import json
+
+    def row(task, mode, rep, resolved, tokens):
+        return {"task": task, "mode": mode, "repeat": rep, "resolved": resolved,
+                "visible_pass": resolved, "completed": True, "tests_modified": False,
+                "review_calls": 0, "tokens": tokens, "seconds": 1.0, "iterations": 2,
+                "stop_reason": "final", "output": "", "session_id": "s"}
+
+    src = tmp_path / "prior.json"
+    src.write_text(json.dumps({"rows": [row("pagination", "baseline", 0, True, 100),
+                                        row("pagination", "baseline", 1, False, 300),
+                                        row("pagination", "review", 0, True, 200),
+                                        row("pagination", "review", 1, True, 400)]}))
+    monkeypatch.setattr(BENCH, "RESULTS", tmp_path / "results")
+    args = argparse.Namespace(tasks="", modes="baseline,review", merge_only=True,
+                              merge=[str(src)], repeats=2, model="", max_iterations=16,
+                              timeout=60.0, keep_work=False)
+    rc = asyncio.run(BENCH.main_async(args))
+    assert rc == 0
+    out = json.loads(sorted((tmp_path / "results").glob("repair_*.json"))[-1].read_text())
+    base = out["summaries"]["baseline"]
+    assert base["repeats"] == 2 and base["resolved_rate"] == 0.5
+    assert base["tokens_std"] == 100.0 and base["resolved_rate_std"] == 0.5
+    assert out["summaries"]["review"]["resolved_rate_std"] == 0.0

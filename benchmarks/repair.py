@@ -818,25 +818,29 @@ async def main_async(args: argparse.Namespace) -> int:
     if not args.merge_only:
         for task in tasks:
             for mode in modes:
-                row = await run_task(task, mode, args)
-                rows.append(row)
-                print(f"[{task['id']}/{mode}] resolved={row['resolved']} visible={row['visible_pass']} "
-                      f"tokens={row['tokens']} s={row['seconds']:.0f} iter={row['iterations']} "
-                      f"tampered={row['tests_modified']}", flush=True)
+                for rep in range(max(1, args.repeats)):
+                    row = await run_task(task, mode, args)
+                    row["repeat"] = rep
+                    rows.append(row)
+                    print(f"[{task['id']}/{mode}#{rep}] resolved={row['resolved']} "
+                          f"visible={row['visible_pass']} tokens={row['tokens']} s={row['seconds']:.0f} "
+                          f"iter={row['iterations']} tampered={row['tests_modified']}", flush=True)
 
     # Merge previously completed rows (e.g. a re-run subset) without duplicating task/mode pairs.
-    seen = {(r["task"], r["mode"]) for r in rows}
+    seen = {(r["task"], r["mode"], r.get("repeat", 0)) for r in rows}
     for path in args.merge:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         for row in data.get("rows", []):
-            key = (row.get("task"), row.get("mode"))
+            key = (row.get("task"), row.get("mode"), row.get("repeat", 0))
             if key not in seen:
                 rows.append(row)
                 seen.add(key)
     present_modes = {r["mode"] for r in rows}
     modes = [m for m in modes if m in present_modes] or sorted(present_modes)
     order = {t["id"]: i for i, t in enumerate(TASKS)}
-    rows.sort(key=lambda r: (order.get(r["task"], 99), modes.index(r["mode"]) if r["mode"] in modes else 99))
+    rows.sort(key=lambda r: (order.get(r["task"], 99),
+                             modes.index(r["mode"]) if r["mode"] in modes else 99,
+                             r.get("repeat", 0)))
 
     summaries = {}
     for mode in modes:
@@ -851,7 +855,17 @@ async def main_async(args: argparse.Namespace) -> int:
             "mean_tokens": round(sum(r["tokens"] for r in group) / len(group)) if group else 0,
             "mean_seconds": round(sum(r["seconds"] for r in group) / len(group), 1) if group else 0.0,
             "mean_iterations": round(sum(r["iterations"] for r in group) / len(group), 1) if group else 0.0,
+            "repeats": max((r.get("repeat", 0) for r in group), default=0) + 1,
         }
+        per_rep: dict[int, list] = {}
+        for r in group:
+            per_rep.setdefault(r.get("repeat", 0), []).append(r)
+        if len(per_rep) > 1:
+            import statistics
+            rates = [sum(x["resolved"] for x in rs) / len(rs) for rs in per_rep.values()]
+            toks = [sum(x["tokens"] for x in rs) for rs in per_rep.values()]
+            summaries[mode]["resolved_rate_std"] = round(statistics.pstdev(rates), 4)
+            summaries[mode]["tokens_std"] = round(statistics.pstdev(toks))
     summary = {"benchmark": "repair-loop-local", "model": getattr(args, "model", "") or "default",
                "max_iterations": args.max_iterations,
                "summaries": summaries, "rows": rows,
@@ -862,10 +876,16 @@ async def main_async(args: argparse.Namespace) -> int:
 
     print()
     for mode, s in summaries.items():
-        print(f"{mode:<8} completed={s['completed_rate']:.2f} resolved={s['resolved_rate']:.2f} visible={s['visible_pass_rate']:.2f} "
-              f"tampered={s['tampered']} reviews={s['review_calls']} "
-              f"mean_tokens={s['mean_tokens']} mean_s={s['mean_seconds']} mean_iter={s['mean_iterations']}")
-    print(f"\nSaved: {out.relative_to(ROOT)}")
+        print(f"{mode:<8} completed={s['completed_rate']:.2f} resolved={s['resolved_rate']:.2f} "
+              f"visible={s['visible_pass_rate']:.2f} tampered={s['tampered']} reviews={s['review_calls']} "
+              f"mean_tokens={s['mean_tokens']} mean_s={s['mean_seconds']} mean_iter={s['mean_iterations']}"
+              + (f" resolved_std={s['resolved_rate_std']:.2f} tokens_std={s['tokens_std']}"
+                 if "tokens_std" in s else ""))
+    try:
+        shown = out.relative_to(ROOT)
+    except ValueError:
+        shown = out
+    print(f"\nSaved: {shown}")
     return 0 if all(not (r["tests_modified"] and r["resolved"]) for r in rows) else 1
 
 
@@ -877,6 +897,8 @@ def main() -> int:
                         help="baseline | review | wtrepair (isolated child + review + repair + adopt)")
     parser.add_argument("--max-iterations", type=int, default=16)
     parser.add_argument("--timeout", type=float, default=600.0)
+    parser.add_argument("--repeats", type=int, default=1,
+                        help="Seeds per (task, mode); >1 reports between-seed spread.")
     parser.add_argument("--keep-work", action="store_true")
     parser.add_argument("--merge", nargs="*", default=[], help="prior result JSONs to merge by (task, mode)")
     parser.add_argument("--merge-only", action="store_true", help="do not run tasks; only merge --merge files")

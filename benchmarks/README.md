@@ -149,7 +149,8 @@ restored before evaluation, and any producer edit under `tests/` is reported as 
 
 ```bash
 python benchmarks/repair.py --self-check           # validates buggy=fail, reference fix=pass
-python benchmarks/repair.py --modes baseline,review --max-iterations 16
+python benchmarks/repair.py --modes baseline,review
+python benchmarks/repair.py --tasks pagination,ledger --modes baseline,review --repeats 3 --max-iterations 16
 ```
 
 `review` mode appends: "call `review_work` exactly once with criteria … and fix real defects". This isolates the
@@ -175,7 +176,8 @@ The five tasks above are solved by the baseline, so they cannot show whether the
 symbols) and `intervals` (one visible overlap case; hidden tests add disjoint, touching, unsorted and empty input).
 
 ```bash
-python benchmarks/repair.py --modes baseline,review --tasks slugify,intervals
+python benchmarks/repair.py --modes baseline,review
+python benchmarks/repair.py --tasks pagination,ledger --modes baseline,review --repeats 3 --tasks slugify,intervals
 ```
 
 | Mode | Resolved (hidden tests) | Completed | Test tampering | Mean tokens | Mean seconds |
@@ -899,6 +901,43 @@ Verdict agreement **4/4**; both reviewers matched the human-known ground truth 4
 Limitation: n=4 diffs from two repositories, cached-prefix effects are not controlled, and the wrong patches were
 written by us rather than sampled from real agent failures. It establishes agreement on this set, not a field rate.
 
+## 17. Seed variance in the repair loop (`--repeats`)
+
+Every earlier repair comparison was n=1 per (task, mode), which cannot distinguish an effect from run-to-run
+variance. `repair.py --repeats N` now keeps each seed as a separate row (keyed by `repeat`) and reports
+`resolved_rate_std` / `tokens_std` computed over per-seed totals.
+
+Run: `python benchmarks/repair.py --tasks pagination,ledger --modes baseline,review --repeats 3 --max-iterations 20`
+(shared provider quota; 600 s per-run wall cap).
+
+| Task | Mode | Seeds resolved | Per-seed tokens | Per-seed seconds | Review calls |
+|---|---|---|---|---|---|
+| pagination | baseline | 3/3 | 54,883 · 55,000 · 72,406 | 201 · 295 · 269 | 0 |
+| pagination | review | 3/3 | 53,571 · 85,208 · 65,132 | 600 · 493 · 572 | 0 · 1 · 1 |
+| ledger | baseline | 2/3 | 63,895 · 81,634 · 69,126 | 600 · 600 · 277 | 0 |
+| ledger | review | 3/3 | 31,271 · 126,884 · 99,070 | 600 · 600 · 600 | 0 · 0 · 0 |
+
+| Arm | resolved | completed | mean tok | token SD | resolved SD |
+|---|---|---|---|---|---|
+| baseline | 5/6 (0.83) | 4/6 (0.67) | 66,157 | 9,779 | 0.24 |
+| review | 6/6 (1.00) | 2/6 (0.33) | 76,856 | 52,476 | 0.00 |
+
+Three findings, all about measurement rather than new mechanism:
+
+- **Seed variance is as large as the effect we were chasing.** The single-run ledger comparison reported baseline
+  66k vs review 178k tokens with both resolving 1/1; across seeds the *within-arm* token SD is 9.8k (baseline) and
+  52.5k (review). The earlier "review costs +169%" is inside the noise band.
+- **Wall clock, not reasoning, is the binding constraint under a shared quota.** 6 of 12 runs hit the 600 s cap;
+  the one unresolved run (ledger baseline #0) had only 7 iterations and 63.9k tokens — it was cut off mid-edit.
+  The same task resolved at 8-9 iterations when calls were fast.
+- **The review arm's apparent 6/6 is not a review win.** All three ledger review runs timed out *before* calling
+  `review_work` (0 review calls), so any resolution came from the producer alone. A review-mode comparison needs
+  either a larger wall budget or per-call latency control, otherwise it measures quota, not the reviewer.
+
+**Decision:** keep the defaults; treat all n=1 repair results as directional only. Cheap arms should be run with
+`--repeats ≥ 3` before changing policies. Repeats are aggregated by a unit test
+(`test_repeats_are_kept_and_summarized_with_spread`).
+
 ## Reproduce everything
 
 ```bash
@@ -908,6 +947,7 @@ python benchmarks/retrieval.py --queries 100 --docs 1000
 python benchmarks/memory_loop.py --k 3
 python benchmarks/workflow_replay.py --trials 5
 python benchmarks/repair.py --modes baseline,review
+python benchmarks/repair.py --tasks pagination,ledger --modes baseline,review --repeats 3
 python benchmarks/provider_parity.py
 python benchmarks/injection.py --modes off,on
 python benchmarks/context_bench.py --policies full,microcompact,autocompact_75,autocompact_95,reset
@@ -934,7 +974,7 @@ pytest -q
 
 ## Limitations
 
-- Single model/provider; no variance runs or confidence intervals yet.
+- Single model/provider; the repair loop now has 3-seed arms, everything else is single-run.
 - HumanEval is single-shot; the local repair harness uses five tiny repos. Official containerized SWE-bench-Lite is the next step.
 - SciFact sample is 100 queries over 1,000 docs, not the full corpus.
 - Workflow replay is deterministic and local; selector drift, CAPTCHAs, and cross-site flows are untested.

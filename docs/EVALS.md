@@ -7,7 +7,7 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 216 passed
+# 220 passed
 ```
 
 | Area | Checks |
@@ -16,6 +16,8 @@ pytest -q
 | Served approvals | destructive tool blocks until `POST /v1/approvals/<id>`, denial/timeout deny, policy levels, key guard | 5 tests, no model |
 | MCP subagent scoping | child starts only named servers, no MCP by default, unknown names rejected | 5 tests, real MCP fixture |
 | Router | policy parsing (`explore`, `review`, `explore,review`, rejection of unknown/`off,+`), explore escalation rules, reviewer child picks the cheap model only under `review` | 8 tests, no model |
+| Prompt cache | live 3-call probe: cold 0 → warm 1,216/1,246 cached (97.6%); JSONL aggregation + CLI line + `python -m` entrypoint | 3 tests, one live probe |
+| Repair seeds | `--repeats` keeps seeds, reports resolved/token SD, merge path preserves repeats | `test_repeats_are_kept_and_summarized_with_spread` |
 | Loop guard | duplicate read-only calls blocked, no-progress nudge at 4/7 + stop at 10, progress reset, call-order preservation, external-info tools reset the counter, repeated external fetch still stops |
 | Retrieval | tokenization, heading-aware chunking, BM25 ranking, RRF fusion, cosine, recency decay |
 | Memory | add/retrieve, exact dedupe, generation isolation, transcripts, link graph |

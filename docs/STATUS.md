@@ -52,9 +52,9 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | BEIR NFCorpus | Measured | rerank nDCG 0.4451 (dense 0.3936, BM25 0.3486) |
 | Memory learning loop | Measured | see README §3 |
 | SWE-bench-Lite | Measured | **11/11 gradable resolved** (official harness) across sympy, flask, xarray, django, pytest, requests; gold control exposed one environment-invalid instance (`requests-2674`) |
-| Document QA / citation / repair / workflow replay | Measured | see README |
+| Document QA / citation / repair / workflow replay | Measured | see README; repair now has 3-seed arms (±SD) |
 | Long-horizon context (live) | Measured | 3/3 completion |
-| Observability (trace/metrics/p50/p95/--since/--cost) | Done | `tests/test_observability.py` |
+| Observability (trace/metrics/p50/p95/--since/--cost/cache hit) | Done | `tests/test_observability.py` |
 | Served live trace view (`/trace`, `/v1/sessions`) | Done + tested | `tests/test_server_trace.py` |
 | Served approvals (`--approvals off|dangerous|all`, `GET/POST /v1/approvals`) | Done + tested | `tests/test_server_approvals.py` (5) |
 | Per-subagent MCP scoping (`spawn_subagent(mcp_servers=[...])`) | Done + tested | `tests/test_mcp_scoping.py` (5) |
@@ -74,4 +74,6 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 - Full published AgentDojo suite (other domains/templates); multi-turn priming is covered at the defense level only.
 - Multi-model router: per-turn `explore` and review-only (`--router review`) routing done and measured; the
   remaining piece is cost-weighted routing once `[pricing]` covers the provider's models.
+- Repair-loop seed variance measured: baseline 0.83 ± 0.24 vs review 1.00 ± 0.00, but review completion 2/6 and no
+  ledger review call landed — wall-clock quota, not reviewer quality, decides these runs.
 - Statistical rigor: multiple seeds / confidence intervals; weaker target model for injection.

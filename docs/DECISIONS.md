@@ -652,6 +652,38 @@ emerged: **run the gold control before spending a second agent run on any timed-
 network-facing suites a larger wall budget rather than debugging the sandbox network. Running total: **11/11
 gradable resolved** (12 attempted, one environment-invalid).
 
+## 3ad. F12: prompt-cache telemetry and a warm-prefix regression test (2026-11-28)
+
+- **Gap.** The request layout (byte-stable system prompt + tool schemas, append-only turns) is designed for
+  provider prefix caching and DeepSeek Harness reports large savings from it, but Argo never *measured* a hit.
+- **Change.** `summarize()` now accumulates `cached_tokens` (both `cached_tokens` and the legacy `cached` key) and
+  exposes `cache: {cached_tokens, hit_ratio}`; `argo metrics` prints
+  `prompt cache N cached tokens (X% of prompt)` and `--json` carries the same block. Usage parsing already read
+  `prompt_tokens_details.cached_tokens`, so no provider change was needed.
+- **Regression test.** A two-turn scripted agent asserts the turn-2 payload prefix (all messages from turn 1, in
+  order) and the tool-schema list are identical to turn 1. Anything that reorders tools, regenerates the system
+  prompt per turn, or rewrites early history now fails the suite (evergreen guard against cache-busting refactors).
+- **Tests:** `test_summarize_reports_prompt_cache_hit_ratio`,
+  `test_warm_turn_reuses_the_same_system_and_tool_prefix` (13 observability tests total).
+- **Live field check.** Three identical 1,246-prompt-token calls to `deepseek-v4.1-flash`: cold call
+  `cached=0`, warm calls `cached=1,216` (**97.6% hit ratio**) with unchanged prompt size. The provider reports the
+  field, so the metric is meaningful here; models that omit it show 0.0 rather than an invented value.
+
+## 3ae. Multi-seed repair arms: seed variance is the dominant effect (2026-11-28)
+
+- **What.** `repair.py --repeats N` runs each (task, mode) N times, keeps seeds as separate rows, and reports
+  `resolved_rate_std` / `tokens_std` over per-seed totals. Two tasks (pagination, multi-file ledger) × baseline/review
+  × 3 seeds, 600 s wall cap, shared provider quota.
+- **Results.** Baseline 5/6 resolved (0.83 ± 0.24), mean 66,157 tok (SD 9,779); review 6/6 resolved (± 0.00) but
+  only 2/6 runs *completed* (the rest hit 600 s), mean 76,856 tok (SD 52,476), and **0** of 3 ledger review runs
+  reached `review_work`. The one unresolved seed was ledger baseline #0 — 7 iterations, cut off mid-edit.
+- **Interpretation.** The earlier n=1 ledger result (baseline 66k vs review 178k tokens, both resolved) sits inside
+  the measured within-arm spread, so **do not attribute it to the reviewer**. Under a shared quota the binding
+  constraint is wall time: the same task resolves at 8-9 iterations with fast calls and fails at 7 iterations when
+  calls are slow. Review mode's extra call makes timeouts *more* likely, which is why its completion rate halves.
+- **Decision.** No policy change. Any repair/review claim requires `--repeats ≥ 3`; review-mode comparisons need a
+  larger wall budget or per-call latency control before they can test the reviewer. Aggregation is unit-tested.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.
@@ -666,8 +698,8 @@ Kept current — items are removed when they land.
 - **Live 40–60-step context run.** 36 steps is measured; longer runs and answer-probe-aware compaction are open.
 - **Full-corpus BEIR/MTEB** and rerank-depth ablations (two corpora sampled so far).
 - **Distributed daemon leases** (single-host leases are done).
-- **Multi-seed repair/SWE arms.** Only cheap arms are repeated (`adaptive_injection --repeats`); repair and SWE-bench
-  seeds need a quota plan.
+- **Multi-seed SWE-bench arms.** Repair now has 3-seed arms (§3ae); SWE-bench seeds still need a quota plan
+  (each instance is an image plus a 10-45 minute run).
 
 ## 5. Reference implementation review
 
