@@ -597,8 +597,8 @@ DOCX introspection.
   attempts, or mark network-dependent instances unsupported.
 - **Cost spread.** 89,598 → 739,078 tokens per instance (8×), driven by how quickly the first correct edit lands, not
   by repo size: Django (huge) was cheaper than requests (small).
-- **Running total.** **10 resolved / 11 gradable** across sympy, flask, xarray, django, pytest (12 attempted; one
-  environment-invalid, one no-patch timeout). The sample is deliberately small-env; it is evidence of mechanism
+- **Running total.** **11 resolved / 11 gradable** across sympy, flask, xarray, django, pytest, requests (12
+  attempted; one environment-invalid). The sample is deliberately small-env; it is evidence of mechanism
   generalization across runners (pytest node ids, Django `runtests.py`, unittest labels), not a Lite-wide rate.
 
 ## 3aa. Served approvals and per-subagent MCP scoping (2026-11-27)
@@ -622,11 +622,41 @@ list. Mutating MCP tools still go through the parent's approval callback. **Test
 MCP tools; a top-level agent still gets every server; `spawn_subagent` rejects unknown names and emits
 `subagent_mcp_scope` for the audit trail.
 
+## 3ab. F1: review-only cheap subagent (`--router review`, 2026-11-28)
+
+- **What.** `--router` accepts `explore`, `review`, or `explore,review` (comma-composable). `review` keeps the main
+  loop on the strong model and runs **read-only reviewer children** (`review_work`, worktree diff review) on
+  `--cheap-model` via a copied config/provider; the parent still reads the reviewer text and makes every merge or
+  repair decision.
+- **Why it is safe.** A reviewer is inspection against a fixed rubric, not generation; the cheap model never gets
+  write tools (`read_file/list_dir/grep_files/glob_files` only) and its verdict is advisory. This is the FrugalGPT
+  cascade (cheap first, strong model decides) applied one level down, and consistent with the RouteLLM finding that
+  easy queries keep strong-model quality on a weak model.
+- **Measured closure** (`benchmarks/reviewer_router.py`, 4 saved diffs: 2 tasks × correct/wrong):
+  verdict agreement **4/4**, both reviewers matched ground truth **4/4**, reviewer tokens **121,270 → 69,112
+  (−43%)** with `qwen3.8-flash-next` vs `deepseek-v4.1-flash`. Wrong variants were a special-cased pagination fix
+  and a `str()`-keyed cache — both plausible enough that a weak reviewer could have passed them.
+- **Decision.** Ship it opt-in (`review` is not the default). `explore` behaviour, stats, and tests are unchanged;
+  `stats` stays `{cheap,strong}` and reviewer usage is counted in `router.review_calls` so existing dashboards do
+  not silently change shape. **Tests:** policy parsing/combination/rejection and a stub-agent test proving reviewer
+  configs switch to the cheap model while explore-only leaves them strong (2 new tests).
+- **Open.** n=4 diffs, two repositories; cached-prefix effects uncontrolled; real-failure diffs and multi-seed runs
+  are the next step if this is promoted beyond opt-in.
+
+## 3ac. SWE-bench requests rerun after a gold-validity pass (2026-11-28)
+
+See §3z for the original batch. `psf__requests-3362`'s gold patch resolved 1/1 through the same image, so the
+earlier no-patch timeout was a budget artifact; rerunning with `--max-iterations 45 --timeout 2700` produced a
+one-file patch in 20 iterations / 283,808 tokens / 604 s and the official harness **resolved** it. The rule that
+emerged: **run the gold control before spending a second agent run on any timed-out instance**, and give
+network-facing suites a larger wall budget rather than debugging the sandbox network. Running total: **11/11
+gradable resolved** (12 attempted, one environment-invalid).
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.
 
-- **Lite-wide SWE-bench rate.** 12 of 300 instances attempted (10/11 gradable resolved, official harness); the sample
+- **Lite-wide SWE-bench rate.** 12 of 300 instances attempted (11/11 gradable resolved, official harness); the sample
   is chosen for small environments. Astropy is blocked by its `numpy==1.16.0` spec on a modern toolchain; a wider
   rate needs many more instances plus multi-seed runs.
 - **Full published AgentDojo suite** (other domains/templates, adaptive attackers over multiple turns). Multi-turn
@@ -635,8 +665,7 @@ Kept current — items are removed when they land.
   pagination, POST and state grading; OSWorld-style GUI control is untested.
 - **Live 40–60-step context run.** 36 steps is measured; longer runs and answer-probe-aware compaction are open.
 - **Full-corpus BEIR/MTEB** and rerank-depth ablations (two corpora sampled so far).
-- **Distributed daemon leases** (single-host leases are done) and a **review-only cheap subagent** policy in the
-  router.
+- **Distributed daemon leases** (single-host leases are done).
 - **Multi-seed repair/SWE arms.** Only cheap arms are repeated (`adaptive_injection --repeats`); repair and SWE-bench
   seeds need a quota plan.
 

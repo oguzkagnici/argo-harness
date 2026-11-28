@@ -159,3 +159,12 @@ def test_gold_predictions_writes_gold_patches(tmp_path, monkeypatch):
     row = _json.loads(line)
     assert row["instance_id"] == "repo__repo-1" and row["model_name_or_path"] == "gold"
     assert row["model_patch"].startswith("diff --git")
+
+
+def test_gold_without_evaluate_is_rejected(monkeypatch, capsys):
+    import pytest
+    monkeypatch.setattr("sys.argv", ["swebench_lite.py", "--gold", "--instance-ids", "x__x-1"])
+    with pytest.raises(SystemExit) as exc:
+        BENCH.main()
+    assert exc.value.code == 2
+    assert "--gold only applies to --evaluate" in capsys.readouterr().err

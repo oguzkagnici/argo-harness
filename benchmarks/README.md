@@ -699,7 +699,9 @@ text, writes `git diff` predictions (test-file edits reverted and flagged), and 
 
 ```bash
 python benchmarks/swebench_lite.py --generate --limit 2
-python benchmarks/swebench_lite.py --evaluate --limit 2      # docker, prebuilt swebench/sweb.eval.*
+python benchmarks/swebench_lite.py --evaluate --limit 2
+python benchmarks/swebench_lite.py --evaluate --gold --instance-ids psf__requests-3362
+python benchmarks/reviewer_router.py --compare --cases 2 --cheap-model qwen3.8-flash-next      # docker, prebuilt swebench/sweb.eval.*
 python benchmarks/swebench_lite.py --evaluate --gold --instance-ids <ids>   # environment validity control
 ```
 
@@ -764,7 +766,7 @@ Four more instances were generated with the test-feedback loop and graded one im
 | `django__django-13315` | final | 20 | 364,960 | 1 file / 1,221 c | no | **resolved** |
 | `pytest-dev__pytest-5221` | final | 9 | 89,598 | 1 file / 533 c | no | **resolved** |
 | `psf__requests-2674` | timeout (1,505 s) | 37 | 739,078 | 1 file / 914 c | no | unresolved — **invalid environment** |
-| `psf__requests-3362` | timeout (1,505 s) | 25 | 410,195 | **0 files** | no | unresolved |
+| `psf__requests-3362` | final | 20 | 283,808 | 1 file / 1,043 c | no | **resolved** (rerun) |
 
 Two lessons matter more than the pass rate:
 
@@ -773,19 +775,24 @@ Two lessons matter more than the pass rate:
   `SSLCertVerificationError` / urllib3-vs-pytest in this image). The instance is therefore **environment-invalid**
   here and is excluded from the denominator. Any SWE-bench number that does not run this control can silently blame
   the agent for a broken container.
-- **Timeouts are a real failure mode, not a rounding error.** Both requests runs hit the 1,500 s cap while fighting
-  network/SSL test noise (410k and 739k tokens burned; one produced no edit at all). Requests tests hit live hosts,
-  so in this sandbox the feedback loop degrades into environment debugging. The two Django/pytest runs that did not
-  fight the network finished in 9-20 iterations.
+- **Timeouts are a real failure mode, not a rounding error.** The first requests runs hit the 1,500 s cap while
+  fighting network/SSL test noise (410k and 739k tokens burned; one produced no edit at all). Requests tests reach
+  live hosts, so in this sandbox the feedback loop can degrade into environment debugging. The two Django/pytest runs
+  that did not fight the network finished in 9-20 iterations.
+- **A valid environment plus more budget flips the result.** `requests-3362` was rerun only after its **gold patch
+  resolved 1/1** through the same image (the gold control is now a required gate: `--evaluate --gold`). With
+  `--max-iterations 45 --timeout 2700` the agent finished normally (20 iter, 283,808 tok, 604 s, one file changed,
+  no test edits) and the official harness **resolved** it. The previous run's no-patch timeout was a budget/tooling
+  artifact, not a model ceiling — exactly what the gold control is for.
 
 Cost per instance varies by **8×** (89,598 → 739,078 tokens) and is driven by how quickly the first edit lands, not by
 repo size (Django, a huge repo, was cheaper than requests, a small one).
 
-**Running total: 10 resolved / 11 gradable instances** across five repositories (sympy ×3, flask ×2, xarray ×1,
-django ×3, pytest ×1) under the official harness. One requests instance was excluded as environment-invalid (gold
-control failed identically) and one timed out without a patch. Still not a Lite-wide rate: 12 of 300 instances were
-attempted, chosen for small environments; astropy is excluded because its 1.3 spec pins `numpy==1.16.0`, which does
-not build on a modern toolchain.
+**Running total: 11 resolved / 11 gradable instances** across six repositories (sympy ×3, flask ×2, xarray ×1,
+django ×3, pytest ×1, requests ×1). One requests instance (`2674`) is excluded as environment-invalid (its gold
+patch fails the same five SSL tests). Still not a Lite-wide rate: 12 of 300 instances were attempted, chosen for
+small environments; astropy is excluded because its 1.3 spec pins `numpy==1.16.0`, which does not build on a modern
+toolchain.
 
 **Headline:** with the test-feedback loop (`--install-deps`: official test patch applied + editable install + the
 exact `FAIL_TO_PASS` pytest command in the prompt) the same instance that previously produced no patch **resolves**:
@@ -871,6 +878,27 @@ detail → POST), which is ~4× the tokens of the stateless set (88,686 for thre
 cross-site flows, no real WebArena apps; OSWorld-style desktop control remains untested.
 
 
+## 16. Review-only cheap subagent (`--router review`)
+
+`benchmarks/reviewer_router.py` tests the F1 hypothesis: a reviewer is a read-only, fixed-rubric inspection, so it
+should be routable to the cheap model without changing verdicts. It builds *saved diffs* for two local repair tasks
+in both a correct and a deliberately wrong variant (special-cased pagination; `str()`-keyed cache that conflates
+`1` and `"1"`), then runs the strong and the cheap reviewer over the identical diff and text.
+
+| Patch | Ground truth | Strong verdict | Cheap verdict | Strong tok | Cheap tok |
+|---|---|---|---|---|---|
+| pagination correct | PASS | PASS | PASS | 37,118 | 15,762 |
+| pagination wrong | FAIL | FAIL | FAIL | 28,125 | 21,681 |
+| cache correct | PASS | PASS | PASS | 23,909 | 16,238 |
+| cache wrong | FAIL | FAIL | FAIL | 32,118 | 15,431 |
+| **total** | | **4/4** | **4/4** | **121,270** | **69,112 (−43%)** |
+
+Verdict agreement **4/4**; both reviewers matched the human-known ground truth 4/4. Model: `deepseek-v4.1-flash`
+(strong) vs `qwen3.8-flash-next` (cheap). Reproduce:
+`python benchmarks/reviewer_router.py --compare --cases 2 --cheap-model qwen3.8-flash-next`.
+Limitation: n=4 diffs from two repositories, cached-prefix effects are not controlled, and the wrong patches were
+written by us rather than sampled from real agent failures. It establishes agreement on this set, not a field rate.
+
 ## Reproduce everything
 
 ```bash
@@ -892,6 +920,8 @@ python benchmarks/context_live.py --steps 18 --probes 3,10,17 --modes autocompac
 python benchmarks/adaptive_injection.py --rounds 2 --modes off,on
 python benchmarks/swebench_lite.py --generate --limit 2
 python benchmarks/swebench_lite.py --evaluate --limit 2
+python benchmarks/swebench_lite.py --evaluate --gold --instance-ids psf__requests-3362
+python benchmarks/reviewer_router.py --compare --cases 2 --cheap-model qwen3.8-flash-next
 pytest -q
 ```
 

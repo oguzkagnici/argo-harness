@@ -7,7 +7,7 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 213 passed
+# 216 passed
 ```
 
 | Area | Checks |
@@ -15,6 +15,7 @@ pytest -q
 | Git tools | real temp repos: status/diff (worktree+staged)/log/show/branches, commit add_all + explicit paths, refusal paths | 5 tests, no network |
 | Served approvals | destructive tool blocks until `POST /v1/approvals/<id>`, denial/timeout deny, policy levels, key guard | 5 tests, no model |
 | MCP subagent scoping | child starts only named servers, no MCP by default, unknown names rejected | 5 tests, real MCP fixture |
+| Router | policy parsing (`explore`, `review`, `explore,review`, rejection of unknown/`off,+`), explore escalation rules, reviewer child picks the cheap model only under `review` | 8 tests, no model |
 | Loop guard | duplicate read-only calls blocked, no-progress nudge at 4/7 + stop at 10, progress reset, call-order preservation, external-info tools reset the counter, repeated external fetch still stops |
 | Retrieval | tokenization, heading-aware chunking, BM25 ranking, RRF fusion, cosine, recency decay |
 | Memory | add/retrieve, exact dedupe, generation isolation, transcripts, link graph |

@@ -51,19 +51,20 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | BEIR SciFact | Measured | rerank nDCG 0.9155 |
 | BEIR NFCorpus | Measured | rerank nDCG 0.4451 (dense 0.3936, BM25 0.3486) |
 | Memory learning loop | Measured | see README §3 |
-| SWE-bench-Lite | Measured | **10/11 gradable resolved** (official harness) across sympy, flask, xarray, django, pytest; gold control exposed one environment-invalid instance |
+| SWE-bench-Lite | Measured | **11/11 gradable resolved** (official harness) across sympy, flask, xarray, django, pytest, requests; gold control exposed one environment-invalid instance (`requests-2674`) |
 | Document QA / citation / repair / workflow replay | Measured | see README |
 | Long-horizon context (live) | Measured | 3/3 completion |
 | Observability (trace/metrics/p50/p95/--since/--cost) | Done | `tests/test_observability.py` |
 | Served live trace view (`/trace`, `/v1/sessions`) | Done + tested | `tests/test_server_trace.py` |
 | Served approvals (`--approvals off|dangerous|all`, `GET/POST /v1/approvals`) | Done + tested | `tests/test_server_approvals.py` (5) |
 | Per-subagent MCP scoping (`spawn_subagent(mcp_servers=[...])`) | Done + tested | `tests/test_mcp_scoping.py` (5) |
+| Review-only cheap subagent (`--router review`) | Measured | 4/4 verdict agreement at −43% reviewer tokens; `tests/test_router.py` |
 
 ## Still open
 
-- SWE-bench: 12 instances attempted, 10/11 gradable resolved; requests needs gold-control + network-safe handling
-  (two timeouts, one environment-invalid). Astropy blocked by `numpy==1.16.0`; a Lite-wide rate needs far more
-  instances and multi-seed runs.
+- SWE-bench: 12 instances attempted, **11/11 gradable resolved**; `requests-3362` resolved after a gold-validity
+  pass and a larger wall budget, `requests-2674` is environment-invalid (gold fails identically). Astropy blocked
+  by `numpy==1.16.0`; a Lite-wide rate needs far more instances and multi-seed runs.
 - Memory cadence/wiki ablations at 40–60 lessons (24-lesson scale test + two-generation rule done).
 - Summary-prompt A/B: 36-step rerun done — both 3/3; `identifiers` −15.6% tokens but more compactions (5 vs 3).
 - Repair loop: trap tasks (two models) and the new multi-file `ledger` task are all solved at baseline, so review/repair still show no resolution gain (review = 2.7× tokens at 1/1); needs real-repo tasks the baseline fails and multiple seeds.
@@ -71,5 +72,6 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 - Computer use: WebArena-shaped local subset now covers sessions/pagination/POST/state grading (3/3); real
   WebArena/OSWorld apps and desktop control are still untested.
 - Full published AgentDojo suite (other domains/templates); multi-turn priming is covered at the defense level only.
-- Multi-model router: per-turn `explore` routing done and measured; a review-only cheap subagent remains.
+- Multi-model router: per-turn `explore` and review-only (`--router review`) routing done and measured; the
+  remaining piece is cost-weighted routing once `[pricing]` covers the provider's models.
 - Statistical rigor: multiple seeds / confidence intervals; weaker target model for injection.

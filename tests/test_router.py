@@ -124,3 +124,55 @@ async def test_policy_off_sends_no_model_override(tmp_path):
     async with agent:
         await agent.run("Research the vendor budget")
     assert llm.models == [None]
+
+
+def test_review_policy_targets_reviewer_only():
+    r = ModelRouter("strong", "cheap", "review")
+    assert r.review_enabled and not r.explore_enabled
+    assert r.review_model == "cheap"
+    assert r.choose(TurnSignal()) is None, "main loop stays strong under review-only policy"
+
+    both = ModelRouter("strong", "cheap", "explore,review")
+    assert both.explore_enabled and both.review_enabled
+    assert both.choose(TurnSignal()) == "cheap"
+
+    off = ModelRouter("strong", "cheap", "off")
+    assert off.review_model is None
+
+    import pytest
+    with pytest.raises(ValueError):
+        ModelRouter("strong", "cheap", "reviewr")
+    with pytest.raises(ValueError):
+        ModelRouter("strong", "cheap", "off,review")
+
+
+async def test_review_policy_runs_reviewer_on_cheap_model(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    cfg = ArgoConfig(workspace=tmp_path, data_dir=tmp_path / "d", session_dir=tmp_path / "s",
+                     index_dir=tmp_path / "i", workflow_dir=tmp_path / "w", skill_dir=tmp_path / "k",
+                     spool_dir=tmp_path / "p", max_iterations=5, daily_token_budget=0,
+                     cheap_model="cheap-model")
+    cfg.router_policy = "review"
+    cfg.ensure_dirs()
+    agent = Agent(cfg, llm=ModelRecorder([]))
+    seen: list[str] = []
+
+    async def fake_run(self, prompt):
+        seen.append(self.cfg.provider.model)
+        return SimpleNamespace(output="VERDICT: PASS", usage=Usage(total_tokens=7),
+                               session_id="rev", files=[], iterations=1,
+                               brief=lambda: "final")
+
+    monkeypatch.setattr(Agent, "run", fake_run)
+    out = await agent._run_review("the artifact is correct")
+    assert seen == ["cheap-model"]
+    assert agent.router.review_calls == 1
+    assert "PASS" in out.content
+
+    # explore-only policy must leave reviewers on the strong model
+    seen.clear()
+    agent.cfg.router_policy = "explore"
+    agent.router = ModelRouter("m", "cheap-model", "explore")
+    await agent._run_review("again")
+    assert seen == [cfg.provider.model]

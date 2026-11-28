@@ -9,15 +9,20 @@ Policy "explore":
   - read-only exploration turns (no mutating tool has run yet, last tool did not fail) -> cheap model
   - anything after a mutation or after a tool error -> strong model (recovery and final answers are the
     turns where a weak model hurts most)
-Routing never applies to subagents or compaction: subagents inherit the parent client and compaction already
-has its own cheap-model path.
+Policy "review":
+  - the main loop stays on the strong model
+  - read-only reviewer/evaluator subagents run on the cheap model (a fixed-rubric inspection is a low-risk
+    task; the parent still makes every decision from the reviewer text)
+Policies combine with commas, e.g. "explore,review".
+
+Routing does not apply to compaction: compaction already has its own cheap-model path.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 
-POLICIES = ("off", "explore")
+POLICIES = ("off", "explore", "review")
 
 _MUTATING_INTENT = re.compile(
     r"\b(writes?|wrote|creates?|creates?|edits?|modif(y|ies)|updates?|deletes?|removes?|renames?|"
@@ -53,23 +58,50 @@ class TurnSignal:
 
 class ModelRouter:
     def __init__(self, strong: str, cheap: str, policy: str = "explore") -> None:
-        if policy not in POLICIES:
-            raise ValueError(f"unknown router policy {policy!r}; choose {POLICIES}")
+        parts = [p.strip() for p in (policy or "off").split(",") if p.strip()]
+        if not parts:
+            parts = ["off"]
+        unknown = [p for p in parts if p not in POLICIES]
+        if unknown:
+            raise ValueError(f"unknown router policy {unknown[0]!r}; choose {POLICIES} "
+                             "(combine with commas, e.g. 'explore,review')")
+        if "off" in parts and len(parts) > 1:
+            raise ValueError("router policy 'off' cannot be combined with other policies")
         self.strong = strong
         self.cheap = cheap
-        self.policy = policy
+        self.parts = parts
+        self.policy = ",".join(parts)
         self.stats = {"cheap": 0, "strong": 0}
+        self.review_calls = 0
+
+    @property
+    def _usable_cheap(self) -> str:
+        return self.cheap if self.cheap and self.cheap != self.strong else ""
 
     @property
     def enabled(self) -> bool:
-        return self.policy != "off" and bool(self.cheap) and self.cheap != self.strong
+        """True when per-turn exploration routing is active (kept for callers that gate on intent)."""
+        return self.explore_enabled
+
+    @property
+    def explore_enabled(self) -> bool:
+        return "explore" in self.parts and bool(self._usable_cheap)
+
+    @property
+    def review_enabled(self) -> bool:
+        return "review" in self.parts and bool(self._usable_cheap)
+
+    @property
+    def review_model(self) -> str | None:
+        """Model for read-only reviewer subagents, or None to inherit the strong default."""
+        return self._usable_cheap if self.review_enabled else None
 
     def intent_is_mutating(self, task: str) -> bool:
         return self.enabled and intent_is_mutating(task)
 
     def choose(self, sig: TurnSignal) -> str | None:
         """Return the model for this turn, or None to use the configured default."""
-        if not self.enabled or self.policy == "off":
+        if not self.explore_enabled:
             self.stats["strong"] += 1
             return None
         if sig.wrote or sig.task_writes or sig.last_tool_error:
@@ -79,8 +111,8 @@ class ModelRouter:
         return self.cheap
 
     def reason(self, sig: TurnSignal) -> str:
-        if not self.enabled:
-            return "router disabled"
+        if not self.explore_enabled:
+            return "router has no per-turn exploration policy"
         if sig.task_writes:
             return "strong model: task mutates state"
         if sig.wrote:

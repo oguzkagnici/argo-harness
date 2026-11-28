@@ -148,7 +148,7 @@ class ArgoConfig:
     max_run_tool_calls: int = 0            # per-run tool-call cap, 0 = unlimited
     model_prices: dict = field(default_factory=dict)  # {model_substr: {"input": $/Mtok, "output": $/Mtok}}
     cheap_model: str = ""                  # optional cheaper model for compaction/handoff summaries
-    router_policy: str = "off"             # off | explore (per-turn cheap/strong routing)
+    router_policy: str = "off"             # off | explore | review | explore,review (cheap/strong routing)
     summary_prompt_variant: str = "default"  # default | identifiers | twopass (A/B for compaction quality)
     low_priority_pacing: float = 0.0       # seconds to sleep before each provider call (shared-quota politeness)
     memory_inject_chars: int = 6000        # always-loaded memory budget

@@ -486,6 +486,8 @@ def main() -> int:
     ap.add_argument("--install-deps", action="store_true",
                     help="pip install -e . in the checkout and give the agent the FAIL_TO_PASS command")
     args = ap.parse_args()
+    if args.gold and not args.evaluate:
+        ap.error("--gold only applies to --evaluate (it grades the dataset's gold patches)")
     if args.generate:
         return asyncio.run(generate(args))
     if args.verify:

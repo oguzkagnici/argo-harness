@@ -525,6 +525,25 @@ class Agent:
             spawn, read_only=False, timeout=1800, max_output=30_000,
         )
 
+    def _reviewer_cfg(self, workspace: Path | None = None):
+        """Config for a read-only reviewer child.
+
+        Under ``--router review`` the reviewer runs on the cheap model: reviewing a saved diff against a
+        fixed rubric is inspection, not generation, and the parent still makes the merge decision.
+        Returns ``self.cfg`` unchanged when review routing is off.
+        """
+        import copy
+
+        model = self.router.review_model
+        if not model:
+            return self.cfg
+        cfg = copy.copy(self.cfg)
+        cfg.provider = copy.copy(cfg.provider)
+        cfg.provider.model = model
+        if workspace is not None:
+            cfg.workspace = str(workspace)
+        return cfg
+
     async def _review_worktree_diff(self, worktree: Path, files: list[str], task: str,
                                     base_sha: str | None = None,
                                     max_iterations: int = 5) -> dict[str, Any]:
@@ -561,8 +580,7 @@ class Agent:
             "3. It contains no secrets, credentials, debug prints, or leftover TODOs.\n"
             "4. It does not introduce an obviously broken path (syntax/logic) visible from the files.\n"
             "5. File scope matches the stated task.")
-        child_cfg = copy.copy(self.cfg)
-        child_cfg.workspace = worktree
+        child_cfg = self._reviewer_cfg(worktree)
         readonly = {"read_file", "list_dir", "grep_files", "glob_files"}
         brief = (
             "You are an independent code reviewer deciding whether a branch may be merged.\n\n"
@@ -572,7 +590,12 @@ class Agent:
             "You may read files for context with read_file/list_dir/grep_files; do not attempt writes.\n"
             "Start your reply with exactly one line: 'VERDICT: PASS' or 'VERDICT: FAIL', then list concrete "
             "defects with file:line and the minimum fixes needed.")
-        child = Agent(child_cfg, llm=self._llm, memory=self.memory, events=self.events,
+        if child_cfg is not self.cfg:
+            self.router.review_calls += 1
+            self.events.emit("model_route", model=child_cfg.provider.model,
+                             reason="worktree reviewer on cheap model")
+        child = Agent(child_cfg, llm=None if child_cfg is not self.cfg else self._llm,
+                      memory=self.memory, events=self.events,
                       approvals=self.approvals, max_iterations=max_iterations, depth=self.depth + 1,
                       allow_tools=readonly)
         child.session = Session.create(self.cfg, self.memory,
@@ -628,7 +651,12 @@ class Agent:
             "(3) concrete defects with a precise location, (4) the minimum set of fixes required. "
             "One inspection pass is enough unless a criterion requires a second artifact. "
             "Be specific and skeptical; do not pad with praise.")
-        child = Agent(self.cfg, llm=self._llm, memory=self.memory, events=self.events,
+        review_cfg = self._reviewer_cfg(None)
+        if review_cfg is not self.cfg:
+            self.router.review_calls += 1
+            self.events.emit("model_route", model=review_cfg.provider.model, reason="reviewer on cheap model")
+        child = Agent(review_cfg, llm=None if review_cfg is not self.cfg else self._llm,
+                      memory=self.memory, events=self.events,
                       approvals=self.approvals, max_iterations=max_iterations, depth=self.depth + 1,
                       allow_tools=readonly or None)
         child.session = Session.create(self.cfg, self.memory,

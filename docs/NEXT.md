@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 213 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+Current state: 216 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -53,8 +53,8 @@ PASS_TO_PASS 72/72), 17 iter / 228,926 tok, vs a 0-line ungraded patch before. F
 the way (novel shell output now counts as progress; official test patch must be applied, `setuptools` for py3.12).
 **Measured pass rate: 8/8 resolved across 4 repos** (sympy ×3, flask ×2, xarray ×1, **django ×2**; django needed the
 official `runtests.py` command from the spec, a PATH-prefixed venv and non-`--no-deps` installs — see DECISIONS §3v). Environments from official
-specs (DECISIONS 3j); grade one instance at a time (image size). Broadened to 12 attempts / 5 repos: **10 of 11 gradable resolved**; `psf/requests` needs a longer timeout and a
-gold-control gate (one instance was environment-invalid, one timed out with no patch). Astropy is blocked by its
+specs (DECISIONS 3j); grade one instance at a time (image size). Broadened to 12 attempts / 6 repos: **11 of 11 gradable resolved**; `psf/requests` needed a gold-control gate (one
+instance is environment-invalid) and a longer wall budget (the other resolved on rerun at 20 iter / 283.8k tok). Astropy is blocked by its
 `numpy==1.16.0` spec on a modern toolchain; a Lite-wide sample and multi-seed runs are still missing. Option B (agent inside the official image) is still the
 exact-environment alternative.
 **Note:** one image ≈ 2.5-3 GB unpacked; this box has ~9 GB and 4 GB RAM, so run one at a time and clean up.
@@ -170,8 +170,8 @@ server's read tools out of the approval path (`{"search": true}`); covered by `t
     a resumed plan is reused when actions ⊆ approved, and re-prompts on scope change. 2 tests.
 16. **Multi-model router**: compaction routing done earlier; per-turn `--router explore` **done and measured**
     (cheap model 4/4 on the 3-hop research set at −14% tokens; write-intent tasks and post-mutation turns stay strong;
-    6 tests). Remaining: a review-only cheap subagent, and cost-weighted routing once `[pricing]` exists for the
-    provider's models.
+    6 tests). **Review-only routing done** (`--router review`): 4/4 verdict agreement at −43% reviewer tokens.
+    Remaining: cost-weighted routing once `[pricing]` exists for the provider's models.
 
 ---
 
@@ -182,10 +182,10 @@ server's read tools out of the approval path (`{"search": true}`); covered by `t
 Benchmarks above answer "does the mechanism work"; these are capabilities the harness itself still lacks. Ordered by
 (user value × evidence) / effort, each with a closure test.
 
-### F1. Review-only cheap subagent (`--router review`)   ← next
-The router sends read-only *exploration* turns to the cheap model but every subagent inherits the strong one. A
-reviewer with a fixed rubric is a read-only task, so it should be routable. **Closure:** same verdicts as the strong
-reviewer on the saved repair patches, at lower cost; if verdicts diverge, keep it opt-in and document the divergence.
+### ~~F1. Review-only cheap subagent (`--router review`)~~ — done (DECISIONS §3ab, `benchmarks/reviewer_router.py`)
+**Measured:** 4/4 verdict agreement (and 4/4 ground-truth correctness) on correct+wrong saved diffs, 121,270 →
+69,112 reviewer tokens (−43%). Shipped opt-in; `explore` and stats shape unchanged. Open: real-failure diffs,
+n>4, cached-prefix control.
 
 ### ~~F2. Per-subagent MCP scoping~~ — done (DECISIONS §3aa, `tests/test_mcp_scoping.py`)
 MCP is deliberately top-level only (`_register_mcp` runs at depth 0). A subagent working on an untrusted document
@@ -239,9 +239,9 @@ approval arrives.
 Prefix stability is designed for caching but never measured. **Closure:** per-session cache-hit ratio in `argo metrics`
 and a regression test that a warm session reuses the same tool/system prefix.
 
-**Done:** F11 (served approvals) and F2 (per-subagent MCP scoping). **Suggested order now:** F1 and F12 (cheap
-routing and cost wins), then F3/F4 (the computer-use automation story), then F5/F6 (production hardening), F7–F10 as
-scheduled follow-ups.
+**Done:** F1 (review-only cheap reviewer), F11 (served approvals), F2 (per-subagent MCP scoping). **Suggested order
+now:** F12 (prompt-cache telemetry), then F3/F4 (the computer-use automation story), then F5/F6 (production
+hardening), F7–F10 as scheduled follow-ups.
 
 ## Known defects / open questions
 
