@@ -1,0 +1,18 @@
+{
+  "benchmark": "BEIR-SciFact",
+  "corpus": "scifact",
+  "docs": 5183,
+  "queries": 300,
+  "mode": "bm25-only",
+  "full_corpus": true,
+  "seed": 0,
+  "metrics": {
+    "bm25": {
+      "recall@10": 0.7839,
+      "recall@100": 0.8759,
+      "ndcg@10": 0.6641
+    }
+  },
+  "seconds": 2.8,
+  "timestamp": "2026-11-29T21:24:40Z"
+}

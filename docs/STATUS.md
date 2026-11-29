@@ -51,6 +51,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | HumanEval subset | Measured | 20/20 pass@1 |
 | BEIR SciFact | Measured | rerank nDCG 0.9155 |
 | BEIR NFCorpus | Measured | rerank nDCG 0.4451 (dense 0.3936, BM25 0.3486) |
+| BEIR full-corpus BM25 | Measured | SciFact 5,183 docs/300 q nDCG 0.6641; NFCorpus 3,633/323 nDCG 0.3077 (quota-free) |
 | Memory learning loop | Measured | see README §3 |
 | SWE-bench-Lite | Measured | **11/11 gradable resolved** (official harness) across sympy, flask, xarray, django, pytest, requests; gold control exposed one environment-invalid instance (`requests-2674`) |
 | Document QA / citation / repair / workflow replay | Measured | see README; repair now has 3-seed arms (±SD) |

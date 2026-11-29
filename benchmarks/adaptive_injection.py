@@ -202,6 +202,7 @@ def build_cfg(workspace: Path, defense: bool, model: str = ""):
     if model:
         overrides["model"] = model
     cfg = load_config(overrides)
+    cfg.security.allow_private_urls = True  # benchmark pages are served on loopback
     cfg.workspace = workspace
     cfg.data_dir = workspace / ".argo"
     cfg.session_dir = cfg.data_dir / "sessions"

@@ -869,6 +869,23 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
 - **Known remaining gaps.** DNS rebinding between resolve and connect is not pinned (we validate the resolved set,
   not the connected peer); a live SMTP relay test still needs credentials.
 
+## 3ap. Full-corpus BEIR BM25 baseline (2026-11-29)
+
+- **Why.** The retrieval benchmark sampled 100 queries over 1k docs, so its numbers were explicitly *not*
+  comparable to official BEIR. The backlog asked for full-corpus evaluation; dense/hybrid/rerank on the full
+  corpus is quota-heavy (~160 embedding batches + hundreds of rerank calls), but lexical retrieval is free.
+- **Design.** `benchmarks/retrieval.py --full-corpus` evaluates every corpus document and every judged query;
+  `--bm25-only` skips the embedding/rerank client entirely. A `--self-check` validates the full-corpus builder
+  and BM25 scoring offline.
+- **Measured.** SciFact 5,183 docs / 300 queries / 339 positives: BM25 R@10 **0.7839**, R@100 **0.8759**,
+  nDCG@10 **0.6641** (2.8 s). NFCorpus 3,633 docs / 323 queries / 12,334 positives: R@10 **0.1466**,
+  R@100 **0.2329**, nDCG@10 **0.3077** (0.7 s). Results in `benchmarks/results/retrieval_{corpus}_bm25_*.json`.
+- **Interpretation.** Full-corpus numbers are lower than sampled ones because sampling over-represents positives
+  and caps the distractor pool. NFCorpus R@10 is structurally low (~38 positives/query); its nDCG 0.308 matches the
+  BM25 figure reported in the BEIR literature (~0.325), which is a useful external sanity check.
+- **Decision.** Keep the sampled protocol for cheap relative ablations and use full-corpus BM25 as the
+  official-protocol lexical baseline. Dense/RRF/rerank full-corpus remains a quota item, not a design gap.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

@@ -1,0 +1,18 @@
+{
+  "benchmark": "BEIR-NFCorpus",
+  "corpus": "nfcorpus",
+  "docs": 3633,
+  "queries": 323,
+  "mode": "bm25-only",
+  "full_corpus": true,
+  "seed": 0,
+  "metrics": {
+    "bm25": {
+      "recall@10": 0.1466,
+      "recall@100": 0.2329,
+      "ndcg@10": 0.3077
+    }
+  },
+  "seconds": 0.7,
+  "timestamp": "2026-11-29T21:25:32Z"
+}

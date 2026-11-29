@@ -221,6 +221,7 @@ async def main_async(args) -> int:
     if args.model:
         overrides["model"] = args.model
     cfg = load_config(overrides)
+    cfg.security.allow_private_urls = True  # benchmark pages are served on loopback
     cfg.session_dir = Path("/tmp/argo_deep_research/sessions")
     cfg.ensure_dirs()
     bank = HARD_QUESTIONS if args.set == "hard" else QUESTIONS

@@ -70,6 +70,28 @@ weighted-RRF recall advantage is therefore corpus-dependent; reranking is the ro
 `huggingface.co/datasets/BeIR/nfcorpus` + `BeIR/nfcorpus-qrels`, fetched with
 `python benchmarks/fetch_data.py --corpus nfcorpus`.
 
+### 2c. Full-corpus BM25 baseline (2026-11-29)
+
+The sampled protocol above over-represents labelled positives and a 1k-doc distractor pool, so its absolute
+values are not comparable to official BEIR. `--full-corpus --bm25-only` evaluates **every** document and every
+judged query with lexical retrieval only — zero provider quota.
+
+```bash
+python benchmarks/retrieval.py --self-check
+python benchmarks/retrieval.py --full-corpus --bm25-only --corpus scifact
+python benchmarks/retrieval.py --full-corpus --bm25-only --corpus nfcorpus
+```
+
+| Corpus | Docs | Queries | Positive judgments | R@10 | R@100 | nDCG@10 | Time |
+|---|---|---|---|---|---|---|---|
+| SciFact | 5,183 | 300 | 339 | 0.7839 | 0.8759 | 0.6641 | 2.8 s |
+| NFCorpus | 3,633 | 323 | 12,334 | 0.1466 | 0.2329 | 0.3077 | 0.7 s |
+
+Findings: full-corpus numbers are lower than the sampled ones (sampling inflates recall), as expected. NFCorpus
+R@10 is low by construction — ~38 relevant docs per query — so nDCG@10 is the comparable metric there; 0.308 is
+in line with the BM25 numbers reported for NFCorpus in the BEIR literature (~0.325). Dense/hybrid/rerank
+full-corpus runs remain quota-bound: ~160 embedding batches plus hundreds of rerank calls on the shared key.
+
 ## 3. Memory learning loop (dreaming)
 
 CL-Bench-style protocol (Patwardhan et al., 2025): plant six stale facts, correct each in a transcript, run
@@ -1060,6 +1082,7 @@ Result: no recall/format gain for +7.9% tokens — the summary prompt already re
 pip install pyarrow            # retrieval benchmark only
 python benchmarks/humaneval.py --limit 20 --verbose
 python benchmarks/retrieval.py --queries 100 --docs 1000
+python benchmarks/retrieval.py --full-corpus --bm25-only --corpus scifact
 python benchmarks/memory_loop.py --k 3
 python benchmarks/workflow_replay.py --trials 5
 python benchmarks/repair.py --modes baseline,review

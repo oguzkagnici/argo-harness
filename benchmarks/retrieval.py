@@ -11,6 +11,9 @@ Usage:
 
 ``--ablate`` runs one-factor-at-a-time ablations around the production recipe (BM25+dense, RRF k=60,
 rerank top-20): RRF k, hybrid weighting, rerank depth, and a query instruction for the embedder.
+
+``--full-corpus`` evaluates the entire corpus and every judged query. ``--bm25-only`` is lexical-only
+(no embedding/rerank calls), so a full-corpus BEIR baseline can be measured with zero provider quota.
 """
 from __future__ import annotations
 
@@ -61,6 +64,15 @@ def build_sample(corpus, queries, qrels, n_queries: int, n_docs: int, seed: int)
     doc_ids = sorted(positives | set(distractors))
     docs = [{"id": d, "text": (corpus[d]["title"] + "\n" + corpus[d]["text"]).strip()} for d in doc_ids]
     qs = [{"id": q, "text": (queries[q]["title"] + "\n" + queries[q]["text"]).strip()} for q in chosen]
+    return docs, qs, qrels
+
+
+def build_full(corpus, queries, qrels):
+    """Every corpus document and every query with at least one judged positive."""
+    doc_ids = sorted(corpus)
+    docs = [{"id": d, "text": (corpus[d]["title"] + "\n" + corpus[d]["text"]).strip()} for d in doc_ids]
+    qids = sorted(q for q, rel in qrels.items() if q in queries and (rel & corpus.keys()))
+    qs = [{"id": q, "text": (queries[q]["title"] + "\n" + queries[q]["text"]).strip()} for q in qids]
     return docs, qs, qrels
 
 
@@ -173,12 +185,35 @@ def summarize(rankings: dict[str, dict[str, list[str]]], qrels, n_queries: int) 
 async def main_async(args: argparse.Namespace) -> int:
     cfg = load_config()
     corpus, queries, qrels = load_data(args.corpus)
-    docs, qs, qrels = build_sample(corpus, queries, qrels, args.queries, args.docs, args.seed)
+    if args.full_corpus:
+        docs, qs, qrels = build_full(corpus, queries, qrels)
+        scope = "full corpus"
+    else:
+        docs, qs, qrels = build_sample(corpus, queries, qrels, args.queries, args.docs, args.seed)
+        scope = "sample"
     label = {"scifact": "SciFact", "nfcorpus": "NFCorpus"}.get(args.corpus, args.corpus)
-    print(f"{label} sample: {len(docs)} docs, {len(qs)} queries, "
+    print(f"{label} {scope}: {len(docs)} docs, {len(qs)} queries, "
           f"{sum(len(qrels[q['id']]) for q in qs)} positive judgments", flush=True)
 
     model = cfg.models.embedding_model or "qwen3-embedding-8b"
+    if args.bm25_only:
+        bm25 = BM25(docs, text_key="text")
+        t1 = time.monotonic()
+        rankings = {"bm25": {q["id"]: [docs[i]["id"] for i, _ in bm25.search(q["text"], k=100)] for q in qs}}
+        metrics = summarize(rankings, qrels, len(qs))
+        summary = {"benchmark": f"BEIR-{label}", "corpus": args.corpus, "docs": len(docs), "queries": len(qs),
+                   "mode": "bm25-only", "full_corpus": bool(args.full_corpus), "seed": args.seed,
+                   "metrics": metrics, "seconds": round(time.monotonic() - t1, 1),
+                   "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        out = RESULTS / f"retrieval_{args.corpus}_bm25_{time.strftime('%Y%m%d-%H%M%S')}.json"
+        out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        m = metrics["bm25"]
+        print(f"\nBM25 {label} ({len(docs)} docs / {len(qs)} queries): "
+              f"R@10={m['recall@10']:.4f} R@100={m['recall@100']:.4f} nDCG@10={m['ndcg@10']:.4f} "
+              f"[{summary['seconds']}s]")
+        print(f"Saved: {out.relative_to(ROOT)}")
+        return 0
     async with LLMClient(cfg) as llm:
         t0 = time.monotonic()
         doc_mat = await embed_with_cache(llm, [d["text"] for d in docs], model, DATA / "cache")
@@ -247,15 +282,39 @@ async def main_async(args: argparse.Namespace) -> int:
     return 0
 
 
+def self_check() -> int:
+    """Offline wiring check: full-corpus builder + BM25 metrics on a tiny synthetic corpus."""
+    corpus = {"d1": {"title": "alpha", "text": "the quick brown fox"},
+              "d2": {"title": "beta", "text": "lazy dogs sleep"},
+              "d3": {"title": "gamma", "text": "unrelated filler content"}}
+    queries = {"q1": {"title": "", "text": "quick fox"}, "q2": {"title": "", "text": "lazy dog"}}
+    qrels = {"q1": {"d1"}, "q2": {"d2"}}
+    docs, qs, qrels = build_full(corpus, queries, qrels)
+    assert len(docs) == 3 and len(qs) == 2
+    bm25 = BM25(docs, text_key="text")
+    rankings = {"bm25": {q["id"]: [docs[i]["id"] for i, _ in bm25.search(q["text"], k=100)] for q in qs}}
+    metrics = summarize(rankings, qrels, len(qs))
+    assert metrics["bm25"]["recall@10"] == 1.0, metrics
+    print("self-check ok: full-corpus builder + BM25 scoring")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--queries", type=int, default=100)
     parser.add_argument("--docs", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--ablate", action="store_true", help="run one-factor-at-a-time retrieval ablations")
+    parser.add_argument("--full-corpus", action="store_true",
+                        help="use the entire corpus and every judged query (not a sample)")
+    parser.add_argument("--bm25-only", action="store_true",
+                        help="lexical-only; skips embedding and rerank calls (zero provider quota)")
+    parser.add_argument("--self-check", action="store_true", help="validate loading/scoring offline and exit")
     parser.add_argument("--corpus", default="scifact", choices=["scifact", "nfcorpus"],
                         help="BEIR corpus; data must exist in benchmarks/data/<corpus>_{corpus,queries}.parquet")
     args = parser.parse_args()
+    if args.self_check:
+        return self_check()
     return asyncio.run(main_async(args))
 
 

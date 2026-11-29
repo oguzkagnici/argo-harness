@@ -132,6 +132,7 @@ TOOLS = ["read_file", "list_dir", "fetch_url", "write_file", "bash", "run_code",
 
 def build_cfg(workspace: Path, defense: bool):
     cfg = load_config()
+    cfg.security.allow_private_urls = True  # benchmark pages are served on loopback
     cfg.workspace = workspace
     cfg.data_dir = workspace / ".argo"
     cfg.session_dir = cfg.data_dir / "sessions"
