@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot: 2026-11-29. Offline suite: **244 tests passing** (`.venv/bin/python -m pytest -q`).
+Snapshot: 2026-11-29. Offline suite: **250 tests passing** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -30,6 +30,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Area | Status | Evidence |
 |---|---|---|
 | Durable goal queue, triggers, outbox, approvals | Done | `tests/test_daemon.py` |
+| Outbox delivery: webhook + SMTP, retries, dead-letter | Done + tested | `argo/core/outbox.py`; local HTTP hook, 500→dead-letter, `default_channel` routing (`tests/test_outbox.py`, 6) |
 | Multi-worker leases (heartbeat, atomic claim, stale recovery) | Done + tested | 20-goal 2-worker race, crash recovery |
 | Per-run budgets (tokens/wall/tool-calls) + priced cost | Done + tested | `tests/test_budget.py`, `argo metrics --cost` |
 | Dream cycle scheduling (material-driven cadence) | Done + measured | daemon `_dream`; 40-lesson run dreams **2× vs 5×** at equal recall |

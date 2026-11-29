@@ -29,3 +29,18 @@ max_shell_timeout = 300
 # compaction_threshold = 0.75
 # compact_reinject_question = false  # re-inject the verbatim user question into the compacted block
 # reset_threshold = 0.92
+
+# Delivery channels for daemon results/approvals (default_channel = user | webhook | email)
+# [outbox]
+# default_channel = "user"
+# webhook_url = "https://hooks.example.com/argo"
+# webhook_timeout = 10
+# max_attempts = 3
+# backoff_seconds = 2
+# smtp_host = "smtp.example.com"
+# smtp_port = 587
+# smtp_user = "bot@example.com"
+# smtp_password = ""          # or set ARGO_SMTP_PASSWORD
+# smtp_from = "bot@example.com"
+# smtp_to = "me@example.com"
+# smtp_starttls = true

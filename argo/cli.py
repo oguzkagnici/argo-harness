@@ -792,11 +792,34 @@ def enqueue_cmd(goal: str = typer.Argument(...), priority: int = typer.Option(5,
 
 
 @app.command("outbox")
-def outbox_cmd(workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
-    """Show messages the always-on agent sent to you."""
+def outbox_cmd(workspace: Optional[str] = typer.Option(None, "--workspace"),
+               deliver: bool = typer.Option(False, "--deliver", "-d",
+                                            help="Push webhook/email messages now (retries + dead-letter)."),
+               dead: bool = typer.Option(False, "--dead", help="List dead-lettered messages.")) -> None:
+    """Show, deliver, or inspect messages the always-on agent sent to you."""
     from .daemon import GoalQueue
     cfg = _cfg(None, None, workspace)
     q = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
+    if dead:
+        rows = q.dead_letters(limit=100)
+        if not rows:
+            console.print("[green]no dead letters[/]")
+        for m in rows:
+            console.print(Panel(m["message"], title=f"dead · {m['channel']} · {m['id']} · "
+                                                    f"{m.get('attempts', 0)} attempts"))
+            if m.get("last_error"):
+                console.print(f"[yellow]{m['last_error']}[/]")
+        return
+    if deliver:
+        from .core.outbox import dispatch
+        report = dispatch(q, cfg)
+        if not report:
+            console.print("[dim]nothing deliverable (no webhook/email sink or none due)[/]")
+        for item in report:
+            color = "green" if item["status"] == "sent" else "yellow"
+            console.print(f"[{color}]{item['channel']} {item['id']}: {item['status']}[/]"
+                          + (f" ({item.get('error')})" if item.get("error") else ""))
+        return
     for m in q.outbox(status="pending", limit=100):
         console.print(Panel(m["message"], title=f"{m['channel']} · {m['id']}"))
         q.mark_sent(m["id"])

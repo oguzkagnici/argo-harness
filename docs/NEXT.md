@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 244 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+Current state: 250 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -234,9 +234,11 @@ tool p95 latency, runs ending in error/timeout, and compactions per run; thresho
 Alerts ride on the OTLP payload as `argo.alert.count`, `argo.alert.max_severity` and a JSON `argo.alerts` resource
 attribute. A synthetic 50%-error session raises a critical alert and fails the CI gate.
 
-### F10. Outbox delivery channels
-The daemon outbox writes to disk. **Closure:** webhook + SMTP sink with retries and dead-letter, tested against a
-local HTTP server (no network assumptions).
+### ~~F10. Outbox delivery channels~~ — done (DECISIONS §3an, `tests/test_outbox.py`)
+`argo/core/outbox.py` delivers `webhook` (JSON POST) and `email`/`smtp` rows using only the standard library,
+with exponential-backoff retries and dead-lettering (`argo outbox --dead`). `[outbox] default_channel` routes goal
+results and approvals to a sink; the daemon drains the outbox every tick. Tested against a local HTTP server:
+success, 500→dead-letter, and unconfigured-sink skip.
 
 ### ~~F11. Approvals in `argo serve`~~ — done (DECISIONS §3aa, `tests/test_server_approvals.py`)
 Approvals exist in the CLI and the daemon queue; a served session has no way to approve. **Closure:** `GET /approvals`
@@ -248,8 +250,8 @@ Prefix stability is designed for caching but never measured. Now `argo metrics` 
 hit ratio, and a warm-prefix regression test asserts turn-2 replays an identical system + tool-schema prefix. Open:
 a live warm-session field check on a provider that reports cached tokens.
 
-**Done:** F1, F2, F3, F4, F5, F6, F7, F9, F11, F12. **F8** is done as a measured-null (opt-in). **Remaining:**
-F10 (outbox delivery channels).
+**Done:** F1–F12. F8 is a measured-null (opt-in); F10 completes the always-on delivery path. Remaining work is
+benchmark depth, not a missing core feature.
 
 ## Known defects / open questions
 

@@ -53,7 +53,8 @@ CREATE TABLE IF NOT EXISTS approvals (
 CREATE TABLE IF NOT EXISTS daemon_state (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS outbox (
   id TEXT PRIMARY KEY, goal_id TEXT, channel TEXT DEFAULT 'user', message TEXT,
-  status TEXT DEFAULT 'pending', created_at REAL, sent_at REAL
+  status TEXT DEFAULT 'pending', created_at REAL, sent_at REAL,
+  attempts INTEGER DEFAULT 0, last_error TEXT, next_attempt_at REAL DEFAULT 0
 );
 """
 
@@ -96,6 +97,9 @@ class GoalQueue:
             "ALTER TABLE goals ADD COLUMN attempts INTEGER DEFAULT 0",
             "ALTER TABLE goals ADD COLUMN worker_id TEXT",
             "ALTER TABLE goals ADD COLUMN heartbeat_at REAL",
+            "ALTER TABLE outbox ADD COLUMN attempts INTEGER DEFAULT 0",
+            "ALTER TABLE outbox ADD COLUMN last_error TEXT",
+            "ALTER TABLE outbox ADD COLUMN next_attempt_at REAL DEFAULT 0",
         ):
             try:  # migrate pre-existing databases
                 self.db.execute(ddl)
@@ -279,6 +283,30 @@ class GoalQueue:
         self.db.execute("UPDATE outbox SET status='sent', sent_at=? WHERE id=?", (time.time(), outbox_id))
         self.db.commit()
 
+    def mark_failed(self, outbox_id: str, error: str, max_attempts: int = 3,
+                    backoff_seconds: float = 2.0) -> str:
+        """Record a failed delivery: retry with exponential backoff, then dead-letter.
+
+        Returns ``"retrying"`` or ``"dead"`` so callers/tests can assert the transition. A message that
+        exhausts ``max_attempts`` keeps its ``last_error`` for triage and stops consuming retries.
+        """
+        row = self.db.execute("SELECT attempts FROM outbox WHERE id=?", (outbox_id,)).fetchone()
+        attempts = int((row[0] if row else 0) or 0) + 1
+        if attempts >= max(1, int(max_attempts)):
+            self.db.execute("UPDATE outbox SET attempts=?, last_error=?, status='dead' WHERE id=?",
+                            (attempts, error[:2000], outbox_id))
+            status = "dead"
+        else:
+            delay = max(0.0, float(backoff_seconds)) * (2 ** (attempts - 1))
+            self.db.execute("UPDATE outbox SET attempts=?, last_error=?, next_attempt_at=? WHERE id=?",
+                            (attempts, error[:2000], time.time() + delay, outbox_id))
+            status = "retrying"
+        self.db.commit()
+        return status
+
+    def dead_letters(self, limit: int = 50) -> list[dict[str, Any]]:
+        return self.outbox(status="dead", limit=limit)
+
     def webhook_trigger(self, name: str) -> dict[str, Any] | None:
         row = self.db.execute("SELECT * FROM triggers WHERE name=? AND enabled=1", (name,)).fetchone()
         return dict(row) if row else None
@@ -313,6 +341,8 @@ class Daemon:
         self.dream_min_new = (max(0, dream_min_new) if dream_min_new is not None
                               else int(getattr(cfg, "dream_min_new_transcripts", 5) or 0))
         self.queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
+        # Route goal results/approvals to a delivery channel when configured ([outbox] default_channel).
+        self.outbox_channel = str(getattr(cfg.outbox, "default_channel", "user") or "user")
         self.worker_id = f"{__import__('socket').gethostname()}:{__import__('os').getpid()}:{uuid.uuid4().hex[:6]}"
         self.running = True
 
@@ -332,6 +362,7 @@ class Daemon:
                 elif self._dream_due():
                     await self._dream()
                 self._heartbeat()
+                self._deliver_outbox()
                 if self.once:
                     break
                 await asyncio.sleep(self.poll_seconds)
@@ -345,6 +376,20 @@ class Daemon:
 
     def stop(self) -> None:
         self.running = False
+
+    def _deliver_outbox(self) -> None:
+        """Push queued webhook/email messages; retries and dead-lettering live in GoalQueue."""
+        from .core.outbox import dispatch
+
+        try:
+            report = dispatch(self.queue, self.cfg)
+        except Exception as exc:  # noqa: BLE001 - delivery must never kill the daemon
+            console.print(f"[red]outbox error:[/] {type(exc).__name__}: {exc}")
+            return
+        for item in report:
+            color = "green" if item["status"] == "sent" else "yellow"
+            console.print(f"[{color}]outbox {item['channel']} {item['id']}: {item['status']}[/]"
+                          + (f" ({item['error']})" if item.get("error") else ""))
 
     def _enqueue_due(self) -> None:
         for tr in self.queue.due_triggers():
@@ -412,7 +457,7 @@ class Daemon:
             if danger:
                 aid = self.queue.request_approval(goal_id, tool.name, args, danger)
                 self.queue.send(goal_id, f"Approval needed ({aid}): `{tool.name}` was blocked: {danger}",
-                                channel="approval")
+                                channel=self.outbox_channel if self.outbox_channel != "user" else "approval")
                 console.print(f"[yellow]approval required[/] {tool.name}: {danger} ({aid})")
                 return False
             return True
@@ -441,7 +486,7 @@ class Daemon:
             self.queue.finish(goal["id"], result=result.output, session_id=result.session_id,
                               status="done" if result.stop_reason == "final" else result.stop_reason)
             if result.output and result.output != "(no final answer)":
-                self.queue.send(goal["id"], result.output)
+                self.queue.send(goal["id"], result.output, channel=self.outbox_channel)
             console.print(f"[green]done[/] [dim]{escape(result.brief())}[/] [{time.time() - started:.0f}s]")
         except Exception as exc:  # noqa: BLE001
             self.queue.finish(goal["id"], error=f"{type(exc).__name__}: {exc}", status="failed")

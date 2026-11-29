@@ -108,6 +108,22 @@ class MCPServerConfig:
 
 
 @dataclass(slots=True)
+class OutboxConfig:
+    webhook_url: str = ""              # POST JSON {"text","message","goal_id"} to this URL
+    webhook_timeout: float = 10.0
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    smtp_to: str = ""
+    smtp_starttls: bool = True
+    default_channel: str = "user"      # channel for goal results/approvals: user | webhook | email
+    max_attempts: int = 3              # then the message is dead-lettered
+    backoff_seconds: float = 2.0       # exponential: 2,4,8,…
+
+
+@dataclass(slots=True)
 class SecurityConfig:
     wrap_untrusted: bool = True
     prompt_injection_guard: bool = True
@@ -121,6 +137,7 @@ class ArgoConfig:
     search: SearchConfig = field(default_factory=SearchConfig)
     policy: PolicyConfig = field(default_factory=PolicyConfig)
     security: SecurityConfig = field(default_factory=SecurityConfig)
+    outbox: OutboxConfig = field(default_factory=OutboxConfig)
     mcp_servers: list[MCPServerConfig] = field(default_factory=list)
     workspace: Path = field(default_factory=Path.cwd)
     data_dir: Path = field(default_factory=lambda: Path.home() / ".argo")
@@ -270,6 +287,10 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
     policy = PolicyConfig(**{k: v for k, v in policy_raw.items() if k in PolicyConfig.__dataclass_fields__})
     security_raw = user.get("security", {})
     security = SecurityConfig(**{k: v for k, v in security_raw.items() if k in SecurityConfig.__dataclass_fields__})
+    outbox_raw = user.get("outbox", {})
+    outbox = OutboxConfig(**{k: v for k, v in outbox_raw.items() if k in OutboxConfig.__dataclass_fields__})
+    if _env("ARGO_SMTP_PASSWORD"):
+        outbox.smtp_password = _env("ARGO_SMTP_PASSWORD") or outbox.smtp_password
 
     mcp_servers = _mcp_servers(user.get("mcp") or [])
 
@@ -290,6 +311,7 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
         search=search,
         policy=policy,
         security=security,
+        outbox=outbox,
         mcp_servers=mcp_servers,
         workspace=workspace,
         data_dir=data_dir,

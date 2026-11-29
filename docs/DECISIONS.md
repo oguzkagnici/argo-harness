@@ -829,6 +829,24 @@ gradable resolved** (12 attempted, one environment-invalid).
 - **Decision.** Keep the capability as an explicit opt-in for summarisers/prompts that drop the goal; default off.
   This is the second feature (after §3t auto-escalation) kept only as an option on measured evidence.
 
+## 3an. F10: real outbox delivery channels (2026-11-29)
+
+- **Why.** The always-on runtime accumulated outbox rows in SQLite but had no way to reach a human or a system
+  unless someone ran `argo outbox`. A proactive agent that can only write to a local table is not deliverable.
+- **Design.** `argo/core/outbox.py` (standard library only): `webhook` posts JSON `{text,message,goal_id}` via
+  `urllib`; `email`/`smtp` sends via `smtplib`/`EmailMessage`. `dispatch(queue, cfg)` drains due rows, marks sent,
+  and on failure calls `GoalQueue.mark_failed`, which increments `attempts`, stores `last_error`, schedules
+  `next_attempt_at` with exponential backoff, and flips to `dead` at `max_attempts`. A channel with **no sink** is
+  skipped (left pending), never failed. `[outbox] default_channel` routes goal results/approvals to the sink; the
+  daemon drains every tick and `argo outbox --deliver|--dead` exposes manual control.
+- **Evidence** (`tests/test_outbox.py`, 6 tests, local `ThreadingHTTPServer`). Success: one 200 → row `sent`,
+  payload matches. Failure: two 500s with `max_attempts=2` → first `retrying` (attempts 1, error recorded), second
+  **dead** (attempts 2). Unconfigured webhook/email → `dispatch` returns `[]` and both rows stay pending with 0
+  attempts. Daemon test: `default_channel=webhook` pushes the goal result to the hook.
+- **Decision.** Deliver asynchronously from the daemon (never block on network at enqueue time); dead-letter rather
+  than retry forever; treat "not configured" as "not my job" so a user-channel-only deployment is unaffected.
+  SMTP is exercised by the unconfigured path only — a live relay test needs credentials.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

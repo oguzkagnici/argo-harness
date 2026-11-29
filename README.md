@@ -40,7 +40,7 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 | Skills | Progressive-disclosure markdown skills (`.argo/skills/*/SKILL.md`) |
 | Workflows | Extract a parameterized, replayable workflow + skill from a successful tool/browser trace |
 | OpenAI API | `POST /v1/chat/completions` (stream + non-stream), `/v1/models`, `/v1/embeddings`, `/v1/rerank` |
-| Always-on | Trigger inbox, durable goal queue, approvals, outbox, one-shot timers, material-driven scheduled dreaming |
+| Always-on | Trigger inbox, durable goal queue, approvals, outbox (webhook/email delivery, retries, dead-letter), one-shot timers, material-driven scheduled dreaming |
 | Observability | JSONL traces, `argo metrics` (tokens, cache hit, error rate, p50/p95), threshold alerts, OTLP export |
 
 ## Architecture at a glance
@@ -150,6 +150,7 @@ argo session list|show ID
 argo trace ID                       # timeline of tools/usage/compactions for a session
 argo metrics [--dir DIR]            # tokens, tool error rate, slowest tools, stop reasons
 argo metrics --alerts --fail-on-alert warn  # CI gate on error rate / p95 / error runs
+argo outbox --deliver | --dead      # push webhook/email now; inspect dead letters
 argo trigger add NAME "goal" --kind interval --seconds 3600 --read-only
 argo goals | argo outbox | argo approvals list
 argo doctor                         # end-to-end connectivity check
@@ -296,7 +297,7 @@ Codex, DeepSeek Harness, OpenHands, Instinct, Hermes, and Anthropic's always-on 
 ## Tests
 
 ```bash
-pytest -q            # 244 unit/integration tests, no network required
+pytest -q            # 250 unit/integration tests, no network required
 argo doctor          # live provider check
 ```
 
