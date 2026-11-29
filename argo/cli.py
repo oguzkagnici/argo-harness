@@ -280,6 +280,18 @@ async def _chat(cfg, resume: str | None, show_reasoning: bool, stream: bool, yol
         await agent.close()
 
 
+def _check_bind_security(host: str, has_key: bool, allow_anonymous: bool = False) -> str | None:
+    """A non-loopback bind without any key exposes an unauthenticated agent that can run tools.
+
+    Loopback is the safe default; exposing it requires an explicit key (or, knowingly, --allow-anonymous).
+    """
+    loopback = host in ("", "127.0.0.1", "localhost", "::1")
+    if not loopback and not has_key and not allow_anonymous:
+        return ("refusing to bind a non-loopback host without an API key; "
+                "pass --api-key/--api-keys-file or --allow-anonymous")
+    return None
+
+
 @app.command()
 def serve(host: str = typer.Option("127.0.0.1", "--host"), port: int = typer.Option(8000, "--port"),
           model: Optional[str] = typer.Option(None, "--model"), workspace: Optional[str] = typer.Option(None, "--workspace"),
@@ -291,13 +303,19 @@ def serve(host: str = typer.Option("127.0.0.1", "--host"), port: int = typer.Opt
           api_keys_file: Optional[str] = typer.Option(None, "--api-keys-file",
                                                       help="Per-key quotas: token[,max_tokens[,max_requests[,max_tool_calls]]] per line."),
           quota_file: Optional[str] = typer.Option(None, "--quota-file",
-                                                   help="Where per-key usage persists (default: <data_dir>/serve_quota.json).")) -> None:
+                                                   help="Where per-key usage persists (default: <data_dir>/serve_quota.json)."),
+          allow_anonymous: bool = typer.Option(False, "--allow-anonymous",
+                                               help="Permit a non-loopback bind without an API key (not recommended).")) -> None:
     """Serve an OpenAI-compatible API plus native agent endpoints."""
     import uvicorn
     from .core.quota import parse_keys_file
     from .server import create_app
     cfg = _cfg(model, None, workspace)
     keys = parse_keys_file(api_keys_file) if api_keys_file else None
+    problem = _check_bind_security(host, has_key=bool(keys or api_key), allow_anonymous=allow_anonymous)
+    if problem:
+        err_console.print(f"[red]{problem}[/]")
+        raise typer.Exit(2)
     application = create_app(cfg, require_key=None if keys else api_key, approvals=approvals,
                              approval_timeout=approval_timeout, api_keys=keys,
                              quota_path=quota_file or (Path(cfg.data_dir) / "serve_quota.json"))

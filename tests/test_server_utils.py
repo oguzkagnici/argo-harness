@@ -34,3 +34,13 @@ def test_messages_to_task_rejects_multimodal_parts():
         messages_to_task([{"role": "user", "content": [
             {"type": "image_url", "image_url": {"url": "https://example.com/x.png"}}]}])
     assert "text-only" in str(exc.value.detail)
+
+
+def test_bind_guard_requires_a_key_for_non_loopback():
+    from argo.cli import _check_bind_security
+
+    assert _check_bind_security("127.0.0.1", has_key=False) is None
+    assert _check_bind_security("localhost", has_key=False) is None
+    assert _check_bind_security("0.0.0.0", has_key=False)          # refused
+    assert _check_bind_security("0.0.0.0", has_key=True) is None
+    assert _check_bind_security("0.0.0.0", has_key=False, allow_anonymous=True) is None

@@ -853,7 +853,7 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
 
 | # | Finding | Verdict | Change |
 |---|---|---|---|
-| 1 | SSRF: `fetch_url` allows loopback/private and follows redirects unchecked; `serve --host 0.0.0.0` can run keyless | **valid, high** | `_check_url` rejects private/loopback/link-local/reserved/unspecified/metadata; `_safe_get` re-validates every redirect hop; local targets need `security.allow_private_urls`. (`--host` keyless remains a deployment choice; docs call it out.) |
+| 1 | SSRF: `fetch_url` allows loopback/private and follows redirects unchecked; `serve --host 0.0.0.0` can run keyless | **valid, high** | `_check_url` rejects private/loopback/link-local/reserved/unspecified/metadata; `_safe_get` re-validates every redirect hop; local targets need `security.allow_private_urls`; `serve` refuses a non-loopback bind without a key unless `--allow-anonymous`. |
 | 2 | Workspace read boundary not enforced; bash/run_code are OS-level | **partially valid** | Docs only promised workspace-*relative* reads and a write guard. Added opt-in `[policy] read_outside_workspace = "deny"`; `--sandbox bwrap\|docker` (F5) remains the real sandbox for execution. |
 | 3 | Daemon approvals record a decision but never resume the blocked action | **valid; was documented as a roadmap item** | `GoalQueue.decide(approve=True)` now enqueues a deduped follow-up goal containing the original goal + exact blocked `tool(args)`; CLI/server surface `resumed_goal`. |
 | 4 | `recover_stale` races with `claim_next` | **valid** | Recovery is one `BEGIN IMMEDIATE` transaction and every UPDATE re-asserts `status='running' AND lease < cutoff`; added idempotence test. |
@@ -867,8 +867,7 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
 - **Design principle.** Fail closed on network egress; make boundaries explicit and opt-out-able rather than implied;
   keep derived data (hash/embedding, workspace tags) consistent at the write site.
 - **Known remaining gaps.** DNS rebinding between resolve and connect is not pinned (we validate the resolved set,
-  not the connected peer); a live SMTP relay test still needs credentials; keyless non-loopback `serve` is a
-  documented operator responsibility.
+  not the connected peer); a live SMTP relay test still needs credentials.
 
 ## 4. Deliberately not done (yet)
 
