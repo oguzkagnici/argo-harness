@@ -120,7 +120,8 @@ def _render_session(summary: dict[str, Any], lines: list[str], cfg: Any) -> str:
             f"<h1>timeline</h1><pre>{_esc(chr(10).join(lines))}</pre></body></html>")
 
 def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str = "dangerous",
-               approval_timeout: float = 300.0) -> FastAPI:
+               approval_timeout: float = 300.0, api_keys: dict[str, Any] | None = None,
+               quota_path: str | Path | None = None) -> FastAPI:
     """Build the HTTP app.
 
     ``approvals`` controls mutating tools in *served* runs:
@@ -129,7 +130,11 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
       all        — gate every mutating tool
     A gated call blocks until a decision arrives through ``POST /v1/approvals/<id>`` or the timeout
     expires (denied on timeout), so a served session cannot silently perform a destructive action.
+
+    ``api_keys`` maps bearer tokens to ``KeyLimit`` budgets; when present, only those tokens are accepted and each
+    caller is charged for its tokens/requests/tool calls. ``quota_path`` persists usage across restarts.
     """
+    from .core.quota import KeyLimit, QuotaExceeded, QuotaTracker, key_id
     from .daemon import danger_check
 
     app = FastAPI(title="Argo Harness", version="0.1.0")
@@ -164,14 +169,58 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     gate = _approval_gate()
     app.state.approval_gate = gate
     app.state.pending_approvals = pending
+    quotas = QuotaTracker(api_keys, quota_path) if api_keys else None
+    app.state.quotas = quotas
 
-    def authorize(request: Request) -> None:
-        if not require_key:
-            return
+    def _token(request: Request) -> str:
         auth = request.headers.get("authorization", "")
-        token = auth[7:] if auth.lower().startswith("bearer ") else request.headers.get("x-api-key", "")
-        if token != require_key:
+        return auth[7:] if auth.lower().startswith("bearer ") else request.headers.get("x-api-key", "")
+
+    def authorize(request: Request) -> str:
+        """Return the caller's token (identity); 401 on a bad/absent key."""
+        token = _token(request)
+        if api_keys is not None:
+            if token not in api_keys:
+                raise HTTPException(401, "invalid api key")
+            return token
+        if require_key and token != require_key:
             raise HTTPException(401, "invalid api key")
+        return token or (require_key or "")
+
+    def quota_check(token: str) -> None:
+        if quotas is None:
+            return
+        try:
+            quotas.check(token)
+        except QuotaExceeded as exc:
+            raise HTTPException(429, str(exc), headers={
+                "X-RateLimit-Limit": str(exc.limit),
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Kind": exc.kind,
+            }) from exc
+
+    def quota_charge(token: str, result: Any) -> None:
+        if quotas is None:
+            return
+        try:
+            usage = _usage_dict(result)
+        except Exception:  # noqa: BLE001 - never fail a completed run over accounting
+            usage = {"total_tokens": 0}
+        quotas.charge(token, tokens=usage.get("total_tokens", 0), requests=1,
+                      tool_calls=int(getattr(result, "tool_calls", 0) or 0))
+
+    @app.get("/v1/quota")
+    async def quota(request: Request) -> dict[str, Any]:
+        token = authorize(request)
+        if quotas is None:
+            return {"unlimited": True}
+        snap = quotas.snapshot(token)
+        snap["remaining"] = {
+            "tokens": max(0, snap["limits"]["max_tokens"] - snap["tokens"]) if snap["limits"]["max_tokens"] else None,
+            "requests": max(0, snap["limits"]["max_requests"] - snap["requests"])
+            if snap["limits"]["max_requests"] else None,
+        }
+        return snap
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
@@ -189,12 +238,13 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     # ------------------------------------------------------- OpenAI-compatible
     @app.post("/v1/chat/completions")
     async def chat_completions(request: Request) -> Any:
-        authorize(request)
+        key = authorize(request)
         body = await request.json()
         messages = body.get("messages") or []
         task = messages_to_task(messages)
         stream = bool(body.get("stream"))
         session_id = body.get("session_id") or body.get("argo", {}).get("session_id")
+        quota_check(key)
         model = cfg.provider.model
         cmpl_id = f"chatcmpl-{uuid.uuid4().hex[:20]}"
         created = int(time.time())
@@ -212,6 +262,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         if not stream:
             async with semaphore:
                 result = await run_agent()
+            quota_charge(key, result)
             return JSONResponse({
                 "id": cmpl_id, "object": "chat.completion", "created": created, "model": model,
                 "choices": [{"index": 0, "message": {"role": "assistant", "content": result.output},
@@ -244,6 +295,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                 try:
                     async with semaphore:
                         holder["result"] = await run_agent(on_delta=on_delta)
+                    quota_charge(key, holder["result"])
                 except Exception as exc:  # noqa: BLE001
                     holder["error"] = f"{type(exc).__name__}: {exc}"
                 finally:
@@ -275,7 +327,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     # --------------------------------------------------------------- native
     @app.post("/v1/agent")
     async def native_agent(request: Request) -> Any:
-        authorize(request)
+        key = authorize(request)
         body = await request.json()
         task = body.get("task") or body.get("input") or ""
         if not task.strip():
@@ -283,12 +335,14 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         stream = bool(body.get("stream"))
         session_id = body.get("session_id")
         on_event = body.get("events", False) or stream
+        quota_check(key)
 
         if not stream:
             async with semaphore:
                 async with Agent(cfg, approvals=gate) as agent:
                     sess = Session.load(cfg, session_id, agent.memory) if session_id else None
                     result = await agent.run(task, session=sess)
+            quota_charge(key, result)
             return {"output": result.output, "session_id": result.session_id,
                     "stop_reason": result.stop_reason, "iterations": result.iterations,
                     "usage": result.usage.as_dict(), "files": result.files, "plan": result.plan}
@@ -310,6 +364,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                         async with agent:
                             sess = Session.load(cfg, session_id, agent.memory) if session_id else None
                             result = await agent.run(task, session=sess, stream=True)
+                            quota_charge(key, result)
                             await q.put(("result", result))
                 except Exception as exc:  # noqa: BLE001
                     await q.put(("error", f"{type(exc).__name__}: {exc}"))

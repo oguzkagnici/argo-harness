@@ -7,7 +7,7 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 226 passed
+# 231 passed
 ```
 
 | Area | Checks |
@@ -17,6 +17,7 @@ pytest -q
 | MCP subagent scoping | child starts only named servers, no MCP by default, unknown names rejected | 5 tests, real MCP fixture |
 | Router | policy parsing (`explore`, `review`, `explore,review`, rejection of unknown/`off,+`), explore escalation rules, reviewer child picks the cheap model only under `review` | 8 tests, no model |
 | Prompt cache | live 3-call probe: cold 0 → warm 1,216/1,246 cached (97.6%); JSONL aggregation + CLI line + `python -m` entrypoint | 3 tests, one live probe |
+| Served quotas | request/token limits return 429 with headers, key isolation, 401s, persistence across restart, keys-file parsing, unlimited snapshot | 5 tests + curl transcript |
 | Desktop tool | mocked runner: screenshot metadata, click/type/key command shapes, bounds and key-chord rejection, no-display errors, mutating registration | 5 tests, no X |
 | Workflow synthesis | browser digest keeps `after_url`/`healed_selector`; unknown tools trigger a corrective retry instead of silent dropping | 1 unit test + live benchmark |
 | Repair seeds | `--repeats` keeps seeds, reports resolved/token SD, merge path preserves repeats | `test_repeats_are_kept_and_summarized_with_spread` |

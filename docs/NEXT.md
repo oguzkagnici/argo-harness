@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 226 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+Current state: 231 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -210,9 +210,10 @@ Open: make URL params default to a placeholder instead of the session origin.
 isolated and has the host network. **Closure:** an opt-in namespace/container runner (bubblewrap or docker) with a
 network allowlist, plus tests showing (a) host paths are unreachable, (b) allowed commands behave identically.
 
-### F6. Server auth + per-key quotas
-`argo serve` has a shared key and no per-client budgets. The budget module already counts tokens/wall/tool calls.
-**Closure:** bearer tokens per client mapped to a budget, 429 on exhaustion, tests plus a curl transcript.
+### ~~F6. Server auth + per-key quotas~~ — done (DECISIONS §3ah, `tests/test_server_quotas.py`)
+`--api-keys-file` maps bearer tokens to token/request/tool-call budgets, `GET /v1/quota` reports usage, exhausted
+keys get 429 with `X-RateLimit-*`, usage persists across restarts, and identities are SHA-256 prefixes. Open:
+rolling windows and per-key model allowlists.
 
 ### F7. Memory cadence scheduler
 The daemon dreams on a timer (`--dream-hours`) and `--dream-generations` is manual. Evidence says one pass is enough
@@ -241,8 +242,8 @@ Prefix stability is designed for caching but never measured. Now `argo metrics` 
 hit ratio, and a warm-prefix regression test asserts turn-2 replays an identical system + tool-schema prefix. Open:
 a live warm-session field check on a provider that reports cached tokens.
 
-**Done:** F1, F2, F3, F4, F11, F12. **Suggested order now:** F5/F6 (production hardening), then F7–F10 as scheduled
-follow-ups.
+**Done:** F1, F2, F3, F4, F6, F11, F12. **Suggested order now:** F5 (sandboxed execution) for the last hardening
+piece, then F7–F10 as scheduled follow-ups.
 
 ## Known defects / open questions
 

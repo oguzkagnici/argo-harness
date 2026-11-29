@@ -279,14 +279,22 @@ def serve(host: str = typer.Option("127.0.0.1", "--host"), port: int = typer.Opt
           approvals: str = typer.Option("dangerous", "--approvals",
                                         help="Gate mutating tools in served runs: off | dangerous | all."),
           approval_timeout: float = typer.Option(300.0, "--approval-timeout",
-                                                 help="Seconds to wait for an approval decision before denying.")) -> None:
+                                                 help="Seconds to wait for an approval decision before denying."),
+          api_keys_file: Optional[str] = typer.Option(None, "--api-keys-file",
+                                                      help="Per-key quotas: token[,max_tokens[,max_requests[,max_tool_calls]]] per line."),
+          quota_file: Optional[str] = typer.Option(None, "--quota-file",
+                                                   help="Where per-key usage persists (default: <data_dir>/serve_quota.json).")) -> None:
     """Serve an OpenAI-compatible API plus native agent endpoints."""
     import uvicorn
+    from .core.quota import parse_keys_file
     from .server import create_app
     cfg = _cfg(model, None, workspace)
-    application = create_app(cfg, require_key=api_key, approvals=approvals, approval_timeout=approval_timeout)
+    keys = parse_keys_file(api_keys_file) if api_keys_file else None
+    application = create_app(cfg, require_key=None if keys else api_key, approvals=approvals,
+                             approval_timeout=approval_timeout, api_keys=keys,
+                             quota_path=quota_file or (Path(cfg.data_dir) / "serve_quota.json"))
     console.print(f"[bold]Argo server[/] → http://{host}:{port}  (model: {cfg.provider.model}, "
-                  f"approvals: {approvals})")
+                  f"approvals: {approvals}, keys: {len(keys) if keys else 'single'})")
     uvicorn.run(application, host=host, port=port, log_level="info")
 
 

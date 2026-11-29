@@ -59,6 +59,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Served approvals (`--approvals off|dangerous|all`, `GET/POST /v1/approvals`) | Done + tested | `tests/test_server_approvals.py` (5) |
 | Per-subagent MCP scoping (`spawn_subagent(mcp_servers=[...])`) | Done + tested | `tests/test_mcp_scoping.py` (5) |
 | Browser-trace workflow extraction (F4) | Measured | 4-step workflow: replay 4/4, drift 4/4 (3 heals), plain 1/2, 0 unsafe |
+| Per-key server quotas (F6) | Done + tested | `--api-keys-file`, 429 + `X-RateLimit-*`, persisted usage, `GET /v1/quota`; `tests/test_server_quotas.py` (5) |
 | Desktop control (F3) | Measured | `desktop` tool (approval-gated); Xvfb OSWorld-shaped tasks **3/3**, unsafe 0.0, 87,176 tok; `tests/test_desktop.py` (5) |
 | Review-only cheap subagent (`--router review`) | Measured | 4/4 verdict agreement at −43% reviewer tokens; `tests/test_router.py` |
 

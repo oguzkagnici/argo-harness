@@ -30,6 +30,7 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 | Documents | `create_document` → DOCX, PPTX, XLSX, PDF, MD, HTML, CSV from one structured spec; `read_document` verifies |
 | Browser automation | `computer` (Playwright): screenshots for vision models + compact DOM, selectors/text/coords, persistent auth state |
 | Desktop control | `desktop` (X11/Xvfb): screenshot, click/type/key/scroll/window list; approval-gated; OSWorld-shaped 3/3 |
+| Served quotas | per-key bearer tokens with token/request/tool-call budgets, `GET /v1/quota`, 429 + `X-RateLimit-*`, persisted usage |
 | Long-term memory | SQLite, layered (`transcript → note → wiki → profile → procedure`), generational and reversible |
 | Dreaming | Offline consolidation: dedupe, contradiction resolution against transcripts, wiki/insight/procedure extraction |
 | Retrieval | Heading-aware chunks, BM25 + dense embeddings, RRF fusion, cross-encoder rerank, recency/importance boosts |
@@ -181,6 +182,20 @@ curl -s -X POST http://127.0.0.1:8000/v1/approvals/<id> \
 Undecided requests are denied after `--approval-timeout` (default 300 s). The daemon's queue approvals share the
 same endpoints (`source: "daemon"` vs `"serve"`).
 
+### Per-key quotas
+
+`argo serve --api-keys-file keys.txt` accepts one token per line with optional budgets
+(`token,max_tokens,max_requests,max_tool_calls`). Only listed tokens are accepted, each caller is charged for
+its runs, `GET /v1/quota` shows usage/remaining, and an exhausted key gets `429` with `X-RateLimit-*` headers.
+Usage persists in `<data_dir>/serve_quota.json` (`--quota-file`), and stored identities are SHA-256 prefixes,
+never the tokens.
+
+```bash
+printf 'alpha,500000,100\nbeta,2000000,500\n' > keys.txt
+argo serve --api-keys-file keys.txt
+curl -s -H 'Authorization: Bearer alpha' http://127.0.0.1:8000/v1/quota
+```
+
 The same server exposes a live trace view: `GET /trace` lists recent sessions (stop reason, iterations, tokens,
 tool calls/errors) and `GET /trace/<session>` shows the timeline, auto-refreshing every few seconds. JSON
 equivalents are `GET /v1/sessions` and `GET /v1/sessions/<id>`; with `--api-key`, append `?key=…` for the HTML
@@ -261,7 +276,7 @@ Codex, DeepSeek Harness, OpenHands, Instinct, Hermes, and Anthropic's always-on 
 ## Tests
 
 ```bash
-pytest -q            # 226 unit/integration tests, no network required
+pytest -q            # 231 unit/integration tests, no network required
 argo doctor          # live provider check
 ```
 

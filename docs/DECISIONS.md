@@ -724,6 +724,26 @@ gradable resolved** (12 attempted, one environment-invalid).
 - **Caveats.** No window manager, single window, absolute pixel coordinates; scrolling and drag are exposed but
   untested on a real app. Real OSWorld has multi-window apps and other resolutions.
 
+## 3ah. F6: per-key server auth and quotas (2026-11-29)
+
+- **Gap.** `argo serve` had one shared bearer token and no per-client limits; a single caller could exhaust the
+  provider quota for every other client. `Budget` existed for runs but was not wired at the API edge.
+- **Design.** `argo/core/quota.py`: `QuotaTracker` maps API keys to `KeyLimit(max_tokens, max_requests,
+  max_tool_calls)` and a persisted `UsageRow`. Identity is `sha256(token)[:12]`, so keys are never written down.
+  `create_app(api_keys=..., quota_path=...)` accepts only listed tokens (401 otherwise), pre-checks before a run
+  and returns **429** with `X-RateLimit-Limit/Remaining/Kind` when exhausted, charges tokens/requests/tool calls
+  after each completed run (streaming and non-streaming paths), and serves `GET /v1/quota`. Usage persists via an
+  atomic JSON replace so restarts do not reset a client's spend. CLI: `--api-keys-file`, `--quota-file`.
+- **Why charge after.** Tokens are only known when a run finishes; pre-flight checks stop callers already over
+  budget, while in-flight abuse is bounded by the existing per-run `max_run_*` budgets and the server semaphore.
+- **Tests:** 5 in `tests/test_server_quotas.py` — request-limit 429 + headers + key isolation, token charge and
+  exhaustion, 401 for unknown/missing keys, persistence across an app restart, keys-file parsing and unlimited
+  snapshots.
+- **Live transcript** (no model calls): no key → 401, bad key → 401, good key →
+  `{"key":"a52782e3a2d4","tokens":0,"requests":0,...,"limits":{"max_tokens":500000,"max_requests":3}, "remaining":{...}}`.
+- **Open.** Quotas are lifetime (no rolling windows/reset), tool-call charging relies on the result exposing the
+  count, and there is no per-key model allowlist.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.
