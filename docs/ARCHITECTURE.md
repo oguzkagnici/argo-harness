@@ -78,6 +78,9 @@ This ordering follows Anthropic's harness work ("Harness design for long-running
 while resets require a high-quality handoff artifact. Argo does compaction first (cheaper) and resets only
 when necessary.
 
+**Desktop/browser split.** `computer` drives Playwright (DOM-aware, text view + screenshot); `desktop` drives
+raw X11 (screenshot + `xdotool`) for native apps, with a closed action enum and the same approval gate.
+
 **Prompt-cache alignment.** The system prompt and tool schemas are byte-stable at the front of the request and
 the conversation is append-only until compaction. DeepSeek Harness reports large savings from prefix-cache
 alignment (`deepseekharness.dev`); the same structure benefits any provider with automatic prefix caching.

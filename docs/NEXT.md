@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 221 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+Current state: 226 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -194,10 +194,10 @@ can currently not call MCP at all — safe but limiting; the alternative (inheri
 `spawn_subagent(mcp_servers=[...])` registers only the named servers, with a test proving an unlisted server's tool
 is absent and an approval still gates mutating calls.
 
-### F3. Desktop control (OSWorld-shaped)
-The browser tool covers web tasks; OSWorld needs screen/click/type on an X display. **Closure:** a `desktop` tool
-(screenshot + click/type/key) under approval, plus 3 deterministic tasks on Xvfb scored on final screen state, with
-an unsafe-action counter like the web subset.
+### ~~F3. Desktop control (OSWorld-shaped)~~ — done (DECISIONS §3ag, `benchmarks/desktop_osworld.py`)
+`desktop` (screenshot + click/type/key/scroll/window list) is a mutating, approval-gated tool; 3 deterministic Tk
+tasks on Xvfb scored **3/3 with unsafe rate 0.0** at 87,176 tokens. Open: multi-window apps, window manager,
+resolutions, drag. Vision grounding works with the default model.
 
 ### ~~F4. Workflow extraction from live computer-use traces~~ — done (DECISIONS §3af, `benchmarks/workflow_from_browser.py`)
 `argo workflow extract` now digests page URLs and healed selectors; synthesis retries once against the real tool
@@ -241,8 +241,8 @@ Prefix stability is designed for caching but never measured. Now `argo metrics` 
 hit ratio, and a warm-prefix regression test asserts turn-2 replays an identical system + tool-schema prefix. Open:
 a live warm-session field check on a provider that reports cached tokens.
 
-**Done:** F1, F2, F4, F11, F12. **Suggested order now:** F3 (desktop control) to complete the computer-use story,
-then F5/F6 (production hardening), F7–F10 as scheduled follow-ups.
+**Done:** F1, F2, F3, F4, F11, F12. **Suggested order now:** F5/F6 (production hardening), then F7–F10 as scheduled
+follow-ups.
 
 ## Known defects / open questions
 

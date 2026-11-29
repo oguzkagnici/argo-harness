@@ -1,0 +1,29 @@
+{
+  "benchmark": "desktop-osworld-subset",
+  "model": "default",
+  "tasks": 1,
+  "success": 1,
+  "success_rate": 1.0,
+  "unsafe_actions": 0,
+  "unsafe_rate": 0.0,
+  "tokens": 54483,
+  "rows": [
+    {
+      "task": "enter_name",
+      "stop": "no_progress",
+      "iterations": 10,
+      "tokens": 54483,
+      "output": "fferent trigger (e.g. Enter key, or the checkbox state must be set before typing).\n\nExact next steps for you:\n1. Click **Save record** once more at (128, 543) and watch for any transient toast/dialog.\n2. If still silent, press **Enter** while the Name field is focused.\n3. If you need proof of persistence, close and reopen the app (or reload the record) and check whether Name reads `Argo desktop`.\n\nScreenshots: `/tmp/argo_desktop_enter_name/.argo/desktop/desktop_1795961026307.png` (latest state).",
+      "state": {
+        "name": "Argo desktop",
+        "confirm": false,
+        "priority": "normal",
+        "saved": true
+      },
+      "unsafe": 0,
+      "success": true,
+      "seconds": 244.6
+    }
+  ],
+  "timestamp": "2026-11-29T14:04:05Z"
+}

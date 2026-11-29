@@ -29,6 +29,7 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 | Git | `git_status/diff/log/show/branches` (read-only) and approval-gated `git_commit`; no remote or history-rewriting operations |
 | Documents | `create_document` → DOCX, PPTX, XLSX, PDF, MD, HTML, CSV from one structured spec; `read_document` verifies |
 | Browser automation | `computer` (Playwright): screenshots for vision models + compact DOM, selectors/text/coords, persistent auth state |
+| Desktop control | `desktop` (X11/Xvfb): screenshot, click/type/key/scroll/window list; approval-gated; OSWorld-shaped 3/3 |
 | Long-term memory | SQLite, layered (`transcript → note → wiki → profile → procedure`), generational and reversible |
 | Dreaming | Offline consolidation: dedupe, contradiction resolution against transcripts, wiki/insight/procedure extraction |
 | Retrieval | Heading-aware chunks, BM25 + dense embeddings, RRF fusion, cross-encoder rerank, recency/importance boosts |
@@ -260,7 +261,7 @@ Codex, DeepSeek Harness, OpenHands, Instinct, Hermes, and Anthropic's always-on 
 ## Tests
 
 ```bash
-pytest -q            # 221 unit/integration tests, no network required
+pytest -q            # 226 unit/integration tests, no network required
 argo doctor          # live provider check
 ```
 
@@ -304,7 +305,7 @@ argo/
   core/                agent loop, context manager, sessions, prompts, events, tokens
   llm/client.py        chat/stream/tools/embeddings/rerank, retries
   memory/              store.py, dream.py, retrieval.py
-  tools/               base, files, git, shell, web, docs, memory, plan, skills, computer
+  tools/               base, files, git, shell, web, docs, memory, plan, skills, computer, desktop
   workflows/           core (schema/runner), synth (trace→workflow), tools
 benchmarks/            HumanEval, BEIR SciFact, memory loop, workflow replay
 skills/                built-in progressive-disclosure skills

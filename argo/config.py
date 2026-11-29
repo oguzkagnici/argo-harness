@@ -155,6 +155,7 @@ class ArgoConfig:
     no_progress_limit: int = 10            # stop a run stuck in verify-only loops
     plan_mode: bool = False                # read-only exploration until a plan is approved
     review_policy: str = "manual"          # manual | adaptive | always | off
+    desktop_display: str = ""              # X11 DISPLAY for the desktop tool ("" -> $DISPLAY)
     review_risk_threshold: int = 4         # adaptive: minimum risk score to auto-review
     rrf_k: int = 60                        # RRF rank discount; SciFact ablation favoured 10
     rrf_lexical_weight: float = 0.8        # BM25 weight in fusion

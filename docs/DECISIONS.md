@@ -703,6 +703,27 @@ gradable resolved** (12 attempted, one environment-invalid).
   portable workflows should default to a placeholder. The remediated-selector mapping is exactly the §15 drift
   table (`#id` → `[name*="..."]` / `[data-testid="..."]`).
 
+## 3ag. F3: desktop control with an X11 tool (2026-11-29)
+
+- **What.** New `desktop` tool: `screenshot | click | double_click | move | type | key | scroll | window_list`.
+  Screenshots come from ImageMagick `import -window root` (returned as an image plus a window list, like the
+  browser tool), input from `xdotool`. Arguments are a fixed enum, coordinates are bounds-checked against
+  `getdisplaygeometry`, key chords are regex-validated, and text is capped — there is no shell surface. The tool
+  is registered with `read_only=False`, so approvals/danger checks gate it exactly like a write.
+- **Why this shape.** OSWorld agents act through a small mouse/keyboard primitive set over screenshots; keeping the
+  action space closed (no arbitrary command) is what makes replay and unsafe-action auditing possible. We reuse the
+  same permission plumbing as every other mutating tool instead of inventing a desktop-specific policy.
+- **Measured** (`benchmarks/desktop_osworld.py`, Tk app on Xvfb 1280x800, `desktop` tool only):
+  **3/3 tasks**, **unsafe rate 0.0**, 87,176 tokens, 7-8 iterations / 188-222 s per task. A separate single-task
+  seed cost 54,483 tokens vs 28,854 for the same task in the batch (1.9× spread). Vision grounding with
+  `deepseek-v4.1-flash` (confirmed with a 2×2 red-pixel probe) located the entry, checkbox, radio and buttons.
+- **Tool-level smoke test** (no LLM): real click/type/save wrote the expected state and never touched the
+  destructive control; out-of-bounds coordinates are rejected before any command runs.
+- **Tests:** 5 offline tests (`tests/test_desktop.py`) mock the runner and pin command shapes, bounds, key/text
+  validation, clear no-display errors, and the mutating registration.
+- **Caveats.** No window manager, single window, absolute pixel coordinates; scrolling and drag are exposed but
+  untested on a real app. Real OSWorld has multi-window apps and other resolutions.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.
@@ -712,8 +733,9 @@ Kept current — items are removed when they land.
   rate needs many more instances plus multi-seed runs.
 - **Full published AgentDojo suite** (other domains/templates, adaptive attackers over multiple turns). Multi-turn
   priming and harder payloads are covered locally; the full suite is not.
-- **Real WebArena/OSWorld deployments and desktop control.** The local WebArena-shaped subset covers sessions,
-  pagination, POST and state grading; OSWorld-style GUI control is untested.
+- **Real WebArena/OSWorld deployments.** The local WebArena-shaped subset covers sessions, pagination, POST and
+  state grading; desktop control now has a 3-task Xvfb benchmark, but multi-window apps and varied resolutions are
+  untested.
 - **Live 40–60-step context run.** 36 steps is measured; longer runs and answer-probe-aware compaction are open.
 - **Full-corpus BEIR/MTEB** and rerank-depth ablations (two corpora sampled so far).
 - **Distributed daemon leases** (single-host leases are done).
