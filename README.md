@@ -31,6 +31,7 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 | Browser automation | `computer` (Playwright): screenshots for vision models + compact DOM, selectors/text/coords, persistent auth state |
 | Desktop control | `desktop` (X11/Xvfb): screenshot, click/type/key/scroll/window list; approval-gated; OSWorld-shaped 3/3 |
 | Served quotas | per-key bearer tokens with token/request/tool-call budgets, `GET /v1/quota`, 429 + `X-RateLimit-*`, persisted usage |
+| Sandboxed exec | opt-in `--sandbox bwrap|docker`: namespaces, read-only system dirs, workspace-only writes, no network unless `--sandbox-network` |
 | Long-term memory | SQLite, layered (`transcript → note → wiki → profile → procedure`), generational and reversible |
 | Dreaming | Offline consolidation: dedupe, contradiction resolution against transcripts, wiki/insight/procedure extraction |
 | Retrieval | Heading-aware chunks, BM25 + dense embeddings, RRF fusion, cross-encoder rerank, recency/importance boosts |
@@ -182,6 +183,18 @@ curl -s -X POST http://127.0.0.1:8000/v1/approvals/<id> \
 Undecided requests are denied after `--approval-timeout` (default 300 s). The daemon's queue approvals share the
 same endpoints (`source: "daemon"` vs `"serve"`).
 
+### Sandboxed code execution
+
+`argo run --sandbox bwrap` (or `sandbox = "bwrap"` in config) wraps `run_code`/`bash` in bubblewrap: user/pid/ipc/
+uts/cgroup namespaces, read-only `/usr /bin /lib /etc`, only the workspace writable, private `/tmp`, and **no
+network** unless `--sandbox-network` is set. Anything not bound — SSH keys, other checkouts, this repo's secrets —
+is simply absent inside the sandbox. `--sandbox docker` uses `sandbox_image` with `--network none`. An unavailable
+backend is a hard error, never a silent fallback to unsandboxed execution.
+
+```bash
+argo run --sandbox bwrap "Run the test suite and summarize failures"
+```
+
 ### Per-key quotas
 
 `argo serve --api-keys-file keys.txt` accepts one token per line with optional budgets
@@ -276,7 +289,7 @@ Codex, DeepSeek Harness, OpenHands, Instinct, Hermes, and Anthropic's always-on 
 ## Tests
 
 ```bash
-pytest -q            # 231 unit/integration tests, no network required
+pytest -q            # 237 unit/integration tests, no network required
 argo doctor          # live provider check
 ```
 

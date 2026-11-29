@@ -156,6 +156,9 @@ class ArgoConfig:
     plan_mode: bool = False                # read-only exploration until a plan is approved
     review_policy: str = "manual"          # manual | adaptive | always | off
     desktop_display: str = ""              # X11 DISPLAY for the desktop tool ("" -> $DISPLAY)
+    sandbox: str = "off"                   # off | bwrap | docker (opt-in isolation for run_code/bash)
+    sandbox_network: bool = False          # allow network inside the sandbox (bwrap: no --unshare-net)
+    sandbox_image: str = ""                # docker image for sandbox="docker" (must have python/bash)
     review_risk_threshold: int = 4         # adaptive: minimum risk score to auto-review
     rrf_k: int = 60                        # RRF rank discount; SciFact ablation favoured 10
     rrf_lexical_weight: float = 0.8        # BM25 weight in fusion
@@ -315,6 +318,10 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
         rrf_k=int(overrides.get("rrf_k", user.get("rrf_k", 60))),
         rrf_lexical_weight=float(overrides.get("rrf_lexical_weight", user.get("rrf_lexical_weight", 0.8))),
         rrf_dense_weight=float(overrides.get("rrf_dense_weight", user.get("rrf_dense_weight", 1.2))),
+        desktop_display=str(overrides.get("desktop_display") or user.get("desktop_display", "")),
+        sandbox=str(overrides.get("sandbox") or user.get("sandbox", "off")).lower(),
+        sandbox_network=bool(overrides.get("sandbox_network", user.get("sandbox_network", False))),
+        sandbox_image=str(overrides.get("sandbox_image") or user.get("sandbox_image", "")),
     )
     cfg.ensure_dirs()
     return cfg

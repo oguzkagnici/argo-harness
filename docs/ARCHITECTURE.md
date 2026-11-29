@@ -78,6 +78,9 @@ This ordering follows Anthropic's harness work ("Harness design for long-running
 while resets require a high-quality handoff artifact. Argo does compaction first (cheaper) and resets only
 when necessary.
 
+**Execution isolation.** `run_code`/`bash` optionally run under bubblewrap (namespaces, read-only system dirs,
+workspace-only writes, no network) or docker (`--network none`); the backend is chosen per config and fails closed.
+
 **API quotas.** `argo serve` treats each bearer token as a client identity (`sha256[:12]`) and charges it for
 tokens/requests/tool calls; limits come from `--api-keys-file`, exhaustion is a 429, and usage persists next to the
 daemon database. Provider-level rate limiting (backoff/429 handling) stays in the LLM client.

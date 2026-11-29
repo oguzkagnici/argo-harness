@@ -744,6 +744,26 @@ gradable resolved** (12 attempted, one environment-invalid).
 - **Open.** Quotas are lifetime (no rolling windows/reset), tool-call charging relies on the result exposing the
   count, and there is no per-key model allowlist.
 
+## 3ai. F5: opt-in sandboxed code execution (2026-11-29)
+
+- **Gap.** `run_code`/`bash` ran as the host user with the host network; policy checks only limited *which* commands
+  run, not what they can reach (SSH keys, other checkouts, the network).
+- **Design.** `sandbox = "off" | "bwrap" | "docker"` (+ `sandbox_network`, `sandbox_image`; CLI `--sandbox`,
+  `--sandbox-network`). bwrap: user/pid/ipc/uts/cgroup namespaces, read-only `/usr /bin /sbin /lib /lib64 /etc`,
+  the interpreter install and venv bound read-only (needed for uv's symlinked Python), the workspace as the only
+  writable bind, private `/tmp` and `/dev/shm`, and `--unshare-net` unless network is explicitly allowed. Docker:
+  `--network none`, workspace volume, caller uid/gid.
+- **No silent fallback.** A missing binary or missing image raises `SandboxUnavailable` and the tool returns an
+  error; it never quietly runs unsandboxed. Unknown mode names are rejected.
+- **Measured (real bwrap, no model):** `echo` and `python print(6*7)` work inside; `cat /workspaces/pat.txt` (outside
+  the workspace) is *absent*; connecting to a live local HTTP server via `/dev/tcp` fails. Live wiring check:
+  `argo run --sandbox bwrap "Use run_code to compute 6*7"` → `42`, 2 iterations, 15,493 tokens.
+- **Tests:** 6 (`tests/test_sandbox.py`): command wrapping for off/bwrap/docker, `--unshare-net` toggling, unknown
+  backend and missing image errors, plus the three live isolation checks above.
+- **Caveats.** The workspace stays writable (that is the point), so a compromised run can still corrupt project
+  files; docker mode is implemented but not exercised here (no image built); no seccomp profile or resource caps
+  beyond the existing timeout.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

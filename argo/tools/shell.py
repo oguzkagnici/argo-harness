@@ -8,6 +8,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 from ..core.types import ToolResult
 from .base import ToolContext, ToolRegistry, truncate_output
@@ -20,6 +21,71 @@ LANG_CMD = {
     "bash": (["bash"], ".sh"),
     "sh": (["bash"], ".sh"),
 }
+
+
+class SandboxUnavailable(RuntimeError):
+    pass
+
+
+def _python_root() -> Path | None:
+    """The interpreter's real install tree (uv puts it under /home/.../uv/python), needed inside bwrap."""
+    try:
+        import sysconfig
+        stdlib = Path(sysconfig.get_paths()["stdlib"]).resolve()
+        return stdlib.parent.parent
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _wrap_command(cfg: Any, cmd: list[str], workdir: Path) -> list[str]:
+    """Return the command wrapped in the configured sandbox (or unchanged for "off").
+
+    bwrap: user/pid/ipc/uts/cgroup namespaces, read-only /usr /bin /lib /etc, only the workspace writable, a
+    private /tmp and /dev, and no network unless ``sandbox_network`` is set. Anything not bound is simply absent
+    inside the sandbox, so host secrets outside the workspace are unreachable.
+    """
+    mode = (getattr(cfg, "sandbox", "off") or "off").lower()
+    if mode in ("", "off"):
+        return cmd
+    ws = Path(cfg.workspace).resolve()
+    work = Path(workdir).resolve()
+    if mode == "bwrap":
+        exe = shutil.which("bwrap")
+        if not exe:
+            raise SandboxUnavailable("sandbox=bwrap requires bubblewrap (apt-get install bubblewrap)")
+        args = [exe, "--die-with-parent", "--new-session", "--unshare-user", "--unshare-pid",
+                "--unshare-ipc", "--unshare-uts", "--unshare-cgroup"]
+        if not getattr(cfg, "sandbox_network", False):
+            args.append("--unshare-net")
+        for d in ("/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc"):
+            if Path(d).exists():
+                args += ["--ro-bind", d, d]
+        py = _python_root()
+        if py and py.exists() and not str(py).startswith(("/usr", "/bin", "/lib")):
+            args += ["--ro-bind", str(py), str(py)]
+            # The venv symlink points at an unversioned alias (cpython-3.12-...) next to the versioned install.
+            if py.parent.exists():
+                args += ["--ro-bind", str(py.parent), str(py.parent)]
+        # The running interpreter may be a venv symlink whose link path lives outside the workspace; bind the venv
+        # read-only so `python script.py` resolves inside the sandbox too.
+        venv_root = Path(sys.executable).parent.parent
+        if venv_root.exists() and not (str(venv_root) == str(ws) or str(venv_root).startswith(str(ws) + os.sep)):
+            args += ["--ro-bind", str(venv_root), str(venv_root)]
+        args += ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/dev/shm"]
+        args += ["--bind", str(ws), str(ws)]
+        args += ["--chdir", str(work), "--"] + cmd
+        return args
+    if mode == "docker":
+        exe = shutil.which("docker")
+        if not exe:
+            raise SandboxUnavailable("sandbox=docker requires the docker CLI")
+        image = getattr(cfg, "sandbox_image", "") or ""
+        if not image:
+            raise SandboxUnavailable("sandbox=docker requires sandbox_image in the config")
+        args = [exe, "run", "--rm", "--network", "none" if not getattr(cfg, "sandbox_network", False) else "bridge",
+                "-v", f"{ws}:{ws}", "-w", str(work), "-u", f"{os.getuid()}:{os.getgid()}", image]
+        return args + cmd
+    raise SandboxUnavailable(f"unknown sandbox mode {mode!r} (off | bwrap | docker)")
 
 
 async def _exec(cmd: list[str], cwd: Path, timeout: float, env: dict | None = None,
@@ -67,7 +133,15 @@ async def _run_code(ctx: ToolContext, code: str, language: str = "python", timeo
     script.write_text(code, encoding="utf-8")
     started = time.monotonic()
     try:
-        exit_code, out, err = await _exec(cmd + [str(script)], workdir, min(timeout, ctx.cfg.policy.max_shell_timeout), env)
+        wrapped = _wrap_command(ctx.cfg, cmd + [str(script)], workdir)
+    except SandboxUnavailable as exc:
+        try:
+            script.unlink()
+        except OSError:
+            pass
+        return ToolResult(f"Sandbox unavailable: {exc}", is_error=True)
+    try:
+        exit_code, out, err = await _exec(wrapped, workdir, min(timeout, ctx.cfg.policy.max_shell_timeout), env)
     except asyncio.TimeoutError:
         return ToolResult(f"Execution timed out after {timeout}s", is_error=True)
     finally:
@@ -85,7 +159,11 @@ async def _bash(ctx: ToolContext, command: str, timeout: int = 120, cwd: str | N
     workdir = ctx.resolve(cwd or ".")
     started = time.monotonic()
     try:
-        exit_code, out, err = await _exec(["bash", "-lc", command], workdir,
+        wrapped = _wrap_command(ctx.cfg, ["bash", "-lc", command], workdir)
+    except SandboxUnavailable as exc:
+        return ToolResult(f"Sandbox unavailable: {exc}", is_error=True)
+    try:
+        exit_code, out, err = await _exec(wrapped, workdir,
                                           min(timeout, ctx.cfg.policy.max_shell_timeout), env)
     except asyncio.TimeoutError:
         return ToolResult(f"Command timed out after {timeout}s: {command[:200]}", is_error=True)

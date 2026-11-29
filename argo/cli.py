@@ -137,6 +137,10 @@ def run(task: str = typer.Argument(..., help="Task for the agent."),
                                              help="off|explore|review|explore,review — route read-only turns and/or reviewer subagents to --cheap-model."),
         low_priority: bool = typer.Option(False, "--low-priority",
                                           help="Pace provider calls to avoid starving other clients."),
+        sandbox: Optional[str] = typer.Option(None, "--sandbox",
+                                              help="off|bwrap|docker — isolate run_code/bash execution."),
+        sandbox_network: bool = typer.Option(False, "--sandbox-network",
+                                             help="Allow network access inside the sandbox."),
         budget: Optional[int] = typer.Option(None, "--budget", help="Max tokens for this run."),
         max_wall: Optional[float] = typer.Option(None, "--max-wall", help="Max wall-clock seconds for this run."),
         max_tool_calls: Optional[int] = typer.Option(None, "--max-tool-calls",
@@ -155,6 +159,10 @@ def run(task: str = typer.Argument(..., help="Task for the agent."),
         cfg.router_policy = router
     if low_priority:
         cfg.low_priority_pacing = 2.0
+    if sandbox:
+        cfg.sandbox = sandbox.lower()
+    if sandbox_network:
+        cfg.sandbox_network = True
     if budget:
         cfg.max_run_tokens = budget
     if max_wall:
