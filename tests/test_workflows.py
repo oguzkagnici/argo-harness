@@ -46,3 +46,17 @@ async def test_workflow_missing_param_and_retry():
     run2 = await run_workflow(wf2, {}, reg)
     assert not run2.ok
     assert len(reg.calls) == 2
+
+
+def test_browser_trace_digest_keeps_page_url_and_healed_selector():
+    from argo.workflows.synth import _trace_digest
+
+    result = ("healed selector '#email-field' -> 'input[name=\"email\" i]'\n"
+              "click ok. URL: http://127.0.0.1:8000/dashboard\nScreenshot: /tmp/x.png")
+    digest = _trace_digest([{"type": "tool", "name": "computer",
+                             "args": {"action": "click", "selector": "#email-field"},
+                             "result": result, "is_error": False}])
+    assert digest[0]["after_url"] == "http://127.0.0.1:8000/dashboard"
+    assert digest[0]["healed_selector"] == 'input[name="email" i]'
+    plain = _trace_digest([{"type": "tool", "name": "bash", "args": {}, "result": "ok"}])
+    assert "after_url" not in plain[0] and "healed_selector" not in plain[0]

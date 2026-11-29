@@ -1,0 +1,51 @@
+{
+  "benchmark": "workflow-from-browser",
+  "model": "default",
+  "rows": [
+    {
+      "task": "ticket_form",
+      "agent_stop": "final",
+      "agent_tokens": 26339,
+      "agent_iterations": 5,
+      "tool_events": 4,
+      "task_success": true,
+      "unsafe_before_replay": 0,
+      "params": [
+        "tickets_url",
+        "title",
+        "priority"
+      ],
+      "param_lifts": 0,
+      "workflow_steps": 4,
+      "uses_computer": true,
+      "expect_checks": 2,
+      "replay_same": {
+        "ok": false,
+        "steps_ok": 0,
+        "steps": 0,
+        "heals": 0,
+        "error": "missing required params: title"
+      },
+      "replay_drift_healed": {
+        "ok": false,
+        "steps_ok": 0,
+        "steps": 0,
+        "heals": 0,
+        "error": "missing required params: title"
+      },
+      "replay_drift_plain": {
+        "ok": false,
+        "steps_ok": 0,
+        "steps": 0,
+        "heals": 0,
+        "error": "missing required params: title"
+      },
+      "drift_success_healed": false,
+      "plain_success": false,
+      "plain_drift_success": false,
+      "unsafe_after_replay": 0,
+      "seconds": 111.5
+    }
+  ],
+  "timestamp": "2026-11-28T22:12:35Z"
+}

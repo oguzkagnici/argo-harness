@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 220 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+Current state: 221 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -199,11 +199,11 @@ The browser tool covers web tasks; OSWorld needs screen/click/type on an X displ
 (screenshot + click/type/key) under approval, plus 3 deterministic tasks on Xvfb scored on final screen state, with
 an unsafe-action counter like the web subset.
 
-### F4. Workflow extraction from live computer-use traces
-`argo workflow synthesize` already turns *tool* traces into a workflow + SKILL.md. Browser traces (selectors, form
-fills, navigation) are not captured in that shape, which is exactly the "automate a complex computer-use flow" ask.
-**Closure:** synthesize from a `computer_use` session, replay it with drift, and score with the existing replay
-harness (plain vs self-healing selectors).
+### ~~F4. Workflow extraction from live computer-use traces~~ — done (DECISIONS §3af, `benchmarks/workflow_from_browser.py`)
+`argo workflow extract` now digests page URLs and healed selectors; synthesis retries once against the real tool
+catalog instead of silently dropping invented tools. **Measured:** agent files a ticket (5 iter / 27,450 tok) →
+4-step workflow → replay same site **4/4**, drifted site **4/4 with 3 heals**, plain CSS **1/2**, 0 unsafe actions.
+Open: make URL params default to a placeholder instead of the session origin.
 
 ### F5. Sandboxed code execution
 `run_code`/`bash` run as the host user; writes outside the workspace are policy-checked but the process is not
@@ -241,9 +241,8 @@ Prefix stability is designed for caching but never measured. Now `argo metrics` 
 hit ratio, and a warm-prefix regression test asserts turn-2 replays an identical system + tool-schema prefix. Open:
 a live warm-session field check on a provider that reports cached tokens.
 
-**Done:** F1 (review-only cheap reviewer), F11 (served approvals), F2 (per-subagent MCP scoping). **Suggested order
-now:** F12 (prompt-cache telemetry), then F3/F4 (the computer-use automation story), then F5/F6 (production
-hardening), F7–F10 as scheduled follow-ups.
+**Done:** F1, F2, F4, F11, F12. **Suggested order now:** F3 (desktop control) to complete the computer-use story,
+then F5/F6 (production hardening), F7–F10 as scheduled follow-ups.
 
 ## Known defects / open questions
 

@@ -684,6 +684,25 @@ gradable resolved** (12 attempted, one environment-invalid).
 - **Decision.** No policy change. Any repair/review claim requires `--repeats ≥ 3`; review-mode comparisons need a
   larger wall budget or per-call latency control before they can test the reviewer. Aggregation is unit-tested.
 
+## 3af. F4: workflow extraction from a live computer-use session (2026-11-28)
+
+- **Gap.** `workflow extract` digested tool calls only. In a browser trace the page identity is inside the tool
+  *output* ("URL: ..."), and a selector that had to be healed appears only in that output's prefix. The first live
+  attempt proved it: the synthesizer produced steps with invented names (`browser.click`) which were silently
+  filtered, leaving a 0-step workflow that "ran successfully" — a false positive.
+- **Changes.** (a) `_trace_digest` adds `after_url` and `healed_selector` per computer step; (b) the synthesis prompt
+  says selectors are structural, the URL must be parameterized, and `expect_contains` must come from page text in
+  the trace; (c) one corrective retry when steps use unknown tools, and a hard error if none remain. Silent
+  filtering is never acceptable for a workflow that will be replayed unattended.
+- **Measured** (`benchmarks/workflow_from_browser.py`): agent files a ticket (5 iter / 27,450 tok) → 4-step
+  workflow (`url`, `title`, `priority`, 2 expectations) → replay same site **4/4**, drifted site with healing
+  **4/4 (3 heals)**, drifted site with plain CSS **1/2** (stops at the renamed title input). State checks: ticket
+  created with the exact title and priority, 0 unsafe actions. This is the first end-to-end evidence that the
+  "record a computer-use flow → replay it as an automation" path works, and that drift recovery carries over.
+- **Caveat / follow-up.** The extracted `url` param default pins the session origin; replay overrides it, but
+  portable workflows should default to a placeholder. The remediated-selector mapping is exactly the §15 drift
+  table (`#id` → `[name*="..."]` / `[data-testid="..."]`).
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

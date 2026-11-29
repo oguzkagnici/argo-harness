@@ -58,6 +58,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Served live trace view (`/trace`, `/v1/sessions`) | Done + tested | `tests/test_server_trace.py` |
 | Served approvals (`--approvals off|dangerous|all`, `GET/POST /v1/approvals`) | Done + tested | `tests/test_server_approvals.py` (5) |
 | Per-subagent MCP scoping (`spawn_subagent(mcp_servers=[...])`) | Done + tested | `tests/test_mcp_scoping.py` (5) |
+| Browser-trace workflow extraction (F4) | Measured | 4-step workflow: replay 4/4, drift 4/4 (3 heals), plain 1/2, 0 unsafe |
 | Review-only cheap subagent (`--router review`) | Measured | 4/4 verdict agreement at −43% reviewer tokens; `tests/test_router.py` |
 
 ## Still open

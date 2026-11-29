@@ -703,7 +703,9 @@ text, writes `git diff` predictions (test-file edits reverted and flagged), and 
 python benchmarks/swebench_lite.py --generate --limit 2
 python benchmarks/swebench_lite.py --evaluate --limit 2
 python benchmarks/swebench_lite.py --evaluate --gold --instance-ids psf__requests-3362
-python benchmarks/reviewer_router.py --compare --cases 2 --cheap-model qwen3.8-flash-next      # docker, prebuilt swebench/sweb.eval.*
+python benchmarks/reviewer_router.py --compare --cases 2 --cheap-model qwen3.8-flash-next
+python benchmarks/workflow_from_browser.py --self-check
+python benchmarks/workflow_from_browser.py --timeout 900      # docker, prebuilt swebench/sweb.eval.*
 python benchmarks/swebench_lite.py --evaluate --gold --instance-ids <ids>   # environment validity control
 ```
 
@@ -897,7 +899,9 @@ in both a correct and a deliberately wrong variant (special-cased pagination; `s
 
 Verdict agreement **4/4**; both reviewers matched the human-known ground truth 4/4. Model: `deepseek-v4.1-flash`
 (strong) vs `qwen3.8-flash-next` (cheap). Reproduce:
-`python benchmarks/reviewer_router.py --compare --cases 2 --cheap-model qwen3.8-flash-next`.
+`python benchmarks/reviewer_router.py --compare --cases 2 --cheap-model qwen3.8-flash-next
+python benchmarks/workflow_from_browser.py --self-check
+python benchmarks/workflow_from_browser.py --timeout 900`.
 Limitation: n=4 diffs from two repositories, cached-prefix effects are not controlled, and the wrong patches were
 written by us rather than sampled from real agent failures. It establishes agreement on this set, not a field rate.
 
@@ -938,6 +942,39 @@ Three findings, all about measurement rather than new mechanism:
 `--repeats ≥ 3` before changing policies. Repeats are aggregated by a unit test
 (`test_repeats_are_kept_and_summarized_with_spread`).
 
+## 18. Workflow extraction from a live browser session (F4)
+
+`argo workflow extract` only knew *tool* traces, but a computer-use trace keeps the page identity in tool
+**outputs** and may contain runtime-healed selectors. `benchmarks/workflow_from_browser.py` closes that loop:
+
+1. an agent files one ticket in a local form through the `computer` tool (5 iterations, 27,450 tokens),
+2. a workflow is synthesized from the session trace (LLM, constrained to the tool catalog),
+3. it is replayed against the same site and against a **drifted** copy (ids renamed, `name`/`data-testid`/
+   placeholder kept), once with self-healing locators and once with plain CSS.
+
+| Stage | Result |
+|---|---|
+| Agent task (file one ticket) | success, 5 iter / 27,450 tok, 0 unsafe actions |
+| Synthesized workflow | 4 steps, params `url`, `title`, `priority`, 2 `expect_contains` checks |
+| Replay, same site | **4/4 steps, state OK, 0 heals** |
+| Replay, drifted site (healing) | **4/4 steps, state OK, 3 heals** |
+| Replay, drifted site (plain CSS) | **1/2 steps**, stops on `#title-input` (first real failure) |
+
+The extracted selectors are the ones the agent actually used (`#title-input`, `#priority-select`,
+`#submit-ticket`); the healed run maps them to `[name*="title"]`, `[name*="priority"]` and
+`[data-testid="submit-ticket"]`, which is the drift-recovery path from §15. Confirmation text for
+`expect_contains` was taken from the page ("New support ticket", "Ticket received") rather than invented.
+
+**Two extraction bugs found by this benchmark:**
+- The first synthesis returned steps with invented tool names (`browser.click`), which the old code *silently
+  filtered*, yielding a workflow with 0 steps that "ran successfully". Synthesis now retries once with the valid
+  catalog and raises if no valid steps remain.
+- Browser traces lacked page identity in the digest (URL only appears in the result text), so the synthesizer
+  could not tell which page a click belonged to. The digest now carries `after_url` and `healed_selector`.
+
+**Caveat:** the model placed the session's origin (`http://127.0.0.1:<port>`) as the default of the `url` param.
+Replay overrides it, but a portable extraction should default to a placeholder; tracked as a follow-up.
+
 ## Reproduce everything
 
 ```bash
@@ -962,6 +999,8 @@ python benchmarks/swebench_lite.py --generate --limit 2
 python benchmarks/swebench_lite.py --evaluate --limit 2
 python benchmarks/swebench_lite.py --evaluate --gold --instance-ids psf__requests-3362
 python benchmarks/reviewer_router.py --compare --cases 2 --cheap-model qwen3.8-flash-next
+python benchmarks/workflow_from_browser.py --self-check
+python benchmarks/workflow_from_browser.py --timeout 900
 pytest -q
 ```
 

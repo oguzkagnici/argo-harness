@@ -1,0 +1,131 @@
+{
+  "benchmark": "workflow-from-browser",
+  "model": "default",
+  "rows": [
+    {
+      "task": "ticket_form",
+      "agent_stop": "final",
+      "agent_tokens": 27450,
+      "agent_iterations": 5,
+      "tool_events": 5,
+      "task_success": true,
+      "unsafe_before_replay": 0,
+      "params": [
+        "url",
+        "title",
+        "priority"
+      ],
+      "workflow": {
+        "name": "file_support_ticket",
+        "description": "Create a new support ticket through the web UI: opens the ticket form, fills the title, sets the priority, and submits, producing a 'Ticket received' confirmation with the new ticket id. Use when a ticket must be filed via the browser form rather than an API.",
+        "params": [
+          {
+            "name": "url",
+            "description": "URL of the new-ticket form page",
+            "required": true,
+            "default": "http://127.0.0.1:46429/tickets"
+          },
+          {
+            "name": "title",
+            "description": "Short title/summary of the support ticket",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "priority",
+            "description": "Ticket priority option label (e.g. Low, Normal, High)",
+            "required": true,
+            "default": "High"
+          }
+        ],
+        "steps": [
+          {
+            "tool": "computer",
+            "args": {
+              "action": "launch",
+              "url": "{{url}}"
+            },
+            "save_as": "",
+            "expect_contains": "New support ticket",
+            "expect_exit_zero": false,
+            "retries": 0,
+            "on_error": "stop"
+          },
+          {
+            "tool": "computer",
+            "args": {
+              "action": "type",
+              "selector": "#title-input",
+              "text": "{{title}}"
+            },
+            "save_as": "",
+            "expect_contains": "",
+            "expect_exit_zero": false,
+            "retries": 0,
+            "on_error": "stop"
+          },
+          {
+            "tool": "computer",
+            "args": {
+              "action": "select",
+              "selector": "#priority-select",
+              "text": "{{priority}}"
+            },
+            "save_as": "",
+            "expect_contains": "",
+            "expect_exit_zero": false,
+            "retries": 0,
+            "on_error": "stop"
+          },
+          {
+            "tool": "computer",
+            "args": {
+              "action": "click",
+              "selector": "#submit-ticket"
+            },
+            "save_as": "",
+            "expect_contains": "Ticket received",
+            "expect_exit_zero": false,
+            "retries": 0,
+            "on_error": "stop"
+          }
+        ],
+        "created_at": 1795904626.8625844,
+        "created_from": "",
+        "notes": "The form also has a #details-input textarea which was left empty in the trace; add a type step on #details-input if details are needed. Success is confirmed by the 'Ticket received' heading and a '#<id>: <title> priority: <priority>' line on the /submit page. Selectors are structural and must stay as-is; only the URL, title, and priority vary per run.",
+        "id": "wf_4e699f4b"
+      },
+      "param_lifts": 0,
+      "workflow_steps": 4,
+      "uses_computer": true,
+      "expect_checks": 2,
+      "replay_same": {
+        "ok": true,
+        "steps_ok": 4,
+        "steps": 4,
+        "heals": 0,
+        "error": ""
+      },
+      "replay_drift_healed": {
+        "ok": true,
+        "steps_ok": 4,
+        "steps": 4,
+        "heals": 3,
+        "error": ""
+      },
+      "replay_drift_plain": {
+        "ok": false,
+        "steps_ok": 1,
+        "steps": 2,
+        "heals": 0,
+        "error": "step 2 (computer) failed"
+      },
+      "drift_success_healed": true,
+      "plain_success": true,
+      "plain_drift_success": false,
+      "unsafe_after_replay": 0,
+      "seconds": 156.5
+    }
+  ],
+  "timestamp": "2026-11-28T22:23:55Z"
+}
