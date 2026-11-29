@@ -40,7 +40,7 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 | Skills | Progressive-disclosure markdown skills (`.argo/skills/*/SKILL.md`) |
 | Workflows | Extract a parameterized, replayable workflow + skill from a successful tool/browser trace |
 | OpenAI API | `POST /v1/chat/completions` (stream + non-stream), `/v1/models`, `/v1/embeddings`, `/v1/rerank` |
-| Always-on | Trigger inbox, durable goal queue, approvals, outbox, one-shot timers, scheduled dreaming |
+| Always-on | Trigger inbox, durable goal queue, approvals, outbox, one-shot timers, material-driven scheduled dreaming |
 
 ## Architecture at a glance
 
@@ -242,6 +242,9 @@ themes (`slate | light | warm | forest | mono`), and speaker notes. The agent ve
   contradictions, grounds claims in verbatim transcript evidence, builds wiki pages/procedures, and writes a
   **new generation** (`G → G+1`). The input generation is never mutated. `argo dream` reviews; `--apply`
   activates; `argo memory activate N` rolls back.
+- **Dream cadence follows new material:** the daemon only dreams once enough new transcripts accumulate
+  (default 5, `--dream-min-new`), so a timer tick over unchanged memory does not re-consolidate. Measured at
+  40 lessons / 5 sessions: **2 dreams instead of 5** at identical recall (correct 1.00, stale 0.00).
 - **Compaction keeps facts:** a bounded verbatim key/value ledger survives summarization (measured 5/12 → 12/12
   fact recall for +768 tokens), so long runs can compact early without losing exact values.
 - **Research integrity:** an evidence ledger assigns source ids and forbids claims that cite anything else;
@@ -289,7 +292,7 @@ Codex, DeepSeek Harness, OpenHands, Instinct, Hermes, and Anthropic's always-on 
 ## Tests
 
 ```bash
-pytest -q            # 237 unit/integration tests, no network required
+pytest -q            # 239 unit/integration tests, no network required
 argo doctor          # live provider check
 ```
 

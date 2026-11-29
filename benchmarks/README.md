@@ -1017,6 +1017,24 @@ Tool-level smoke test (no LLM): screenshot → click the entry → type `Argo de
 **Caveat:** one app, one window, no window manager, no scrolling/drag tasks, and coordinates are absolute pixels.
 Real OSWorld has multi-window apps and varied resolutions.
 
+## 20. Dream cadence (F7)
+
+Compares time-based dreaming (`always`) against new-material gating (`new`, threshold 20) over 40 lessons in 5
+sessions. Each session appends transcripts, then the daemon decides whether to dream; recall is measured against
+the same probes as the memory loop.
+
+```bash
+python benchmarks/dream_cadence.py            # live; or --self-check for wiring
+```
+
+| Policy | Dreams | Correct | Stale | Wall (s) |
+|---|---|---|---|---|
+| always (threshold 0) | 5 | **1.00** | 0.00 | 881.5 |
+| new material (threshold 20) | **2** | **1.00** | 0.00 | 869.6 |
+
+Result: `new` makes **3 fewer provider calls** at identical recall; wall time barely moves because the two retained
+dreams cover more history. Cycles for `new` are `[F, T, F, T, F]`. See `benchmarks/results/dream_cadence_*.json`.
+
 ## Reproduce everything
 
 ```bash
@@ -1045,6 +1063,7 @@ python benchmarks/workflow_from_browser.py --self-check
 python benchmarks/workflow_from_browser.py --timeout 900
 python benchmarks/desktop_osworld.py --self-check
 python benchmarks/desktop_osworld.py
+python benchmarks/dream_cadence.py --self-check
 pytest -q
 ```
 

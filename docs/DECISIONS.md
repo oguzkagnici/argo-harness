@@ -777,6 +777,24 @@ gradable resolved** (12 attempted, one environment-invalid).
 - **Decision.** No policy change. 48 steps closes the 40-60-step item; `context_live --steps 48` is the regression
   command.
 
+## 3ak. F7: dream cadence keyed to new material (2026-11-29)
+
+- **Why.** The daemon dreamed every `--dream-hours` regardless of whether anything changed. Re-consolidating unchanged
+  memory burns provider calls without new information (§3t already showed one pass suffices even at 40 lessons).
+- **Design.** `Daemon(..., dream_min_new)` (config `dream_min_new_transcripts`, default 5; CLI `--dream-min-new`).
+  `_dream_due()` records `dream_seen_transcripts` after a cycle and skips a tick when
+  `transcript_count - seen < dream_min_new`, logging `dream_skipped_new`. `0` restores pure time-based dreaming.
+  Two offline tests pin the behaviour (`test_dream_cadence_requires_new_material`,
+  `test_dream_cadence_time_only_when_threshold_is_zero`).
+- **Measured** (`benchmarks/dream_cadence.py`, 40 lessons / 5 sessions, threshold 20). `always`: 5 dreams, correct
+  **1.00**, stale **0.00**, 881.5 s. `new-material`: **2 dreams** (cycles `F,T,F,T,F`), correct **1.00**, stale **0.00**,
+  869.6 s. Recall is identical; the policy removes **3 provider calls**.
+- **Caveat.** Wall time barely dropped (−1.3%) because dream cost scales with cumulative transcripts, so the two
+  remaining dreams are the large ones. The saving is in calls/cost, not latency; `DreamEngine` currently discards
+  `resp.usage`, so token cost is not in the report (tracked as an open improvement).
+- **Decision.** Ship material-driven cadence as the default (default threshold 5), keep `0` for time-only. This turns
+  "dream on a timer" into "dream when there is something new to learn," matching Letta/Anthropic sleep-time semantics.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

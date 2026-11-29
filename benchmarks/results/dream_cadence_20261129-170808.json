@@ -1,0 +1,81 @@
+{
+  "benchmark": "dream-cadence",
+  "lessons": 40,
+  "sessions": 5,
+  "threshold": 20,
+  "rows": [
+    {
+      "policy": "always",
+      "threshold": 0,
+      "dreams": 5,
+      "lessons": 40,
+      "seconds": 881.5,
+      "correct_rate": 1.0,
+      "stale_rate": 0.0,
+      "cycles": [
+        {
+          "session": 0,
+          "transcripts": 16,
+          "dreamed": true
+        },
+        {
+          "session": 1,
+          "transcripts": 32,
+          "dreamed": true
+        },
+        {
+          "session": 2,
+          "transcripts": 48,
+          "dreamed": true
+        },
+        {
+          "session": 3,
+          "transcripts": 64,
+          "dreamed": true
+        },
+        {
+          "session": 4,
+          "transcripts": 80,
+          "dreamed": true
+        }
+      ]
+    },
+    {
+      "policy": "new",
+      "threshold": 20,
+      "dreams": 2,
+      "lessons": 40,
+      "seconds": 869.6,
+      "correct_rate": 1.0,
+      "stale_rate": 0.0,
+      "cycles": [
+        {
+          "session": 0,
+          "transcripts": 16,
+          "dreamed": false
+        },
+        {
+          "session": 1,
+          "transcripts": 32,
+          "dreamed": true
+        },
+        {
+          "session": 2,
+          "transcripts": 48,
+          "dreamed": false
+        },
+        {
+          "session": 3,
+          "transcripts": 64,
+          "dreamed": true
+        },
+        {
+          "session": 4,
+          "transcripts": 80,
+          "dreamed": false
+        }
+      ]
+    }
+  ],
+  "timestamp": "2026-11-29T17:08:08Z"
+}

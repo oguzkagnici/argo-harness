@@ -326,7 +326,8 @@ The operator can inspect (`argo approvals list`) and decide. (Resuming the exact
 the current behavior is fail-safe denial with a resumable goal path.)
 
 **Scheduled dreaming.** The daemon runs a dream cycle every `--dream-hours` (default 24h) with `apply=True`,
-so long-running agents consolidate between runs without a human in the loop.
+so long-running agents consolidate between runs without a human in the loop. A cycle is skipped unless at least
+`--dream-min-new` new transcripts (default 5) have accumulated, so timer ticks over unchanged memory cost nothing.
 
 **How it differs from a regular harness:** a regular harness is a synchronous request/response turn driven by a
 human. Always-on agents are event-driven, stateful across runs, proactive, budgeted, permission-gated, and

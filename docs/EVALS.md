@@ -7,7 +7,7 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 237 passed
+# 239 passed
 ```
 
 | Area | Checks |
@@ -139,6 +139,7 @@ Tool calling was verified separately: the model returned a valid `tool_calls` pa
 | Native `/v1/agent` SSE | Passed: delta/event/result/done frames |
 | Responses wire API agent run | Passed: create/run/delete file in 5 iterations; streaming prompt returned correctly |
 | Dream cycle over 2 synthetic sessions | Passed; deduped items, superseded stale DB host, wiki/insights/procedures |
+| Dream cadence (F7) | 40 lessons / 5 sessions, `always` vs `new-material` (threshold 20) | **2 vs 5** dreams; both correct **1.00**, stale **0.00**; 3 fewer provider calls; wall -1.3% (each later dream covers more history) |
 | Workflow extraction from browser trace | Passed; parameterized `url` + `name`, 3 steps with assertions |
 | Daemon `--once` | Passed; webhook trigger queued, read-only allowlist enforced (bash denied), goal done, outbox delivered |
 | Memory export with `--git` | Passed; markdown + frontmatter + `_dashboard.md`, git commit |

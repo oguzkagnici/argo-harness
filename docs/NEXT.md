@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 237 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+Current state: 239 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -216,10 +216,11 @@ network by default. Verified live that host files are absent, network is blocked
 keys get 429 with `X-RateLimit-*`, usage persists across restarts, and identities are SHA-256 prefixes. Open:
 rolling windows and per-key model allowlists.
 
-### F7. Memory cadence scheduler
-The daemon dreams on a timer (`--dream-hours`) and `--dream-generations` is manual. Evidence says one pass is enough
-even at 40 lessons, so cadence should be driven by *new material* (sessions/lessons since last dream), not only time.
-**Closure:** skip when nothing new; offline test plus a 40-lesson run showing equal recall at lower cost.
+### ~~F7. Memory cadence scheduler~~ — done (DECISIONS §3ak, `tests/test_daemon.py`, `benchmarks/dream_cadence.py`)
+The daemon now dreams on a timer **and** a new-material threshold: `--dream-min-new` (default 5 transcripts) skips a
+cycle when too few new transcripts accumulated, recording `dream_skipped_new`. At 40 lessons / 5 sessions the
+material-driven policy ran **2 dreams instead of 5** at identical recall (correct 1.00, stale 0.00). Wall time barely
+moved (later dreams cover more history); the win is fewer provider calls. Open: token-level dream cost accounting.
 
 ### F8. Answer-probe-aware compaction
 Summaries keep losing exact values; the fact ledger patches around it. **Closure:** re-inject the user's question
@@ -243,7 +244,7 @@ Prefix stability is designed for caching but never measured. Now `argo metrics` 
 hit ratio, and a warm-prefix regression test asserts turn-2 replays an identical system + tool-schema prefix. Open:
 a live warm-session field check on a provider that reports cached tokens.
 
-**Done:** F1, F2, F3, F4, F5, F6, F11, F12. **Remaining:** F7–F10 (cadence, answer-probe compaction, alerts,
+**Done:** F1, F2, F3, F4, F5, F6, F7, F11, F12. **Remaining:** F8–F10 (answer-probe compaction, alerts,
 outbox channels) as scheduled follow-ups.
 
 ## Known defects / open questions
