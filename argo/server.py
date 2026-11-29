@@ -30,33 +30,71 @@ from .memory.dream import DreamEngine
 from .memory.store import MemoryStore
 
 
+TEXT_PART_TYPES = {"text", "input_text", None}
+
+
 def _content_text(content: Any) -> str:
     if isinstance(content, str):
         return content
     if isinstance(content, list):
-        return "\n".join(p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text")
+        return "\n".join(p.get("text", "") for p in content
+                          if isinstance(p, dict) and p.get("type") in TEXT_PART_TYPES)
     return ""
 
 
+def _reject_non_text(messages: list[dict[str, Any]]) -> None:
+    """Fail loudly instead of silently dropping images/audio the client sent.
+
+    The chat-completions adapter builds a *text* task; a multimodal message would otherwise become a
+    materially different (partial) task. Callers that need vision should use a vision-capable path.
+    """
+    for m in messages:
+        content = m.get("content")
+        if not isinstance(content, list):
+            continue
+        for part in content:
+            if isinstance(part, dict) and part.get("type") not in TEXT_PART_TYPES:
+                raise HTTPException(
+                    400, f"unsupported content part {part.get('type')!r}: this endpoint is text-only")
+
+
 def messages_to_task(messages: list[dict[str, Any]]) -> str:
+    _reject_non_text(messages)
     system = "\n".join(_content_text(m.get("content")) for m in messages if m.get("role") == "system").strip()
-    convo = [m for m in messages if m.get("role") in ("user", "assistant")]
-    if not convo:
+    user_idx = [i for i, m in enumerate(messages) if m.get("role") == "user"]
+    if not user_idx:
         raise HTTPException(400, "no user message")
-    last = convo[-1]
-    history = convo[:-1]
+    last_i = user_idx[-1]
+    request = _content_text(messages[last_i].get("content")).strip()
+    if not request:
+        raise HTTPException(400, "empty user message")
+    history = messages[:last_i]
     parts: list[str] = []
     if system:
         parts.append(f"<operator_instructions>\n{system}\n</operator_instructions>")
     if history:
         lines = []
         for m in history[-20:]:
+            role = m.get("role")
             text = _content_text(m.get("content")).strip()
-            if text:
-                lines.append(f"{m['role'].upper()}: {text[:4000]}")
+            if role == "tool":
+                label = m.get("name") or m.get("tool_call_id") or ""
+                if text:
+                    lines.append(f"TOOL({label}): {text[:4000]}")
+                continue
+            if role == "assistant":
+                calls = [c.get("function", {}).get("name") or c.get("name")
+                         for c in (m.get("tool_calls") or [])]
+                calls = [c for c in calls if c]
+                suffix = f" [called: {', '.join(calls)}]" if calls else ""
+                if text or suffix:
+                    lines.append(f"ASSISTANT: {text[:4000]}{suffix}".rstrip())
+                continue
+            if role == "user" and text:
+                lines.append(f"USER: {text[:4000]}")
         if lines:
             parts.append("<conversation_so_far>\n" + "\n".join(lines) + "\n</conversation_so_far>")
-    parts.append(f"<request>\n{_content_text(last.get('content'))}\n</request>")
+    parts.append(f"<request>\n{request}\n</request>")
     return "\n\n".join(parts)
 
 
@@ -478,7 +516,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     @app.get("/v1/memory/stats")
     async def memory_stats(request: Request) -> dict[str, Any]:
         authorize(request)
-        mem = MemoryStore(cfg.memory_db)
+        mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace))
         try:
             return mem.stats()
         finally:
@@ -489,7 +527,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         authorize(request)
         body = await request.json()
         async with LLMClient(cfg) as llm:
-            mem = MemoryStore(cfg.memory_db, embed=llm.embed,
+            mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace), embed=llm.embed,
                               rerank=lambda q, d, n: llm.rerank(q, d, top_n=n),
                               model=cfg.models.embedding_model or "default")
             try:
@@ -506,7 +544,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         authorize(request)
         body = await request.json()
         async with LLMClient(cfg) as llm:
-            mem = MemoryStore(cfg.memory_db, embed=llm.embed,
+            mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace), embed=llm.embed,
                               rerank=lambda q, d, n: llm.rerank(q, d, top_n=n),
                               model=cfg.models.embedding_model or "default")
             try:
@@ -559,8 +597,9 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             if not entry["future"].done():
                 entry["future"].set_result(approve)
             return {"ok": True, "approval_id": approval_id, "source": "serve", "approved": approve}
-        queue.decide(approval_id, approve)
-        return {"ok": True, "approval_id": approval_id, "source": "daemon", "approved": approve}
+        res = queue.decide(approval_id, approve)
+        return {"ok": True, "approval_id": approval_id, "source": "daemon", "approved": approve,
+                "resumed_goal": res.get("resumed_goal")}
 
     @app.post("/v1/triggers")
     async def add_trigger(request: Request) -> dict[str, Any]:

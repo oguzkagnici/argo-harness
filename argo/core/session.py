@@ -8,7 +8,21 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .security import redact_text
 from .types import Message, ToolCall, Usage
+
+
+def _scrub(obj: Any, depth: int = 0) -> Any:
+    """Recursively redact strings before they are persisted (transcripts are durable)."""
+    if depth > 20:
+        return obj
+    if isinstance(obj, str):
+        return redact_text(obj)
+    if isinstance(obj, dict):
+        return {k: _scrub(v, depth + 1) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_scrub(v, depth + 1) for v in obj]
+    return obj
 
 
 @dataclass
@@ -59,7 +73,7 @@ class Session:
         return sess
 
     def record(self, type: str, **data: Any) -> None:
-        entry = {"ts": time.time(), "type": type, **data}
+        entry = _scrub({"ts": time.time(), "type": type, **data})
         try:
             with self.path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
@@ -73,7 +87,7 @@ class Session:
                     tool_call_id=msg.tool_call_id, name=msg.name)
         if self.memory is not None and msg.role in ("user", "assistant") and msg.content:
             role = "assistant" if msg.role == "assistant" or msg.tool_calls else "user"
-            self.memory.log(self.id, role, msg.content,
+            self.memory.log(self.id, role, redact_text(msg.content),
                             {"tool_calls": [t.name for t in msg.tool_calls]} if msg.tool_calls else None)
 
     def log_tool(self, name: str, args: dict[str, Any], result: str, is_error: bool,
@@ -81,9 +95,10 @@ class Session:
         self.record("tool", name=name, args=args, result=result[:12000], is_error=is_error,
                     duration_s=duration_s)
         if self.memory is not None:
-            self.memory.log(self.id, "tool", f"{name}({json.dumps(args, default=str)[:800]}) -> "
-                                            f"{'ERROR: ' if is_error else ''}{result[:2000]}",
-                            {"tool": name, "is_error": is_error})
+            self.memory.log(self.id, "tool", redact_text(
+                f"{name}({json.dumps(args, default=str)[:800]}) -> "
+                f"{'ERROR: ' if is_error else ''}{result[:2000]}"),
+                {"tool": name, "is_error": is_error})
 
     def set_plan(self, steps: list[dict[str, str]]) -> None:
         self.plan = steps

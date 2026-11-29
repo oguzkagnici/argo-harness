@@ -204,16 +204,23 @@ converts exceptions into tool results — a tool failure is data, never a crashe
 **Output spilling.** Large outputs are truncated and the full text is written to `.argo/spool/` with a pointer
 and a byte count. This is the Codex-style pattern that keeps tool results bounded without losing evidence.
 
-**Path policy.** Reads are workspace-relative; writes outside the workspace require explicit policy. This is a
-deliberate simplification of Codex's sandbox model; see limitations.
+**Path policy.** Reads are workspace-relative; writes outside the workspace require explicit policy. Absolute
+reads can be confined too (`[policy] read_outside_workspace = "deny"`). This is a deliberate simplification of
+Codex's sandbox model: `bash`/`run_code` run with the process's OS permissions, so use `--sandbox bwrap|docker`
+for untrusted execution. See limitations.
+
+**SSRF policy.** `fetch_url` resolves the host and rejects loopback/private/link-local/reserved/metadata
+addresses, then re-validates **every redirect hop** (`_safe_get`) so a public URL cannot bounce to `127.0.0.1`
+or `169.254.169.254`. Loopback is available only with `[security] allow_private_urls = true` (local dev/benchmarks).
 
 **Danger guard.** Shell/code is scanned for destructive patterns (`rm -rf /`, remote-pipe-to-shell, `sudo`,
 force push, destructive SQL, fork bombs, `mkfs`). In interactive CLI it prompts; in the daemon it blocks and
 queues an approval event. This mirrors Claude Code/Codex auto-mode plus Anthropic's always-on permissions
 guidance (classifier/approval for risky actions, credential proxying outside the agent).
 
-**Secrets.** Events redact key-like strings; tool arguments are truncated before logging. API keys are never
-included in prompts, memory, or transcripts.
+**Secrets.** Events redact key-like fields; session transcripts and memory mirrors are additionally scanned for
+known secret values and token patterns before writing. `fetch_url` refuses URLs carrying a credential. API keys
+are never included in prompts.
 
 **Git (`argo/tools/git.py`).** A typed surface for the coding workflow: `git_status`, `git_diff` (worktree/staged,
 path or `--stat`), `git_log`, `git_show`, `git_branches` are read-only and parallel-safe; `git_commit` is mutating

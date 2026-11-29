@@ -258,31 +258,40 @@ class DreamEngine:
         merged_targets: set[str] = set()
 
         for action in reconcile_actions:
-            targets = [id_map.get(t, t) for t in action.get("target_ids", [])]
+            raw_targets = list(action.get("target_ids") or [])
+            # Only ids that were actually cloned into the output generation are addressable. A model that
+            # emits a stale/hallucinated id must NOT mutate an item in an earlier generation (immutability),
+            # so unknown ids are recorded and skipped rather than passed through with id_map.get(t, t).
+            unknown = [t for t in raw_targets if t not in id_map]
+            if unknown:
+                report.details.setdefault("unknown_targets", []).extend(str(x) for x in unknown)
+            targets = [id_map[t] for t in raw_targets if t in id_map]
             act = (action.get("action") or "").lower()
             if act == "archive":
                 for t in targets:
-                    self.store.db.execute("UPDATE memory_items SET status='archived',updated_at=? WHERE id=?", (time.time(), t))
+                    self.store.db.execute("UPDATE memory_items SET status='archived',updated_at=? "
+                                          "WHERE id=? AND generation=?", (time.time(), t, out_gen))
                     report.archived += 1
             elif act in ("supersede", "merge"):
                 new_text = (action.get("new_text") or "").strip()
                 if new_text and targets:
                     mid = await self.store.add(new_text, layer="note", kind="fact",
-                                               importance=max([0.5] + [i.importance for i in items if i.id in action.get("target_ids", [])]),
+                                               importance=max([0.5] + [i.importance for i in items if i.id in raw_targets]),
                                                confidence=float(action.get("confidence", 0.7)),
                                                source="dream", source_ref=report_id, generation=out_gen,
                                                embed_now=False)
                     existing_ids.add(mid)
                     for t in targets:
-                        self.store.db.execute("UPDATE memory_items SET status='superseded',superseded_by=?,updated_at=? WHERE id=?",
-                                              (mid, time.time(), t))
+                        self.store.db.execute("UPDATE memory_items SET status='superseded',superseded_by=?,updated_at=? "
+                                              "WHERE id=? AND generation=?", (mid, time.time(), t, out_gen))
                         merged_targets.add(t)
                         report.merged += 1
                         if act == "supersede":
                             report.superseded += 1
                 elif targets:
                     for t in targets:
-                        self.store.db.execute("UPDATE memory_items SET status='archived',updated_at=? WHERE id=?", (time.time(), t))
+                        self.store.db.execute("UPDATE memory_items SET status='archived',updated_at=? "
+                                              "WHERE id=? AND generation=?", (time.time(), t, out_gen))
                         report.archived += 1
 
         async def add_checked(text: str, layer: str, kind: str, importance: float, confidence: float,
@@ -362,8 +371,8 @@ class DreamEngine:
         # copy links from prior generation
         self.store.db.commit()
         report.summary = plan.get("summary", "")
-        report.details = {"insights": plan.get("insights", []), "procedures": plan.get("procedures", []),
-                          "warnings": warnings}
+        report.details.update({"insights": plan.get("insights", []), "procedures": plan.get("procedures", []),
+                               "warnings": warnings})
         report.status = "completed"
         if apply:
             self.store._set_meta("active_generation", str(out_gen))

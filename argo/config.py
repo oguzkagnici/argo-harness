@@ -87,6 +87,7 @@ class PolicyConfig:
     # ask | auto | deny  — "ask" pauses for approval in interactive mode / daemon queue
     shell: str = "auto"
     write_outside_workspace: str = "ask"
+    read_outside_workspace: str = "auto"   # auto = allow (workspace-relative paths resolve); deny = confine reads
     network: str = "auto"
     max_shell_timeout: int = 300
 
@@ -128,6 +129,7 @@ class SecurityConfig:
     wrap_untrusted: bool = True
     prompt_injection_guard: bool = True
     block_secret_egress: bool = True
+    allow_private_urls: bool = False  # fetch_url may reach loopback/private/link-local (local dev & benchmarks)
 
 
 @dataclass(slots=True)

@@ -211,7 +211,7 @@ class Agent:
             self.events.emit("mcp_connected", servers=len(self.mcp.sessions),
                              tools=len(self.mcp.tools), errors=self.mcp.errors)
         if self.memory is None:
-            self.memory = MemoryStore(self.cfg.memory_db, embed=self._llm.embed,
+            self.memory = MemoryStore(self.cfg.memory_db, workspace=str(self.cfg.workspace), embed=self._llm.embed,
                                       rerank=lambda q, d, n: self._llm.rerank(q, d, top_n=n),
                                       model=self.cfg.models.embedding_model or "default",
                                       rrf_k=getattr(self.cfg, "rrf_k", 60),

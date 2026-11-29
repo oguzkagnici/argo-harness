@@ -265,12 +265,17 @@ themes (`slate | light | warm | forest | mono`), and speaker notes. The agent ve
 
 ## Security model
 
-- Writes outside the workspace are blocked unless explicitly allowed.
+- Writes outside the workspace are blocked unless explicitly allowed. Reads are workspace-relative; set
+  `[policy] read_outside_workspace = "deny"` to refuse absolute reads outside the workspace too.
 - Dangerous shell/code patterns (`rm -rf /`, `curl | bash`, `sudo`, force-push, destructive SQL, …) require
   interactive approval in CLI and are blocked + queued for approval in the daemon.
 - The daemon is unattended: risky actions are deferred to an approvals queue; trigger jobs can be restricted
   to read-only tools.
-- API keys are never written to transcripts, memory, logs, or tool output (redaction on events).
+- API keys are never written to prompts, memory, or logs: event previews redact key-like fields, and session
+  transcripts / memory mirrors are scrubbed of known secret values (`sk-…`, `ghp_…`, Bearer tokens).
+- `fetch_url` rejects loopback, private, link-local, reserved and cloud-metadata addresses **on every redirect
+  hop**; local targets require `[security] allow_private_urls = true`. `fetch_url`/`web_search` obey
+  `[policy] network = deny|ask`; shell/code tools obey `[policy] shell = deny|ask`.
 - Web, file, and document output is wrapped as untrusted content, with prompt rules against following embedded
   instructions and a hard block on URLs containing credentials or canaries.
 - Browser automation is **not** a security sandbox. Use a dedicated profile/container for untrusted sites.
@@ -297,7 +302,7 @@ Codex, DeepSeek Harness, OpenHands, Instinct, Hermes, and Anthropic's always-on 
 ## Tests
 
 ```bash
-pytest -q            # 250 unit/integration tests, no network required
+pytest -q            # 264 unit/integration tests, no network required
 argo doctor          # live provider check
 ```
 

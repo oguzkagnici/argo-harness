@@ -51,6 +51,21 @@ def contains_secret(text: str) -> bool:
     return any(value in text for value in secret_values())
 
 
+def redact_text(text: str) -> str:
+    """Mask known credential values and token-shaped strings for logs/transcripts.
+
+    Applied to session JSONL and memory transcripts. It complements the key-name redaction used on event
+    previews: here we scan free text, because a command can print a token whose *key* never appears.
+    """
+    if not text:
+        return text
+    out = SECRET_PATTERNS.sub("***", text)
+    for value in secret_values():
+        if value and value in out:
+            out = out.replace(value, "***")
+    return re.sub(r"(?i)\b(bearer\s+)[A-Za-z0-9._\-]{6,}", r"\1***", out)
+
+
 def url_contains_secret(url: str) -> bool:
     if contains_secret(url):
         return True

@@ -7,7 +7,7 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 250 passed
+# 264 passed
 ```
 
 | Area | Checks |
@@ -148,6 +148,7 @@ Tool calling was verified separately: the model returned a valid `tool_calls` pa
 | Provider limits | concurrency cap (env), jittered backoff honoring Retry-After, 429→success retry, exhaustion raises after 6 attempts |
 | Observability | `argo metrics` and `argo trace` verified on a real 10-iteration session (tool calls, stop reason, per-tool durations after the change) |
 | Question-anchored compaction (F8) | 9 sequential fetches, 1 compaction, strict output contract; `off` vs `on` | both **2/2 recall + 2/2 format**; `off` 28,318 tok vs `on` 30,550 tok (**+7.9%**); anchor kept opt-in (default off) |
+| Security review fixes | SSRF (loopback/private/metadata + redirect hops), read confinement, policy.deny, transcript redaction, index scoping, memory derived fields, chat adapter, daemon resume | **14 new tests**; SSRF rejects `127.0.0.1`/`10.x`/`169.254.169.254` and a redirect hop; `policy.shell/network=deny` blocks; transcripts/`sk-…`/Bearer masked; multi-workspace chunks do not leak; `approve` enqueues a resumed goal |
 | Outbox delivery (F10) | local HTTP hook; 500 responses; unconfigured sink; daemon routing | webhook **sent** and payload matches; two 500s → **dead** after 2 attempts with `last_error`; unconfigured channel stays **pending** (no false failure); `default_channel=webhook` pushes a goal result |
 | Threshold alerts (F9) | synthetic session with 50% tool errors + a `final` run | `evaluate_alerts` raises `tool_error_rate` **critical**; clean run raises none; `--fail-on-alert critical` exits **1**; alerts exported as OTLP resource attributes |
 

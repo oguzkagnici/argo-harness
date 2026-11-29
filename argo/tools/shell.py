@@ -183,14 +183,14 @@ def register(reg: ToolRegistry) -> None:
         params({"code": {"type": "string"}, "language": {"type": "string", "enum": sorted(LANG_CMD), "default": "python"},
                 "timeout": {"type": "integer", "default": 120}, "cwd": {"type": "string"},
                 "env": {"type": "object", "additionalProperties": {"type": "string"}}}, ["code"]),
-        _run_code, read_only=False, timeout=320,
+        _run_code, read_only=False, timeout=320, category="shell",
     )
     reg.add(
         "bash",
         "Run a shell command in the workspace. Prefer run_code for scripts. Returns stdout/stderr/exit code.",
         params({"command": {"type": "string"}, "timeout": {"type": "integer", "default": 120},
                 "cwd": {"type": "string"}, "env": {"type": "object", "additionalProperties": {"type": "string"}}}, ["command"]),
-        _bash, read_only=False, timeout=320,
+        _bash, read_only=False, timeout=320, category="shell",
     )
     reg.add(
         "which",

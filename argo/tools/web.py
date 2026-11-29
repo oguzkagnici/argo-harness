@@ -20,29 +20,66 @@ UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 
 
-def _client(timeout: float = 25.0) -> httpx.AsyncClient:
-    return httpx.AsyncClient(timeout=timeout, follow_redirects=True,
+def _client(timeout: float = 25.0, follow: bool = True) -> httpx.AsyncClient:
+    return httpx.AsyncClient(timeout=timeout, follow_redirects=follow,
                              headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
 
 
-def _check_url(url: str, guard_secrets: bool = True) -> str:
+METADATA_HOSTS = {"169.254.169.254", "metadata.google.internal", "metadata", "instance-data"}
+
+
+def _check_ip(host: str, ip: ipaddress._BaseAddress, allow_private: bool) -> None:
+    """Reject every address class that can reach the host, cloud metadata, or internal services.
+
+    ``ip.is_private`` already covers RFC1918, loopback, link-local and ULA; ``is_reserved``/``is_unspecified``
+    catch the rest. ``allow_private`` is an explicit opt-in for local dev/benchmarks, never a default.
+    """
+    if ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+        raise ValueError(f"blocked address: {ip}")
+    if allow_private:
+        return
+    if ip.is_private or ip.is_loopback or ip.is_link_local:
+        raise ValueError(f"blocked non-public address for {host}: {ip}")
+
+
+def _check_url(url: str, guard_secrets: bool = True, allow_private: bool = False) -> str:
     if guard_secrets and url_contains_secret(url):
         raise ValueError("URL appears to contain a credential")
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https"):
         raise ValueError(f"unsupported scheme: {parsed.scheme}")
     host = parsed.hostname or ""
-    if host in ("169.254.169.254", "metadata.google.internal"):
+    if host.lower() in METADATA_HOSTS:
         raise ValueError("blocked metadata endpoint")
     try:
         infos = socket.getaddrinfo(host, None)
-        for info in infos:
-            ip = ipaddress.ip_address(info[4][0])
-            if ip.is_link_local or ip.is_multicast:
-                raise ValueError(f"blocked address: {ip}")
     except socket.gaierror:
         raise ValueError(f"cannot resolve host: {host}")
+    if not infos:
+        raise ValueError(f"cannot resolve host: {host}")
+    for info in infos:
+        _check_ip(host, ipaddress.ip_address(info[4][0]), allow_private)
     return url
+
+
+async def _safe_get(client: httpx.AsyncClient, url: str, *, guard_secrets: bool = True,
+                    allow_private: bool = False, max_redirects: int = 5,
+                    headers: dict[str, str] | None = None) -> httpx.Response:
+    """GET while validating every redirect hop against the address policy.
+
+    ``httpx``'s ``follow_redirects`` would let an attacker bounce a public URL to ``http://127.0.0.1`` or
+    ``169.254.169.254`` after the first check. Each ``Location`` is resolved and re-checked before we follow it.
+    """
+    for _ in range(max_redirects + 1):
+        _check_url(url, guard_secrets=guard_secrets, allow_private=allow_private)
+        resp = await client.get(url, headers=headers)
+        if not resp.is_redirect:
+            return resp
+        location = resp.headers.get("location", "")
+        if not location:
+            return resp
+        url = urljoin(str(resp.url), location)
+    raise ValueError("too many redirects")
 
 
 async def _ddg(query: str, n: int) -> list[dict]:
@@ -230,14 +267,19 @@ def html_to_markdown(html: str, base_url: str = "") -> tuple[str, str]:
 
 async def _fetch_url(ctx: ToolContext, url: str, max_chars: int = 30_000,
                      extract: str = "markdown") -> ToolResult:
+    security = getattr(ctx.cfg, "security", None)
+    guard = getattr(security, "block_secret_egress", True)
+    allow_private = bool(getattr(security, "allow_private_urls", False))
     try:
-        guard = getattr(getattr(ctx.cfg, "security", None), "block_secret_egress", True)
-        url = _check_url(url, guard_secrets=guard)
+        _check_url(url, guard_secrets=guard, allow_private=allow_private)
     except ValueError as exc:
         return ToolResult(f"Refused URL: {exc}", is_error=True)
     try:
-        async with _client(45) as c:
-            resp = await c.get(url, headers={"Accept": "text/html,application/xhtml+xml,application/pdf,application/json;q=0.9,*/*;q=0.8"})
+        async with _client(45, follow=False) as c:
+            resp = await _safe_get(c, url, guard_secrets=guard, allow_private=allow_private,
+                                   headers={"Accept": "text/html,application/xhtml+xml,application/pdf,application/json;q=0.9,*/*;q=0.8"})
+    except ValueError as exc:
+        return ToolResult(f"Refused URL: {exc}", is_error=True)
     except Exception as exc:  # noqa: BLE001
         return ToolResult(f"Fetch failed: {type(exc).__name__}: {exc}", is_error=True)
     ct = resp.headers.get("content-type", "").lower()
@@ -287,13 +329,13 @@ def register(reg: ToolRegistry) -> None:
             "Providers: duckduckgo (keyless, default), tavily, brave, searxng.",
             params({"query": {"type": "string"}, "max_results": {"type": "integer", "default": 8},
                     "provider": {"type": "string"}}, ["query"]),
-            _web_search, read_only=True, parallel_safe=True, timeout=60)
+            _web_search, read_only=True, parallel_safe=True, timeout=60, category="network")
     reg.add("fetch_url",
             "Fetch a URL and extract readable markdown (HTML), text (PDF), or JSON. "
             "Long content is truncated to a spool file.",
             params({"url": {"type": "string"}, "max_chars": {"type": "integer", "default": 30000},
                     "extract": {"type": "string", "enum": ["markdown", "raw"], "default": "markdown"}}, ["url"]),
-            _fetch_url, read_only=True, parallel_safe=True, timeout=90, max_output=40_000)
+            _fetch_url, read_only=True, parallel_safe=True, timeout=90, max_output=40_000, category="network")
     register_research(reg)
 
 

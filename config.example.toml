@@ -29,6 +29,9 @@ max_shell_timeout = 300
 # compaction_threshold = 0.75
 # compact_reinject_question = false  # re-inject the verbatim user question into the compacted block
 # reset_threshold = 0.92
+# read_outside_workspace = "auto"   # auto | deny (confine absolute reads to the workspace)
+# shell = "auto"                    # auto | ask | deny (bash/run_code)
+# network = "auto"                  # auto | ask | deny (web_search/fetch_url)
 
 # Delivery channels for daemon results/approvals (default_channel = user | webhook | email)
 # [outbox]
@@ -44,3 +47,7 @@ max_shell_timeout = 300
 # smtp_from = "bot@example.com"
 # smtp_to = "me@example.com"
 # smtp_starttls = true
+
+# Allow fetch_url to reach loopback/private addresses (local dev/benchmarks). Default false.
+# [security]
+# allow_private_urls = false

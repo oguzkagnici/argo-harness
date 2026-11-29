@@ -207,7 +207,7 @@ def chat(model: Optional[str] = typer.Option(None, "--model", "-m"),
 async def _chat(cfg, resume: str | None, show_reasoning: bool, stream: bool, yolo: bool = False) -> None:
     agent = Agent(cfg, on_delta=_printer(show_reasoning) if stream else None, approvals=_approval_fn(yolo))
     agent.events.subscribe(_print_event)
-    mem = MemoryStore(cfg.memory_db, model=cfg.models.embedding_model or "default")
+    mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace), model=cfg.models.embedding_model or "default")
     st = mem.stats()
     mem.close()
     console.print(Panel.fit(
@@ -337,7 +337,7 @@ def dream(apply: bool = typer.Option(False, "--apply", help="Activate the new me
 
 async def _dream(cfg, apply: bool, sessions: int, instructions: str, show: bool) -> None:
     async with LLMClient(cfg) as llm:
-        mem = MemoryStore(cfg.memory_db, embed=llm.embed,
+        mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace), embed=llm.embed,
                           rerank=lambda q, d, n: llm.rerank(q, d, top_n=n),
                           model=cfg.models.embedding_model or "default")
         with console.status("[cyan]dreaming over transcripts…[/]"):
@@ -358,7 +358,7 @@ async def _dream(cfg, apply: bool, sessions: int, instructions: str, show: bool)
 @memory_app.command("stats")
 def mem_stats(workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
     cfg = _cfg(None, None, workspace)
-    mem = MemoryStore(cfg.memory_db)
+    mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace))
     st = mem.stats()
     console.print(json.dumps(st, indent=2))
     mem.close()
@@ -368,7 +368,7 @@ def mem_stats(workspace: Optional[str] = typer.Option(None, "--workspace")) -> N
 def mem_list(layer: Optional[str] = typer.Option(None, "--layer"), limit: int = typer.Option(50, "--limit"),
              workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
     cfg = _cfg(None, None, workspace)
-    mem = MemoryStore(cfg.memory_db)
+    mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace))
     table = Table("id", "layer", "kind", "imp", "conf", "text")
     for it in mem.list_items(layer=layer, limit=limit):
         table.add_row(it.id[:10], it.layer, it.kind, f"{it.importance:.1f}", f"{it.confidence:.1f}",
@@ -387,7 +387,7 @@ def mem_search(query: str = typer.Argument(...), k: int = typer.Option(8, "--k")
 
 async def _mem_search(cfg, query: str, k: int, files: bool) -> None:
     async with LLMClient(cfg) as llm:
-        mem = MemoryStore(cfg.memory_db, embed=llm.embed,
+        mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace), embed=llm.embed,
                           rerank=lambda q, d, n: llm.rerank(q, d, top_n=n),
                           model=cfg.models.embedding_model or "default")
         hits = await mem.retrieve(query, k=k, include_files=files)
@@ -407,7 +407,7 @@ def mem_add(text: str = typer.Argument(...), layer: str = typer.Option("note", "
 
 async def _mem_add(cfg, text: str, layer: str, kind: str, importance: float) -> None:
     async with LLMClient(cfg) as llm:
-        mem = MemoryStore(cfg.memory_db, embed=llm.embed, model=cfg.models.embedding_model or "default")
+        mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace), embed=llm.embed, model=cfg.models.embedding_model or "default")
         mid = await mem.add(text, layer=layer, kind=kind, importance=importance)
         console.print(f"added {mid}")
         mem.close()
@@ -419,7 +419,7 @@ def mem_export(out: str = typer.Option("", "--out"), git: bool = typer.Option(Fa
     """Export memory as inspectable markdown (optionally git-committed, Instinct-style)."""
     import subprocess
     cfg = _cfg(None, None, workspace)
-    mem = MemoryStore(cfg.memory_db)
+    mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace))
     target = Path(out) if out else Path(cfg.data_dir) / "memory_export"
     path = mem.export_markdown(target)
     mem.close()
@@ -440,7 +440,7 @@ def mem_export(out: str = typer.Option("", "--out"), git: bool = typer.Option(Fa
 @memory_app.command("activate")
 def mem_activate(generation: int = typer.Argument(...), workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
     cfg = _cfg(None, None, workspace)
-    mem = MemoryStore(cfg.memory_db)
+    mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace))
     mem._set_meta("active_generation", str(generation))
     console.print(f"active generation → {generation}")
     mem.close()
@@ -449,7 +449,7 @@ def mem_activate(generation: int = typer.Argument(...), workspace: Optional[str]
 @memory_app.command("dreams")
 def mem_dreams(workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
     cfg = _cfg(None, None, workspace)
-    mem = MemoryStore(cfg.memory_db)
+    mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace))
     table = Table("id", "status", "gen", "added", "merged", "archived", "summary")
     for d in DreamEngine(mem, None, cfg).list_dreams():
         rep = json.loads(d.get("report") or "{}")
@@ -469,7 +469,7 @@ def index(path: str = typer.Argument("."), workspace: Optional[str] = typer.Opti
 
 async def _index(cfg, path: str) -> None:
     async with LLMClient(cfg) as llm:
-        mem = MemoryStore(cfg.memory_db, embed=llm.embed, model=cfg.models.embedding_model or "default")
+        mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace), embed=llm.embed, model=cfg.models.embedding_model or "default")
         with console.status("[cyan]indexing…[/]"):
             res = await mem.index_workspace(Path(path).resolve())
         console.print(f"indexed {res['files']} files → {res['chunks']} chunks")
@@ -844,8 +844,10 @@ def approvals_decide(approval_id: str = typer.Argument(...), approve: bool = typ
     from .daemon import GoalQueue
     cfg = _cfg(None, None, workspace)
     q = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
-    q.decide(approval_id, approve)
+    res = q.decide(approval_id, approve)
     console.print(f"{approval_id} → {'approved' if approve else 'denied'}")
+    if res.get("resumed_goal"):
+        console.print(f"[green]resumed as goal[/] {res['resumed_goal']}")
 
 
 trigger_app = typer.Typer(help="Manage always-on triggers (schedule/webhook).")

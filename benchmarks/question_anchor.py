@@ -49,6 +49,7 @@ def prompt(base: str, n: int, probes: list[int]) -> str:
 
 def build_cfg(ws: Path, mode: str):
     cfg = load_config({"workspace": str(ws), "data_dir": str(ws / ".argo")})
+    cfg.security.allow_private_urls = True  # benchmark server is on loopback
     cfg.models.context_window = 7_000
     cfg.models.max_output_tokens = 1_200
     cfg.compact_reserve_tokens = 2_500

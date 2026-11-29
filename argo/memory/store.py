@@ -51,7 +51,7 @@ CREATE INDEX IF NOT EXISTS idx_tr_session ON transcripts(session_id, ts);
 CREATE TABLE IF NOT EXISTS chunks (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ref TEXT, source_type TEXT, path TEXT,
   text TEXT, start_line INTEGER, end_line INTEGER, heading TEXT DEFAULT '',
-  hash TEXT UNIQUE, updated_at REAL, embedding BLOB
+  hash TEXT UNIQUE, updated_at REAL, embedding BLOB, workspace TEXT DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS dreams (
   id TEXT PRIMARY KEY, created_at REAL, status TEXT, input_generation INTEGER,
@@ -94,8 +94,12 @@ def _hash(text: str) -> str:
 
 class MemoryStore:
     def __init__(self, path: str | Path, embed: EmbedFn | None = None, rerank: RerankFn | None = None,
-                 model: str = "default", rrf_k: int = 60, rrf_weights: tuple[float, float] = (0.8, 1.2)):
+                 model: str = "default", rrf_k: int = 60, rrf_weights: tuple[float, float] = (0.8, 1.2),
+                 workspace: str = ""):
         self.path = Path(path)
+        # File chunks are namespaced by workspace so indexing project A never surfaces files in project B.
+        # Empty means "legacy/unscoped" and retrieval then sees all chunks (backwards compatible).
+        self.workspace = workspace
         self.rrf_k = rrf_k
         self.rrf_weights = rrf_weights
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -105,6 +109,10 @@ class MemoryStore:
         self.db = sqlite3.connect(str(self.path), check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        try:  # migrate databases created before chunk namespacing
+            self.db.execute("ALTER TABLE chunks ADD COLUMN workspace TEXT DEFAULT ''")
+        except sqlite3.OperationalError:
+            pass
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.commit()
         if self._meta("active_generation") is None:
@@ -242,7 +250,12 @@ class MemoryStore:
 
     def update(self, item_id: str, **fields: Any) -> None:
         allowed = {"text", "title", "importance", "confidence", "status", "tags", "evidence",
-                   "superseded_by", "layer", "kind", "source", "source_ref"}
+                   "superseded_by", "layer", "kind", "source", "source_ref", "hash", "embedding"}
+        if "text" in fields:
+            # Derived fields must track the text: a stale hash breaks duplicate detection and a stale
+            # embedding makes semantic search return the old content. Invalidate it; embed_missing() re-embeds.
+            fields.setdefault("hash", _hash(str(fields["text"])))
+            fields["embedding"] = None
         sets, vals = [], []
         for k, v in fields.items():
             if k not in allowed:
@@ -347,18 +360,20 @@ class MemoryStore:
         return [r[0] for r in rows]
 
     # -------------------------------------------------------------- file index
-    async def index_file(self, path: Path, text: str, source_type: str = "file", ref: str | None = None) -> int:
+    async def index_file(self, path: Path, text: str, source_type: str = "file", ref: str | None = None,
+                         workspace: str | None = None) -> int:
         ref = ref or str(path)
+        ws = self.workspace if workspace is None else workspace
         chunks = chunk_text(text)
         vecs = await self._embed([c.text for c in chunks]) if self.embed else [None] * len(chunks)
-        self.db.execute("DELETE FROM chunks WHERE ref=?", (ref,))
+        self.db.execute("DELETE FROM chunks WHERE ref=? AND workspace=?", (ref, ws))
         now = time.time()
         for c, v in zip(chunks, vecs):
-            h = _hash(f"{ref}:{c.start_line}:{c.text}")
+            h = _hash(f"{ws}:{ref}:{c.start_line}:{c.text}")
             self.db.execute("""INSERT OR REPLACE INTO chunks(ref,source_type,path,text,start_line,end_line,
-                               heading,hash,updated_at,embedding) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                               heading,hash,updated_at,embedding,workspace) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
                             (ref, source_type, str(path), c.text, c.start_line, c.end_line, c.heading, h, now,
-                             vec_to_blob(v) if v else None))
+                             vec_to_blob(v) if v else None, ws))
         self.db.commit()
         return len(chunks)
 
@@ -368,7 +383,9 @@ class MemoryStore:
                         ".yaml", ".yml", ".html", ".css", ".sql", ".sh", ".rs", ".go", ".java",
                         ".c", ".h", ".cpp", ".ipynb", ".csv"}
         skip = {".git", "node_modules", "__pycache__", ".venv", ".argo", "dist", "build", ".next"}
+        ws = self.workspace or str(root.resolve())
         files = indexed = chunks = 0
+        seen: set[str] = set()
         for p in root.rglob("*"):
             if not p.is_file() or p.suffix.lower() not in exts:
                 continue
@@ -383,9 +400,20 @@ class MemoryStore:
                 text = raw.decode("utf-8", "replace")
             except OSError:
                 continue
+            ref = str(p.relative_to(root))
+            seen.add(ref)
             files += 1
-            chunks += await self.index_file(p, text, ref=str(p.relative_to(root)))
+            chunks += await self.index_file(p, text, ref=ref, workspace=ws)
             indexed += 1
+        # Reconcile deletions: chunks from files that no longer exist (or are no longer indexable) in this
+        # workspace would otherwise keep surfacing as authoritative context.
+        if seen:
+            placeholders = ",".join("?" * len(seen))
+            self.db.execute(f"DELETE FROM chunks WHERE workspace=? AND ref NOT IN ({placeholders})",
+                            (ws, *sorted(seen)))
+        else:
+            self.db.execute("DELETE FROM chunks WHERE workspace=?", (ws,))
+        self.db.commit()
         return {"files": indexed, "chunks": chunks}
 
     def indexed_files(self) -> list[dict[str, Any]]:
@@ -411,7 +439,14 @@ class MemoryStore:
                          "item_kind": r["kind"], "title": r["title"], "importance": r["importance"],
                          "created_at": r["created_at"], "access_count": r["access_count"]})
         if include_files:
-            for r in self.db.execute("SELECT ref,path,text,start_line,end_line,heading,embedding FROM chunks"):
+            if self.workspace:
+                chunk_rows = self.db.execute(
+                    "SELECT ref,path,text,start_line,end_line,heading,embedding FROM chunks WHERE workspace=?",
+                    (self.workspace,)).fetchall()
+            else:
+                chunk_rows = self.db.execute(
+                    "SELECT ref,path,text,start_line,end_line,heading,embedding FROM chunks").fetchall()
+            for r in chunk_rows:
                 docs.append({"id": f"f{r['ref']}:{r['start_line']}", "text": r["text"], "vector": blob_to_vec(r["embedding"]),
                              "kind": "file", "ref": r["ref"], "line_start": r["start_line"],
                              "line_end": r["end_line"], "title": r["heading"] or ""})

@@ -847,6 +847,29 @@ gradable resolved** (12 attempted, one environment-invalid).
   than retry forever; treat "not configured" as "not my job" so a user-channel-only deployment is unaffected.
   SMTP is exercised by the unconfigured path only — a live relay test needs credentials.
 
+## 3ao. Security/correctness review: ten findings triaged and fixed (2026-11-29)
+
+A review flagged ten issues. Verdicts and changes (all with regression tests; suite 250 → 264):
+
+| # | Finding | Verdict | Change |
+|---|---|---|---|
+| 1 | SSRF: `fetch_url` allows loopback/private and follows redirects unchecked; `serve --host 0.0.0.0` can run keyless | **valid, high** | `_check_url` rejects private/loopback/link-local/reserved/unspecified/metadata; `_safe_get` re-validates every redirect hop; local targets need `security.allow_private_urls`. (`--host` keyless remains a deployment choice; docs call it out.) |
+| 2 | Workspace read boundary not enforced; bash/run_code are OS-level | **partially valid** | Docs only promised workspace-*relative* reads and a write guard. Added opt-in `[policy] read_outside_workspace = "deny"`; `--sandbox bwrap\|docker` (F5) remains the real sandbox for execution. |
+| 3 | Daemon approvals record a decision but never resume the blocked action | **valid; was documented as a roadmap item** | `GoalQueue.decide(approve=True)` now enqueues a deduped follow-up goal containing the original goal + exact blocked `tool(args)`; CLI/server surface `resumed_goal`. |
+| 4 | `recover_stale` races with `claim_next` | **valid** | Recovery is one `BEGIN IMMEDIATE` transaction and every UPDATE re-asserts `status='running' AND lease < cutoff`; added idempotence test. |
+| 5 | File index mixes workspaces and keeps deleted files | **valid** | `chunks.workspace` column + migration; `index_workspace` reconciles refs not seen; `retrieve` filters by `MemoryStore.workspace`; call sites pass `cfg.workspace`. |
+| 6 | `MemoryStore.update` leaves stale hash/embedding; dream reconcile can mutate an earlier generation | **valid** | Text updates recompute `hash` and null the embedding; reconcile only maps ids present in the clone and guards `UPDATE … AND generation=out_gen`, recording `unknown_targets`. |
+| 7 | Chat adapter silently drops images/tool results | **valid** | Tool turns are preserved as `TOOL(name): …`; assistant tool calls as `[called: …]`; non-text parts are rejected with 400 instead of dropped. |
+| 8 | `PolicyConfig.shell`/`network` declared but unused | **valid** | Tools carry `category=shell|network`; `deny` blocks, `ask` routes through approvals; tests cover both. |
+| 9 | Session logs persist secrets that event previews redact | **valid** | `security.redact_text` masks known values + `sk-…`/`ghp_…`/`-----BEGIN…`/Bearer; applied recursively in `Session.record` and memory mirrors. |
+| 10 | `write_outside_workspace` etc. | reviewed | Writes and `max_shell_timeout` were already enforced; the genuinely unused fields were `shell`/`network`/new `read_outside_workspace` (#2/#8). |
+
+- **Design principle.** Fail closed on network egress; make boundaries explicit and opt-out-able rather than implied;
+  keep derived data (hash/embedding, workspace tags) consistent at the write site.
+- **Known remaining gaps.** DNS rebinding between resolve and connect is not pinned (we validate the resolved set,
+  not the connected peer); a live SMTP relay test still needs credentials; keyless non-loopback `serve` is a
+  documented operator responsibility.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

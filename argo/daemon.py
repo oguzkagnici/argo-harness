@@ -170,21 +170,34 @@ class GoalQueue:
         goal is recovered exactly once.
         """
         cutoff = time.time() - stale_after
-        rows = self.db.execute(
-            "SELECT id,attempts FROM goals WHERE status='running' AND COALESCE(heartbeat_at, updated_at) < ?",
-            (cutoff,)).fetchall()
-        recovered = []
-        for row in rows:
-            attempts = int(row["attempts"] or 0) + 1
-            if attempts >= max_attempts:
-                self.db.execute("UPDATE goals SET status='failed', attempts=?, error=?, updated_at=? WHERE id=?",
-                                (attempts, f"stale claim after {attempts} attempts", time.time(), row["id"]))
-            else:
-                self.db.execute("UPDATE goals SET status='pending', attempts=?, updated_at=?, "
-                                "error='requeued after stale claim' WHERE id=?",
-                                (attempts, time.time(), row["id"]))
-                recovered.append(row["id"])
-        self.db.commit()
+        recovered: list[str] = []
+        # Select + update in one IMMEDIATE transaction, and re-assert the lease predicate in every UPDATE.
+        # Two daemons recovering concurrently therefore cannot both flip the same row: whichever updates
+        # first changes ``status``/``heartbeat_at`` so the other's conditional UPDATE matches 0 rows.
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            rows = self.db.execute(
+                "SELECT id,attempts FROM goals WHERE status='running' "
+                "AND COALESCE(heartbeat_at, updated_at) < ?", (cutoff,)).fetchall()
+            for row in rows:
+                attempts = int(row["attempts"] or 0) + 1
+                if attempts >= max_attempts:
+                    self.db.execute(
+                        "UPDATE goals SET status='failed', attempts=?, error=?, updated_at=? "
+                        "WHERE id=? AND status='running' AND COALESCE(heartbeat_at, updated_at) < ?",
+                        (attempts, f"stale claim after {attempts} attempts", time.time(), row["id"], cutoff))
+                else:
+                    cur = self.db.execute(
+                        "UPDATE goals SET status='pending', attempts=?, updated_at=?, "
+                        "error='requeued after stale claim' "
+                        "WHERE id=? AND status='running' AND COALESCE(heartbeat_at, updated_at) < ?",
+                        (attempts, time.time(), row["id"], cutoff))
+                    if cur.rowcount:
+                        recovered.append(row["id"])
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
         return recovered
 
     def finish(self, gid: str, result: str = "", error: str = "", session_id: str = "",
@@ -210,10 +223,27 @@ class GoalQueue:
         return [dict(r) for r in self.db.execute(
             "SELECT * FROM approvals WHERE status='pending' ORDER BY created_at").fetchall()]
 
-    def decide(self, approval_id: str, approve: bool) -> None:
+    def decide(self, approval_id: str, approve: bool) -> dict[str, Any]:
+        """Record a decision; on approval, enqueue a follow-up goal that performs the blocked action.
+
+        Without this, "approve" only cleared the pending row and the action never happened. The resumed goal
+        carries the original goal text plus the exact approved tool call, and is deduped per approval id.
+        """
+        row = self.db.execute("SELECT * FROM approvals WHERE id=?", (approval_id,)).fetchone()
         self.db.execute("UPDATE approvals SET status='decided',decision=?,decided_at=? WHERE id=?",
                         ("approve" if approve else "deny", time.time(), approval_id))
         self.db.commit()
+        resumed: str | None = None
+        if approve and row is not None and row["goal_id"]:
+            goal = self.db.execute("SELECT goal FROM goals WHERE id=?", (row["goal_id"],)).fetchone()
+            if goal is not None:
+                original = str(goal["goal"] or "")
+                message = (f"Resume this goal: {original}\n\n"
+                           f"The operator approved a previously blocked action: {row['tool']}({row['args']}). "
+                           f"Perform it now if it is still appropriate, then continue the goal.")
+                resumed = self.enqueue(message, source=f"approval:{approval_id}",
+                                       dedupe_key=f"approval-resume:{approval_id}")
+        return {"id": approval_id, "approved": bool(approve), "resumed_goal": resumed}
 
     # -------------------------------------------------------------- triggers
     def add_trigger(self, name: str, kind: str, spec: dict[str, Any], goal: str,

@@ -62,8 +62,12 @@ class ToolContext:
             resolved = p.resolve()
         except OSError:
             resolved = p
-        if write and not _within(resolved, self.workspace) and self.cfg.policy.write_outside_workspace != "auto":
+        within = _within(resolved, self.workspace)
+        if write and not within and self.cfg.policy.write_outside_workspace != "auto":
             raise PermissionError(f"refusing to write outside workspace: {resolved}")
+        if (not write and not within
+                and str(getattr(self.cfg.policy, "read_outside_workspace", "auto")).lower() == "deny"):
+            raise PermissionError(f"refusing to read outside workspace: {resolved}")
         return resolved
 
     def spool(self, name: str, content: str) -> Path:
@@ -127,13 +131,23 @@ class ToolRegistry:
                 arguments = json.loads(arguments or "{}")
             except json.JSONDecodeError as exc:
                 return ToolResult(f"Invalid JSON arguments for {name}: {exc}", is_error=True)
-        if (not tool.read_only and tool.name != "propose_plan"
+        policy = getattr(self.ctx.cfg, "policy", None)
+        shell_policy = str(getattr(policy, "shell", "auto") or "auto").lower()
+        network_policy = str(getattr(policy, "network", "auto") or "auto").lower()
+        if tool.category == "shell" and shell_policy == "deny":
+            return ToolResult(f"Tool '{name}' is disabled by policy (policy.shell=deny).", is_error=True)
+        if tool.category == "network" and network_policy == "deny":
+            return ToolResult(f"Tool '{name}' is disabled by policy (policy.network=deny).", is_error=True)
+        needs_approval = (not tool.read_only
+                          or (tool.category == "shell" and shell_policy == "ask")
+                          or (tool.category == "network" and network_policy == "ask"))
+        if (needs_approval and tool.name != "propose_plan"
                 and self.ctx.extra.get("plan_mode") and not self.ctx.extra.get("plan_approved")):
             return ToolResult(
                 "Plan mode is on: mutating tools are blocked until the plan is approved. Inspect with "
                 "read-only tools, then call propose_plan(steps=[...], actions=[...]) to request approval.",
                 is_error=True)
-        if not tool.read_only and self.ctx.approvals is not None:
+        if needs_approval and self.ctx.approvals is not None:
             covered = "covered by approved plan" if self.ctx.extra.get("plan_approved") else "mutating tool"
             try:
                 approved = self.ctx.approvals(tool, arguments, covered)
