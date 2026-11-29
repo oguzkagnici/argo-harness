@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 239 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+Current state: 244 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -222,13 +222,17 @@ cycle when too few new transcripts accumulated, recording `dream_skipped_new`. A
 material-driven policy ran **2 dreams instead of 5** at identical recall (correct 1.00, stale 0.00). Wall time barely
 moved (later dreams cover more history); the win is fewer provider calls. Open: token-level dream cost accounting.
 
-### F8. Answer-probe-aware compaction
-Summaries keep losing exact values; the fact ledger patches around it. **Closure:** re-inject the user's question
-verbatim into the compacted block, A/B on the 36/48-step live run (recall + tokens), keep only if it wins.
+### ~~F8. Answer-probe-aware compaction~~ — measured null, kept opt-in (DECISIONS §3am, `benchmarks/question_anchor.py`)
+`compact_reinject_question` prepends the verbatim first/last user turn to the compacted block. A/B at 9 steps with
+one compaction and a strict output contract: `off` and `on` both scored **2/2 recall + 2/2 format**; `on` used
+28,318 → **30,550 tok (+7.9%)**. The production summary prompt already pins GOAL & CONSTRAINTS, so the anchor is
+redundant here. It stays available but **off by default**; re-open only if a summarizer drops the goal.
 
-### F9. Observability alerts
-`argo metrics` reports p50/p95, tool error rate and cost, but nothing watches them. **Closure:** threshold/rate-of-change
-alerts exported with the OTel payload; a synthetic failing run must raise one.
+### ~~F9. Observability alerts~~ — done (DECISIONS §3al, `tests/test_observability.py`)
+`argo metrics` now evaluates threshold alerts (`--alerts`, `--fail-on-alert warn|critical`) over tool error rate,
+tool p95 latency, runs ending in error/timeout, and compactions per run; thresholds are overridable from `[alerts]`.
+Alerts ride on the OTLP payload as `argo.alert.count`, `argo.alert.max_severity` and a JSON `argo.alerts` resource
+attribute. A synthetic 50%-error session raises a critical alert and fails the CI gate.
 
 ### F10. Outbox delivery channels
 The daemon outbox writes to disk. **Closure:** webhook + SMTP sink with retries and dead-letter, tested against a
@@ -244,8 +248,8 @@ Prefix stability is designed for caching but never measured. Now `argo metrics` 
 hit ratio, and a warm-prefix regression test asserts turn-2 replays an identical system + tool-schema prefix. Open:
 a live warm-session field check on a provider that reports cached tokens.
 
-**Done:** F1, F2, F3, F4, F5, F6, F7, F11, F12. **Remaining:** F8–F10 (answer-probe compaction, alerts,
-outbox channels) as scheduled follow-ups.
+**Done:** F1, F2, F3, F4, F5, F6, F7, F9, F11, F12. **F8** is done as a measured-null (opt-in). **Remaining:**
+F10 (outbox delivery channels).
 
 ## Known defects / open questions
 

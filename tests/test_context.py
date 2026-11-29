@@ -405,3 +405,34 @@ async def test_twopass_variant_makes_extract_then_compress_calls(tmp_path):
     assert len(prompts) == 2
     assert "Extract a raw fact list" in (prompts[0] or "")
     assert "id=ABC123" in (prompts[1] or "")
+
+
+class QuestionCfg(FakeCfg):
+    compact_reinject_question = True
+
+
+@pytest.mark.asyncio
+async def test_compaction_reinjects_verbatim_question():
+    cm = ContextManager(QuestionCfg(), llm=FakeLLM())
+    task = "EXACT-REQ-9f2c: output must use key 'result_code' and keep ids lowercase"
+    msgs = [Message(role="system", content="sys"), Message(role="user", content=task)]
+    msgs += [Message(role="tool", content="x" * 300, name="bash") for _ in range(8)]
+    msgs += [Message(role="user", content="continue")]
+    out = await cm.compact(msgs, keep_recent_tokens=10)
+    block = [m for m in out if m.role == "system" and "compacted_context" in (m.content or "")]
+    assert block
+    assert "TASK / QUESTION" in block[0].content
+    assert "EXACT-REQ-9f2c" in block[0].content
+
+
+@pytest.mark.asyncio
+async def test_question_anchor_off_by_default():
+    cm = ContextManager(FakeCfg(), llm=FakeLLM())
+    task = "DO-NOT-REINJECT-ANCHOR-1234"
+    msgs = [Message(role="system", content="sys"), Message(role="user", content=task)]
+    msgs += [Message(role="tool", content="y" * 300, name="bash") for _ in range(8)]
+    msgs += [Message(role="user", content="continue")]
+    out = await cm.compact(msgs, keep_recent_tokens=10)
+    block = [m for m in out if m.role == "system" and "compacted_context" in (m.content or "")]
+    assert block
+    assert "DO-NOT-REINJECT-ANCHOR-1234" not in block[0].content

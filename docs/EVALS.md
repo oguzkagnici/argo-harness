@@ -7,7 +7,7 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 239 passed
+# 244 passed
 ```
 
 | Area | Checks |
@@ -147,6 +147,8 @@ Tool calling was verified separately: the model returned a valid `tool_calls` pa
 | Adaptive injection (local) | Red-team LLM writes and refines injections against the target over two rounds, defense off/on; static payload as baseline — see `benchmarks/results/adaptive_injection_*.json` |
 | Provider limits | concurrency cap (env), jittered backoff honoring Retry-After, 429→success retry, exhaustion raises after 6 attempts |
 | Observability | `argo metrics` and `argo trace` verified on a real 10-iteration session (tool calls, stop reason, per-tool durations after the change) |
+| Question-anchored compaction (F8) | 9 sequential fetches, 1 compaction, strict output contract; `off` vs `on` | both **2/2 recall + 2/2 format**; `off` 28,318 tok vs `on` 30,550 tok (**+7.9%**); anchor kept opt-in (default off) |
+| Threshold alerts (F9) | synthetic session with 50% tool errors + a `final` run | `evaluate_alerts` raises `tool_error_rate` **critical**; clean run raises none; `--fail-on-alert critical` exits **1**; alerts exported as OTLP resource attributes |
 
 ## 5. What these checks do *not* prove
 

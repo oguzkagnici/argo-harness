@@ -139,6 +139,7 @@ class ArgoConfig:
     compact_min_head_messages: int = 3     # do not summarize a 1-2 message head (avoid churn)
     compact_min_growth_tokens: int = 1200  # hysteresis: re-compact only after this much new context
     compact_fact_ledger: bool = True       # keep verbatim key/value facts across compaction
+    compact_reinject_question: bool = False # re-inject the verbatim user question into the compacted block
     time_based_microcompact: bool = True   # evict stale tool output once the server prompt cache has expired
     microcompact_gap_minutes: float = 60.0 # 1h server cache TTL, so a longer gap means the prefix is rewritten anyway
     microcompact_keep_recent: int = 5      # tool results preserved by cache-expiry eviction
@@ -152,6 +153,7 @@ class ArgoConfig:
     summary_prompt_variant: str = "default"  # default | identifiers | twopass (A/B for compaction quality)
     low_priority_pacing: float = 0.0       # seconds to sleep before each provider call (shared-quota politeness)
     memory_inject_chars: int = 6000        # always-loaded memory budget
+    alert_thresholds: dict = field(default_factory=dict)  # [alerts] overrides for `argo metrics --alerts`
     no_progress_limit: int = 10            # stop a run stuck in verify-only loops
     plan_mode: bool = False                # read-only exploration until a plan is approved
     review_policy: str = "manual"          # manual | adaptive | always | off
@@ -299,6 +301,7 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
         max_iterations=int(overrides.get("max_iterations") or user.get("max_iterations", 60)),
         compaction_enabled=bool(user.get("compaction_enabled", True)),
         compaction_threshold=float(user.get("compaction_threshold", 0.75)),
+        compact_reinject_question=bool(user.get("compact_reinject_question", False)),
         reset_threshold=float(user.get("reset_threshold", 0.92)),
         keep_recent_tokens=int(user.get("keep_recent_tokens", 12_000)),
         daily_token_budget=int(user.get("daily_token_budget", 0)),
@@ -307,6 +310,7 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
                                    or user.get("max_run_wall_seconds", 0.0)),
         max_run_tool_calls=int(overrides.get("max_run_tool_calls") or user.get("max_run_tool_calls", 0)),
         model_prices=dict(user.get("pricing", {}) or {}),
+        alert_thresholds=dict(user.get("alerts", {}) or {}),
         cheap_model=str(overrides.get("cheap_model") or models_raw.get("cheap") or ""),
         router_policy=str(overrides.get("router_policy") or models_raw.get("router") or "off"),
         summary_prompt_variant=str(overrides.get("summary_prompt_variant")

@@ -243,10 +243,83 @@ def to_otel_spans(events: list[dict[str, Any]], session_id: str) -> list[dict[st
     return spans
 
 
-def otel_payload(spans: list[dict[str, Any]], service_name: str = "argo") -> dict[str, Any]:
-    """Wrap spans in an OTLP/JSON ``resourceSpans`` envelope (no protobuf dependency)."""
+DEFAULT_ALERT_THRESHOLDS: dict[str, dict[str, float]] = {
+    "tool_error_rate": {"warn": 0.20, "critical": 0.50},
+    "tool_p95_seconds": {"warn": 30.0, "critical": 60.0},
+    "error_runs": {"warn": 1, "critical": 3},
+    "compactions_per_run": {"warn": 5.0, "critical": 10.0},
+}
+SEVERITY_RANK = {"ok": 0, "warn": 1, "critical": 2}
+
+
+def _alert_metrics(stats: dict[str, Any]) -> dict[str, float]:
+    tools = stats.get("tools") or {}
+    p95 = max((float(v.get("p95") or 0.0) for v in (tools.get("by_tool") or {}).values()), default=0.0)
+    stops = stats.get("stop_reasons") or {}
+    error_runs = int(stops.get("error") or 0) + int(stops.get("timeout") or 0)
+    runs = max(1, int(stats.get("runs") or 0))
+    return {
+        "tool_error_rate": float(tools.get("error_rate") or 0.0),
+        "tool_p95_seconds": p95,
+        "error_runs": float(error_runs),
+        "compactions_per_run": float(stats.get("compactions") or 0) / runs,
+    }
+
+
+def evaluate_alerts(stats: dict[str, Any], thresholds: dict | None = None) -> list[dict[str, Any]]:
+    """Turn aggregate metrics into threshold alerts.
+
+    Each rule is ``{warn: x, critical: y}`` (a bare number means a warn threshold). Defaults cover the
+    failures that matter for always-on work: a rising tool error rate, a slow tool p95, runs that end in
+    error/timeout, and compaction storms. Returned alerts are sorted most-severe first so "the worst
+    thing" is the first element, which makes surfacing it in a dashboard or CI gate trivial.
+    """
+    merged = {name: dict(spec) for name, spec in DEFAULT_ALERT_THRESHOLDS.items()}
+    for name, spec in (thresholds or {}).items():
+        if isinstance(spec, dict):
+            merged.setdefault(name, {}).update({k: float(v) for k, v in spec.items()})
+        else:
+            merged.setdefault(name, {})["warn"] = float(spec)
+    values = _alert_metrics(stats)
+    alerts: list[dict[str, Any]] = []
+    for name, spec in merged.items():
+        if name not in values:
+            continue
+        value = round(values[name], 4)
+        warn, critical = spec.get("warn"), spec.get("critical")
+        severity = "ok"
+        if critical is not None and value >= critical:
+            severity = "critical"
+        elif warn is not None and value >= warn:
+            severity = "warn"
+        if severity == "ok":
+            continue
+        alerts.append({"name": name, "severity": severity, "value": value,
+                       "warn": warn, "critical": critical,
+                       "message": f"{name}={value} (warn>={warn}, critical>={critical})"})
+    alerts.sort(key=lambda a: -SEVERITY_RANK.get(str(a.get("severity")), 0))
+    return alerts
+
+
+def otel_payload(spans: list[dict[str, Any]], service_name: str = "argo",
+                 alerts: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Wrap spans in an OTLP/JSON ``resourceSpans`` envelope (no protobuf dependency).
+
+    Alerts, when supplied, ride as resource attributes (``argo.alert.count``,
+    ``argo.alert.max_severity`` and a JSON ``argo.alerts`` string) so a collector stores them alongside
+    the trace without non-standard top-level keys.
+    """
+    attrs = [{"key": "service.name", "value": {"stringValue": service_name}},
+             {"key": "telemetry.sdk.name", "value": {"stringValue": "argo"}}]
+    if alerts is not None:
+        worst = "ok"
+        for alert in alerts:
+            if SEVERITY_RANK.get(str(alert.get("severity")), 0) > SEVERITY_RANK[worst]:
+                worst = str(alert.get("severity"))
+        attrs.append({"key": "argo.alert.count", "value": {"intValue": str(len(alerts))}})
+        attrs.append({"key": "argo.alert.max_severity", "value": {"stringValue": worst}})
+        attrs.append({"key": "argo.alerts", "value": {"stringValue": json.dumps(alerts)}})
     return {"resourceSpans": [{
-        "resource": {"attributes": [{"key": "service.name", "value": {"stringValue": service_name}},
-                                    {"key": "telemetry.sdk.name", "value": {"stringValue": "argo"}}]},
+        "resource": {"attributes": attrs},
         "scopeSpans": [{"scope": {"name": "argo.harness"}, "spans": spans}],
     }]}

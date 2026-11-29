@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot: 2026-11-29. Offline suite: **239 tests passing** (`.venv/bin/python -m pytest -q`).
+Snapshot: 2026-11-29. Offline suite: **244 tests passing** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -54,7 +54,9 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | SWE-bench-Lite | Measured | **11/11 gradable resolved** (official harness) across sympy, flask, xarray, django, pytest, requests; gold control exposed one environment-invalid instance (`requests-2674`) |
 | Document QA / citation / repair / workflow replay | Measured | see README; repair now has 3-seed arms (±SD) |
 | Long-horizon context (live) | Measured | 36-step 3/3; **48-step 2/2** (autocompact −4.4% tok, 2.2× wall) |
+| Question-anchored compaction | Measured (null) | 9-step A/B: 2/2 vs 2/2 recall+format, **+7.9% tok**; off by default |
 | Observability (trace/metrics/p50/p95/--since/--cost/cache hit) | Done | `tests/test_observability.py` |
+| Threshold alerts + OTLP alert export | Done + tested | `evaluate_alerts`; `argo metrics --alerts --fail-on-alert`; alert resource attrs in `export-otel` |
 | Served live trace view (`/trace`, `/v1/sessions`) | Done + tested | `tests/test_server_trace.py` |
 | Served approvals (`--approvals off|dangerous|all`, `GET/POST /v1/approvals`) | Done + tested | `tests/test_server_approvals.py` (5) |
 | Per-subagent MCP scoping (`spawn_subagent(mcp_servers=[...])`) | Done + tested | `tests/test_mcp_scoping.py` (5) |

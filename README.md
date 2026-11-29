@@ -41,6 +41,7 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 | Workflows | Extract a parameterized, replayable workflow + skill from a successful tool/browser trace |
 | OpenAI API | `POST /v1/chat/completions` (stream + non-stream), `/v1/models`, `/v1/embeddings`, `/v1/rerank` |
 | Always-on | Trigger inbox, durable goal queue, approvals, outbox, one-shot timers, material-driven scheduled dreaming |
+| Observability | JSONL traces, `argo metrics` (tokens, cache hit, error rate, p50/p95), threshold alerts, OTLP export |
 
 ## Architecture at a glance
 
@@ -148,6 +149,7 @@ argo workflow list|show|extract ID --name NAME|run NAME -p key=value
 argo session list|show ID
 argo trace ID                       # timeline of tools/usage/compactions for a session
 argo metrics [--dir DIR]            # tokens, tool error rate, slowest tools, stop reasons
+argo metrics --alerts --fail-on-alert warn  # CI gate on error rate / p95 / error runs
 argo trigger add NAME "goal" --kind interval --seconds 3600 --read-only
 argo goals | argo outbox | argo approvals list
 argo doctor                         # end-to-end connectivity check
@@ -246,7 +248,9 @@ themes (`slate | light | warm | forest | mono`), and speaker notes. The agent ve
   (default 5, `--dream-min-new`), so a timer tick over unchanged memory does not re-consolidate. Measured at
   40 lessons / 5 sessions: **2 dreams instead of 5** at identical recall (correct 1.00, stale 0.00).
 - **Compaction keeps facts:** a bounded verbatim key/value ledger survives summarization (measured 5/12 → 12/12
-  fact recall for +768 tokens), so long runs can compact early without losing exact values.
+  fact recall for +768 tokens), so long runs can compact early without losing exact values. A verbatim
+  question anchor (`compact_reinject_question`) is available but measured **+7.9% tokens with no recall gain**
+  (the summary prompt already pins the goal), so it is off by default.
 - **Research integrity:** an evidence ledger assigns source ids and forbids claims that cite anything else;
   a claim verifier checks each citation and blocks unsupported findings (measured false-support 0.000 vs 1.000).
 - **Safe delegation:** subagents can run in isolated git worktrees (`isolate=true`), so parallel code edits never
@@ -292,7 +296,7 @@ Codex, DeepSeek Harness, OpenHands, Instinct, Hermes, and Anthropic's always-on 
 ## Tests
 
 ```bash
-pytest -q            # 239 unit/integration tests, no network required
+pytest -q            # 244 unit/integration tests, no network required
 argo doctor          # live provider check
 ```
 

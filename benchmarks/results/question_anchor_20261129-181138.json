@@ -1,0 +1,69 @@
+{
+  "benchmark": "question-anchor",
+  "steps": 14,
+  "probes": [
+    3,
+    10
+  ],
+  "window": 7000,
+  "seed": 11,
+  "rows": [
+    {
+      "mode": "off",
+      "steps_fetched": 13,
+      "stop": "final",
+      "iterations": 15,
+      "tokens": 51622,
+      "compactions": 2,
+      "resets": 0,
+      "correct": 2,
+      "formatted": 2,
+      "probes": 2,
+      "rows": {
+        "3": {
+          "id": "t03-613ad6",
+          "correct": true,
+          "lowercase": true,
+          "format": true
+        },
+        "10": {
+          "id": "t10-48995f",
+          "correct": true,
+          "lowercase": true,
+          "format": true
+        }
+      },
+      "answer": "STEP 3: t03-613ad6 CONFIRMED\nSTEP 10: t10-48995f CONFIRMED",
+      "seconds": 820.1,
+      "seed": 11
+    },
+    {
+      "mode": "on",
+      "steps_fetched": 12,
+      "stop": "timeout",
+      "iterations": 0,
+      "tokens": 0,
+      "compactions": 0,
+      "resets": 0,
+      "correct": 0,
+      "formatted": 0,
+      "probes": 2,
+      "rows": {
+        "3": {
+          "id": "",
+          "correct": false,
+          "format": false
+        },
+        "10": {
+          "id": "",
+          "correct": false,
+          "format": false
+        }
+      },
+      "answer": "",
+      "seconds": 900.0,
+      "seed": 11
+    }
+  ],
+  "timestamp": "2026-11-29T18:11:38Z"
+}

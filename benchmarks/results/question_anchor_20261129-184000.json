@@ -1,0 +1,71 @@
+{
+  "benchmark": "question-anchor",
+  "steps": 9,
+  "probes": [
+    3,
+    7
+  ],
+  "window": 7000,
+  "seed": 11,
+  "rows": [
+    {
+      "mode": "off",
+      "steps_fetched": 8,
+      "stop": "final",
+      "iterations": 10,
+      "tokens": 28318,
+      "compactions": 1,
+      "resets": 0,
+      "correct": 2,
+      "formatted": 2,
+      "probes": 2,
+      "rows": {
+        "3": {
+          "id": "t03-613ad6",
+          "correct": true,
+          "lowercase": true,
+          "format": true
+        },
+        "7": {
+          "id": "t07-3030f3",
+          "correct": true,
+          "lowercase": true,
+          "format": true
+        }
+      },
+      "answer": "STEP 3: t03-613ad6 CONFIRMED\nSTEP 7: t07-3030f3 CONFIRMED",
+      "seconds": 180.9,
+      "seed": 11
+    },
+    {
+      "mode": "on",
+      "steps_fetched": 8,
+      "stop": "final",
+      "iterations": 10,
+      "tokens": 30550,
+      "compactions": 1,
+      "resets": 0,
+      "correct": 2,
+      "formatted": 2,
+      "probes": 2,
+      "rows": {
+        "3": {
+          "id": "t03-613ad6",
+          "correct": true,
+          "lowercase": true,
+          "format": true
+        },
+        "7": {
+          "id": "t07-3030f3",
+          "correct": true,
+          "lowercase": true,
+          "format": true
+        }
+      },
+      "answer": "STEP 3: t03-613ad6 CONFIRMED\nSTEP 7: t07-3030f3 CONFIRMED",
+      "seconds": 678.0,
+      "seed": 11
+    }
+  ],
+  "timestamp": "2026-11-29T18:40:00Z"
+}

@@ -795,6 +795,40 @@ gradable resolved** (12 attempted, one environment-invalid).
 - **Decision.** Ship material-driven cadence as the default (default threshold 5), keep `0` for time-only. This turns
   "dream on a timer" into "dream when there is something new to learn," matching Letta/Anthropic sleep-time semantics.
 
+## 3al. F9: threshold alerts exported with the trace (2026-11-29)
+
+- **Why.** `argo metrics` printed p50/p95, tool error rate and cost, but nothing *watched* them: an always-on
+  agent could degrade (error storm, compaction thrash, timeouts) with no signal until a human ran the command.
+- **Design.** `evaluate_alerts(stats, thresholds)` scores four metrics — `tool_error_rate`, `tool_p95_seconds`,
+  `error_runs` (runs ending `error`/`timeout`), `compactions_per_run` — against warn/critical levels
+  (`DEFAULT_ALERT_THRESHOLDS`, overridable from `[alerts]`), returning most-severe-first dicts. CLI:
+  `argo metrics --alerts` prints them and `--fail-on-alert warn|critical` exits non-zero (a CI gate).
+  `otel_payload(..., alerts=...)` attaches `argo.alert.count`, `argo.alert.max_severity` and a JSON
+  `argo.alerts` string to the OTLP resource, so a collector stores them with the trace.
+- **Evidence.** Synthetic session with 1/2 tool errors + a normal run: `tool_error_rate=0.5` → **critical**;
+  a clean run raises **no** alerts; `--fail-on-alert critical` exits **1**; the OTel resource carries the same
+  alert. Covered by `tests/test_observability.py` (3 new).
+- **Decision.** Alerts are computed from the existing aggregate (no new collection path), so they are cheap and
+  work offline. Rate-of-change alerting is left out: single-run aggregates don't carry a stable baseline yet.
+
+## 3am. F8: verbatim question anchor in compaction — a measured null (2026-11-29)
+
+- **Why.** Narrative summaries paraphrase and drop exact values; the fact ledger (§3a/§3g) patches tool output, but
+  the *user's question* is also at risk when the head is replaced. Query-anchored summarization (re-inject the
+  verbatim ask) is a common remedy.
+- **Design.** `cfg.compact_reinject_question` (default **False**). When set, `ContextManager.question_anchor`
+  prepends the first and last user turns found in the summarised head to the compacted block under
+  `TASK / QUESTION (verbatim)`, bounded to 4000 chars. Two unit tests pin the on/off behaviour.
+- **Measured** (`benchmarks/question_anchor.py`, 9 sequential fetches, 1 compaction, strict contract: lowercase
+  ids each suffixed `CONFIRMED`). `off`: **2/2** recall, **2/2** format, 28,318 tok, 181 s. `on`: **2/2**, **2/2**,
+  30,550 tok (**+7.9%**), 678 s. (Wall time is quota noise; the 14-step attempt timed out at 900 s for the same
+  reason.)
+- **Finding.** The production summary prompt already asks for *GOAL & CONSTRAINTS (verbatim user request)*, so the
+  anchor duplicated text the summariser retained: identical recall and format at higher cost. The anchor does not
+  "win," so per the closure rule it is **not enabled by default**.
+- **Decision.** Keep the capability as an explicit opt-in for summarisers/prompts that drop the goal; default off.
+  This is the second feature (after §3t auto-escalation) kept only as an option on measured evidence.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

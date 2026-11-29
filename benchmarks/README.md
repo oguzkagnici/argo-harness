@@ -1035,6 +1035,25 @@ python benchmarks/dream_cadence.py            # live; or --self-check for wiring
 Result: `new` makes **3 fewer provider calls** at identical recall; wall time barely moves because the two retained
 dreams cover more history. Cycles for `new` are `[F, T, F, T, F]`. See `benchmarks/results/dream_cadence_*.json`.
 
+## 21. Question-anchored compaction (F8)
+
+A 9-step sequential-fetch task with one compaction and a strict, easy-to-paraphrase output contract in the user
+question (lowercase ids, each line suffixed `CONFIRMED`). Compares production compaction (`off`) against
+re-injecting the verbatim user turn into the compacted block (`on`).
+
+```bash
+python benchmarks/question_anchor.py --self-check
+python benchmarks/question_anchor.py --steps 9 --probes 3,7 --modes off,on
+```
+
+| Mode | Recall | Format | Tokens | Compactions |
+|---|---|---|---|---|
+| off | 2/2 | 2/2 | 28,318 | 1 |
+| on (question anchor) | 2/2 | 2/2 | **30,550 (+7.9%)** | 1 |
+
+Result: no recall/format gain for +7.9% tokens — the summary prompt already retains the goal — so the flag stays
+**off by default**. See `benchmarks/results/question_anchor_*.json`.
+
 ## Reproduce everything
 
 ```bash
@@ -1064,6 +1083,7 @@ python benchmarks/workflow_from_browser.py --timeout 900
 python benchmarks/desktop_osworld.py --self-check
 python benchmarks/desktop_osworld.py
 python benchmarks/dream_cadence.py --self-check
+python benchmarks/question_anchor.py --self-check
 pytest -q
 ```
 

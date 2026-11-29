@@ -613,15 +613,17 @@ def export_otel(session: str = typer.Argument(..., help="Session id."),
                 workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
     """Export a session as OpenTelemetry spans (OTLP/JSON, GenAI semantic conventions)."""
     import json as _json
-    from .core.observability import load_events, otel_payload, to_otel_spans
+    from .core.observability import evaluate_alerts, load_events, otel_payload, summarize, to_otel_spans
 
     cfg = _cfg(None, None, workspace)
     path = Path(cfg.session_dir) / f"{session}.jsonl"
     if not path.exists():
         err_console.print(f"[red]session {session!r} not found[/] ({path})")
         raise typer.Exit(1)
-    spans = to_otel_spans(load_events(path), session)
-    body = _json.dumps(otel_payload(spans, service), indent=2)
+    events = load_events(path)
+    spans = to_otel_spans(events, session)
+    found = evaluate_alerts(summarize([path]), cfg.alert_thresholds or None)
+    body = _json.dumps(otel_payload(spans, service, found), indent=2)
     if out:
         Path(out).write_text(body, encoding="utf-8")
         console.print(f"[green]wrote[/] {len(spans)} spans → {out}")
@@ -636,18 +638,32 @@ def metrics(dir: Optional[str] = typer.Option(None, "--dir", help="Directory of 
             cost: bool = typer.Option(False, "--cost", help="Show estimated USD cost (needs [pricing] config)."),
             since: Optional[str] = typer.Option(None, "--since",
                                                 help="Only events after this point: 90m, 24h, 7d, or YYYY-MM-DD."),
-            json_out: bool = typer.Option(False, "--json", help="Print raw JSON.")) -> None:
+            json_out: bool = typer.Option(False, "--json", help="Print raw JSON."),
+            alerts: bool = typer.Option(False, "--alerts", help="Evaluate threshold alerts."),
+            fail_on_alert: str = typer.Option("", "--fail-on-alert",
+                                              help="Exit non-zero if any alert reaches this severity (warn|critical).")) -> None:
     """Aggregate tokens, tool error rate, slowest tools, and stop reasons across sessions."""
-    from .core.observability import summarize
+    from .core.observability import SEVERITY_RANK, evaluate_alerts, summarize
 
     cfg = _cfg(None, None, workspace)
     root = Path(dir) if dir else Path(cfg.session_dir)
     paths = sorted(root.glob("*.jsonl"), key=lambda x: -x.stat().st_mtime)[:limit] if root.exists() else []
     cutoff = _parse_since(since)
     stats = summarize(paths, model_prices=cfg.model_prices if cost else None, since=cutoff)
+    found = evaluate_alerts(stats, cfg.alert_thresholds or None) if (alerts or fail_on_alert) else []
     if json_out:
+        if alerts or fail_on_alert:
+            stats["alerts"] = found
         console.print_json(data=stats)
-        return
+    else:
+        _print_metrics(stats, cost, found if (alerts or fail_on_alert) else None)
+    if fail_on_alert:
+        target = SEVERITY_RANK.get(fail_on_alert.strip().lower() or "warn", 1)
+        if any(SEVERITY_RANK.get(a["severity"], 0) >= target for a in found):
+            raise typer.Exit(1)
+
+
+def _print_metrics(stats: dict, cost: bool, found: list | None = None) -> None:
     console.print(f"[bold]sessions[/] {stats['sessions']} · [bold]runs[/] {stats['runs']} · "
                   f"[bold]tokens[/] {stats['tokens']['total']:,} "
                   f"(mean/run {stats['tokens_per_run']['mean']:,}, max {stats['tokens_per_run']['max']:,})")
@@ -673,6 +689,14 @@ def metrics(dir: Optional[str] = typer.Option(None, "--dir", help="Directory of 
         money = stats["cost"]
         console.print(f"[bold]cost[/] ${money['usd']:.4f} total · ${money['per_run']:.4f}/run"
                       + ("" if money["priced"] else " [yellow](no \\[pricing] table configured)[/]"))
+
+
+    if found is not None:
+        if not found:
+            console.print("[green]alerts[/] none")
+        for alert in found:
+            color = "red" if alert["severity"] == "critical" else "yellow"
+            console.print(f"[{color}]alert[/] {alert['severity']}: {alert['message']}")
 
 
 @app.command()

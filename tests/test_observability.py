@@ -276,3 +276,53 @@ def test_cli_module_entrypoint_runs_metrics(tmp_path):
                           capture_output=True, text=True, timeout=120)
     assert proc.returncode == 0, proc.stderr[-800:]
     assert '"cache"' in proc.stdout
+
+
+def test_evaluate_alerts_flags_error_rate_and_severity_order(tmp_path):
+    from argo.core.observability import evaluate_alerts
+
+    p = write_session(tmp_path / "a.jsonl", EVENTS)
+    stats = summarize([p])
+    alerts = evaluate_alerts(stats)
+    by_name = {a["name"]: a for a in alerts}
+    assert by_name["tool_error_rate"]["severity"] == "critical"  # 0.50 >= critical 0.50
+    assert alerts[0]["severity"] == "critical"  # most severe first
+    # a clean run raises nothing
+    clean_events = [EVENTS[0], EVENTS[5], EVENTS[6]]
+    clean = summarize([write_session(tmp_path / "clean.jsonl", clean_events)])
+    assert evaluate_alerts(clean) == []
+    # per-run override lowers the bar to warn
+    relaxed = evaluate_alerts(stats, {"tool_error_rate": {"warn": 0.1, "critical": 0.9}})
+    assert {a["name"]: a["severity"] for a in relaxed}["tool_error_rate"] == "warn"
+
+
+def test_otel_payload_carries_alerts(tmp_path):
+    from argo.core.observability import evaluate_alerts, otel_payload, to_otel_spans
+
+    p = write_session(tmp_path / "a.jsonl", EVENTS)
+    spans = to_otel_spans(load_events(p), "sess-1")
+    alerts = evaluate_alerts(summarize([p]))
+    payload = otel_payload(spans, "argo", alerts)
+    attrs = {a["key"]: a["value"] for a in payload["resourceSpans"][0]["resource"]["attributes"]}
+    assert attrs["argo.alert.max_severity"]["stringValue"] == "critical"
+    assert int(attrs["argo.alert.count"]["intValue"]) == len(alerts)
+    exported = json.loads(attrs["argo.alerts"]["stringValue"])
+    assert exported and exported[0]["name"] == "tool_error_rate"
+
+
+def test_cli_metrics_alerts_json_and_fail_gate(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    write_session(tmp_path / "s.jsonl", EVENTS)
+    env = dict(os.environ, ARGO_SESSION_DIR=str(tmp_path), ARGO_DATA_DIR=str(tmp_path / "d"))
+    base = [sys.executable, "-m", "argo.cli", "metrics", "--dir", str(tmp_path), "--json", "--alerts"]
+    proc = subprocess.run(base, cwd=Path(__file__).resolve().parents[1], env=env,
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr[-800:]
+    data = json.loads(proc.stdout)
+    assert data["alerts"][0]["severity"] == "critical"
+    gated = subprocess.run(base + ["--fail-on-alert", "critical"], cwd=Path(__file__).resolve().parents[1],
+                           env=env, capture_output=True, text=True, timeout=120)
+    assert gated.returncode == 1, gated.stdout[-400:]

@@ -299,6 +299,27 @@ class ContextManager:
             self._emit("context_microcompact", replaced=changed)
         return changed
 
+    def question_anchor(self, head: Sequence[Message], limit: int = 4000) -> str:
+        """Return the verbatim user question(s) that a summary must not paraphrase away.
+
+        Query-anchored summarization: the head is about to be replaced by a narrative summary,
+        and summaries drop exact wording. Re-injecting the original ask (first user turn in the
+        head) plus the latest user turn keeps the *question* itself verbatim. Bounded by ``limit``
+        chars so a long protocol cannot crowd out the ledger. Off unless
+        ``cfg.compact_reinject_question`` is set; see benchmarks/question_anchor.py.
+        """
+        if not getattr(self.cfg, "compact_reinject_question", False):
+            return ""
+        users = [m for m in head if m.role == "user" and (m.content or "").strip()]
+        if not users:
+            return ""
+        picked: list[str] = []
+        for m in (users[0], users[-1]):
+            text = (m.content or "").strip()
+            if text and text not in picked:
+                picked.append(text)
+        return "\n\n".join(text[:limit] for text in picked)
+
     # ------------------------------------------------------------- compaction
     async def compact(self, messages: list[Message], keep_recent_tokens: int | None = None) -> list[Message]:
         keep_recent_tokens = keep_recent_tokens or self.cfg.keep_recent_tokens
@@ -343,8 +364,13 @@ class ContextManager:
         if not summary:
             return messages
         facts = extract_fact_lines(head) if getattr(self.cfg, "compact_fact_ledger", True) else ""
-        block_text = ("<compacted_context>\nThe earlier part of this session was compacted. "
-                      "State summary:\n\n" + summary)
+        question = self.question_anchor(head)
+        block_text = "<compacted_context>\nThe earlier part of this session was compacted."
+        if question:
+            block_text += ("\n\nTASK / QUESTION (verbatim; answer this exactly, do not paraphrase):\n"
+                           + question)
+            self._emit("context_question_anchor", chars=len(question))
+        block_text += "\n\nState summary:\n\n" + summary
         if facts:
             block_text += ("\n\nVERBATIM FACTS (extracted before summarization; authoritative "
                            "for exact values):\n" + facts)

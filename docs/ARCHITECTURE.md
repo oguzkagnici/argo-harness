@@ -96,6 +96,11 @@ assumed: `argo metrics` reports cached prompt tokens and the hit ratio from the 
 `prompt_tokens_details.cached_tokens`, and a regression test asserts that the system message and tool-schema
 list sent on turn 2 are byte-identical to turn 1 (a cache-busting reorder would fail it).
 
+**Threshold alerts.** Aggregate metrics are turned into actionable alerts (`evaluate_alerts`): tool error rate,
+tool p95 latency, runs ending in `error`/`timeout`, and compactions per run, each with warn/critical levels and
+`[alerts]` overrides. `argo metrics --alerts --fail-on-alert warn` is a CI gate; `argo export-otel` attaches the
+active alerts to the OTLP resource (`argo.alert.count`, `argo.alert.max_severity`, JSON `argo.alerts`).
+
 **Token estimation.** Provider-reported prompt tokens are authoritative; the local estimator is only used for
 budget decisions. `argo/core/tokens.py` handles mixed Latin/CJK text.
 

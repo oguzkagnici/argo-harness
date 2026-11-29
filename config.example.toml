@@ -27,4 +27,5 @@ max_shell_timeout = 300
 # max_iterations = 60
 # daily_token_budget = 2000000
 # compaction_threshold = 0.75
+# compact_reinject_question = false  # re-inject the verbatim user question into the compacted block
 # reset_threshold = 0.92
