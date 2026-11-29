@@ -300,7 +300,7 @@ class GoalQueue:
 class Daemon:
     def __init__(self, cfg: ArgoConfig, once: bool = False, poll_seconds: int = 30,
                  dream_every_hours: float = 24.0, stale_claim_seconds: float = 1800.0,
-                 dream_generations: int = 1):
+                 dream_generations: int = 1, dream_min_new: int | None = None):
         self.cfg = cfg
         self.once = once
         self.poll_seconds = max(5, poll_seconds)
@@ -308,6 +308,10 @@ class Daemon:
         self.dream_every = dream_every_hours
         # Passes per cycle. 2 was better at 24 lessons but not at 40 (see DECISIONS), so it is opt-in.
         self.dream_generations = max(1, dream_generations)
+        # Cadence by new material: a timed cycle with nothing new to consolidate is pure cost (40-lesson evidence
+        # showed one pass already reaches full recall, so dreaming on a timer with no new transcripts is waste).
+        self.dream_min_new = (max(0, dream_min_new) if dream_min_new is not None
+                              else int(getattr(cfg, "dream_min_new_transcripts", 5) or 0))
         self.queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
         self.worker_id = f"{__import__('socket').gethostname()}:{__import__('os').getpid()}:{uuid.uuid4().hex[:6]}"
         self.running = True
@@ -353,9 +357,36 @@ class Daemon:
     def _heartbeat(self) -> None:
         self.queue.set_state("heartbeat", json.dumps({"ts": time.time(), "pid": __import__("os").getpid()}))
 
+    def _transcript_count(self) -> int:
+        """Read-only count from the memory DB (no provider calls, no embedding client)."""
+        path = Path(self.cfg.memory_db)
+        if not path.exists():
+            return 0
+        import sqlite3
+        try:
+            con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+            try:
+                return int(con.execute("SELECT COUNT(*) FROM transcripts").fetchone()[0])
+            finally:
+                con.close()
+        except sqlite3.Error:
+            return 0
+
     def _dream_due(self) -> bool:
         last = float(self.queue.state("last_dream", "0") or 0)
-        return (time.time() - last) > self.dream_every * 3600
+        if (time.time() - last) <= self.dream_every * 3600:
+            return False
+        if self.dream_min_new <= 0:
+            return True
+        seen = int(self.queue.state("dream_seen_transcripts", "0") or 0)
+        new = self._transcript_count() - seen
+        if new < self.dream_min_new:
+            # Nothing new since the last dream: skip this cycle and re-check at the next interval.
+            self.queue.set_state("last_dream", str(time.time()))
+            self.queue.set_state("dream_skipped_new", str(new))
+            console.print(f"[dim]dream skipped: {new} new transcript(s) < {self.dream_min_new}[/]")
+            return False
+        return True
 
     async def _dream(self) -> None:
         console.print("[magenta]◇ dream cycle[/]")
@@ -365,6 +396,7 @@ class Daemon:
             mem_count = agent.memory.stats()["transcripts"]
             if mem_count == 0:
                 self.queue.set_state("last_dream", str(time.time()))
+                self.queue.set_state("dream_seen_transcripts", "0")
                 return
             eng = DreamEngine(agent.memory, agent.llm, self.cfg)
             for _ in range(self.dream_generations):
@@ -372,6 +404,7 @@ class Daemon:
                 console.print(f"[magenta]◇ dream[/] {report.status}: +{report.added} notes, "
                               f"{report.merged} merged, {report.wiki} wiki, {report.insights} insights")
         self.queue.set_state("last_dream", str(time.time()))
+        self.queue.set_state("dream_seen_transcripts", str(self._transcript_count()))
 
     def _approvals(self, goal_id: str):
         def approve(tool, args, reason):

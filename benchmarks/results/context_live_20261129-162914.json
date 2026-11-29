@@ -1,0 +1,54 @@
+{
+  "benchmark": "context-live-token-chain",
+  "steps": 48,
+  "probes": [
+    3,
+    24
+  ],
+  "window": 12000,
+  "rows": [
+    {
+      "mode": "full",
+      "steps_fetched": 47,
+      "stop": "final",
+      "iterations": 49,
+      "tokens": 482608,
+      "compactions": 0,
+      "resets": 0,
+      "correct": 2,
+      "probes": 2,
+      "expected": {
+        "3": "T03-613ad6",
+        "24": "T24-a70fec"
+      },
+      "found": {
+        "3": "T03-613ad6",
+        "24": "T24-a70fec"
+      },
+      "answer": "STEP 3: T03-613ad6\nSTEP 24: T24-a70fec",
+      "seconds": 575.2
+    },
+    {
+      "mode": "autocompact",
+      "steps_fetched": 47,
+      "stop": "final",
+      "iterations": 49,
+      "tokens": 461518,
+      "compactions": 3,
+      "resets": 0,
+      "correct": 2,
+      "probes": 2,
+      "expected": {
+        "3": "T03-613ad6",
+        "24": "T24-a70fec"
+      },
+      "found": {
+        "3": "T03-613ad6",
+        "24": "T24-a70fec"
+      },
+      "answer": "STEP 3: T03-613ad6\nSTEP 24: T24-a70fec",
+      "seconds": 1274.9
+    }
+  ],
+  "timestamp": "2026-11-29T16:29:14Z"
+}

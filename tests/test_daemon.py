@@ -225,3 +225,39 @@ async def test_execute_renews_lease_while_running(tmp_path, monkeypatch):
     stored = d.queue.list_goals()[0]
     assert stored["status"] == "done"
     assert first is not None
+
+
+def test_dream_cadence_requires_new_material(tmp_path):
+    from argo.memory.store import MemoryStore
+
+    cfg = make_cfg(tmp_path)
+    d = Daemon(cfg, dream_every_hours=0, dream_min_new=3)
+    mem = MemoryStore(cfg.memory_db)  # no embed needed for logging transcripts
+    try:
+        for i in range(2):
+            mem.log(f"s{i}", "user", f"lesson {i}")
+        assert d._dream_due() is False, "2 new transcripts < threshold"
+        assert d.queue.state("dream_skipped_new") == "2"
+        for i in range(2, 5):
+            mem.log(f"s{i}", "user", f"lesson {i}")
+        assert d._dream_due() is True, "5 total - 0 seen >= 3"
+        # After a dream marks the seen count, old material alone no longer triggers a cycle.
+        d.queue.set_state("dream_seen_transcripts", "5")
+        assert d._dream_due() is False
+        mem.log("s5", "user", "one more")
+        assert d._dream_due() is False
+        for i in range(6, 9):
+            mem.log(f"s{i}", "user", f"lesson {i}")
+        assert d._dream_due() is True
+    finally:
+        mem.close()
+
+
+def test_dream_cadence_time_only_when_threshold_is_zero(tmp_path):
+    cfg = make_cfg(tmp_path)
+    import time
+    d = Daemon(cfg, dream_every_hours=1, dream_min_new=0)
+    d.queue.set_state("last_dream", str(time.time() - 7200))
+    assert d._dream_due() is True
+    d.queue.set_state("last_dream", str(time.time()))
+    assert d._dream_due() is False, "a fresh dream is not due again"

@@ -17,8 +17,9 @@ Docker path (gold patch 1/1).
 benchmark (12/12). Three mechanism bugs were found and fixed: identifier capture in the fact ledger, reset gating,
 and compaction hysteresis.
 **Do:** `python benchmarks/context_live.py --steps 36 --modes full,autocompact,no_ledger` (12k window).
-**Status:** done. `autocompact` **3/3** at 275,722 tok / 3 compactions / 0 resets vs unmanaged **3/3** at 288,569 tok;
-`no_ledger` also **3/3** at 265,657 tok. The 30%-token-savings target was **not** met (~4-8% saved): with only 3-4
+**Status:** done at 36 and **48 steps**. 48-step: `full` 2/2 at 482,608 tok / 575 s vs `autocompact` 2/2 at
+461,518 tok (−4.4%) / 3 compactions / 1,275 s (2.2× wall). At 36 steps: `autocompact` **3/3** at 275,722 tok / 3
+compactions / 0 resets vs unmanaged **3/3** at 288,569 tok; `no_ledger` also **3/3** at 265,657 tok. The 30%-token-savings target was **not** met (~4-8% saved): with only 3-4
 compactions, summarization cost roughly offsets the reclaimed context. That is an honest result — the policy is now
 *not worse* than no compaction, which is the bar that matters.
 **If it still fails:** the summary prompt, not the ledger, is the bottleneck — try "answer-probe-aware" compaction

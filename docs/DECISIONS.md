@@ -764,6 +764,19 @@ gradable resolved** (12 attempted, one environment-invalid).
   files; docker mode is implemented but not exercised here (no image built); no seccomp profile or resource caps
   beyond the existing timeout.
 
+## 3aj. 48-step live context run: recall holds, wall time doubles (2026-11-29)
+
+- **Why.** The 40-60-step long-horizon item was open at 36 steps; the ledger/summary policy needed a run where the
+  12k window compacted more than a handful of times.
+- **Result.** Probes 3 and 24, 48 sequential fetches: `full` **2/2**, 482,608 tok, 575 s; `autocompact` **2/2**,
+  461,518 tok (**−4.4%**), 3 compactions, 0 resets, **1,275 s (2.2× wall)**.
+- **Interpretation.** Recall now holds at 48 steps (it was 0/3 before the four policy fixes). Token savings stay
+  small because 3 summaries roughly pay for the context they reclaim. The cost moved to **wall time**: compaction
+  is a provider call, and under a shared rate limit it doubles elapsed time. For interactive runs this means
+  compaction should stay threshold-driven; for batch/always-on runs the wall budget, not tokens, is the constraint.
+- **Decision.** No policy change. 48 steps closes the 40-60-step item; `context_live --steps 48` is the regression
+  command.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.
@@ -776,7 +789,7 @@ Kept current — items are removed when they land.
 - **Real WebArena/OSWorld deployments.** The local WebArena-shaped subset covers sessions, pagination, POST and
   state grading; desktop control now has a 3-task Xvfb benchmark, but multi-window apps and varied resolutions are
   untested.
-- **Live 40–60-step context run.** 36 steps is measured; longer runs and answer-probe-aware compaction are open.
+- **Answer-probe-aware compaction (F8).** 48-step recall is measured (2/2 both arms); the probe-injection A/B is open.
 - **Full-corpus BEIR/MTEB** and rerank-depth ablations (two corpora sampled so far).
 - **Distributed daemon leases** (single-host leases are done).
 - **Multi-seed SWE-bench arms.** Repair now has 3-seed arms (§3ae); SWE-bench seeds still need a quota plan

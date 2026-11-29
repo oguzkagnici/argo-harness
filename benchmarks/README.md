@@ -544,6 +544,18 @@ barely compacts.
 The ledger's measured win remains the synthetic 60-step test (5/12 → 12/12 recall at +768 tokens); here the summary
 alone kept the three ids. Keep the ledger for long, fact-dense sessions, not as a claimed universal win.
 
+**48-step run (the 40-60-step open item).** Same chain, probes 3 and 24, `--steps 48 --modes full,autocompact`:
+
+| Mode | Recall | Tokens | Compactions | Resets | Wall |
+|---|---|---|---|---|---|
+| `full` | **2/2** | 482,608 | 0 | 0 | 575 s |
+| `autocompact` | **2/2** | **461,518 (−4.4%)** | 3 | 0 | 1,275 s (2.2×) |
+
+Recall holds at 48 steps and compaction still saves ~4% of tokens, but it now costs **2.2× wall time** instead of
+the ~1.1× seen at 36 steps: each of the 3 summaries is a full provider call, and under the shared quota that is
+the dominant cost. The policy remains *not worse* than unmanaged execution, which is the bar it was built to pass.
+Record: `context_live_20261129-162914.json`.
+
 ### 12b. Summary-prompt A/B (18 steps, 12k window)
 
 `summary_prompt_variant` selects the compaction prompt; `context_live.py` runs each as a mode.

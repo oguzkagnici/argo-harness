@@ -312,13 +312,15 @@ def daemon(once: bool = typer.Option(False, "--once", help="Run one scheduling t
            dream_hours: float = typer.Option(24.0, "--dream-hours", help="Hours between dream cycles."),
            dream_generations: int = typer.Option(1, "--dream-generations",
                                                 help="Consolidation passes per cycle (2 costs ~3x for no measured gain)."),
+           dream_min_new: Optional[int] = typer.Option(None, "--dream-min-new",
+                                                       help="Skip a due dream unless this many new transcripts (0 = time-only)."),
            workspace: Optional[str] = typer.Option(None, "--workspace"),
            model: Optional[str] = typer.Option(None, "--model")) -> None:
     """Always-on mode: triggers, goal queue, approvals, scheduled dreaming."""
     from .daemon import Daemon
     cfg = _cfg(model, None, workspace)
     asyncio.run(Daemon(cfg, once=once, poll_seconds=interval, dream_every_hours=dream_hours,
-                       dream_generations=dream_generations).run())
+                       dream_generations=dream_generations, dream_min_new=dream_min_new).run())
 
 
 @app.command()

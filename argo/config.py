@@ -159,6 +159,7 @@ class ArgoConfig:
     sandbox: str = "off"                   # off | bwrap | docker (opt-in isolation for run_code/bash)
     sandbox_network: bool = False          # allow network inside the sandbox (bwrap: no --unshare-net)
     sandbox_image: str = ""                # docker image for sandbox="docker" (must have python/bash)
+    dream_min_new_transcripts: int = 5     # daemon: skip a dream cycle unless this many new transcripts (0 = time only)
     review_risk_threshold: int = 4         # adaptive: minimum risk score to auto-review
     rrf_k: int = 60                        # RRF rank discount; SciFact ablation favoured 10
     rrf_lexical_weight: float = 0.8        # BM25 weight in fusion
