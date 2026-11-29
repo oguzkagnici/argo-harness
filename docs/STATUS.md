@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot: 2026-11-29. Offline suite: **250 tests passing** (`.venv/bin/python -m pytest -q`).
+Snapshot: 2026-11-29. Offline suite: **264 tests passing** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -57,6 +57,8 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Long-horizon context (live) | Measured | 36-step 3/3; **48-step 2/2** (autocompact −4.4% tok, 2.2× wall) |
 | Question-anchored compaction | Measured (null) | 9-step A/B: 2/2 vs 2/2 recall+format, **+7.9% tok**; off by default |
 | Observability (trace/metrics/p50/p95/--since/--cost/cache hit) | Done | `tests/test_observability.py` |
+| SSRF guard (private/loopback/metadata + redirect hops), read confinement, policy.deny | Done + tested | `tests/test_security.py`; `_safe_get`, `policy.shell/network`, `read_outside_workspace` |
+| Transcript secret scrubbing, memory update/derived-field consistency, workspace-scoped index | Done + tested | `tests/test_security.py`, `tests/test_memory_store.py`, `tests/test_dream.py` |
 | Threshold alerts + OTLP alert export | Done + tested | `evaluate_alerts`; `argo metrics --alerts --fail-on-alert`; alert resource attrs in `export-otel` |
 | Served live trace view (`/trace`, `/v1/sessions`) | Done + tested | `tests/test_server_trace.py` |
 | Served approvals (`--approvals off|dangerous|all`, `GET/POST /v1/approvals`) | Done + tested | `tests/test_server_approvals.py` (5) |

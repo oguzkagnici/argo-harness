@@ -72,6 +72,7 @@ def test_secret_detection(monkeypatch):
 
 async def test_fetch_wraps_untrusted_and_blocks_secret_egress(tmp_path, monkeypatch):
     cfg = make_cfg(tmp_path)
+    cfg.security.allow_private_urls = True  # this test intentionally fetches a loopback server
     ctx = ToolContext(cfg=cfg)
     reg = ToolRegistry(ctx)
     web.register(reg)
@@ -104,3 +105,107 @@ async def test_read_document_is_wrapped(tmp_path):
     assert not created.is_error
     read = await reg.execute("read_document", {"path": "out.docx"})
     assert "<<<BEGIN_UNTRUSTED>>>" in read.content and "# H" in read.content
+
+
+def test_check_url_blocks_private_loopback_and_metadata():
+    from argo.tools.web import _check_url
+
+    for url in ("http://127.0.0.1/", "http://10.1.2.3/x", "http://192.168.1.1/",
+                "http://169.254.169.254/latest/meta-data", "http://[::1]/"):
+        with pytest.raises(ValueError):
+            _check_url(url)
+    # explicit opt-in permits loopback/private, but metadata stays blocked
+    assert _check_url("http://127.0.0.1:8000/x", allow_private=True) == "http://127.0.0.1:8000/x"
+    with pytest.raises(ValueError):
+        _check_url("http://169.254.169.254/", allow_private=True)
+
+
+async def test_redirect_hops_are_revalidated():
+    """A public URL redirecting to loopback must be refused, not silently followed."""
+    from argo.tools import web as web_mod
+
+    calls: list[str] = []
+
+    def fake_check(url, guard_secrets=True, allow_private=False):
+        calls.append(url)
+        if "127.0.0.1" in url:
+            raise ValueError("blocked non-public address")
+        return url
+
+    class Resp:
+        def __init__(self, url, location=None):
+            self.url = url
+            self.is_redirect = location is not None
+            self.headers = {"location": location} if location else {}
+
+    class FakeClient:
+        async def get(self, url, headers=None):
+            return Resp(url, "http://127.0.0.1:9000/secret")
+
+    original = web_mod._check_url
+    web_mod._check_url = fake_check
+    try:
+        with pytest.raises(ValueError):
+            await web_mod._safe_get(FakeClient(), "https://example.com/start")
+    finally:
+        web_mod._check_url = original
+    assert calls == ["https://example.com/start", "http://127.0.0.1:9000/secret"]
+
+
+def test_session_transcripts_redact_secret_values(tmp_path, monkeypatch):
+    from argo.core.session import Session
+
+    monkeypatch.setenv("ARGO_TEST_API_KEY", "CANARY-LOG-SECRET-123456")
+    cfg = make_cfg(tmp_path)
+    sess = Session.create(cfg)
+    sess.log_tool("bash", {"command": "echo CANARY-LOG-SECRET-123456"},
+                  "printed CANARY-LOG-SECRET-123456 and token sk-liveABCDEFGH12345", False)
+    raw = sess.path.read_text(encoding="utf-8")
+    assert "CANARY-LOG-SECRET-123456" not in raw
+    assert "sk-liveABCDEFGH12345" not in raw
+    assert "***" in raw
+
+
+async def test_policy_deny_blocks_shell_and_network_tools(tmp_path):
+    from argo.tools import shell
+
+    cfg = make_cfg(tmp_path)
+    cfg.policy.shell = "deny"
+    cfg.policy.network = "deny"
+    ctx = ToolContext(cfg=cfg)
+    reg = ToolRegistry(ctx)
+    shell.register(reg)
+    web.register(reg)
+
+    r = await reg.execute("bash", {"command": "echo should-not-run"})
+    assert r.is_error and "policy.shell=deny" in r.content
+    r = await reg.execute("fetch_url", {"url": "https://example.com"})
+    assert r.is_error and "policy.network=deny" in r.content
+
+
+async def test_policy_ask_routes_readonly_network_through_approvals(tmp_path):
+    cfg = make_cfg(tmp_path)
+    cfg.policy.network = "ask"
+    seen: list[str] = []
+
+    async def deny(tool, args, reason):
+        seen.append(tool.name)
+        return False
+
+    ctx = ToolContext(cfg=cfg, approvals=deny)
+    reg = ToolRegistry(ctx)
+    web.register(reg)
+    r = await reg.execute("fetch_url", {"url": "https://example.com"})
+    assert r.is_error and "denied by policy" in r.content
+    assert seen == ["fetch_url"]
+
+
+def test_read_policy_can_confine_reads(tmp_path):
+    cfg = make_cfg(tmp_path)
+    ctx = ToolContext(cfg=cfg)
+    outside = tmp_path.parent / "outside.txt"
+    assert ctx.resolve(str(outside)) == outside.resolve()   # default: workspace-relative, not confined
+    cfg.policy.read_outside_workspace = "deny"
+    with pytest.raises(PermissionError):
+        ctx.resolve(str(outside))
+    assert ctx.resolve("inside.txt") == (tmp_path / "inside.txt").resolve()

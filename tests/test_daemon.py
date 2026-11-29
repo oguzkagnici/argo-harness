@@ -122,6 +122,17 @@ def test_recover_stale_requeues_running_goal(tmp_path):
     assert "requeued after stale claim" in goal["error"]
 
 
+def test_recover_stale_is_idempotent_and_not_double_counted(tmp_path):
+    d = Daemon(make_cfg(tmp_path), stale_claim_seconds=60)
+    gid = d.queue.enqueue("recover me")
+    d.queue.claim_next()
+    _age_goal(d.queue, gid)
+    assert d.queue.recover_stale(60) == [gid]
+    assert d.queue.recover_stale(60) == []          # second pass sees it pending, not running
+    goal = next(g for g in d.queue.list_goals() if g["id"] == gid)
+    assert goal["attempts"] == 1 and goal["status"] == "pending"
+
+
 def test_recover_stale_fails_after_max_attempts(tmp_path):
     d = Daemon(make_cfg(tmp_path), stale_claim_seconds=60)
     gid = d.queue.enqueue("poison job")
@@ -261,3 +272,27 @@ def test_dream_cadence_time_only_when_threshold_is_zero(tmp_path):
     assert d._dream_due() is True
     d.queue.set_state("last_dream", str(time.time()))
     assert d._dream_due() is False, "a fresh dream is not due again"
+
+
+def test_approval_approve_enqueues_resumed_goal(tmp_path):
+    d = Daemon(make_cfg(tmp_path))
+    d.queue.enqueue("deploy the app")
+    goal = d.queue.claim_next()
+    aid = d.queue.request_approval(goal["id"], "bash", {"command": "rm -rf /tmp/x"}, "destructive")
+
+    res = d.queue.decide(aid, True)
+    assert res["approved"] is True and res["resumed_goal"]
+    resumed = next(g for g in d.queue.list_goals() if g["id"] == res["resumed_goal"])
+    assert "deploy the app" in resumed["goal"]
+    assert "rm -rf /tmp/x" in resumed["goal"]           # exact blocked action is carried forward
+    assert d.queue.decide(aid, True)["resumed_goal"] is None   # deduped per approval id
+
+
+def test_approval_deny_does_not_enqueue_work(tmp_path):
+    d = Daemon(make_cfg(tmp_path))
+    d.queue.enqueue("deploy the app")
+    goal = d.queue.claim_next()
+    aid = d.queue.request_approval(goal["id"], "bash", {"command": "rm -rf /tmp/x"}, "destructive")
+    res = d.queue.decide(aid, False)
+    assert res["approved"] is False and res["resumed_goal"] is None
+    assert all("operator approved" not in g["goal"] for g in d.queue.list_goals())

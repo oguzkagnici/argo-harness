@@ -87,3 +87,26 @@ def test_daemon_defaults_to_one_generation_and_accepts_override(tmp_path):
     assert Daemon(cfg, once=True).dream_generations == 1
     assert Daemon(cfg, once=True, dream_generations=2).dream_generations == 2
     assert Daemon(cfg, once=True, dream_generations=0).dream_generations == 1
+
+
+@pytest.mark.asyncio
+async def test_reconcile_ignores_targets_outside_the_output_generation(tmp_path):
+    store = MemoryStore(tmp_path / "m.sqlite")
+    original = await store.add("The color is blue", layer="note", kind="fact", importance=0.7)
+    store.log("s1", "user", "The color is red now.")
+
+    first = {"observations": [], "reconcile": [], "summary": "noop"}
+    await DreamEngine(store, FakeLLM(first), cfg=FakeCfg()).run(apply=True)  # gen 0 -> 1
+
+    before = dict(store.db.execute(
+        "SELECT status,generation,superseded_by FROM memory_items WHERE id=?", (original,)).fetchone())
+
+    # Target a generation-0 id that is NOT part of the generation-1 clone.
+    bad = {"observations": [], "summary": "malformed",
+           "reconcile": [{"target_ids": [original], "action": "supersede", "new_text": "hijacked"}]}
+    report = await DreamEngine(store, FakeLLM(bad), cfg=FakeCfg()).run(apply=True)  # gen 1 -> 2
+
+    after = dict(store.db.execute(
+        "SELECT status,generation,superseded_by FROM memory_items WHERE id=?", (original,)).fetchone())
+    assert after == before, "an earlier generation must never be mutated by reconcile"
+    assert original in report.details.get("unknown_targets", [])
