@@ -7,7 +7,7 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 265 passed
+# 278 passed
 ```
 
 | Area | Checks |
@@ -88,6 +88,7 @@ Full methodology and cached data: `benchmarks/README.md`. JSON records: `benchma
 | Full-corpus BEIR BM25 | all docs, all judged queries, lexical only | SciFact 5,183/300: R@10 0.784, nDCG 0.664; NFCorpus 3,633/323: R@10 0.147, nDCG 0.308 (≈BEIR BM25 ≈0.325); 2.8 s / 0.7 s |
 | Full-corpus BEIR dense/RRF | SciFact 5,183 docs / 300 queries / 339 positives | BM25 nDCG@10 0.664, R@10 0.784 · **dense 0.767 / 0.902** / R@100 0.963 · RRF 0.733 / 0.860 / R@100 **0.977**; embed 364 s + rank 24 s |
 | Retrieval ablations | SciFact, one factor at a time | rerank 20 0.9190 > 50 0.9161 > 10 0.8919; k=10 0.8649 > k=60 0.8460; dense-heavy 0.8660 > BM25-heavy 0.8100; query instruction 0.8392 |
+| Report synthesis | 13 offline tests + live reviewer (3 fixed reports) | ledger-only bullets (no invented facts), unknown ids rejected, unplaced claims retained; structural defects fail closed deterministically; live reviewer agreement **3/3** (complete pass / empty-section revise / uncited revise=citation_quality 0) in 15.8 s, 1 model call |
 | Context policies | synthetic 60-step / 29.6k-token transcript, 12 planted facts | full 29,639 tok 12/12 · microcompact 24,023 tok 12/12 · **autocompact 7,502 tok 12/12** · reset 1,225 tok 1/12 |
 | Summary-prompt A/B (live, 36 steps) | default vs `identifiers` compaction prompt, 12k window | both **3/3** with identical ids; `identifiers` 235,636 vs 279,097 tok (−15.6%), 5 vs 3 compactions |
 | Fact-ledger ablation | same transcript, ledger disabled | **5/12 → 12/12** recall for +768 tokens |

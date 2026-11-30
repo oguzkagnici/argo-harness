@@ -1,0 +1,76 @@
+{
+  "benchmark": "report-reviewer",
+  "cases": [
+    {
+      "case": "complete",
+      "expect_pass": true,
+      "passed": true,
+      "verdict": "pass",
+      "scores": {
+        "relevance": 5,
+        "faithfulness": 5,
+        "completeness": 5,
+        "citation_quality": 5
+      },
+      "issues": [],
+      "stats": {
+        "sections": 2,
+        "claims_total": 3,
+        "claims_placed": 3,
+        "claims_unplaced": 0,
+        "empty_sections": 0,
+        "citation_coverage": 1.0
+      },
+      "correct": true
+    },
+    {
+      "case": "empty_section",
+      "expect_pass": false,
+      "passed": false,
+      "verdict": "revise",
+      "scores": {
+        "completeness": 0
+      },
+      "issues": [
+        "section 'Latency' has no assigned claims (missing coverage)"
+      ],
+      "stats": {
+        "sections": 2,
+        "claims_total": 3,
+        "claims_placed": 3,
+        "claims_unplaced": 0,
+        "empty_sections": 1,
+        "citation_coverage": 1.0
+      },
+      "correct": true
+    },
+    {
+      "case": "uncited",
+      "expect_pass": false,
+      "passed": false,
+      "verdict": "revise",
+      "scores": {
+        "citation_quality": 0
+      },
+      "issues": [
+        "claim C1 is uncited",
+        "claim C3 is uncited",
+        "claim C2 is uncited"
+      ],
+      "stats": {
+        "sections": 2,
+        "claims_total": 3,
+        "claims_placed": 3,
+        "claims_unplaced": 0,
+        "empty_sections": 0,
+        "citation_coverage": 0.0
+      },
+      "correct": true
+    }
+  ],
+  "correct": 3,
+  "total": 3,
+  "accuracy": 1.0,
+  "seconds": 15.8,
+  "timestamp": "2026-11-30T18:05:09Z"
+}

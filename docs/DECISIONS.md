@@ -903,6 +903,31 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
 - **Decision.** Dense-heavy hybrid is confirmed as the default at full-corpus scale. Full-corpus **rerank**
   (fused top-20) is the one remaining quota-bound arm; it is an evaluation gap, not a design gap.
 
+## 3ar. Multi-section report synthesis with a ledger-only guarantee (R4) (2026-11-30)
+
+- **Why.** `research_report` only dumped the ledger as one flat "Findings" list; R4 asked for outline → sections →
+  claims with the ledger as the sole fact source, plus a rubric reviewer. A flat dump gives the model no structure to
+  fill and no review signal, so multi-hop research output quality could not be checked.
+- **Design.** `argo/research/report.py`: `ReportOutline` maps titled sections to recorded claim ids; `synthesize`
+  re-emits each bullet from the `Claim` record (text + citations + R2 verdict), rejecting unknown ids and appending
+  unplaced claims under "Other findings" instead of dropping them. `review_report` is a read-only rubric grader
+  (relevance / faithfulness / completeness / citation quality, 0–5, conservative JSON, 429 + non-JSON retries). Tools:
+  `outline_report`, `write_report`, `review_report`.
+- **Why structural, not generative.** Free-form section writing could invent facts and then cite the ledger *post hoc*.
+  Composing only from ledger claims makes "no fabricated citation / no invented fact" a harness property (ALCE measures
+  citation precision/recall rather than trusting prose). Residual risk is outline *mis-mapping*, which the verifier
+  verdicts and reviewer issues are designed to catch.
+- **Measured.** 11 offline tests (`tests/test_report.py`): outline validation; unknown-claim rejection; ledger-only
+  bullet invariant (every content bullet must equal a ledger claim text); unplaced-claim retention; tool round-trip;
+  429 retry; invalid-JSON → not a pass; low-faithfulness → "revise". Suite 265 → 278. Deterministic
+  structural pre-checks (empty section, uncited placed claim) fail closed *before* any model call.
+- **Live reviewer.** `benchmarks/report.py`: three fixed reports (complete / empty section / uncited). Reviewer
+  agreement **3/3**; only the complete report needed a model call (15.8 s total) because structural defects are
+  caught deterministically. The empty-section case previously only failed via non-JSON fail-closed, which is
+  fragile — the structural checks fix that root cause rather than relying on the model to notice.
+- **Decision.** Adopt ledger-only synthesis as the report path. Live rubric grading on a fixed task set stays a
+  periodic quota-bound check; the offline suite is the per-commit gate for structural guarantees.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

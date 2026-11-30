@@ -1,7 +1,8 @@
 # Deep research: benchmark landscape and Argo's plan
 
-Status: **R1, R2, and the R3 evaluation are implemented; R4 (multi-section report pipeline) is not.** `argo/research/` contains the evidence ledger and the
-claim verifier, with `benchmarks/citation.py` measuring them. This memo records what "deep research" is measured against, which
+Status: **R1–R4 are implemented.** `argo/research/` contains the evidence ledger, the claim verifier, the
+coverage controller, and the multi-section report synthesizer + rubric reviewer, with `benchmarks/citation.py`
+measuring the verifier. This memo records what "deep research" is measured against, which
 metrics translate into engineering requirements, and the staged plan already summarized in
 [`ROADMAP.md`](ROADMAP.md) §2. Nothing here is claimed as a current Argo capability.
 
@@ -46,8 +47,10 @@ long-form output. Both are addressable in the harness rather than by prompt word
 - **R3 — Adaptive search controller.** Decompose the question into sub-questions, allocate search/read budget per
   branch, detect saturation (no new information), and reformulate instead of repeating. Reuse the existing loop
   guard and progress signals rather than adding a second controller.
-- **R4 — Report synthesis.** Outline → sections → claims, with the ledger as the only source of facts; then a
-  read-only reviewer pass against a rubric (RACE-like) and the verifier results.
+- **R4 — Report synthesis (done).** `argo/research/report.py`: `ReportOutline` maps titled sections to recorded
+  claim ids; `synthesize` renders each bullet from the ledger claim + citations + R2 verdict (unknown ids are
+  rejected, unplaced claims go to "Other findings"). A read-only reviewer grades relevance / faithfulness /
+  completeness / citation quality. Tools: `outline_report`, `write_report`, `review_report`.
 
 ## 4. How we will evaluate without unbounded cost
 
@@ -65,11 +68,12 @@ long-form output. Both are addressable in the harness rather than by prompt word
 | R1 | **Met:** 5 unit tests (dedupe, ids, dangling citations, report rendering, end-to-end tools) |
 | R2 | **Met locally:** false-support 0.000 vs 1.000 baseline; supported retention 1.000; needs a larger corpus |
 | R3 | **Met locally:** report-level citation precision 1.000 / recall 1.000 on a generated 6-bullet report; exact-answer subset 6/6 at 69,325 tokens |
-| R4 | Rubric review + verifier pass on a small, fixed task set; no fabricated citations (only the exact-answer subset exists today) |
+| R4 | **Met structurally (offline):** ledger-only composition cannot invent a fact, unknown claim ids rejected, unplaced claims retained, rubric reviewer + verifier verdicts surfaced; 13 tests (`tests/test_report.py`); live reviewer agreement 3/3 on complete/empty-section/uncited reports, structural defects fail closed deterministically (1 model call, 15.8 s) |
 
-Argo should still not claim full deep-research capability: it has the verification layer, a report-level citation
-measurement, and a small exact-answer (GAIA/BrowseComp-style) subset, but not the adaptive search controller, the
-multi-section report pipeline, or evaluation on the full GAIA/BrowseComp/DeepResearch Bench sets.
+Argo should still not claim full deep-research capability: it now has the verification layer (R1–R2), an
+enforced coverage controller (R3), and a ledger-only multi-section report pipeline with a rubric reviewer (R4),
+plus a small exact-answer (GAIA/BrowseComp-style) subset; but it has not been evaluated on the full
+GAIA/BrowseComp/DeepResearch Bench sets, and live rubric grading on a fixed task set is still pending.
 
 Measured lesson from the exact-answer subset: the only failure was *discovery*, not reasoning — the agent guessed
 URLs and exhausted its iteration budget. Giving it a `/docs` index took accuracy 5/6 → 6/6 and cut tokens 4.5×.
@@ -81,3 +85,25 @@ Any future research controller should make the candidate corpus enumerable befor
 final answer while a hop is unmarked; unknown source ids are rejected, so coverage cannot be faked. On a 4-question
 three-hop set both arms scored 4/4 — the gate costs +85% tokens for no gain at ceiling, so it stays opt-in until a
 weaker model or a larger corpus shows single-pass hop loss.
+
+## 7. Multi-section report synthesis (R4, implemented)
+
+`argo/research/report.py` adds `ReportOutline` + `synthesize` + `review_report`, exposed as the `outline_report`,
+`write_report`, and `review_report` tools.
+
+- **Ledger-only composition.** Sections map to recorded claim ids; `synthesize` validates every id against the ledger
+  (unknown ids raise), then renders each bullet from the `Claim` record with its citation list and R2 verdict mark.
+  Caller-supplied section intros are framing only. Claims not assigned to any section are appended under
+  "Other findings" rather than silently dropped (counted in the returned stats).
+- **Read-only reviewer.** `review_report` grades the document on relevance, faithfulness, completeness and citation
+  quality (0–5) under a conservative JSON contract, retrying 429s and non-JSON replies. It never rewrites the report;
+  `passed` requires every dimension ≥4 and no faithfulness issue.
+- **Why structural.** Following ALCE, citation precision/recall are *measured*, not assumed: because synthesis only
+  emits ledger claims, it cannot introduce a fact, so the only residual risk is *outline mis-mapping* — which the
+  verifier verdicts and the rubric reviewer surface.
+- **Measured.** 13 offline tests (`tests/test_report.py`): outline validation, unknown-claim rejection, the
+  ledger-only bullet invariant, unplaced-claim retention, tool round-trip, 429 retry, invalid-JSON → not pass,
+  low-faithfulness → revise, and structural fail-closed (empty section / uncited claim) with **zero** model calls.
+- **Live.** `benchmarks/report.py`: complete → pass (all 5s); empty section → revise deterministically
+  (completeness 0); uncited → revise (citation_quality 0). Reviewer agreement **3/3**, 15.8 s total with one model
+  call. Full prose-quality grading on a large task set remains a periodic (quota-bound) check.

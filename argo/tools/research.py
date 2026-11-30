@@ -4,6 +4,7 @@ from __future__ import annotations
 from ..core.types import ToolResult
 from ..research.ledger import EvidenceLedger
 from ..research.plan import CoveragePlan
+from ..research.report import ReportOutline, review_report, synthesize
 from ..research.verify import verify_ledger
 from .base import ToolContext, ToolRegistry
 
@@ -91,6 +92,54 @@ def _sources(ctx: ToolContext) -> ToolResult:
     return ToolResult(_ledger(ctx).render_sources())
 
 
+def _outline(ctx: ToolContext, question: str, sections: list) -> ToolResult:
+    ledger = _ledger(ctx)
+    try:
+        outline = ReportOutline.from_texts(question, sections)
+    except ValueError as exc:
+        return ToolResult(f"Cannot build outline: {exc}", is_error=True)
+    unknown = [cid for cid in outline.assigned_ids() if cid not in ledger.claims]
+    if unknown:
+        valid = ", ".join(ledger.claims) or "(no claims recorded)"
+        return ToolResult(f"Unknown claim ids: {', '.join(unknown)}. Valid claim ids: {valid}. "
+                          "Record claims with add_claim first.", is_error=True)
+    ctx.extra["report_outline"] = outline
+    ctx.emit("research_outline", question=question, sections=len(outline.sections))
+    return ToolResult(f"Saved report outline. Call write_report to compose it from the ledger.\n{outline.render()}",
+                      metadata={"sections": len(outline.sections)})
+
+
+def _write(ctx: ToolContext, title: str = "") -> ToolResult:
+    outline = ctx.extra.get("report_outline")
+    if not isinstance(outline, ReportOutline):
+        return ToolResult("No report outline; call outline_report first.", is_error=True)
+    ledger = _ledger(ctx)
+    try:
+        markdown, stats = synthesize(ledger, outline, title or None)
+    except KeyError as exc:
+        return ToolResult(str(exc).strip("'"), is_error=True)
+    ctx.extra["report_markdown"] = markdown
+    ctx.emit("research_report_written", sections=stats["sections"], claims_placed=stats["claims_placed"])
+    return ToolResult(markdown, metadata=stats)
+
+
+async def _review(ctx: ToolContext) -> ToolResult:
+    outline = ctx.extra.get("report_outline")
+    if not isinstance(outline, ReportOutline):
+        return ToolResult("No report outline; call outline_report first.", is_error=True)
+    markdown = ctx.extra.get("report_markdown")
+    if not isinstance(markdown, str) or not markdown.strip():
+        return ToolResult("No report yet; call write_report first.", is_error=True)
+    llm = ctx.extra.get("llm")
+    if llm is None:
+        return ToolResult("Reviewer needs an LLM client (missing in this context).", is_error=True)
+    result = await review_report(_ledger(ctx), outline, markdown, llm)
+    body = (f"Review verdict: {result['verdict']} (passed={result['passed']})\n"
+            f"scores: {result.get('scores')}\n"
+            + ("issues:\n" + "\n".join(f"- {i}" for i in result.get("issues", [])) if result.get("issues") else "no issues"))
+    return ToolResult(body, metadata=result)
+
+
 def register(reg: ToolRegistry) -> None:
     reg.add("add_source",
             "Record a fetched source in the evidence ledger before using it. Returns a stable id (S1, S2, ...) "
@@ -136,3 +185,24 @@ def register(reg: ToolRegistry) -> None:
                 "source_ids": {"type": "array", "items": {"type": "string"}}},
              "required": ["sub_id", "source_ids"]},
             _cover, read_only=True, category="research")
+    reg.add("outline_report",
+            "Lay out the final report as titled sections, each mapped to recorded claim ids (C1, C2, ...). "
+            "Only ledger claims can be placed, so the report cannot introduce unsourced facts.",
+            {"type": "object", "properties": {
+                "question": {"type": "string"},
+                "sections": {"type": "array", "items": {"type": "object", "properties": {
+                    "title": {"type": "string"},
+                    "claim_ids": {"type": "array", "items": {"type": "string"}},
+                    "intro": {"type": "string", "description": "Optional framing prose; must not add facts."}},
+                    "required": ["title"]}}},
+             "required": ["question", "sections"]},
+            _outline, read_only=True, category="research")
+    reg.add("write_report",
+            "Compose the markdown report from the saved outline and the evidence ledger. Every bullet is a "
+            "recorded claim with its citations and verification verdict.",
+            {"type": "object", "properties": {"title": {"type": "string"}}},
+            _write, read_only=True, category="research")
+    reg.add("review_report",
+            "Read-only rubric review (relevance, faithfulness, completeness, citation quality) of the composed "
+            "report; never rewrites it. Returns per-dimension scores, issues and pass/revise.",
+            {"type": "object", "properties": {}}, _review, read_only=True, timeout=600, category="research")

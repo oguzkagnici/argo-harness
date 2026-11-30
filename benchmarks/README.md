@@ -120,6 +120,22 @@ positives that either retriever ranks past 10 into the top 100. But RRF's nDCG@1
 because BM25's weaker head dilutes the fused top ranks. This reproduces, on the official protocol, the
 production rationale: **dense for top-of-list precision, RRF(+rerank) for recall at depth.**
 
+### 2e. Report-synthesis reviewer (R4, 2026-11-30)
+
+`benchmarks/report.py` composes three fixed reports deterministically from ledgers (ledger-only synthesis, so it
+cannot fabricate facts) and asks the read-only rubric reviewer to grade them.
+
+| Case | Expected | Reviewer | Scores |
+|---|---|---|---|
+| complete | pass | **pass** | relevance/faithfulness/completeness/citation = 5/5/5/5 |
+| empty_section | revise | **revise** | completeness 0 (deterministic) |
+| uncited | revise | **revise** | citation_quality 0 (deterministic) |
+
+Deterministic structural pre-checks (empty section, uncited placed claim) fail closed *before* any model call, so
+only the sound report spends quota: **reviewer agreement 3/3 in 15.8 s with one model call**
+(`benchmarks/results/report_20261130-180509.json`). This measures reviewer *separation* between sound and deficient
+reports, not prose quality at scale.
+
 ## 3. Memory learning loop (dreaming)
 
 CL-Bench-style protocol (Patwardhan et al., 2025): plant six stale facts, correct each in a transcript, run

@@ -1,0 +1,75 @@
+{
+  "benchmark": "report-reviewer",
+  "cases": [
+    {
+      "case": "complete",
+      "expect_pass": true,
+      "passed": true,
+      "verdict": "pass",
+      "scores": {
+        "relevance": 5,
+        "faithfulness": 5,
+        "completeness": 5,
+        "citation_quality": 5
+      },
+      "issues": [],
+      "stats": {
+        "sections": 2,
+        "claims_total": 3,
+        "claims_placed": 3,
+        "claims_unplaced": 0,
+        "empty_sections": 0,
+        "citation_coverage": 1.0
+      },
+      "correct": true
+    },
+    {
+      "case": "empty_section",
+      "expect_pass": false,
+      "passed": false,
+      "verdict": "unverified",
+      "scores": {},
+      "issues": [
+        "reviewer returned no JSON"
+      ],
+      "stats": {
+        "sections": 2,
+        "claims_total": 3,
+        "claims_placed": 3,
+        "claims_unplaced": 0,
+        "empty_sections": 1,
+        "citation_coverage": 1.0
+      },
+      "correct": true
+    },
+    {
+      "case": "uncited",
+      "expect_pass": false,
+      "passed": false,
+      "verdict": "revise",
+      "scores": {
+        "relevance": 5,
+        "faithfulness": 5,
+        "completeness": 5,
+        "citation_quality": 0
+      },
+      "issues": [
+        "All bullets are marked UNCITED and do not carry ledger claim citations; the listed Sources S1/S2 are not ledger claims."
+      ],
+      "stats": {
+        "sections": 2,
+        "claims_total": 3,
+        "claims_placed": 3,
+        "claims_unplaced": 0,
+        "empty_sections": 0,
+        "citation_coverage": 0.0
+      },
+      "correct": true
+    }
+  ],
+  "correct": 3,
+  "total": 3,
+  "accuracy": 1.0,
+  "seconds": 269.2,
+  "timestamp": "2026-11-30T18:01:17Z"
+}

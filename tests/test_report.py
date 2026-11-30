@@ -1,0 +1,207 @@
+"""R4 report synthesis tests: outline validation, ledger-only composition, tools, rubric reviewer."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from argo.config import ArgoConfig
+from argo.core.types import LLMResponse, Message, Usage
+from argo.research.ledger import EvidenceLedger
+from argo.research.report import ReportOutline, review_report, synthesize
+from argo.tools import research as research_tools
+from argo.tools.base import ToolContext
+
+
+def make_ctx(tmp_path: Path) -> ToolContext:
+    cfg = ArgoConfig(workspace=tmp_path, data_dir=tmp_path / "d", session_dir=tmp_path / "s",
+                     index_dir=tmp_path / "i", workflow_dir=tmp_path / "w", skill_dir=tmp_path / "k",
+                     spool_dir=tmp_path / "p")
+    return ToolContext(cfg=cfg)
+
+
+def seeded_ledger() -> EvidenceLedger:
+    ledger = EvidenceLedger()
+    ledger.add_source("http://a", "Orion is managed by Helios.", title="A")
+    ledger.add_source("http://b", "The lead is Mira Chen.")
+    c1 = ledger.add_claim("Orion is managed by Helios.", ["S1"])
+    c1.checked, c1.verdict = True, "supported"
+    c2 = ledger.add_claim("The lead is Mira Chen.", ["S2"])
+    c2.checked, c2.verdict = True, "partial"
+    c3 = ledger.add_claim("Orion has 40 staff.", [])
+    c3.checked, c3.verdict = True, "unsupported"
+    return ledger
+
+
+# ---------------------------------------------------------------- outline
+def test_outline_from_dicts_and_tuples():
+    o = ReportOutline.from_texts("q", [{"title": "A", "claim_ids": ["C1"], "intro": "hi"}, ("B", ["C2"])])
+    assert [s.title for s in o.sections] == ["A", "B"]
+    assert o.assigned_ids() == ["C1", "C2"]
+    assert "C1" in o.render()
+
+
+def test_outline_validation():
+    with pytest.raises(ValueError):
+        ReportOutline.from_texts("q", [])
+    with pytest.raises(ValueError):
+        ReportOutline.from_texts("q", [{"title": "  "}])
+    with pytest.raises(ValueError):
+        ReportOutline.from_texts("q", [{"title": "A"}, {"title": "a"}])
+
+
+# ---------------------------------------------------------------- synthesis
+def test_synthesize_places_claims_with_verdicts_and_stats():
+    ledger = seeded_ledger()
+    outline = ReportOutline.from_texts("who leads Orion?", [
+        {"title": "Vendor", "claim_ids": ["C1", "C2"]},
+        {"title": "Headcount", "claim_ids": ["C3"]},
+    ])
+    md, stats = synthesize(ledger, outline, "Orion report")
+    assert md.startswith("# Orion report")
+    assert "## Vendor" in md and "## Headcount" in md
+    assert "[OK] Orion is managed by Helios. (S1)" in md
+    assert "[PARTIAL] The lead is Mira Chen. (S2)" in md
+    assert "[NO] Orion has 40 staff. (UNCITED)" in md
+    assert "## Sources" in md and "[S1]" in md
+    assert stats["claims_placed"] == 3 and stats["claims_unplaced"] == 0
+    assert stats["citation_coverage"] == pytest.approx(2 / 3, abs=1e-4)
+
+
+def test_synthesize_is_ledger_only():
+    ledger = seeded_ledger()
+    outline = ReportOutline.from_texts("q", [{"title": "All", "claim_ids": ["C1", "C2", "C3"]}])
+    md, _ = synthesize(ledger, outline)
+    body = md.split("## Sources")[0]
+    bullets = [line[6:] for line in body.splitlines() if line.startswith("- [")]
+    # every content bullet must be one of the ledger claim texts (facts are never invented here)
+    texts = [c.text for c in ledger.claims.values()]
+    for bullet in bullets:
+        assert any(text in bullet for text in texts), bullet
+
+
+def test_synthesize_rejects_unknown_claim():
+    ledger = seeded_ledger()
+    outline = ReportOutline.from_texts("q", [{"title": "X", "claim_ids": ["C9"]}])
+    with pytest.raises(KeyError):
+        synthesize(ledger, outline)
+
+
+def test_unplaced_claims_land_in_other_findings():
+    ledger = seeded_ledger()
+    outline = ReportOutline.from_texts("q", [{"title": "Only C1", "claim_ids": ["C1"]}])
+    md, stats = synthesize(ledger, outline)
+    assert "## Other findings" in md
+    assert "Orion has 40 staff." in md  # not silently dropped
+    assert stats["claims_unplaced"] == 2
+
+
+# ---------------------------------------------------------------- tools
+class ScriptedLLM:
+    def __init__(self, replies: list[str | Exception]):
+        self.replies = list(replies)
+        self.calls = 0
+
+    async def chat(self, messages, tools=None, **kwargs):
+        self.calls += 1
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return LLMResponse(message=Message(role="assistant", content=reply),
+                           usage=Usage(prompt_tokens=5, completion_tokens=5, total_tokens=10))
+
+
+def _seed_tools(ctx: ToolContext) -> None:
+    research_tools._add_source(ctx, "http://a", "Orion is managed by Helios.")
+    research_tools._add_source(ctx, "http://b", "The lead is Mira Chen.")
+    research_tools._add_claim(ctx, "Orion is managed by Helios.", ["S1"])
+    research_tools._add_claim(ctx, "The lead is Mira Chen.", ["S2"])
+
+
+async def test_tools_outline_write_review(tmp_path):
+    ctx = make_ctx(tmp_path)
+    _seed_tools(ctx)
+    bad = research_tools._outline(ctx, "q", [{"title": "X", "claim_ids": ["C9"]}])
+    assert bad.is_error and "C9" in bad.content
+    ok = research_tools._outline(ctx, "who leads Orion?", [
+        {"title": "Oracle", "claim_ids": ["C1"]},
+        {"title": "Lead", "claim_ids": ["C2"]},
+    ])
+    assert not ok.is_error
+    written = research_tools._write(ctx, "Orion")
+    assert not written.is_error and written.content.startswith("# Orion")
+    assert written.metadata["claims_placed"] == 2
+
+    pass_json = json.dumps({"scores": {"relevance": 5, "faithfulness": 5, "completeness": 5,
+                                       "citation_quality": 5}, "issues": [], "verdict": "pass"})
+    ctx.extra["llm"] = ScriptedLLM([pass_json])
+    review = await research_tools._review(ctx)
+    assert not review.is_error
+    assert review.metadata["verdict"] == "pass" and review.metadata["passed"] is True
+
+
+async def test_review_requires_report_and_llm(tmp_path):
+    ctx = make_ctx(tmp_path)
+    assert (await research_tools._review(ctx)).is_error  # no outline
+    _seed_tools(ctx)
+    research_tools._outline(ctx, "q", [{"title": "A", "claim_ids": ["C1"]}])
+    assert (await research_tools._review(ctx)).is_error  # outline but no report
+    research_tools._write(ctx)
+    assert (await research_tools._review(ctx)).is_error  # report but no llm
+
+
+async def test_review_retries_on_rate_limit_then_parses():
+    ledger = seeded_ledger()
+    outline = ReportOutline.from_texts("q", [{"title": "A", "claim_ids": ["C1"]}])
+    md, _ = synthesize(ledger, outline)
+    good = json.dumps({"scores": {"relevance": 4, "faithfulness": 5, "completeness": 4,
+                                  "citation_quality": 5}, "issues": [], "verdict": "pass"})
+    llm = ScriptedLLM([RuntimeError("429 rate limited"), good])
+    result = await review_report(ledger, outline, md, llm)
+    assert llm.calls == 2
+    assert result["passed"] is True and result["scores"]["faithfulness"] == 5
+
+
+async def test_review_invalid_json_is_not_pass():
+    ledger = seeded_ledger()
+    outline = ReportOutline.from_texts("q", [{"title": "A", "claim_ids": ["C1"]}])
+    md, _ = synthesize(ledger, outline)
+    llm = ScriptedLLM(["not json", "still not json"])
+    result = await review_report(ledger, outline, md, llm)
+    assert result["passed"] is False
+    assert result["verdict"] in ("unverified", "revise")
+
+
+async def test_review_flags_low_faithfulness_as_revise():
+    ledger = seeded_ledger()
+    outline = ReportOutline.from_texts("q", [{"title": "A", "claim_ids": ["C1"]}])
+    md, _ = synthesize(ledger, outline)
+    reply = json.dumps({"scores": {"relevance": 5, "faithfulness": 2, "completeness": 5,
+                                   "citation_quality": 5},
+                        "issues": ["fabricated headcount"], "verdict": "revise"})
+    result = await review_report(ledger, outline, md, ScriptedLLM([reply]))
+    assert result["passed"] is False and result["verdict"] == "revise"
+
+async def test_review_structural_empty_section_fails_closed_without_llm():
+    ledger = seeded_ledger()
+    outline = ReportOutline.from_texts("q", [{"title": "A", "claim_ids": ["C1"]},
+                                             {"title": "B", "claim_ids": []}])
+    md, _ = synthesize(ledger, outline)
+    llm = ScriptedLLM([])  # must not be called
+    result = await review_report(ledger, outline, md, llm)
+    assert llm.calls == 0
+    assert result["passed"] is False and result["deterministic"] is True
+    assert result["scores"]["completeness"] == 0
+    assert any("B" in i for i in result["issues"])
+
+
+async def test_review_structural_uncited_fails_closed_without_llm():
+    ledger = seeded_ledger()
+    outline = ReportOutline.from_texts("q", [{"title": "A", "claim_ids": ["C1", "C3"]}])
+    md, _ = synthesize(ledger, outline)
+    llm = ScriptedLLM([])
+    result = await review_report(ledger, outline, md, llm)
+    assert llm.calls == 0
+    assert result["scores"]["citation_quality"] == 0
+    assert any("C3" in i for i in result["issues"])
