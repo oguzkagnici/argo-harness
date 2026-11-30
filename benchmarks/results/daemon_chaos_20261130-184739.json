@@ -1,0 +1,61 @@
+{
+  "benchmark": "daemon-chaos",
+  "contention": [
+    {
+      "goals": 300,
+      "workers": 6,
+      "claimed": 300,
+      "duplicates": 0,
+      "missing": 0,
+      "seconds": 0.281,
+      "claims_per_s": 1067.0,
+      "ok": true
+    },
+    {
+      "goals": 300,
+      "workers": 6,
+      "claimed": 300,
+      "duplicates": 0,
+      "missing": 0,
+      "seconds": 0.313,
+      "claims_per_s": 958.8,
+      "ok": true
+    },
+    {
+      "goals": 300,
+      "workers": 6,
+      "claimed": 300,
+      "duplicates": 0,
+      "missing": 0,
+      "seconds": 0.387,
+      "claims_per_s": 775.1,
+      "ok": true
+    }
+  ],
+  "sigkill": {
+    "goal": "g_4f9d44a525",
+    "crashed_status": "running",
+    "recovered": [
+      "g_4f9d44a525"
+    ],
+    "after_recover_status": "pending",
+    "attempts": 1,
+    "second_worker_claimed": true,
+    "final_status": "done",
+    "final_result": "chaos done",
+    "ok": true
+  },
+  "concurrent_recovery": {
+    "goal": "g_68871a1671",
+    "recovered_lists": [
+      "g_68871a1671"
+    ],
+    "times_recovered": 1,
+    "status": "pending",
+    "attempts": 1,
+    "ok": true
+  },
+  "ok": true,
+  "timestamp": "2026-11-30T18:47:39Z",
+  "seconds": 1.6
+}

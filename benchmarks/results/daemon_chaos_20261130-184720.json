@@ -1,0 +1,41 @@
+{
+  "benchmark": "daemon-chaos",
+  "contention": [
+    {
+      "goals": 40,
+      "workers": 3,
+      "claimed": 40,
+      "duplicates": 0,
+      "missing": 0,
+      "seconds": 0.252,
+      "claims_per_s": 158.7,
+      "ok": true
+    }
+  ],
+  "sigkill": {
+    "goal": "g_df346457e3",
+    "crashed_status": "running",
+    "recovered": [
+      "g_df346457e3"
+    ],
+    "after_recover_status": "pending",
+    "attempts": 1,
+    "second_worker_claimed": true,
+    "final_status": "done",
+    "final_result": "chaos done",
+    "ok": true
+  },
+  "concurrent_recovery": {
+    "goal": "g_911d39709b",
+    "recovered_lists": [
+      "g_911d39709b"
+    ],
+    "times_recovered": 1,
+    "status": "pending",
+    "attempts": 1,
+    "ok": true
+  },
+  "ok": true,
+  "timestamp": "2026-11-30T18:47:20Z",
+  "seconds": 0.3
+}

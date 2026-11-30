@@ -950,6 +950,22 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
   pricing, cost is 0 and the cap is inert. Downgrade requires a distinct `cheap_model`. `run_end` now carries
   `cost_usd` for observability.
 
+## 3at. Multi-process chaos for the always-on queue (2026-11-30)
+
+- **Why.** "Always-on chaos + observability" listed chaos as pending. Observability (F9 alerts, F12 cache
+  telemetry) was done, but every crash/concurrency guarantee was only tested on one SQLite connection in one
+  process. Real daemons run several worker processes and die.
+- **Design.** `benchmarks/daemon_chaos.py`: (a) *contention* — 6 fork processes loop `claim_next` on one DB and
+  the parent asserts every goal was claimed exactly once; (b) *SIGKILL* — a child claims a goal then is killed;
+  `recover_stale(0)` must requeue it once and a second worker must finish it; (c) *concurrent recovery* — two
+  processes recover the same stale goal and exactly one must succeed.
+- **Measured.** 300 goals × 3 rounds × 6 workers: **900/900 claimed, 0 duplicates, 0 missing**, 775–1,067
+  claims/s. SIGKILL: `running` → requeued (`attempts=1`) → `done`. Concurrent recovery: `times_recovered=1`,
+  `attempts=1`. Total 1.6 s. `benchmarks/results/daemon_chaos_20261130-184739.json`.
+- **Decision.** Promote the three scenarios to pytest (`tests/test_daemon_chaos.py`, 3 tests, fork-guarded) so
+  process-level exactly-once is a per-commit gate. The worker harness retries on lock contention with a small
+  backoff, mirroring how the daemon should behave; no production code change was needed.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

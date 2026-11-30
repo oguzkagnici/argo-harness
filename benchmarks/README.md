@@ -1113,6 +1113,28 @@ python benchmarks/question_anchor.py --steps 9 --probes 3,7 --modes off,on
 Result: no recall/format gain for +7.9% tokens — the summary prompt already retains the goal — so the flag stays
 **off by default**. See `benchmarks/results/question_anchor_*.json`.
 
+## 22. Always-on chaos: multi-process queue (2026-11-30)
+
+`benchmarks/daemon_chaos.py` runs the failure modes a durable daemon actually faces, with **no model calls**:
+
+- **Claim contention.** 6 OS processes hammer `claim_next` on one SQLite DB. 300 goals × 3 rounds:
+  **900/900 claimed, 0 duplicates, 0 missing**, 775–1,067 claims/s — every goal claimed exactly once.
+- **SIGKILL recovery.** A worker claims a goal and is killed with `SIGKILL`; `recover_stale(0)` requeues it
+  exactly once (`attempts=1`, error "requeued after stale claim"); a second worker then claims and finishes it
+  (`done`).
+- **Concurrent recovery.** Two processes run `recover_stale` on the same stale goal; it is requeued once
+  (`times_recovered=1`, `attempts=1`), not twice — `BEGIN IMMEDIATE` plus the lease predicate in every update
+  serialises them.
+
+```bash
+python benchmarks/daemon_chaos.py --self-check                       # 40 goals, 3 workers, 1 round
+python benchmarks/daemon_chaos.py --goals 300 --workers 6 --rounds 3
+```
+
+Result: `benchmarks/results/daemon_chaos_20261130-184739.json` (1.6 s). This covers process-level exactly-once
+and crash recovery that the single-connection unit tests in `tests/test_daemon.py` cannot. The same three
+scenarios are pytest gates (`tests/test_daemon_chaos.py`).
+
 ## Reproduce everything
 
 ```bash

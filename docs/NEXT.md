@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 283 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+Current state: 286 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -127,7 +127,9 @@ N seconds, and recovery keyed on `heartbeat_at` rather than `updated_at`.
 **Pass:** two workers, 20 goals, zero double-executions; kill -9 a worker mid-goal → exactly one requeue.
 **Status:** done. `BEGIN IMMEDIATE` claim + `worker_id`/`heartbeat_at` leases renewed every t/3; recovery keyed on
 `heartbeat_at`. 5 tests (`tests/test_daemon.py`): 20-goal two-queue race, live lease not stolen, crashed lease requeued,
-stolen heartbeat rejected, in-run renewal.
+stolen heartbeat rejected, in-run renewal. **Process-level chaos now too:** `benchmarks/daemon_chaos.py` +
+`tests/test_daemon_chaos.py` — 6 processes × 300 goals × 3 rounds = 900/900 exactly-once (0 dup/0 missing);
+SIGKILL mid-goal → one requeue → done; two-process concurrent recovery requeues once (DECISIONS §3at).
 
 ### 10. ~~Cost and budget controls~~ — done
 **Why:** tokens are accounted but not priced; always-on agents need per-goal caps.
