@@ -221,7 +221,8 @@ async def main_async(args: argparse.Namespace) -> int:
         print(f"embeddings: {doc_mat.shape} in {time.monotonic() - t0:.1f}s", flush=True)
 
         bm25 = BM25(docs, text_key="text")
-        rankings: dict[str, dict[str, list[str]]] = {m: {} for m in ("bm25", "dense", "rrf", "rrf+rerank")}
+        methods = ("bm25", "dense", "rrf") if args.skip_rerank else ("bm25", "dense", "rrf", "rrf+rerank")
+        rankings: dict[str, dict[str, list[str]]] = {m: {} for m in methods}
         t1 = time.monotonic()
         for qi, q in enumerate(qs):
             bm = bm25.search(q["text"], k=100)
@@ -233,11 +234,12 @@ async def main_async(args: argparse.Namespace) -> int:
             rankings["bm25"][q["id"]] = bm_ids
             rankings["dense"][q["id"]] = dn_ids
             rankings["rrf"][q["id"]] = fused_ids
-            cand = [docs[i]["text"] for i, _ in fused[:20]]
-            reranked = await llm.rerank(q["text"], cand, top_n=20)
-            order = [docs[fused[i][0]]["id"] for i, _ in reranked]
-            order += [d for d in fused_ids if d not in set(order)]  # keep full-depth ranking
-            rankings["rrf+rerank"][q["id"]] = order
+            if not args.skip_rerank:
+                cand = [docs[i]["text"] for i, _ in fused[:20]]
+                reranked = await llm.rerank(q["text"], cand, top_n=20)
+                order = [docs[fused[i][0]]["id"] for i, _ in reranked]
+                order += [d for d in fused_ids if d not in set(order)]  # keep full-depth ranking
+                rankings["rrf+rerank"][q["id"]] = order
         print(f"ranking+rerank: {time.monotonic() - t1:.1f}s", flush=True)
         if args.ablate:
             ablation = await run_ablations(args, llm, docs, qs, model, doc_mat, q_mat)
@@ -307,6 +309,8 @@ def main() -> int:
     parser.add_argument("--ablate", action="store_true", help="run one-factor-at-a-time retrieval ablations")
     parser.add_argument("--full-corpus", action="store_true",
                         help="use the entire corpus and every judged query (not a sample)")
+    parser.add_argument("--skip-rerank", action="store_true",
+                        help="compute BM25/dense/RRF but skip the cross-encoder (fewer provider calls)")
     parser.add_argument("--bm25-only", action="store_true",
                         help="lexical-only; skips embedding and rerank calls (zero provider quota)")
     parser.add_argument("--self-check", action="store_true", help="validate loading/scoring offline and exit")

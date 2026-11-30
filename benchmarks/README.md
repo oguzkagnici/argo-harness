@@ -92,6 +92,34 @@ R@10 is low by construction — ~38 relevant docs per query — so nDCG@10 is th
 in line with the BM25 numbers reported for NFCorpus in the BEIR literature (~0.325). Dense/hybrid/rerank
 full-corpus runs remain quota-bound: ~160 embedding batches plus hundreds of rerank calls on the shared key.
 
+### 2d. Full-corpus dense + RRF (SciFact, 2026-11-30)
+
+Completes the official-protocol picture started by the BM25 baseline: the **entire** 5,183-doc corpus and all
+300 judged queries, now with dense and RRF, using `--skip-rerank` so no rerank calls are issued. BM25 is
+recomputed in the same run for a like-for-like comparison.
+
+```bash
+python benchmarks/retrieval.py --full-corpus --skip-rerank --corpus scifact
+```
+
+| Method | R@10 | R@100 | nDCG@10 |
+|---|---|---|---|
+| BM25 | 0.7839 | 0.8759 | 0.6641 |
+| Dense (qwen3-embedding-8b) | **0.9017** | 0.9633 | **0.7670** |
+| RRF (k=60, BM25+dense) | 0.8602 | **0.9767** | 0.7333 |
+
+Embedding 5,183 docs (dim 4096) took 363.7 s; ranking 24.0 s. Result:
+`benchmarks/results/retrieval_scifact_20261130-172805.json`. Same protocol as the BM25 baseline (binary
+qrels, R@10/R@100/nDCG@10). Rerank over the fused top-20 is the only remaining full-corpus arm and stays
+quota-bound (~300 queries × 20 docs).
+
+Findings: on the full corpus, **dense beats lexical BM25 by +10.3 nDCG points** (0.767 vs 0.664; +15.5%
+relative) and ~+12 R@10 points — the same direction as the sampled protocol, so the "dense-heavy default"
+is confirmed at official scale. **RRF maximizes R@100** (0.9767 vs dense 0.9633): fusion pulls long-tail
+positives that either retriever ranks past 10 into the top 100. But RRF's nDCG@10 (0.7333) trails pure dense
+because BM25's weaker head dilutes the fused top ranks. This reproduces, on the official protocol, the
+production rationale: **dense for top-of-list precision, RRF(+rerank) for recall at depth.**
+
 ## 3. Memory learning loop (dreaming)
 
 CL-Bench-style protocol (Patwardhan et al., 2025): plant six stale facts, correct each in a transcript, run

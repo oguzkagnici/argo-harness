@@ -886,6 +886,23 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
 - **Decision.** Keep the sampled protocol for cheap relative ablations and use full-corpus BM25 as the
   official-protocol lexical baseline. Dense/RRF/rerank full-corpus remains a quota item, not a design gap.
 
+## 3aq. Full-corpus dense + RRF on SciFact (2026-11-30)
+
+- **Why.** The BM25 baseline (3ap) left the official protocol half-covered: the production recipe is
+  dense-heavy hybrid, so the full-corpus comparison had to include dense and RRF, not just lexical retrieval.
+- **Design.** `benchmarks/retrieval.py --full-corpus --skip-rerank` embeds the whole corpus once, then
+  computes BM25, dense and RRF over every document and every judged query. `--skip-rerank` exists so the
+  expensive (~300 × 20) cross-encoder calls can be deferred without recomputing embeddings.
+- **Measured** (SciFact, 5,183 docs / 300 queries / 339 positives): BM25 nDCG@10 **0.6641** / R@10 0.7839;
+  dense nDCG@10 **0.7670** / R@10 **0.9017** / R@100 0.9633; RRF nDCG@10 **0.7333** / R@10 0.8602 /
+  R@100 **0.9767**. Embedding 5,183 docs in 363.7 s, ranking 24.0 s.
+- **Interpretation.** Dense dominates lexical on the full corpus (+15.5% relative nDCG, +12 R@10 points),
+  matching the sampled ordering, so the dense-heavy default is validated at official scale. RRF maximizes
+  R@100 (fusion recovers long-tail positives) but not nDCG@10 (BM25's weaker head dilutes the fused top),
+  exactly the "dense for precision, RRF(+rerank) for recall-at-depth" trade-off the production recipe encodes.
+- **Decision.** Dense-heavy hybrid is confirmed as the default at full-corpus scale. Full-corpus **rerank**
+  (fused top-20) is the one remaining quota-bound arm; it is an evaluation gap, not a design gap.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

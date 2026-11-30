@@ -86,6 +86,7 @@ Full methodology and cached data: `benchmarks/README.md`. JSON records: `benchma
 | Document QA | 10 questions × 2 modes (DOCX/PPTX/XLSX/PDF) | tool **9/10 answered correctly** at 6,748 tok / 2.9 iter (miss = 180 s stall, retry correct); bash 10/10 at 8,351 tok / 3.8 iter |
 | Memory ablations | 6 lessons × 5 arms | no-dream **1.00 stale / 0.00 correct**; full **0.00 / 1.00**; no-wiki stale mentions 0.67 vs 0.50; two generations = same recall, 2.2× time |
 | Full-corpus BEIR BM25 | all docs, all judged queries, lexical only | SciFact 5,183/300: R@10 0.784, nDCG 0.664; NFCorpus 3,633/323: R@10 0.147, nDCG 0.308 (≈BEIR BM25 ≈0.325); 2.8 s / 0.7 s |
+| Full-corpus BEIR dense/RRF | SciFact 5,183 docs / 300 queries / 339 positives | BM25 nDCG@10 0.664, R@10 0.784 · **dense 0.767 / 0.902** / R@100 0.963 · RRF 0.733 / 0.860 / R@100 **0.977**; embed 364 s + rank 24 s |
 | Retrieval ablations | SciFact, one factor at a time | rerank 20 0.9190 > 50 0.9161 > 10 0.8919; k=10 0.8649 > k=60 0.8460; dense-heavy 0.8660 > BM25-heavy 0.8100; query instruction 0.8392 |
 | Context policies | synthetic 60-step / 29.6k-token transcript, 12 planted facts | full 29,639 tok 12/12 · microcompact 24,023 tok 12/12 · **autocompact 7,502 tok 12/12** · reset 1,225 tok 1/12 |
 | Summary-prompt A/B (live, 36 steps) | default vs `identifiers` compaction prompt, 12k window | both **3/3** with identical ids; `identifiers` 235,636 vs 279,097 tok (−15.6%), 5 vs 3 compactions |
@@ -93,7 +94,8 @@ Full methodology and cached data: `benchmarks/README.md`. JSON records: `benchma
 
 Interpretation:
 
-- Dense retrieval beats BM25 on SciFact, RRF maximizes recall at depth, and cross-encoder reranking gives the
+- Dense retrieval beats BM25 on SciFact (sampled **and** full corpus: full-corpus dense nDCG@10 0.767 vs BM25
+  0.664), RRF maximizes recall at depth (full-corpus R@100 0.977), and cross-encoder reranking gives the
   best top-k ordering — matching the design choice to rerank the fused candidate pool.
 - Dreaming eliminates contradictory stale beliefs while keeping historical mentions in parenthetical form
   (50% of top-3 hits still mention the old value, 0% present it as current).
@@ -156,8 +158,9 @@ Tool calling was verified separately: the model returned a valid `tool_calls` pa
 ## 5. What these checks do *not* prove
 
 - **Official coding-agent performance.** HumanEval is single-shot and the local repair harness uses five tiny repos; neither substitutes for containerized SWE-bench-Lite runs on real projects.
-- **Full-corpus retrieval.** A full-corpus **BM25** baseline now exists for SciFact and NFCorpus; dense/RRF/rerank
-  full-corpus runs are still quota-bound (embedding + rerank calls), so the hybrid numbers remain sampled.
+- **Full-corpus rerank.** Full-corpus **BM25**, **dense**, and **RRF** now exist for SciFact (NFCorpus has the
+  BM25 baseline); the fused-top-20 **rerank** arm is still quota-bound (~300 × 20 calls), so rerank depth is
+  tuned on the sampled protocol only.
 - **Visual design quality at scale.** Deck/report outputs parse and pass a criteria-based LLM review, but no
   large human rubric study was run.
 - **WebArena/OSWorld robustness.** Computer use is tested on a deterministic local form; CAPTCHAs, selector
