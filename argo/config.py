@@ -166,6 +166,7 @@ class ArgoConfig:
     max_run_tokens: int = 0                # per-run token cap, 0 = unlimited
     max_run_wall_seconds: float = 0.0      # per-run wall-clock cap, 0 = unlimited
     max_run_tool_calls: int = 0            # per-run tool-call cap, 0 = unlimited
+    max_run_cost_usd: float = 0.0          # per-run USD cap from [pricing], 0 = unlimited
     model_prices: dict = field(default_factory=dict)  # {model_substr: {"input": $/Mtok, "output": $/Mtok}}
     cheap_model: str = ""                  # optional cheaper model for compaction/handoff summaries
     router_policy: str = "off"             # off | explore | review | explore,review (cheap/strong routing)
@@ -333,6 +334,7 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
         max_run_wall_seconds=float(overrides.get("max_run_wall_seconds")
                                    or user.get("max_run_wall_seconds", 0.0)),
         max_run_tool_calls=int(overrides.get("max_run_tool_calls") or user.get("max_run_tool_calls", 0)),
+        max_run_cost_usd=float(overrides.get("max_run_cost_usd") or user.get("max_run_cost_usd", 0.0)),
         model_prices=dict(user.get("pricing", {}) or {}),
         alert_thresholds=dict(user.get("alerts", {}) or {}),
         cheap_model=str(overrides.get("cheap_model") or models_raw.get("cheap") or ""),

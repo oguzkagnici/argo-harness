@@ -92,15 +92,19 @@ R@10 is low by construction — ~38 relevant docs per query — so nDCG@10 is th
 in line with the BM25 numbers reported for NFCorpus in the BEIR literature (~0.325). Dense/hybrid/rerank
 full-corpus runs remain quota-bound: ~160 embedding batches plus hundreds of rerank calls on the shared key.
 
-### 2d. Full-corpus dense + RRF (SciFact, 2026-11-30)
+### 2d. Full-corpus dense + RRF (SciFact and NFCorpus, 2026-11-30)
 
-Completes the official-protocol picture started by the BM25 baseline: the **entire** 5,183-doc corpus and all
-300 judged queries, now with dense and RRF, using `--skip-rerank` so no rerank calls are issued. BM25 is
-recomputed in the same run for a like-for-like comparison.
+Completes the official-protocol picture started by the BM25 baseline: the **entire** corpus and all judged
+queries, now with dense and RRF, using `--skip-rerank` so no rerank calls are issued. BM25 is recomputed in the
+same run for a like-for-like comparison.
 
 ```bash
 python benchmarks/retrieval.py --full-corpus --skip-rerank --corpus scifact
+python benchmarks/retrieval.py --full-corpus --skip-rerank --corpus nfcorpus
 ```
+
+**SciFact** — 5,183 docs / 300 queries / 339 positives (embed 363.7 s, rank 24.0 s;
+`benchmarks/results/retrieval_scifact_20261130-172805.json`)
 
 | Method | R@10 | R@100 | nDCG@10 |
 |---|---|---|---|
@@ -108,33 +112,22 @@ python benchmarks/retrieval.py --full-corpus --skip-rerank --corpus scifact
 | Dense (qwen3-embedding-8b) | **0.9017** | 0.9633 | **0.7670** |
 | RRF (k=60, BM25+dense) | 0.8602 | **0.9767** | 0.7333 |
 
-Embedding 5,183 docs (dim 4096) took 363.7 s; ranking 24.0 s. Result:
-`benchmarks/results/retrieval_scifact_20261130-172805.json`. Same protocol as the BM25 baseline (binary
-qrels, R@10/R@100/nDCG@10). Rerank over the fused top-20 is the only remaining full-corpus arm and stays
-quota-bound (~300 queries × 20 docs).
+**NFCorpus** — 3,633 docs / 323 queries / 12,334 positives (embed 266.9 s, rank 14.7 s;
+`benchmarks/results/retrieval_nfcorpus_20261130-181421.json`)
 
-Findings: on the full corpus, **dense beats lexical BM25 by +10.3 nDCG points** (0.767 vs 0.664; +15.5%
-relative) and ~+12 R@10 points — the same direction as the sampled protocol, so the "dense-heavy default"
-is confirmed at official scale. **RRF maximizes R@100** (0.9767 vs dense 0.9633): fusion pulls long-tail
-positives that either retriever ranks past 10 into the top 100. But RRF's nDCG@10 (0.7333) trails pure dense
-because BM25's weaker head dilutes the fused top ranks. This reproduces, on the official protocol, the
-production rationale: **dense for top-of-list precision, RRF(+rerank) for recall at depth.**
-
-### 2e. Report-synthesis reviewer (R4, 2026-11-30)
-
-`benchmarks/report.py` composes three fixed reports deterministically from ledgers (ledger-only synthesis, so it
-cannot fabricate facts) and asks the read-only rubric reviewer to grade them.
-
-| Case | Expected | Reviewer | Scores |
+| Method | R@10 | R@100 | nDCG@10 |
 |---|---|---|---|
-| complete | pass | **pass** | relevance/faithfulness/completeness/citation = 5/5/5/5 |
-| empty_section | revise | **revise** | completeness 0 (deterministic) |
-| uncited | revise | **revise** | citation_quality 0 (deterministic) |
+| BM25 | 0.1466 | 0.2329 | 0.3077 |
+| Dense (qwen3-embedding-8b) | **0.1845** | **0.3629** | **0.3730** |
+| RRF (k=60, BM25+dense) | 0.1841 | 0.3402 | 0.3708 |
 
-Deterministic structural pre-checks (empty section, uncited placed claim) fail closed *before* any model call, so
-only the sound report spends quota: **reviewer agreement 3/3 in 15.8 s with one model call**
-(`benchmarks/results/report_20261130-180509.json`). This measures reviewer *separation* between sound and deficient
-reports, not prose quality at scale.
+Findings: **dense beats BM25 on both corpora at official scale** — SciFact +10.3 nDCG points (0.767 vs 0.664),
+NFCorpus +6.5 (0.373 vs 0.308) — so the dense-heavy default is the robust choice. **RRF's recall-at-depth
+advantage is corpus-dependent**: it wins R@100 on SciFact (0.9767 vs dense 0.9633) but *loses* on NFCorpus
+(0.3402 vs 0.3629), exactly as the sampled NFCorpus run showed. That is why the production recipe reranks a
+fused pool rather than relying on RRF depth: dense is the safer top-k base, and fusion only helps when the
+lexical head is competitive. Rerank over the fused top-20 is the only remaining full-corpus arm and stays
+quota-bound (~queries × 20 calls).
 
 ## 3. Memory learning loop (dreaming)
 

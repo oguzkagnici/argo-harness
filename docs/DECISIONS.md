@@ -895,11 +895,16 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
   expensive (~300 × 20) cross-encoder calls can be deferred without recomputing embeddings.
 - **Measured** (SciFact, 5,183 docs / 300 queries / 339 positives): BM25 nDCG@10 **0.6641** / R@10 0.7839;
   dense nDCG@10 **0.7670** / R@10 **0.9017** / R@100 0.9633; RRF nDCG@10 **0.7333** / R@10 0.8602 /
-  R@100 **0.9767**. Embedding 5,183 docs in 363.7 s, ranking 24.0 s.
+  R@100 **0.9767**. Embedding 5,183 docs in 363.7 s, ranking 24.0 s. NFCorpus (3,633 docs / 323 queries /
+  12,334 positives): BM25 nDCG@10 0.3077; dense **0.3730** / R@10 0.1845 / R@100 **0.3629**; RRF 0.3708 /
+  0.1841 / 0.3402 (embed 266.9 s + rank 14.7 s).
 - **Interpretation.** Dense dominates lexical on the full corpus (+15.5% relative nDCG, +12 R@10 points),
   matching the sampled ordering, so the dense-heavy default is validated at official scale. RRF maximizes
   R@100 (fusion recovers long-tail positives) but not nDCG@10 (BM25's weaker head dilutes the fused top),
   exactly the "dense for precision, RRF(+rerank) for recall-at-depth" trade-off the production recipe encodes.
+- **NFCorpus.** RRF does *not* win R@100 there (dense 0.3629 > RRF 0.3402), so RRF's depth advantage is
+  corpus-dependent — consistent with the sampled NFCorpus run and the reason the production recipe reranks a
+  fused pool instead of trusting RRF depth. Dense remains the robust top-k base.
 - **Decision.** Dense-heavy hybrid is confirmed as the default at full-corpus scale. Full-corpus **rerank**
   (fused top-20) is the one remaining quota-bound arm; it is an evaluation gap, not a design gap.
 
@@ -927,6 +932,23 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
   fragile — the structural checks fix that root cause rather than relying on the model to notice.
 - **Decision.** Adopt ledger-only synthesis as the report path. Live rubric grading on a fixed task set stays a
   periodic quota-bound check; the offline suite is the per-commit gate for structural guarantees.
+
+## 3as. Cost-aware routing and a per-run USD cap (2026-11-30)
+
+- **Why.** `[pricing]` made per-call USD cost computable (`Budget.cost`), but nothing used it for routing; the
+  backlog item was "cost-weighted routing". Token/wall/tool caps existed; a monetary cap did not.
+- **Design.** `max_run_cost_usd` (0 = unlimited) + `[pricing]`. The loop tracks `run_cost` from each response's
+  `model` and usage. Behaviour: (1) when `run_cost >= cap`, stop with `stop_reason="budget"` and
+  `run_budget{reason="run cost budget"}`; (2) before a turn, if the strong model's cost at the last turn's token
+  volume would exceed the remaining budget but the cheap model fits, set `TurnSignal.force_cheap` so the router
+  downgrades even a risky (mutating/error) turn rather than stopping. This is the cost-weighted analogue of
+  RouteLLM/FrugalGPT escalation: use the strong model while it fits the budget, degrade to cheap under pressure.
+- **Measured (offline).** 5 tests (`tests/test_cost_router.py`): force-cheap overrides risk with a cost reason;
+  fallback when cheap==strong; force-cheap with policy off; run stops at the cap (`reason="run cost budget"`);
+  a risky task downgrades on turn 2 to the cheap model and finishes, with `run_end.cost_usd > 0`. Suite 278 → 283.
+- **Decision.** Opt-in: active only when `max_run_cost_usd > 0` *and* `[pricing]` has matching entries — without
+  pricing, cost is 0 and the cap is inert. Downgrade requires a distinct `cheap_model`. `run_end` now carries
+  `cost_usd` for observability.
 
 ## 4. Deliberately not done (yet)
 

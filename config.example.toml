@@ -26,6 +26,12 @@ max_shell_timeout = 300
 # Optional limits
 # max_iterations = 60
 # daily_token_budget = 2000000
+# max_run_tokens = 200000
+# max_run_wall_seconds = 600
+# max_run_tool_calls = 80
+# max_run_cost_usd = 0.50         # per-run USD cap (needs [pricing]); downgrades to cheap_model under pressure, then stops
+# cheap_model = "gpt-4o-mini"      # used by compaction/handoff and by cost-aware downgrade
+# router_policy = "explore"       # off | explore | review | explore,review
 # compaction_threshold = 0.75
 # compact_reinject_question = false  # re-inject the verbatim user question into the compacted block
 # reset_threshold = 0.92
@@ -47,6 +53,11 @@ max_shell_timeout = 300
 # smtp_from = "bot@example.com"
 # smtp_to = "me@example.com"
 # smtp_starttls = true
+
+# USD per 1M tokens; longest matching model substring wins. Used by `argo metrics --cost` and max_run_cost_usd.
+# [pricing]
+# "gpt-4o" = { input = 2.50, output = 10.00 }
+# "gpt-4o-mini" = { input = 0.15, output = 0.60 }
 
 # Allow fetch_url to reach loopback/private addresses (local dev/benchmarks). Default false.
 # [security]

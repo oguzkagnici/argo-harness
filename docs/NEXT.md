@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 278 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+Current state: 283 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -173,7 +173,9 @@ server's read tools out of the approval path (`{"search": true}`); covered by `t
 16. **Multi-model router**: compaction routing done earlier; per-turn `--router explore` **done and measured**
     (cheap model 4/4 on the 3-hop research set at −14% tokens; write-intent tasks and post-mutation turns stay strong;
     6 tests). **Review-only routing done** (`--router review`): 4/4 verdict agreement at −43% reviewer tokens.
-    Remaining: cost-weighted routing once `[pricing]` exists for the provider's models.
+    ~~Remaining: cost-weighted routing~~ **done:** `max_run_cost_usd` + `[pricing]`; the loop tracks USD per run,
+    stops at the cap, and downgrades a risky turn to `cheap_model` when the strong model no longer fits the
+    remaining budget (`tests/test_cost_router.py`, DECISIONS §3as).
 
 ---
 

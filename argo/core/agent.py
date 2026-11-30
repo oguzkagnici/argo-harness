@@ -150,6 +150,7 @@ class Agent:
             "max_tokens": int(getattr(cfg, "max_run_tokens", 0) or 0),
             "max_wall": float(getattr(cfg, "max_run_wall_seconds", 0.0) or 0.0),
             "max_tool_calls": int(getattr(cfg, "max_run_tool_calls", 0) or 0),
+            "max_cost_usd": float(getattr(cfg, "max_run_cost_usd", 0.0) or 0.0),
         }
         self.run_limits.update({k: v for k, v in (self.extra.get("run_limits") or {}).items() if v})
         self.messages: list[Message] = []
@@ -823,7 +824,9 @@ class Agent:
         coverage_nudges = 0
         run_start = time.time()
         run_tokens = 0
+        run_cost = 0.0
         tool_calls = 0
+        last_turn_usage = Usage()
         last_content = ""
 
         def over_limit() -> str | None:
@@ -833,6 +836,8 @@ class Agent:
                 return "run token budget"
             if self.run_limits["max_tool_calls"] and tool_calls >= self.run_limits["max_tool_calls"]:
                 return "run tool-call budget"
+            if self.run_limits["max_cost_usd"] and run_cost >= self.run_limits["max_cost_usd"]:
+                return "run cost budget"
             return None
 
         while iterations < self.max_iterations:
@@ -847,13 +852,21 @@ class Agent:
             if hit:
                 stop_reason = "budget"
                 final_text = f"(stopped: {hit} reached) " + (last_content[:2000] or "")
-                self.events.emit("run_budget", reason=hit, tokens=run_tokens, tool_calls=tool_calls)
+                self.events.emit("run_budget", reason=hit, tokens=run_tokens, tool_calls=tool_calls,
+                                 cost_usd=round(run_cost, 6))
                 break
 
             self.messages = await self.ctxmgr.manage(self.messages, state_summary=self._state_summary())
             self._turn_signal.turn = iterations
             self._turn_signal.wrote = self._wrote
             self._turn_signal.task_writes = self._task_writes
+            cap = self.run_limits["max_cost_usd"]
+            if cap and self.router._usable_cheap:
+                remaining = cap - run_cost
+                est_strong = self.budget.cost(last_turn_usage, self.router.strong)
+                est_cheap = self.budget.cost(last_turn_usage, self.router.cheap)
+                self._turn_signal.force_cheap = (remaining > 0 and est_strong > remaining
+                                                 and est_cheap <= remaining)
             routed_model = self.router.choose(self._turn_signal)
             extra_kwargs = {"model": routed_model} if routed_model else {}
             if routed_model:
@@ -873,6 +886,8 @@ class Agent:
             self.last_usage.add(resp.usage)
             self.budget.add(resp.usage, model=resp.model)
             run_tokens += resp.usage.total_tokens
+            run_cost += self.budget.cost(resp.usage, resp.model)
+            last_turn_usage = resp.usage
             self.session.add_usage(resp.usage)
             if self.ctxmgr:
                 self.ctxmgr.observe_usage(resp.usage.prompt_tokens, len(self.messages))
@@ -996,7 +1011,7 @@ class Agent:
             self.session.record("final", content=final_text)
         self.session.record("run_end", stop_reason=stop_reason, iterations=iterations)
         self.events.emit("run_end", stop_reason=stop_reason, iterations=iterations,
-                         tokens=usage.total_tokens, session=self.session.id)
+                         tokens=usage.total_tokens, cost_usd=round(run_cost, 6), session=self.session.id)
         return RunResult(
             output=final_text or "(no final answer)", session_id=self.session.id, iterations=iterations,
             usage=usage, stop_reason=stop_reason, messages=list(self.messages),

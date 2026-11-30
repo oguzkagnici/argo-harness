@@ -54,6 +54,7 @@ class TurnSignal:
     wrote: bool = False           # a mutating tool has run in this task
     task_writes: bool = False     # the task itself asks for a change
     tool_calls: int = 0
+    force_cheap: bool = False     # cost cap: strong model would exceed remaining run budget
 
 
 class ModelRouter:
@@ -101,6 +102,9 @@ class ModelRouter:
 
     def choose(self, sig: TurnSignal) -> str | None:
         """Return the model for this turn, or None to use the configured default."""
+        if sig.force_cheap and self._usable_cheap:
+            self.stats["cheap"] += 1
+            return self.cheap
         if not self.explore_enabled:
             self.stats["strong"] += 1
             return None
@@ -111,6 +115,8 @@ class ModelRouter:
         return self.cheap
 
     def reason(self, sig: TurnSignal) -> str:
+        if sig.force_cheap and self._usable_cheap:
+            return "cost-aware: strong model would exceed remaining run budget"
         if not self.explore_enabled:
             return "router has no per-turn exploration policy"
         if sig.task_writes:
