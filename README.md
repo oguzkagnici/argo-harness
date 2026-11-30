@@ -313,7 +313,9 @@ Published protocols, runnable scripts and JSON records in [`benchmarks/`](benchm
 | Benchmark | Result (deepseek-v4.1-flash) |
 |---|---|
 | HumanEval, 20-task seeded subset | 20/20 pass@1 |
-| BEIR SciFact, 100 queries / 1,000 docs | BM25 nDCG@10 0.779 · dense 0.885 · RRF 0.846 · RRF+rerank **0.916** |
+| BEIR SciFact, 100 queries / 1,000 docs (sampled) | BM25 nDCG@10 0.779 · dense 0.885 · RRF 0.846 · RRF+rerank **0.916** |
+| BEIR SciFact, **full corpus** (5,183 docs / 300 queries) | BM25 0.664 · dense 0.767 · RRF 0.733 · **RRF+rerank 0.796** (R@10 0.913, R@100 0.977) |
+| BEIR NFCorpus, **full corpus** (3,633 docs / 323 queries) | BM25 0.308 · dense **0.373** · RRF 0.371 · RRF+rerank 0.415; **dense-base rerank 0.414 with R@100 0.363** (fused base caps at 0.340) |
 | Memory learning loop, 6 corrections + dream | contradictory stale 1.00 → **0.00**; corrected recall 0.00 → **1.00** |
 | Workflow replay, extracted `demo_login` × 5 | **5/5** success |
 | Repair loop, 5 local repos + hidden tests | baseline **5/5** at 47k tok / 163s; with review **5/5** at 63k tok / 527s (+35% tokens, no accuracy gain) |
