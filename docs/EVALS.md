@@ -7,7 +7,7 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 288 passed
+# 304 passed
 ```
 
 | Area | Checks |
@@ -91,6 +91,7 @@ Full methodology and cached data: `benchmarks/README.md`. JSON records: `benchma
 | Report synthesis | 13 offline tests + live reviewer (3 fixed reports) | ledger-only bullets (no invented facts), unknown ids rejected, unplaced claims retained; structural defects fail closed deterministically; live reviewer agreement **3/3** (complete pass / empty-section revise / uncited revise=citation_quality 0) in 15.8 s, 1 model call |
 | Cost-aware routing + USD cap | 5 tests, scripted usage + [pricing] | `force_cheap` overrides risk with a reason; run stops at `run cost budget`; risky turn 2 downgrades to cheap and finishes; `run_end.cost_usd` recorded |
 | Always-on chaos (multi-process) | 3 scenarios + pytest gates | 900/900 claims exactly-once, 0 dup, 0 missing at 775–1,067/s (6 procs × 3 rounds); SIGKILL → one requeue → done; concurrent recovery requeued once |
+| Served security (round 2) | 16 tests, no network | multi-key `/trace` 401 without key / 200 with key; anonymous `/healthz` hides model+workspace; approved daemon action runs once and changed args re-block; `policy.ask` fails closed without a callback; both SSE handlers cancel their runner task |
 | Context policies | synthetic 60-step / 29.6k-token transcript, 12 planted facts | full 29,639 tok 12/12 · microcompact 24,023 tok 12/12 · **autocompact 7,502 tok 12/12** · reset 1,225 tok 1/12 |
 | Summary-prompt A/B (live, 36 steps) | default vs `identifiers` compaction prompt, 12k window | both **3/3** with identical ids; `identifiers` 235,636 vs 279,097 tok (−15.6%), 5 vs 3 compactions |
 | Fact-ledger ablation | same transcript, ledger disabled | **5/12 → 12/12** recall for +768 tokens |

@@ -10,6 +10,7 @@ Plus memory, dreaming, daemon/trigger, approval, and passthrough embeddings/rera
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import html
 import json
 import time
@@ -157,6 +158,14 @@ def _render_session(summary: dict[str, Any], lines: list[str], cfg: Any) -> str:
             f"<p><a href='/trace'>&larr; all sessions</a></p>{head}"
             f"<h1>timeline</h1><pre>{_esc(chr(10).join(lines))}</pre></body></html>")
 
+async def _cancel_task(task: asyncio.Task) -> None:
+    """Cancel a background runner when an SSE stream ends early (client disconnect or normal finish)."""
+    if not task.done():
+        task.cancel()
+    with contextlib.suppress(BaseException):
+        await task
+
+
 def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str = "dangerous",
                approval_timeout: float = 300.0, api_keys: dict[str, Any] | None = None,
                quota_path: str | Path | None = None) -> FastAPI:
@@ -261,9 +270,15 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         return snap
 
     @app.get("/healthz")
-    async def healthz() -> dict[str, Any]:
-        return {"ok": True, "model": cfg.provider.model, "workspace": str(cfg.workspace),
-                "time": time.time()}
+    async def healthz(request: Request) -> dict[str, Any]:
+        # Liveness must stay reachable without a key, but do not disclose model/workspace to anonymous callers.
+        base: dict[str, Any] = {"ok": True, "time": time.time()}
+        try:
+            authorize(request)
+        except HTTPException:
+            return base
+        base.update(model=cfg.provider.model, workspace=str(cfg.workspace))
+        return base
 
     @app.get("/v1/models")
     async def models(request: Request) -> dict[str, Any]:
@@ -340,24 +355,27 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                     await q.put(("done", None))
 
             task_obj = asyncio.create_task(runner())
-            while True:
-                try:
-                    kind, value = await asyncio.wait_for(q.get(), timeout=15)
-                except asyncio.TimeoutError:
-                    yield ": keepalive\n\n"
-                    continue
-                if kind == "done":
-                    break
-                yield chunk({"content": value})
-            await task_obj
-            result = holder.get("result")
-            if holder.get("error") or result is None:
-                err = holder.get("error", "agent failed")
-                yield chunk({"content": f"\n[argo error: {err}]"}, finish="stop")
+            try:
+                while True:
+                    try:
+                        kind, value = await asyncio.wait_for(q.get(), timeout=15)
+                    except asyncio.TimeoutError:
+                        yield ": keepalive\n\n"
+                        continue
+                    if kind == "done":
+                        break
+                    yield chunk({"content": value})
+                await task_obj
+                result = holder.get("result")
+                if holder.get("error") or result is None:
+                    err = holder.get("error", "agent failed")
+                    yield chunk({"content": f"\n[argo error: {err}]"}, finish="stop")
+                    yield "data: [DONE]\n\n"
+                    return
+                yield chunk({}, finish="stop", usage=_usage_dict(result))
                 yield "data: [DONE]\n\n"
-                return
-            yield chunk({}, finish="stop", usage=_usage_dict(result))
-            yield "data: [DONE]\n\n"
+            finally:
+                await _cancel_task(task_obj)
 
         return StreamingResponse(event_stream(), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -410,30 +428,33 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                     await q.put(("done", None))
 
             task_obj = asyncio.create_task(runner())
-            while True:
-                try:
-                    kind, value = await asyncio.wait_for(q.get(), timeout=15)
-                except asyncio.TimeoutError:
-                    yield ": keepalive\n\n"
-                    continue
-                if kind == "done":
-                    break
-                if kind == "delta":
-                    yield f"event: delta\ndata: {json.dumps({'text': value.text})}\n\n"
-                elif kind == "event":
-                    if value["type"] in ("assistant",):
-                        value["data"].pop("reasoning", None)
-                    yield f"event: {value['type']}\ndata: {json.dumps(value['data'], default=str)[:8000]}\n\n"
-                elif kind == "error":
-                    yield f"event: error\ndata: {json.dumps({'error': value})}\n\n"
-                elif kind == "result":
-                    payload = {"output": value.output, "session_id": value.session_id,
-                               "stop_reason": value.stop_reason, "iterations": value.iterations,
-                               "usage": value.usage.as_dict(), "files": value.files, "plan": value.plan}
-                    yield f"event: result\ndata: {json.dumps(payload, default=str)}\n\n"
-            await task_obj
-            unsubscribe()
-            yield "event: done\ndata: {}\n\n"
+            try:
+                while True:
+                    try:
+                        kind, value = await asyncio.wait_for(q.get(), timeout=15)
+                    except asyncio.TimeoutError:
+                        yield ": keepalive\n\n"
+                        continue
+                    if kind == "done":
+                        break
+                    if kind == "delta":
+                        yield f"event: delta\ndata: {json.dumps({'text': value.text})}\n\n"
+                    elif kind == "event":
+                        if value["type"] in ("assistant",):
+                            value["data"].pop("reasoning", None)
+                        yield f"event: {value['type']}\ndata: {json.dumps(value['data'], default=str)[:8000]}\n\n"
+                    elif kind == "error":
+                        yield f"event: error\ndata: {json.dumps({'error': value})}\n\n"
+                    elif kind == "result":
+                        payload = {"output": value.output, "session_id": value.session_id,
+                                   "stop_reason": value.stop_reason, "iterations": value.iterations,
+                                   "usage": value.usage.as_dict(), "files": value.files, "plan": value.plan}
+                        yield f"event: result\ndata: {json.dumps(payload, default=str)}\n\n"
+                await task_obj
+                yield "event: done\ndata: {}\n\n"
+            finally:
+                unsubscribe()
+                await _cancel_task(task_obj)
 
         return StreamingResponse(sse(), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -488,12 +509,18 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         events = load_events(_session_path(session_id))
         return {"session": _summarize(session_id, events), "events": events[-limit:]}
 
+    def _valid_token(token: str) -> bool:
+        if api_keys is not None:
+            return token in api_keys
+        if require_key:
+            return token == require_key
+        return True
+
     def _authorize_page(request: Request) -> None:
-        if not require_key:
+        token = request.query_params.get("key") or _token(request)
+        if _valid_token(token):
             return
-        if request.query_params.get("key") == require_key:
-            return
-        authorize(request)
+        raise HTTPException(401, "invalid api key")
 
     @app.get("/trace", response_class=HTMLResponse)
     async def trace_index(request: Request, limit: int = 30) -> str:

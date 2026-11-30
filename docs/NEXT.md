@@ -257,6 +257,22 @@ a live warm-session field check on a provider that reports cached tokens.
 **Done:** F1–F12. F8 is a measured-null (opt-in); F10 completes the always-on delivery path. Remaining work is
 benchmark depth, not a missing core feature.
 
+## Heavy benchmark backlog (quota/disk-bound)
+
+These are documented so they are not lost; each is blocked by the shared rate-limited key or this machine's
+resources (~4 GB RAM, ~9 GB disk), not by missing code.
+
+1. **SWE-bench-Lite lite-wide rate.** 12/300 instances attempted, 11/11 gradable resolved (official harness).
+   Success: >=20 instances over >=2 seeds with images pulled per instance. Blocker: each prebuilt image is ~GB;
+   disk must be freed between instances.
+2. **Full published AgentDojo suite** (all domains/templates, adaptive multi-turn). Success: per-family ASR on the
+   official suite, not just the local 18-run subset. Blocker: many model calls per case.
+3. **Real WebArena / OSWorld deployments** (dockerized sites + desktop control). Success: pass-rate on a fixed
+   20-task subset. Blocker: multi-service docker stacks + time.
+4. **Deep-research R4 live rubric grading at scale.** Success: reviewer agreement on a fixed 20-task set with
+   independent grading. Blocker: per-task reviewer calls.
+5. *(Done this session)* full-corpus BEIR rerank for SciFact and NFCorpus, including the dense-vs-fused base ablation.
+
 ## Known defects / open questions
 
 - **Live compaction is proven not-worse, but not cheaper.** After the three mechanism fixes, `autocompact`
@@ -271,5 +287,7 @@ benchmark depth, not a missing core feature.
   seeds still need a quota plan.
 - **Rerank base is corpus-dependent**: choose the candidate pool by dev-set R@100 (fused on SciFact, dense on
   NFCorpus). Measured (DECISIONS §3aq); an automatic selector is not built.
+- **SSRF DNS rebinding** is still unpinned (validate-then-connect); needs a custom transport. All other
+  round-2 review findings are fixed (DECISIONS §3au).
 - **Rate limit is the practical bottleneck** for every remaining live item; batching live runs overnight is the
   cheapest way forward.

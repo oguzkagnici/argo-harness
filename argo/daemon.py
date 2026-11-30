@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS goals (
 CREATE INDEX IF NOT EXISTS idx_goals_status ON goals(status, priority DESC, created_at);
 CREATE TABLE IF NOT EXISTS approvals (
   id TEXT PRIMARY KEY, goal_id TEXT, tool TEXT, args TEXT, reason TEXT,
-  status TEXT DEFAULT 'pending', created_at REAL, decided_at REAL, decision TEXT
+  status TEXT DEFAULT 'pending', created_at REAL, decided_at REAL, decision TEXT,
+  consumed INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS daemon_state (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS outbox (
@@ -100,6 +101,7 @@ class GoalQueue:
             "ALTER TABLE outbox ADD COLUMN attempts INTEGER DEFAULT 0",
             "ALTER TABLE outbox ADD COLUMN last_error TEXT",
             "ALTER TABLE outbox ADD COLUMN next_attempt_at REAL DEFAULT 0",
+            "ALTER TABLE approvals ADD COLUMN consumed INTEGER DEFAULT 0",
         ):
             try:  # migrate pre-existing databases
                 self.db.execute(ddl)
@@ -222,6 +224,23 @@ class GoalQueue:
     def pending_approvals(self) -> list[dict[str, Any]]:
         return [dict(r) for r in self.db.execute(
             "SELECT * FROM approvals WHERE status='pending' ORDER BY created_at").fetchall()]
+
+    def consume_grant(self, tool: str, args: dict[str, Any]) -> bool:
+        """Consume a single-use approval grant for exactly this tool + arguments.
+
+        ``decide(approve=True)`` records the decision but the resumed run re-checks ``danger_check`` and would
+        otherwise be blocked again. This lets the *exact* approved call through once; any deviation falls back to
+        a fresh approval request (fail closed).
+        """
+        payload = json.dumps(args, default=str)[:4000]
+        row = self.db.execute(
+            "SELECT id FROM approvals WHERE tool=? AND args=? AND decision='approve' "
+            "AND status='decided' AND consumed=0 ORDER BY decided_at LIMIT 1", (tool, payload)).fetchone()
+        if row is None:
+            return False
+        cur = self.db.execute("UPDATE approvals SET consumed=1 WHERE id=? AND consumed=0", (row["id"],))
+        self.db.commit()
+        return cur.rowcount > 0
 
     def decide(self, approval_id: str, approve: bool) -> dict[str, Any]:
         """Record a decision; on approval, enqueue a follow-up goal that performs the blocked action.
@@ -485,6 +504,9 @@ class Daemon:
         def approve(tool, args, reason):
             danger = danger_check(tool.name, args)
             if danger:
+                if self.queue.consume_grant(tool.name, args):
+                    console.print(f"[green]approved once[/] {tool.name}: matched operator grant")
+                    return True
                 aid = self.queue.request_approval(goal_id, tool.name, args, danger)
                 self.queue.send(goal_id, f"Approval needed ({aid}): `{tool.name}` was blocked: {danger}",
                                 channel=self.outbox_channel if self.outbox_channel != "user" else "approval")

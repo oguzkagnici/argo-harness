@@ -981,6 +981,25 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
   process-level exactly-once is a per-commit gate. The worker harness retries on lock contention with a small
   backoff, mirroring how the daemon should behave; no production code change was needed.
 
+## 3au. Security review round 2: served auth, approval resume, ask-policy, SSE cancel (2026-11-30)
+
+| # | Finding | Verdict | Fix |
+|---|---|---|---|
+| 1 | Multi-key `serve` (`--api-keys-file`) left `/trace` pages unauthenticated because `require_key` is None | **valid, high** | `_authorize_page` now validates against `api_keys` *or* `require_key` (header or `?key=`); otherwise 401. The JSON routes already used `authorize`. |
+| 2 | `/healthz` leaked model name + workspace path anonymously | **valid, med** | Anonymous callers get `{ok, time}` only; model/workspace are included only for an authenticated request. Liveness still works keyless. |
+| 3 | Approving a dangerous daemon action re-blocked it: `decide()` enqueued a resume goal, but `_approvals` re-ran `danger_check` | **valid, high** | `decide(approve=True)` records a single-use grant; `GoalQueue.consume_grant(tool, args)` matches the *exact* serialized args and marks `consumed=1`. A resumed call with different args gets a fresh approval (fail closed). |
+| 4 | `policy.shell/network="ask"` silently allowed a call when no approval callback was configured | **valid, high** | The registry now fails closed with an explicit error when `ask` is set and `ctx.approvals is None`. The default (no gate, policy auto) mutating behaviour is unchanged, so headless runs do not regress. |
+| 5 | SSRF DNS-rebinding gap (resolve-then-connect) | **valid, known** | Still open — needs connect-time address pinning (no httpcore SNI-pin hook in 1.0.9). Already documented in 3ao. |
+| 6 | bwrap `run_code` test fails where the venv interpreter symlink target isn't bound | not reproduced here (6/6 pass) | Hardened anyway: bind the stdlib root, venv, and the *resolved* interpreter directory, deduped and broader-first. |
+| 7 | SSE background runners can keep running after the client disconnects | **valid, med** | Both streaming handlers now `finally: await _cancel_task(task_obj)`; the helper cancels and awaits the task. |
+
+- **Measured.** Suite 288 → **304 tests**. New: `tests/test_policy_ask.py` (6), `tests/test_approval_grant.py` (4),
+  `tests/test_server_auth.py` (3), and +3 stream tests (both handlers run through the cancel `finally`; helper cancels).
+- **Approval-grant scoping.** The grant is tied to the exact serialized `tool+args` and is single-use; a resumed run
+  that emits different arguments is re-queued rather than allowed. This is the narrow, fail-closed interpretation.
+- **Trade-off.** Anonymous `/healthz` no longer reports the model/workspace. Operators who need that should call it
+  with a key; liveness probes are unaffected.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

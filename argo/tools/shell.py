@@ -60,17 +60,29 @@ def _wrap_command(cfg: Any, cmd: list[str], workdir: Path) -> list[str]:
         for d in ("/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc"):
             if Path(d).exists():
                 args += ["--ro-bind", d, d]
+        # Bind the interpreter install tree, the venv, and the *resolved* interpreter directory so the command's
+        # `python` (often a venv symlink whose real target lives elsewhere) resolves inside the sandbox. Broader
+        # binds are applied first and narrower overlapping ones are skipped.
         py = _python_root()
-        if py and py.exists() and not str(py).startswith(("/usr", "/bin", "/lib")):
-            args += ["--ro-bind", str(py), str(py)]
-            # The venv symlink points at an unversioned alias (cpython-3.12-...) next to the versioned install.
-            if py.parent.exists():
-                args += ["--ro-bind", str(py.parent), str(py.parent)]
-        # The running interpreter may be a venv symlink whose link path lives outside the workspace; bind the venv
-        # read-only so `python script.py` resolves inside the sandbox too.
         venv_root = Path(sys.executable).parent.parent
-        if venv_root.exists() and not (str(venv_root) == str(ws) or str(venv_root).startswith(str(ws) + os.sep)):
-            args += ["--ro-bind", str(venv_root), str(venv_root)]
+        real_bin = Path(sys.executable).resolve().parent
+        candidates: set[str] = set()
+        for cand in (py.parent if py else None, py, venv_root, real_bin):
+            if cand is None:
+                continue
+            s = str(cand)
+            if not Path(s).exists() or s.startswith(("/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc")):
+                continue
+            if s == str(ws) or s.startswith(str(ws) + os.sep):
+                continue
+            candidates.add(s)
+        binds: list[str] = []
+        for s in sorted(candidates, key=len):
+            if any(s == b or s.startswith(b + os.sep) for b in binds):
+                continue
+            binds.append(s)
+        for s in binds:
+            args += ["--ro-bind", s, s]
         args += ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/dev/shm"]
         args += ["--bind", str(ws), str(ws)]
         args += ["--chdir", str(work), "--"] + cmd

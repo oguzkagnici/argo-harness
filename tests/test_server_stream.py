@@ -1,6 +1,7 @@
 """SSE contract tests for the OpenAI-compatible and native streaming endpoints."""
 from __future__ import annotations
 
+import asyncio
 import inspect
 import json
 
@@ -106,3 +107,45 @@ async def test_stream_error_is_reported(app, monkeypatch):
                                {"stream": True, "messages": [{"role": "user", "content": "hi"}]})
     assert any("argo error: RuntimeError: kaboom" in c for c in chunks)
     assert "data: [DONE]" in chunks
+
+
+async def test_chat_stream_runs_through_cancel_finally(app, monkeypatch):
+    real = server._cancel_task
+    seen = []
+
+    async def spy(task):
+        seen.append(task)
+        await real(task)
+
+    monkeypatch.setattr(server, "_cancel_task", spy)
+    chunks = await post_stream(app, "/v1/chat/completions",
+                               {"stream": True, "messages": [{"role": "user", "content": "hi"}]})
+    assert "data: [DONE]" in chunks
+    assert seen and all(t.done() for t in seen), "the SSE finally must await/cancel the runner task"
+
+
+async def test_native_stream_runs_through_cancel_finally(app, monkeypatch):
+    real = server._cancel_task
+    seen = []
+
+    async def spy(task):
+        seen.append(task)
+        await real(task)
+
+    monkeypatch.setattr(server, "_cancel_task", spy)
+    chunks = await post_stream(app, "/v1/agent", {"task": "hi", "stream": True, "events": True})
+    assert "event: done" in chunks
+    assert seen and all(t.done() for t in seen)
+
+
+async def test_cancel_task_helper_cancels_running_task():
+    started = asyncio.Event()
+
+    async def work():
+        started.set()
+        await asyncio.sleep(3600)
+
+    task = asyncio.create_task(work())
+    await started.wait()
+    await server._cancel_task(task)
+    assert task.cancelled()

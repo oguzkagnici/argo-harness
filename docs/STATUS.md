@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot: 2026-11-30. Offline suite: **288 tests passing** (`.venv/bin/python -m pytest -q`).
+Snapshot: 2026-11-30. Offline suite: **304 tests passing** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -25,6 +25,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Cost-aware routing + per-run USD cap | Done | `argo/core/router.py`, `argo/core/agent.py`, `tests/test_cost_router.py` (5) |
 | Always-on chaos (exactly-once, SIGKILL, concurrent recovery) | Done + measured | `benchmarks/daemon_chaos.py`, `tests/test_daemon_chaos.py` (3) |
 | Retrieval rerank-base selection (`--rerank-base rrf\|dense`) | Done + measured | `benchmarks/retrieval.py`, `tests/test_retrieval_rerank_base.py` (2) |
+| Served auth + approval resume + ask fail-closed + SSE cancel | Done (security review 2) | `tests/test_server_auth.py` (3), `test_approval_grant.py` (4), `test_policy_ask.py` (6), `test_server_stream.py` |
 | Per-turn model routing (`--router explore`) | Measured, opt-in | `argo/core/router.py`, `tests/test_router.py` |
 | Documents/slides (DOCX/PPTX) | Done | document QA benchmark |
 | Computer use: browser tool (click/type/select), self-healing selectors, workflow replay | Measured | 3-task stateless subset **3/3**, unsafe rate 0.0; **WebArena-shaped session/pagination/state-checked subset 3/3** (357,785 tok); replay drift 1/2 → 4/4 |

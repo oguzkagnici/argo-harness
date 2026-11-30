@@ -138,15 +138,19 @@ class ToolRegistry:
             return ToolResult(f"Tool '{name}' is disabled by policy (policy.shell=deny).", is_error=True)
         if tool.category == "network" and network_policy == "deny":
             return ToolResult(f"Tool '{name}' is disabled by policy (policy.network=deny).", is_error=True)
-        needs_approval = (not tool.read_only
-                          or (tool.category == "shell" and shell_policy == "ask")
-                          or (tool.category == "network" and network_policy == "ask"))
+        policy_asks = ((tool.category == "shell" and shell_policy == "ask")
+                       or (tool.category == "network" and network_policy == "ask"))
+        needs_approval = (not tool.read_only) or policy_asks
         if (needs_approval and tool.name != "propose_plan"
                 and self.ctx.extra.get("plan_mode") and not self.ctx.extra.get("plan_approved")):
             return ToolResult(
                 "Plan mode is on: mutating tools are blocked until the plan is approved. Inspect with "
                 "read-only tools, then call propose_plan(steps=[...], actions=[...]) to request approval.",
                 is_error=True)
+        if needs_approval and policy_asks and self.ctx.approvals is None:
+            return ToolResult(
+                f"Tool call '{name}' requires approval (policy.{tool.category}=ask) but no approval "
+                "mechanism is configured in this context; refusing to run it.", is_error=True)
         if needs_approval and self.ctx.approvals is not None:
             covered = "covered by approved plan" if self.ctx.extra.get("plan_approved") else "mutating tool"
             try:
