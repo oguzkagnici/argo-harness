@@ -917,7 +917,8 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
 - **Base choice for rerank.** NFCorpus dense+rerank vs fused+rerank: nDCG 0.4139 vs 0.4154 and R@10 0.1995 vs
   0.2034 (a tie), but R@100 **0.3629 vs 0.3402** — the dense base Pareto-dominates. Since rerank only reorders
   the top-20, the base retriever caps recall at depth. `--rerank-base {rrf,dense}` measures this. SciFact keeps
-  the fused base because its R@100 (0.9767) beats dense (0.9633).
+  the fused base because its R@100 (0.9767) beats dense (0.9633). Ordering is locked by 2 unit tests
+  (`tests/test_retrieval_rerank_base.py`); the live run also acts as a wiring check (dense+rerank R@100 == dense).
 - **Decision.** Dense-heavy hybrid + rerank is the SciFact default; for rerank, choose the candidate pool by
   which retriever has the higher dev-set R@100 (fused on SciFact, dense on NFCorpus). The flag and the rule are
   in place; an automatic dev-set selector is a clean follow-up.

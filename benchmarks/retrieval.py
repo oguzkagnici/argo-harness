@@ -110,6 +110,17 @@ def weighted_rrf(rankings: list[list[tuple[int, float]]], weights: list[float], 
     return sorted(scores.items(), key=lambda item: -item[1])
 
 
+def assemble_reranked_order(base: list[tuple[int, float]], base_ids: list[str], reranked, docs) -> list[str]:
+    """Rerank order for the top-``len(base)``, then append the base retriever's full-depth tail.
+
+    The tail must come from the *base* retriever (not the other one), because rerank only reorders the
+    candidate pool — recall at depth is set by the base. This is what ``--rerank-base {rrf,dense}`` varies.
+    """
+    order = [docs[base[pos][0]]["id"] for pos, _ in reranked]
+    seen = set(order)
+    return order + [doc_id for doc_id in base_ids if doc_id not in seen]
+
+
 def cosine_rank(qvec: np.ndarray, doc_mat: np.ndarray, k: int) -> list[tuple[int, float]]:
     denom = (np.linalg.norm(doc_mat, axis=1) * (np.linalg.norm(qvec) or 1.0)) + 1e-9
     scores = (doc_mat @ qvec) / denom
@@ -242,9 +253,7 @@ async def main_async(args: argparse.Namespace) -> int:
                 base_ids = dn_ids if rerank_base == "dense" else fused_ids
                 cand = [docs[i]["text"] for i, _ in base]
                 reranked = await llm.rerank(q["text"], cand, top_n=20)
-                order = [docs[base[i][0]]["id"] for i, _ in reranked]
-                order += [d for d in base_ids if d not in set(order)]  # full-depth order from the base retriever
-                rankings[rerank_arm][q["id"]] = order
+                rankings[rerank_arm][q["id"]] = assemble_reranked_order(base, base_ids, reranked, docs)
         print(f"ranking+rerank: {time.monotonic() - t1:.1f}s", flush=True)
         if args.ablate:
             assert rerank_base == "rrf", "--ablate only supports --rerank-base rrf"

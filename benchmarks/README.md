@@ -162,7 +162,8 @@ base retriever caps recall at depth. On SciFact the fused base has the better de
 0.9633), so fused stays correct there. **Actionable rule: rerank the candidate pool of whichever retriever has
 the higher dev-set R@100.** The run doubles as a wiring check: dense+rerank R@100 equals dense R@100 exactly
 (0.3629), confirming the full-depth order comes from the dense base.
-Result: `benchmarks/results/retrieval_nfcorpus_rerankdense_20261130-213259.json`.
+Result: `benchmarks/results/retrieval_nfcorpus_rerankdense_20261130-213259.json`. The ordering (rerank reorders the
+pool top; tail follows the chosen base) is pinned by 2 unit tests (`tests/test_retrieval_rerank_base.py`).
 
 ## 3. Memory learning loop (dreaming)
 
