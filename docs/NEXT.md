@@ -269,5 +269,7 @@ benchmark depth, not a missing core feature.
 - **Benchmarks are single-model** (deepseek-v4.1-flash) and mostly single-run. First repeated arm added:
   `adaptive_injection --repeats 3` → zero variance (9/9 vs 0/9). Cheap arms can be repeated now; repair/SWE-bench
   seeds still need a quota plan.
+- **Rerank base is corpus-dependent**: choose the candidate pool by dev-set R@100 (fused on SciFact, dense on
+  NFCorpus). Measured (DECISIONS §3aq); an automatic selector is not built.
 - **Rate limit is the practical bottleneck** for every remaining live item; batching live runs overnight is the
   cheapest way forward.

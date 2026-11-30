@@ -141,6 +141,29 @@ order comes from the base (dense alone has R@100 0.3629). So on NFCorpus-style c
 rerank, sets recall at depth: a dense base would be a better candidate pool than the fused one. Both full-corpus
 rerank arms are now measured; they cost ~one rerank call per query.
 
+### 2d-bis. Base choice for rerank: dense vs fused (NFCorpus, 2026-11-30)
+
+The NFCorpus rerank result above showed head gains but R@100 capped at RRF's depth. That predicts the *base*
+candidate pool, not the reranker, sets recall at depth. Tested by reranking the dense top-20 instead of the fused
+top-20 (`--rerank-base dense`):
+
+```bash
+python benchmarks/retrieval.py --full-corpus --corpus nfcorpus --rerank-base dense
+```
+
+| Arm | R@10 | R@100 | nDCG@10 |
+|---|---|---|---|
+| RRF + rerank (fused top-20) | **0.2034** | 0.3402 | **0.4154** |
+| Dense + rerank (dense top-20) | 0.1995 | **0.3629** | 0.4139 |
+
+Findings: head quality is a tie (nDCG 0.414 vs 0.415; R@10 within 0.4 pt), but the dense base **recovers dense's
+depth — R@100 0.3629 vs 0.3402**. Because rerank only reorders the top-20, the tail comes from the base, so the
+base retriever caps recall at depth. On SciFact the fused base has the better depth (R@100 0.9767 vs dense
+0.9633), so fused stays correct there. **Actionable rule: rerank the candidate pool of whichever retriever has
+the higher dev-set R@100.** The run doubles as a wiring check: dense+rerank R@100 equals dense R@100 exactly
+(0.3629), confirming the full-depth order comes from the dense base.
+Result: `benchmarks/results/retrieval_nfcorpus_rerankdense_20261130-213259.json`.
+
 ## 3. Memory learning loop (dreaming)
 
 CL-Bench-style protocol (Patwardhan et al., 2025): plant six stale facts, correct each in a transcript, run

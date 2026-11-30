@@ -914,8 +914,13 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
   stays at RRF's 0.3402, below dense's 0.3629, because rerank only reorders the fused top-20. So the *base*
   choice sets recall at depth: a dense base is a better candidate pool than the fused one on NFCorpus-like
   corpora. This is a concrete, testable follow-up (dense-base rerank), not a default change yet.
-- **Decision.** Dense-heavy hybrid + rerank is confirmed as the default at full-corpus scale on SciFact. Both
-  corpora now have rerank measured; the remaining follow-up is a dense-base candidate pool for NFCorpus.
+- **Base choice for rerank.** NFCorpus dense+rerank vs fused+rerank: nDCG 0.4139 vs 0.4154 and R@10 0.1995 vs
+  0.2034 (a tie), but R@100 **0.3629 vs 0.3402** — the dense base Pareto-dominates. Since rerank only reorders
+  the top-20, the base retriever caps recall at depth. `--rerank-base {rrf,dense}` measures this. SciFact keeps
+  the fused base because its R@100 (0.9767) beats dense (0.9633).
+- **Decision.** Dense-heavy hybrid + rerank is the SciFact default; for rerank, choose the candidate pool by
+  which retriever has the higher dev-set R@100 (fused on SciFact, dense on NFCorpus). The flag and the rule are
+  in place; an automatic dev-set selector is a clean follow-up.
 
 ## 3ar. Multi-section report synthesis with a ledger-only guarantee (R4) (2026-11-30)
 

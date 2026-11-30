@@ -221,7 +221,10 @@ async def main_async(args: argparse.Namespace) -> int:
         print(f"embeddings: {doc_mat.shape} in {time.monotonic() - t0:.1f}s", flush=True)
 
         bm25 = BM25(docs, text_key="text")
-        methods = ("bm25", "dense", "rrf") if args.skip_rerank else ("bm25", "dense", "rrf", "rrf+rerank")
+        rerank_base = getattr(args, "rerank_base", "rrf") or "rrf"
+        rerank_arm = "dense+rerank" if rerank_base == "dense" else "rrf+rerank"
+        methods = (("bm25", "dense", "rrf") if args.skip_rerank
+                   else ("bm25", "dense", "rrf", rerank_arm))
         rankings: dict[str, dict[str, list[str]]] = {m: {} for m in methods}
         t1 = time.monotonic()
         for qi, q in enumerate(qs):
@@ -235,13 +238,16 @@ async def main_async(args: argparse.Namespace) -> int:
             rankings["dense"][q["id"]] = dn_ids
             rankings["rrf"][q["id"]] = fused_ids
             if not args.skip_rerank:
-                cand = [docs[i]["text"] for i, _ in fused[:20]]
+                base = dn[:20] if rerank_base == "dense" else fused[:20]
+                base_ids = dn_ids if rerank_base == "dense" else fused_ids
+                cand = [docs[i]["text"] for i, _ in base]
                 reranked = await llm.rerank(q["text"], cand, top_n=20)
-                order = [docs[fused[i][0]]["id"] for i, _ in reranked]
-                order += [d for d in fused_ids if d not in set(order)]  # keep full-depth ranking
-                rankings["rrf+rerank"][q["id"]] = order
+                order = [docs[base[i][0]]["id"] for i, _ in reranked]
+                order += [d for d in base_ids if d not in set(order)]  # full-depth order from the base retriever
+                rankings[rerank_arm][q["id"]] = order
         print(f"ranking+rerank: {time.monotonic() - t1:.1f}s", flush=True)
         if args.ablate:
+            assert rerank_base == "rrf", "--ablate only supports --rerank-base rrf"
             ablation = await run_ablations(args, llm, docs, qs, model, doc_mat, q_mat)
             ablation["rrf+rerank20"] = rankings["rrf+rerank"]
             metrics = summarize(ablation, qrels, len(qs))
@@ -270,11 +276,13 @@ async def main_async(args: argparse.Namespace) -> int:
             metrics[method][metric] = round(metrics[method][metric] / len(qs), 4)
 
     summary = {"benchmark": f"BEIR-{label}", "corpus": args.corpus, "docs": len(docs), "queries": len(qs),
-               "embedding_model": model, "seed": args.seed, "metrics": metrics,
-               "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+               "embedding_model": model, "seed": args.seed,
+               "rerank_base": None if args.skip_rerank else rerank_base,
+               "metrics": metrics, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     RESULTS.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    out = RESULTS / f"retrieval_{args.corpus}_{stamp}.json"
+    tag = "" if args.skip_rerank or rerank_base == "rrf" else "_rerankdense"
+    out = RESULTS / f"retrieval_{args.corpus}{tag}_{stamp}.json"
     out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     print(f"\n{'method':<12} {'R@10':>7} {'R@100':>7} {'nDCG@10':>8}")
@@ -309,6 +317,8 @@ def main() -> int:
     parser.add_argument("--ablate", action="store_true", help="run one-factor-at-a-time retrieval ablations")
     parser.add_argument("--full-corpus", action="store_true",
                         help="use the entire corpus and every judged query (not a sample)")
+    parser.add_argument("--rerank-base", choices=["rrf", "dense"], default="rrf",
+                        help="candidate pool to rerank: fused RRF (default) or dense top-20")
     parser.add_argument("--skip-rerank", action="store_true",
                         help="compute BM25/dense/RRF but skip the cross-encoder (fewer provider calls)")
     parser.add_argument("--bm25-only", action="store_true",
