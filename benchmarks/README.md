@@ -103,31 +103,43 @@ python benchmarks/retrieval.py --full-corpus --skip-rerank --corpus scifact
 python benchmarks/retrieval.py --full-corpus --skip-rerank --corpus nfcorpus
 ```
 
-**SciFact** — 5,183 docs / 300 queries / 339 positives (embed 363.7 s, rank 24.0 s;
-`benchmarks/results/retrieval_scifact_20261130-172805.json`)
+**SciFact** — 5,183 docs / 300 queries / 339 positives. First run (no rerank): embed 363.7 s + rank 24.0 s,
+`retrieval_scifact_20261130-172805.json`. Rerank run: cached embeddings + 300 rerank calls (~9 min),
+`retrieval_scifact_20261130-210242.json`.
 
 | Method | R@10 | R@100 | nDCG@10 |
 |---|---|---|---|
 | BM25 | 0.7839 | 0.8759 | 0.6641 |
-| Dense (qwen3-embedding-8b) | **0.9017** | 0.9633 | **0.7670** |
+| Dense (qwen3-embedding-8b) | 0.9017 | 0.9633 | 0.7670 |
 | RRF (k=60, BM25+dense) | 0.8602 | **0.9767** | 0.7333 |
+| RRF + rerank (fused top-20) | **0.9127** | **0.9767** | **0.7958** |
 
-**NFCorpus** — 3,633 docs / 323 queries / 12,334 positives (embed 266.9 s, rank 14.7 s;
-`benchmarks/results/retrieval_nfcorpus_20261130-181421.json`)
+**NFCorpus** — 3,633 docs / 323 queries / 12,334 positives. First run (no rerank): embed 266.9 s + rank 14.7 s,
+`retrieval_nfcorpus_20261130-181421.json`. Rerank run: cached embeddings + 323 rerank calls (476.8 s),
+`retrieval_nfcorpus_20261130-211236.json`.
 
 | Method | R@10 | R@100 | nDCG@10 |
 |---|---|---|---|
 | BM25 | 0.1466 | 0.2329 | 0.3077 |
-| Dense (qwen3-embedding-8b) | **0.1845** | **0.3629** | **0.3730** |
+| Dense (qwen3-embedding-8b) | 0.1845 | **0.3629** | 0.3730 |
 | RRF (k=60, BM25+dense) | 0.1841 | 0.3402 | 0.3708 |
+| RRF + rerank (fused top-20) | **0.2034** | 0.3402 | **0.4154** |
 
 Findings: **dense beats BM25 on both corpora at official scale** — SciFact +10.3 nDCG points (0.767 vs 0.664),
 NFCorpus +6.5 (0.373 vs 0.308) — so the dense-heavy default is the robust choice. **RRF's recall-at-depth
 advantage is corpus-dependent**: it wins R@100 on SciFact (0.9767 vs dense 0.9633) but *loses* on NFCorpus
 (0.3402 vs 0.3629), exactly as the sampled NFCorpus run showed. That is why the production recipe reranks a
 fused pool rather than relying on RRF depth: dense is the safer top-k base, and fusion only helps when the
-lexical head is competitive. Rerank over the fused top-20 is the only remaining full-corpus arm and stays
-quota-bound (~queries × 20 calls).
+lexical head is competitive. **Reranking the fused top-20 wins on SciFact at full-corpus scale:** nDCG@10 **0.7958** (vs dense 0.7670,
++3.8% relative; vs RRF 0.7333) and R@10 **0.9127**, while preserving RRF's best R@100 0.9767. This is the
+production recipe validated end to end on the official protocol: dense is the base, RRF keeps recall at
+depth, and cross-encoder rerank fixes the top-of-list ordering.
+
+On **NFCorpus** rerank still improves the head — nDCG@10 **0.4154** (vs dense 0.3730) and R@10 **0.2034** — but
+its R@100 is **0.3402**, capped at RRF's depth because rerank only reorders the fused top-20 while the tail
+order comes from the base (dense alone has R@100 0.3629). So on NFCorpus-style corpora the *base* choice, not
+rerank, sets recall at depth: a dense base would be a better candidate pool than the fused one. Both full-corpus
+rerank arms are now measured; they cost ~one rerank call per query.
 
 ## 3. Memory learning loop (dreaming)
 

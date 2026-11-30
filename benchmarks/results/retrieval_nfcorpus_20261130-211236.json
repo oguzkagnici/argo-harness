@@ -1,0 +1,31 @@
+{
+  "benchmark": "BEIR-NFCorpus",
+  "corpus": "nfcorpus",
+  "docs": 3633,
+  "queries": 323,
+  "embedding_model": "qwen3-embedding-8b",
+  "seed": 0,
+  "metrics": {
+    "bm25": {
+      "recall@10": 0.1466,
+      "recall@100": 0.2329,
+      "ndcg@10": 0.3077
+    },
+    "dense": {
+      "recall@10": 0.1845,
+      "recall@100": 0.3629,
+      "ndcg@10": 0.373
+    },
+    "rrf": {
+      "recall@10": 0.1841,
+      "recall@100": 0.3402,
+      "ndcg@10": 0.3708
+    },
+    "rrf+rerank": {
+      "recall@10": 0.2034,
+      "recall@100": 0.3402,
+      "ndcg@10": 0.4154
+    }
+  },
+  "timestamp": "2026-11-30T21:12:36Z"
+}

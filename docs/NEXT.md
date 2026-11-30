@@ -259,7 +259,9 @@ benchmark depth, not a missing core feature.
 
 ## Known defects / open questions
 
-- **Live compaction is still unproven** until item 1 is rerun; the synthetic benchmark's 12/12 did not transfer.
+- **Live compaction is proven not-worse, but not cheaper.** After the three mechanism fixes, `autocompact`
+  matched accuracy (36 steps 3/3, 48 steps 2/2) with only ~4–8% token savings versus unmanaged (not the 30%
+  target), and at 48 steps wall time was 2.2×. The synthetic 12/12 transferred for correctness, not savings.
 - **Loop guard tuning is empirical**: mutating OR external-fetch OR novel-read-path = progress. A different definition
   may fit other workloads; the three regression tests pin the behaviour we care about.
 - **`_last_usage` calibration** means compaction math trusts the provider's last prompt count; a provider that

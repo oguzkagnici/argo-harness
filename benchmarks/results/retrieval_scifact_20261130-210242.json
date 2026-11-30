@@ -1,0 +1,31 @@
+{
+  "benchmark": "BEIR-SciFact",
+  "corpus": "scifact",
+  "docs": 5183,
+  "queries": 300,
+  "embedding_model": "qwen3-embedding-8b",
+  "seed": 0,
+  "metrics": {
+    "bm25": {
+      "recall@10": 0.7839,
+      "recall@100": 0.8759,
+      "ndcg@10": 0.6641
+    },
+    "dense": {
+      "recall@10": 0.9017,
+      "recall@100": 0.9633,
+      "ndcg@10": 0.767
+    },
+    "rrf": {
+      "recall@10": 0.8602,
+      "recall@100": 0.9767,
+      "ndcg@10": 0.7333
+    },
+    "rrf+rerank": {
+      "recall@10": 0.9127,
+      "recall@100": 0.9767,
+      "ndcg@10": 0.7958
+    }
+  },
+  "timestamp": "2026-11-30T21:02:42Z"
+}

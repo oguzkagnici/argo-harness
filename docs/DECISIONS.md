@@ -897,7 +897,9 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
   dense nDCG@10 **0.7670** / R@10 **0.9017** / R@100 0.9633; RRF nDCG@10 **0.7333** / R@10 0.8602 /
   R@100 **0.9767**. Embedding 5,183 docs in 363.7 s, ranking 24.0 s. NFCorpus (3,633 docs / 323 queries /
   12,334 positives): BM25 nDCG@10 0.3077; dense **0.3730** / R@10 0.1845 / R@100 **0.3629**; RRF 0.3708 /
-  0.1841 / 0.3402 (embed 266.9 s + rank 14.7 s).
+  0.1841 / 0.3402 (embed 266.9 s + rank 14.7 s). SciFact **RRF + rerank (fused top-20)**: R@10 **0.9127**,
+  R@100 **0.9767**, nDCG@10 **0.7958** (300 rerank calls, ~9 min, cached embeddings). NFCorpus RRF+rerank:
+  R@10 **0.2034**, R@100 0.3402, nDCG@10 **0.4154** (323 rerank calls, 476.8 s).
 - **Interpretation.** Dense dominates lexical on the full corpus (+15.5% relative nDCG, +12 R@10 points),
   matching the sampled ordering, so the dense-heavy default is validated at official scale. RRF maximizes
   R@100 (fusion recovers long-tail positives) but not nDCG@10 (BM25's weaker head dilutes the fused top),
@@ -905,8 +907,15 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
 - **NFCorpus.** RRF does *not* win R@100 there (dense 0.3629 > RRF 0.3402), so RRF's depth advantage is
   corpus-dependent — consistent with the sampled NFCorpus run and the reason the production recipe reranks a
   fused pool instead of trusting RRF depth. Dense remains the robust top-k base.
-- **Decision.** Dense-heavy hybrid is confirmed as the default at full-corpus scale. Full-corpus **rerank**
-  (fused top-20) is the one remaining quota-bound arm; it is an evaluation gap, not a design gap.
+- **Rerank.** On SciFact, reranking the fused top-20 is the best arm on the official protocol: nDCG@10 0.7958
+  (vs dense 0.7670, RRF 0.7333) and R@10 0.9127, keeping R@100 0.9767. The production recipe (dense base ->
+  RRF -> rerank) is now validated end to end at full corpus, not only on the sample.
+- **NFCorpus rerank.** Rerank improves the head there too (nDCG 0.4154 vs dense 0.3730, R@10 0.2034) but R@100
+  stays at RRF's 0.3402, below dense's 0.3629, because rerank only reorders the fused top-20. So the *base*
+  choice sets recall at depth: a dense base is a better candidate pool than the fused one on NFCorpus-like
+  corpora. This is a concrete, testable follow-up (dense-base rerank), not a default change yet.
+- **Decision.** Dense-heavy hybrid + rerank is confirmed as the default at full-corpus scale on SciFact. Both
+  corpora now have rerank measured; the remaining follow-up is a dense-base candidate pool for NFCorpus.
 
 ## 3ar. Multi-section report synthesis with a ledger-only guarantee (R4) (2026-11-30)
 
