@@ -1,7 +1,7 @@
 import pytest
 
 from argo.core.context import ContextManager
-from argo.core.types import LLMResponse, Message, Usage
+from argo.core.types import LLMResponse, Message, ToolCall, Usage
 
 
 class FakeCfg:
@@ -34,6 +34,80 @@ async def test_microcompact_replaces_large_tool_output(tmp_path):
     assert any("elided during compaction" in (m.content or "") for m in msgs)
     assert list(tmp_path.glob("ctx_*.txt"))
 
+
+def test_microcompact_spools_full_outputs_separately(tmp_path, monkeypatch):
+    monkeypatch.setattr("argo.core.context.time.time", lambda: 1234)
+    cfg = FakeCfg()
+    cfg.spool_dir = tmp_path
+    cm = ContextManager(cfg)
+    originals = ["first " * 1000, "second " * 1000]
+    msgs = [Message(role="tool", content=content) for content in originals]
+    msgs.append(Message(role="user", content="latest"))
+
+    assert cm.microcompact(msgs, keep_recent=1, limit=500) == 2
+    for msg, original in zip(msgs[:2], originals):
+        pointer = msg.content.split("full output: ", 1)[1].split(" ...]", 1)[0]
+        assert (tmp_path / pointer).read_text() == original
+
+
+async def test_compaction_and_handoff_keep_parallel_tool_exchange(tmp_path):
+    cfg = FakeCfg()
+    cfg.session_dir = tmp_path / "sessions"
+    cm = ContextManager(cfg, llm=FakeLLM())
+    calls = Message(role="assistant", tool_calls=[
+        ToolCall(id=f"call_{i}", name="read_file") for i in range(4)
+    ])
+    results = [Message(role="tool", tool_call_id=call.id, content="data" * 100) for call in calls.tool_calls]
+    prefix = [Message(role="system", content="sys")]
+    prefix += [Message(role="user", content="earlier turn") for _ in range(6)]
+
+    compacted = await cm.compact(prefix + [calls, *results], keep_recent_tokens=10)
+    assert cm.stats.compactions == 1
+    assert compacted[-5:] == [calls, *results]
+    assert len(compacted) < len(prefix) + 5
+
+    _, reset = await cm.make_handoff(prefix + [calls, *results])
+    assert [msg.role for msg in reset] == ["system", "assistant", "tool", "tool", "tool", "tool"]
+    assert reset[1:] == [calls, *results]
+
+
+async def test_synthetic_context_benchmark_arms_get_independent_transcripts(tmp_path):
+    from benchmarks.context_bench import apply_policy, build_transcript
+
+    cfg = FakeCfg()
+    cfg.spool_dir = tmp_path
+    raw, _ = build_transcript(10)
+    before = [msg.content for msg in raw]
+
+    manager = ContextManager(cfg, llm=FakeLLM())
+    await apply_policy("autocompact_75", raw, manager)
+    full = await apply_policy("full", raw, ContextManager(cfg))
+
+    assert manager.stats.microcompactions > 0
+    assert [msg.content for msg in full] == before
+    assert [msg.content for msg in raw] == before
+
+
+async def test_synthetic_context_benchmark_separates_usage_and_unscored_probes():
+    from benchmarks.context_bench import MeasuredCalls, ask_facts
+    from argo.llm.client import LLMError
+
+    class Client:
+        async def collect_stream(self, messages, **kwargs):
+            return LLMResponse(Message(role="assistant", content="FACT-01: checksum"),
+                               Usage(prompt_tokens=7, completion_tokens=3, total_tokens=10))
+
+        async def chat(self, messages, **kwargs):
+            raise LLMError("provider rejected the probe", status=429)
+
+    client = Client()
+    summary = MeasuredCalls(client, 1, stream=True)
+    probe = MeasuredCalls(client, 1, stream=False)
+    await summary.chat([Message(role="user", content="Summarize this")])
+
+    assert await ask_facts(probe, [], {1: "checksum"}, [1]) == (None, "")
+    assert summary.metrics()["total"] == 10 and summary.errors == []
+    assert probe.metrics()["total"] == 0 and probe.errors == ["http_429"]
 
 @pytest.mark.asyncio
 async def test_compaction_inserts_state_block():

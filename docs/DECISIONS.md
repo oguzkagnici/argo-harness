@@ -1000,6 +1000,43 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
 - **Trade-off.** Anonymous `/healthz` no longer reports the model/workspace. Operators who need that should call it
   with a key; liveness probes are unaffected.
 
+## 3av. Context boundaries, benchmark isolation, and provider stream recovery (2026-12-02)
+
+- **Context.** Chat transcripts pair each assistant tool call with results identified by `tool_call_id`.
+  Compaction and handoff move a tail boundary back to the assistant message when the selected tail begins
+  inside that exchange. The retained tail can exceed its target size by one exchange. Spool and handoff
+  filenames are allocated atomically so outputs written at the same time keep distinct references.
+  [OpenAI function calling guide](https://platform.openai.com/docs/guides/function-calling)
+- **Streaming.** Both wire adapters retry transient transport failures before receiving provider data.
+  A dropped or unterminated stream raises an error so subscribers receive partial output only once and the
+  agent never receives partial tool calls as a completed turn. Backoff releases the in-flight slot so another
+  request can proceed. The adapters use their protocol's termination fields.
+  [Chat completion chunk](https://github.com/openai/openai-python/blob/main/src/openai/types/chat/chat_completion_chunk.py) ·
+  [Responses completion event](https://github.com/openai/openai-python/blob/main/src/openai/types/responses/response_completed_event.py)
+- **Benchmark reproducibility.** Each synthetic context arm copies its messages before applying a
+  mutating policy. The previous runner could give later arms an already microcompacted transcript.
+  The retrieval benchmark imports its Parquet dependency when loading datasets, so pure scoring helpers
+  can be tested with the dev extra.
+- **Verification.** Offline regressions cover parallel tool histories, spool contents, independent benchmark
+  inputs, incomplete and dropped streams on both wire APIs, and release of the streaming concurrency slot.
+  A live Evren Chat Completions smoke test with `deepseek-v4.1-flash` read a local fixture and returned its
+  exact value in two turns, using 2,984 tokens. The smoke test used a single read-only tool.
+  The 10-step synthetic recall comparison hit its 65-second deadline during the summary request
+  and produced no comparable scores.
+
+## 3aw. Delivery leases for the daemon outbox (2026-12-02)
+
+- A local two-worker test reproduced two delivery attempts for one pending webhook. The dispatcher now
+  claims each due, configured row with a conditional SQLite update before initiating delivery. The DB
+  transaction ends before network I/O. A unique claim token fences success and failure updates after
+  another worker takes over. Expired rows become eligible for a new claim.
+  [SQLite isolation](https://www.sqlite.org/isolation.html)
+- An accepted webhook can be retried after a crash before acknowledgment. Every attempt sends the same
+  `message_id` and `Idempotency-Key`, allowing receivers to deduplicate. SMTP can repeat in that window.
+  [AWS transactional outbox guidance](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)
+- Regression tests cover concurrent dispatch, legacy database rows, stale ownership, and recovery after
+  receiver acceptance. The receiver-acceptance test confirms that both attempts carry the same ID.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

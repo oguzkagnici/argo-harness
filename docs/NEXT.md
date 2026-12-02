@@ -4,9 +4,28 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-Current state: 288 offline tests pass. Live evidence exists for retrieval, memory, repair, documents, citation,
+See [STATUS.md](STATUS.md) for the implementation snapshot. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
+
+## Next measurement cycle (2026-12-02)
+
+1. **Done.** Outbox delivery uses atomic claims, expiry, and stable webhook IDs. Regression tests cover
+   concurrent dispatch and worker loss after receiver acceptance. [Decision log](DECISIONS.md#3aw-delivery-leases-for-the-daemon-outbox-2026-12-02)
+2. Rerun the synthetic context policies with isolated inputs and the same model, probes, and transcript seed.
+   Compare both policy orders and record recall, provider errors, wall time, and estimated prompt size. Before
+   using this benchmark for a cost decision, record actual usage for summary calls and answer probes separately.
+3. Compare Argo's native tool loop against a direct provider baseline on a fixed subset of the Berkeley
+   Function Calling Leaderboard. Start with single, parallel, and irrelevant-tool cases, then add a
+   multi-turn subset. Record correctness by category and report failures to complete separately.
+   [Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html)
+4. Add an external memory evaluation using a fixed LongMemEval split and compare full-history input,
+   retrieval alone, and retrieval plus dreaming. Score each question category, including temporal updates
+   and abstention, alongside latency and tokens. [LongMemEval](https://github.com/xiaowu0162/LongMemEval)
+5. Preselect a larger SWE-bench-Lite sample and publish the instance IDs and budget before generation.
+   Report resolved, unresolved, timeout, and environment-invalid counts, with gold-patch validation for
+   suspected environment failures. Repeat the paired baseline and review arms on the same tasks.
+   [SWE-bench](https://github.com/SWE-bench/SWE-bench)
 
 ---
 

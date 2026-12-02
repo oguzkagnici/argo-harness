@@ -11,6 +11,7 @@ import os
 import random
 import time
 import uuid
+from contextlib import aclosing
 from typing import Any, AsyncIterator, Sequence
 
 import httpx
@@ -300,92 +301,88 @@ class LLMClient:
                            finish_reason=finish, raw=data, latency_s=time.monotonic() - started,
                            model=data.get("model", payload["model"]))
 
-    async def _stream_responses(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None,
-                                **kwargs: Any) -> AsyncIterator[StreamDelta]:
-        payload = self._responses_payload(messages, tools, **kwargs)
-        payload["stream"] = True
-        url = f"{self.cfg.provider.base_url}/responses"
-        started = time.monotonic()
-        text_parts: list[str] = []
-        reason_parts: list[str] = []
-        calls: dict[int, dict[str, str]] = {}
-        completed: dict[str, Any] | None = None
-        model = payload["model"]
-
+    async def _stream_frames(self, path: str, payload: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
+        url = f"{self.cfg.provider.base_url}{path}"
+        received_data = False
         for attempt in range(6):
             try:
                 async with _limiter(), self.client.stream("POST", url, headers=self._headers(),
                                                           json=payload) as resp:
                     if resp.status_code >= 400:
                         body = (await resp.aread()).decode("utf-8", "replace")[:2000]
-                        if resp.status_code in (429, 500, 502, 503, 504) and attempt < 5:
-                            await asyncio.sleep(backoff_delay(attempt, resp.headers.get("retry-after")))
-                            continue
-                        raise LLMError(f"{resp.status_code} from {url}", resp.status_code, body)
-                    async for line in resp.aiter_lines():
-                        if not line.startswith("data:"):
-                            continue
-                        chunk = line[5:].strip()
-                        if chunk == "[DONE]":
-                            break
-                        try:
-                            event = json.loads(chunk)
-                        except json.JSONDecodeError:
-                            continue
-                        kind = event.get("type", "")
-                        if kind == "response.reasoning_text.delta" and event.get("delta"):
-                            reason_parts.append(event["delta"])
-                            yield StreamDelta(reasoning=event["delta"])
-                        elif kind == "response.output_text.delta" and event.get("delta"):
-                            text_parts.append(event["delta"])
-                            yield StreamDelta(text=event["delta"])
-                        elif kind == "response.output_item.added":
-                            item = event.get("item") or {}
-                            if item.get("type") == "function_call":
-                                idx = int(event.get("output_index", len(calls)))
-                                calls[idx] = {"id": item.get("call_id") or item.get("id") or "",
-                                              "name": item.get("name", ""), "arguments": item.get("arguments") or ""}
-                                yield StreamDelta(tool_call={"index": idx, **calls[idx]})
-                        elif kind == "response.function_call_arguments.delta":
-                            idx = int(event.get("output_index", 0))
-                            slot = calls.setdefault(idx, {"id": "", "name": "", "arguments": ""})
-                            slot["arguments"] += event.get("delta") or ""
-                            yield StreamDelta(tool_call={"index": idx, **slot})
-                        elif kind == "response.output_item.done":
-                            item = event.get("item") or {}
-                            if item.get("type") == "function_call":
-                                idx = int(event.get("output_index", 0))
-                                slot = calls.setdefault(idx, {"id": "", "name": "", "arguments": ""})
-                                slot.update({"id": item.get("call_id") or item.get("id") or slot["id"],
-                                             "name": item.get("name") or slot["name"],
-                                             "arguments": item.get("arguments") or slot["arguments"]})
-                        elif kind == "response.completed":
-                            completed = event.get("response") or {}
-                            model = completed.get("model", model)
-                    break
+                        if resp.status_code not in (429, 500, 502, 503, 504) or attempt == 5:
+                            raise LLMError(f"{resp.status_code} from {url}", resp.status_code, body)
+                        retry_after = resp.headers.get("retry-after")
+                    else:
+                        async for line in resp.aiter_lines():
+                            if not line.startswith("data:"):
+                                continue
+                            chunk = line[5:].strip()
+                            if chunk == "[DONE]":
+                                return
+                            try:
+                                frame = json.loads(chunk)
+                            except json.JSONDecodeError:
+                                continue
+                            if isinstance(frame, dict):
+                                received_data = True
+                                yield frame
+                        return
+                await asyncio.sleep(backoff_delay(attempt, retry_after))
             except (httpx.TimeoutException, httpx.TransportError) as exc:
-                if attempt < 5:
-                    text_parts.clear()
-                    reason_parts.clear()
-                    calls.clear()
-                    await asyncio.sleep(backoff_delay(attempt))
-                    continue
-                raise LLMError(f"transport error: {exc}") from exc
+                if received_data or attempt == 5:
+                    raise LLMError(f"transport error: {exc}") from exc
+                await asyncio.sleep(backoff_delay(attempt))
 
-        if completed is not None:
-            msg, finish = parse_responses(completed)
-            usage = usage_from_responses(completed.get("usage"))
-        else:
-            tool_calls = [ToolCall(id=c["id"] or f"call_{uuid.uuid4().hex[:8]}", name=c["name"],
-                                   arguments=c["arguments"] or "{}")
-                          for _, c in sorted(calls.items())]
-            msg = Message(role="assistant", content="".join(text_parts) or None,
-                          tool_calls=tool_calls, reasoning="".join(reason_parts) or None)
-            finish = "tool_calls" if tool_calls else "stop"
-            usage = Usage()
+    async def _stream_responses(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None,
+                                **kwargs: Any) -> AsyncIterator[StreamDelta]:
+        payload = self._responses_payload(messages, tools, **kwargs)
+        payload["stream"] = True
+        started = time.monotonic()
+        calls: dict[int, dict[str, str]] = {}
+        completed: dict[str, Any] | None = None
+        model = payload["model"]
+
+        async with aclosing(self._stream_frames("/responses", payload)) as frames:
+            async for event in frames:
+                kind = event.get("type", "")
+                if kind == "response.reasoning_text.delta" and event.get("delta"):
+                    yield StreamDelta(reasoning=event["delta"])
+                elif kind == "response.output_text.delta" and event.get("delta"):
+                    yield StreamDelta(text=event["delta"])
+                elif kind == "response.output_item.added":
+                    item = event.get("item") or {}
+                    if item.get("type") == "function_call":
+                        idx = int(event.get("output_index", len(calls)))
+                        calls[idx] = {"id": item.get("call_id") or item.get("id") or "",
+                                      "name": item.get("name", ""), "arguments": item.get("arguments") or ""}
+                        yield StreamDelta(tool_call={"index": idx, **calls[idx]})
+                elif kind == "response.function_call_arguments.delta":
+                    idx = int(event.get("output_index", 0))
+                    slot = calls.setdefault(idx, {"id": "", "name": "", "arguments": ""})
+                    slot["arguments"] += event.get("delta") or ""
+                    yield StreamDelta(tool_call={"index": idx, **slot})
+                elif kind == "response.output_item.done":
+                    item = event.get("item") or {}
+                    if item.get("type") == "function_call":
+                        idx = int(event.get("output_index", 0))
+                        slot = calls.setdefault(idx, {"id": "", "name": "", "arguments": ""})
+                        slot.update({"id": item.get("call_id") or item.get("id") or slot["id"],
+                                     "name": item.get("name") or slot["name"],
+                                     "arguments": item.get("arguments") or slot["arguments"]})
+                elif kind in ("response.completed", "response.incomplete"):
+                    completed = event.get("response")
+                    break
+                elif kind in ("response.failed", "error"):
+                    raise LLMError("provider reported a failed Responses stream")
+
+        if not isinstance(completed, dict) or not completed:
+            raise LLMError("Responses stream ended without a terminal response")
+        msg, finish = parse_responses(completed)
+        usage = usage_from_responses(completed.get("usage"))
         usage.total_tokens = usage.total_tokens or (usage.prompt_tokens + usage.completion_tokens)
-        final = LLMResponse(message=msg, usage=usage, finish_reason=finish, raw=completed or {},
-                            latency_s=time.monotonic() - started, model=model)
+        final = LLMResponse(message=msg, usage=usage, finish_reason=finish, raw=completed,
+                            latency_s=time.monotonic() - started, model=completed.get("model") or model)
         done = StreamDelta(done=True)
         done.final = final  # type: ignore[attr-defined]
         yield done
@@ -394,79 +391,58 @@ class LLMClient:
                           **kwargs: Any) -> AsyncIterator[StreamDelta]:
         """Yield text/reasoning deltas, then a final delta with .done and assembled response.
 
-        The assembled final LLMResponse is available as delta.final_response on the done delta
-        via attribute `done_delta` returned by `collect_stream`.
+        The done delta carries the assembled response in `final`.
         """
         await self._pace()
         if self.cfg.provider.wire_api == "responses":
-            async for delta in self._stream_responses(messages, tools, **kwargs):
-                yield delta
+            async with aclosing(self._stream_responses(messages, tools, **kwargs)) as stream:
+                async for delta in stream:
+                    yield delta
             return
         payload = self._base_payload(messages, tools, **kwargs)
         payload["stream"] = True
         payload["stream_options"] = {"include_usage": True}
-        url = f"{self.cfg.provider.base_url}/chat/completions"
         started = time.monotonic()
 
         text_parts: list[str] = []
         reason_parts: list[str] = []
         calls: dict[int, dict[str, str]] = {}
         usage = Usage()
-        finish = "stop"
+        finish = None
         model = payload["model"]
 
-        for attempt in range(6):
-            try:
-                async with _limiter(), self.client.stream("POST", url, headers=self._headers(),
-                                                          json=payload) as resp:
-                    if resp.status_code >= 400:
-                        body = (await resp.aread()).decode("utf-8", "replace")[:2000]
-                        if resp.status_code in (429, 500, 502, 503, 504) and attempt < 5:
-                            await asyncio.sleep(backoff_delay(attempt, resp.headers.get("retry-after")))
-                            continue
-                        raise LLMError(f"{resp.status_code} from {url}", resp.status_code, body)
-                    async for line in resp.aiter_lines():
-                        if not line.startswith("data:"):
-                            continue
-                        chunk = line[5:].strip()
-                        if chunk == "[DONE]":
-                            break
-                        try:
-                            data = json.loads(chunk)
-                        except json.JSONDecodeError:
-                            continue
-                        if data.get("usage"):
-                            usage = Usage.from_openai(data["usage"])
-                        model = data.get("model", model)
-                        for choice in data.get("choices") or []:
-                            finish = choice.get("finish_reason") or finish
-                            delta = choice.get("delta") or {}
-                            if delta.get("reasoning") or delta.get("reasoning_content"):
-                                piece = delta.get("reasoning") or delta.get("reasoning_content") or ""
-                                reason_parts.append(piece)
-                                yield StreamDelta(reasoning=piece)
-                            if delta.get("content"):
-                                piece = delta["content"]
-                                text_parts.append(piece)
-                                yield StreamDelta(text=piece)
-                            for tc in delta.get("tool_calls") or []:
-                                idx = int(tc.get("index", 0))
-                                slot = calls.setdefault(idx, {"id": "", "name": "", "arguments": ""})
-                                if tc.get("id"):
-                                    slot["id"] = tc["id"]
-                                fn = tc.get("function") or {}
-                                if fn.get("name"):
-                                    slot["name"] += fn["name"]
-                                if fn.get("arguments"):
-                                    slot["arguments"] += fn["arguments"]
-                                yield StreamDelta(tool_call={"index": idx, **slot})
-                    break
-            except (httpx.TimeoutException, httpx.TransportError) as exc:
-                if attempt < 3:
-                    await asyncio.sleep(2 ** attempt)
-                    continue
-                raise LLMError(f"transport error: {exc}") from exc
+        async with aclosing(self._stream_frames("/chat/completions", payload)) as frames:
+            async for data in frames:
+                if data.get("error"):
+                    raise LLMError("provider reported a failed chat stream")
+                if data.get("usage"):
+                    usage = Usage.from_openai(data["usage"])
+                model = data.get("model", model)
+                for choice in data.get("choices") or []:
+                    finish = choice.get("finish_reason") or finish
+                    delta = choice.get("delta") or {}
+                    if delta.get("reasoning") or delta.get("reasoning_content"):
+                        piece = delta.get("reasoning") or delta.get("reasoning_content") or ""
+                        reason_parts.append(piece)
+                        yield StreamDelta(reasoning=piece)
+                    if delta.get("content"):
+                        piece = delta["content"]
+                        text_parts.append(piece)
+                        yield StreamDelta(text=piece)
+                    for tc in delta.get("tool_calls") or []:
+                        idx = int(tc.get("index", 0))
+                        slot = calls.setdefault(idx, {"id": "", "name": "", "arguments": ""})
+                        if tc.get("id"):
+                            slot["id"] = tc["id"]
+                        fn = tc.get("function") or {}
+                        if fn.get("name"):
+                            slot["name"] += fn["name"]
+                        if fn.get("arguments"):
+                            slot["arguments"] += fn["arguments"]
+                        yield StreamDelta(tool_call={"index": idx, **slot})
 
+        if finish is None:
+            raise LLMError("Chat stream ended without a finish reason")
         tool_calls = [
             ToolCall(id=c["id"] or f"call_{uuid.uuid4().hex[:8]}", name=c["name"], arguments=c["arguments"] or "{}")
             for _, c in sorted(calls.items())
@@ -483,11 +459,12 @@ class LLMClient:
     async def collect_stream(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None = None,
                              on_delta=None, **kwargs: Any) -> LLMResponse:
         final: LLMResponse | None = None
-        async for delta in self.stream_chat(messages, tools, **kwargs):
-            if delta.done:
-                final = delta.final  # type: ignore[attr-defined]
-            elif on_delta:
-                await on_delta(delta)
+        async with aclosing(self.stream_chat(messages, tools, **kwargs)) as stream:
+            async for delta in stream:
+                if delta.done:
+                    final = delta.final
+                elif on_delta:
+                    await on_delta(delta)
         if final is None:
             raise LLMError("stream ended without completion")
         return final

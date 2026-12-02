@@ -10,7 +10,7 @@ import pytest
 import argo.llm.client as client_mod
 from argo.config import load_config
 from argo.core.types import Message
-from argo.llm.client import LLMClient, backoff_delay, provider_concurrency
+from argo.llm.client import LLMClient, LLMError, backoff_delay, provider_concurrency
 
 
 def cfg(tmp_path):
@@ -100,3 +100,66 @@ async def test_low_priority_pacing_delays_requests(tmp_path, monkeypatch):
     await llm.chat([Message(role="user", content="hi")])
     assert time.monotonic() - started >= 0.14
     await client.aclose()
+
+
+@pytest.mark.parametrize("wire", ["chat", "responses"])
+@pytest.mark.parametrize("disconnect", [False, True])
+async def test_stream_rejects_partial_output_without_replaying(tmp_path, wire, disconnect):
+    c = cfg(tmp_path)
+    c.provider.wire_api = wire
+    calls = 0
+    frame = ({"choices": [{"delta": {"content": "partial"}}]} if wire == "chat"
+             else {"type": "response.output_text.delta", "delta": "partial"})
+
+    class PartialStream(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield f"data: {json.dumps(frame)}\n\n".encode()
+            if disconnect:
+                raise httpx.ReadError("connection closed")
+
+    def handler(request):
+        nonlocal calls
+        calls += 1
+        return httpx.Response(200, stream=PartialStream())
+
+    seen = []
+
+    async def on_delta(delta):
+        seen.append(delta.text)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        llm = LLMClient(c, client=client)
+        with pytest.raises(LLMError, match="transport error" if disconnect else "ended without"):
+            await llm.collect_stream([Message(role="user", content="hello")], on_delta=on_delta)
+
+    assert calls == 1
+    assert seen == ["partial"]
+
+
+async def test_stream_releases_limiter_before_429_backoff(tmp_path, monkeypatch):
+    monkeypatch.setenv("ARGO_MAX_CONCURRENCY", "1")
+    attempts = 0
+
+    async def check_backoff(delay):
+        assert not client_mod._limiter().locked()
+
+    monkeypatch.setattr(client_mod.asyncio, "sleep", check_backoff)
+
+    def handler(request):
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            return httpx.Response(429, headers={"retry-after": "1"})
+        frames = [
+            {"choices": [{"delta": {"content": "ok"}, "finish_reason": "stop"}]},
+            {"choices": [], "usage": {"completion_tokens": 5}},
+        ]
+        return httpx.Response(200, text="".join(f"data: {json.dumps(frame)}\n\n" for frame in frames))
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        llm = LLMClient(cfg(tmp_path), client=client)
+        result = await llm.collect_stream([Message(role="user", content="hello")])
+
+    assert attempts == 2
+    assert result.message.content == "ok"
+    assert result.usage.total_tokens == 5

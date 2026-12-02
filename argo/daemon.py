@@ -55,7 +55,8 @@ CREATE TABLE IF NOT EXISTS daemon_state (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS outbox (
   id TEXT PRIMARY KEY, goal_id TEXT, channel TEXT DEFAULT 'user', message TEXT,
   status TEXT DEFAULT 'pending', created_at REAL, sent_at REAL,
-  attempts INTEGER DEFAULT 0, last_error TEXT, next_attempt_at REAL DEFAULT 0
+  attempts INTEGER DEFAULT 0, last_error TEXT, next_attempt_at REAL DEFAULT 0,
+  lease_token TEXT, lease_until REAL
 );
 """
 
@@ -101,6 +102,8 @@ class GoalQueue:
             "ALTER TABLE outbox ADD COLUMN attempts INTEGER DEFAULT 0",
             "ALTER TABLE outbox ADD COLUMN last_error TEXT",
             "ALTER TABLE outbox ADD COLUMN next_attempt_at REAL DEFAULT 0",
+            "ALTER TABLE outbox ADD COLUMN lease_token TEXT",
+            "ALTER TABLE outbox ADD COLUMN lease_until REAL",
             "ALTER TABLE approvals ADD COLUMN consumed INTEGER DEFAULT 0",
         ):
             try:  # migrate pre-existing databases
@@ -328,30 +331,59 @@ class GoalQueue:
         return [dict(r) for r in self.db.execute(
             "SELECT * FROM outbox WHERE status=? ORDER BY created_at LIMIT ?", (status, limit)).fetchall()]
 
-    def mark_sent(self, outbox_id: str) -> None:
-        self.db.execute("UPDATE outbox SET status='sent', sent_at=? WHERE id=?", (time.time(), outbox_id))
-        self.db.commit()
+    def due_outbox(self, channels: tuple[str, ...], now: float, limit: int = 200) -> list[dict[str, Any]]:
+        placeholders = ",".join("?" for _ in channels)
+        return [dict(row) for row in self.db.execute(
+            f"""SELECT * FROM outbox
+                WHERE status='pending' AND lower(channel) IN ({placeholders})
+                  AND COALESCE(next_attempt_at, 0) <= ? AND COALESCE(lease_until, 0) <= ?
+                ORDER BY created_at, id LIMIT ?""",
+            (*channels, now, now, limit),
+        ).fetchall()]
+
+    def claim_outbox(self, outbox_id: str, now: float, lease_seconds: float) -> str | None:
+        token = uuid.uuid4().hex
+        with self.db:
+            cur = self.db.execute(
+                """UPDATE outbox SET lease_token=?, lease_until=?
+                   WHERE id=? AND status='pending'
+                     AND COALESCE(next_attempt_at, 0) <= ? AND COALESCE(lease_until, 0) <= ?""",
+                (token, now + lease_seconds, outbox_id, now, now),
+            )
+        return token if cur.rowcount else None
+
+    def mark_sent(self, outbox_id: str, lease_token: str | None = None) -> bool:
+        now = time.time()
+        with self.db:
+            cur = self.db.execute(
+                """UPDATE outbox SET status='sent', sent_at=?, lease_token=NULL, lease_until=NULL
+                   WHERE id=? AND status='pending'
+                     AND (lease_token = ? OR (? IS NULL AND COALESCE(lease_until, 0) <= ?))""",
+                (now, outbox_id, lease_token, lease_token, now),
+            )
+        return bool(cur.rowcount)
 
     def mark_failed(self, outbox_id: str, error: str, max_attempts: int = 3,
-                    backoff_seconds: float = 2.0) -> str:
-        """Record a failed delivery: retry with exponential backoff, then dead-letter.
-
-        Returns ``"retrying"`` or ``"dead"`` so callers/tests can assert the transition. A message that
-        exhausts ``max_attempts`` keeps its ``last_error`` for triage and stops consuming retries.
-        """
-        row = self.db.execute("SELECT attempts FROM outbox WHERE id=?", (outbox_id,)).fetchone()
-        attempts = int((row[0] if row else 0) or 0) + 1
-        if attempts >= max(1, int(max_attempts)):
-            self.db.execute("UPDATE outbox SET attempts=?, last_error=?, status='dead' WHERE id=?",
-                            (attempts, error[:2000], outbox_id))
-            status = "dead"
-        else:
-            delay = max(0.0, float(backoff_seconds)) * (2 ** (attempts - 1))
-            self.db.execute("UPDATE outbox SET attempts=?, last_error=?, next_attempt_at=? WHERE id=?",
-                            (attempts, error[:2000], time.time() + delay, outbox_id))
-            status = "retrying"
-        self.db.commit()
-        return status
+                    backoff_seconds: float = 2.0, *, lease_token: str) -> str | None:
+        """Retry or dead-letter a failed delivery while its claim still owns the row."""
+        row = self.db.execute(
+            "SELECT attempts FROM outbox WHERE id=? AND lease_token=?", (outbox_id, lease_token)
+        ).fetchone()
+        if row is None:
+            return None
+        attempts = int(row["attempts"] or 0) + 1
+        dead = attempts >= max(1, int(max_attempts))
+        delay = 0.0 if dead else max(0.0, float(backoff_seconds)) * (2 ** (attempts - 1))
+        with self.db:
+            cur = self.db.execute(
+                """UPDATE outbox SET attempts=?, last_error=?, next_attempt_at=?, status=?,
+                                     lease_token=NULL, lease_until=NULL
+                   WHERE id=? AND status='pending' AND lease_token=?""",
+                (attempts, error[:2000], time.time() + delay, "dead" if dead else "pending", outbox_id, lease_token),
+            )
+        if cur.rowcount:
+            return "dead" if dead else "retrying"
+        return None
 
     def dead_letters(self, limit: int = 50) -> list[dict[str, Any]]:
         return self.outbox(status="dead", limit=limit)

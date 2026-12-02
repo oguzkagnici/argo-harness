@@ -110,7 +110,7 @@ class MCPServerConfig:
 
 @dataclass(slots=True)
 class OutboxConfig:
-    webhook_url: str = ""              # POST JSON {"text","message","goal_id"} to this URL
+    webhook_url: str = ""              # POST JSON {"text","message","goal_id","message_id"} to this URL
     webhook_timeout: float = 10.0
     smtp_host: str = ""
     smtp_port: int = 587

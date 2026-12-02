@@ -418,9 +418,11 @@ python benchmarks/context_bench.py --policies autocompact_75 --no-ledger   # abl
 | reset + handoff | 1,225 | 1/12 | 1 reset |
 | autocompact @75%, ledger off | 6,734 | 5/12 | 1 |
 
-Compaction with a verbatim fact ledger is the efficient setting: −75% prompt tokens with no recall loss. The
-ledger costs 768 tokens and recovers 7 of 12 facts that the summary alone dropped. Resets are for failed
-compaction or pathological bloat, not routine operation.
+These historical rows show a 75% smaller estimated final prompt and 12/12 recall for
+`autocompact_75` with the ledger. The estimate excludes summarization cost. The historical runner
+also shared mutable message objects between policy arms, so later arms could receive already
+microcompacted inputs. The current runner isolates each arm. Rerun the comparison before drawing
+conclusions about the relative policies. See [DECISIONS.md](../docs/DECISIONS.md#3av-context-boundaries-benchmark-isolation-and-provider-stream-recovery-2026-12-02).
 
 ## 9. Memory ablations (why the learning loop works)
 
@@ -1167,9 +1169,10 @@ python benchmarks/daemon_chaos.py --self-check                       # 40 goals,
 python benchmarks/daemon_chaos.py --goals 300 --workers 6 --rounds 3
 ```
 
-Result: `benchmarks/results/daemon_chaos_20261130-184739.json` (1.6 s). This covers process-level exactly-once
-and crash recovery that the single-connection unit tests in `tests/test_daemon.py` cannot. The same three
-scenarios are pytest gates (`tests/test_daemon_chaos.py`).
+Result: `benchmarks/results/daemon_chaos_20261130-184739.json` (1.6 s). The process-level tests cover
+unique goal claims under contention and recovery of stale leases. The same three scenarios are pytest
+gates (`tests/test_daemon_chaos.py`). Separate outbox tests cover concurrent dispatch, expired delivery
+claims, and stable webhook IDs across a retry after receiver acceptance. See [ARCHITECTURE.md](../docs/ARCHITECTURE.md#9-always-on-mode-argodaemonpy).
 
 ## Reproduce everything
 

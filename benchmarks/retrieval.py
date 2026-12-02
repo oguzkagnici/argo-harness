@@ -31,7 +31,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
-import pyarrow.parquet as pq  # noqa: E402
 
 from argo.config import load_config  # noqa: E402
 from argo.llm.client import LLMClient  # noqa: E402
@@ -42,6 +41,8 @@ RESULTS = Path(__file__).resolve().parent / "results"
 
 
 def load_data(name: str = "scifact"):
+    import pyarrow.parquet as pq
+
     prefix = DATA / name
     corpus = {row["_id"]: row for row in pq.read_table(f"{prefix}_corpus.parquet").to_pylist()}
     queries = {row["_id"]: row for row in pq.read_table(f"{prefix}_queries.parquet").to_pylist()}

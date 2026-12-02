@@ -15,17 +15,16 @@ import urllib.request
 from email.message import EmailMessage
 from typing import Any
 
-DELIVERABLE = ("webhook", "email", "smtp")
-
-
 def deliver_webhook(url: str, message: str, timeout: float = 10.0,
-                    goal_id: str | None = None) -> tuple[bool, str]:
+                    goal_id: str | None = None, *, message_id: str | None = None) -> tuple[bool, str]:
     """POST a JSON payload to ``url``. Returns ``(ok, detail)``; never raises."""
-    body = json.dumps({"text": message, "message": message, "goal_id": goal_id or ""}).encode()
-    req = urllib.request.Request(url, data=body, method="POST",
-                                 headers={"Content-Type": "application/json",
-                                          "User-Agent": "argo-outbox/1"})
+    payload = {"text": message, "message": message, "goal_id": goal_id or ""}
+    headers = {"Content-Type": "application/json", "User-Agent": "argo-outbox/1"}
+    if message_id:
+        payload["message_id"] = message_id
+        headers["Idempotency-Key"] = message_id
     try:
+        req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST", headers=headers)
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             code = resp.getcode()
         return 200 <= int(code) < 300, f"http {code}"
@@ -41,12 +40,12 @@ def deliver_email(smtp: Any, subject: str, message: str) -> tuple[bool, str]:
     recipient = getattr(smtp, "smtp_to", "")
     if not (getattr(smtp, "smtp_host", "") and recipient and sender):
         return False, "smtp not configured"
-    msg = EmailMessage()
-    msg["Subject"] = subject[:200]
-    msg["From"] = sender
-    msg["To"] = recipient
-    msg.set_content(message)
     try:
+        msg = EmailMessage()
+        msg["Subject"] = subject[:200]
+        msg["From"] = sender
+        msg["To"] = recipient
+        msg.set_content(message)
         with smtplib.SMTP(str(smtp.smtp_host), int(smtp.smtp_port), timeout=15) as server:
             if getattr(smtp, "smtp_starttls", True):
                 server.starttls()
@@ -64,33 +63,38 @@ def dispatch(queue: Any, cfg: Any, now: float | None = None) -> list[dict[str, A
     A channel with no configured sink is skipped (left pending) rather than failed, so an unconfigured
     deployment keeps its messages for later. Returns a per-message report for logging/tests.
     """
-    now = time.time() if now is None else now
     smtp = cfg.outbox
+    channels = ()
+    if smtp.webhook_url:
+        channels += ("webhook",)
+    if smtp.smtp_host:
+        channels += ("email", "smtp")
+    if not channels:
+        return []
+    # Allow for several blocking SMTP exchanges or a slow webhook before another worker can retry.
+    lease_seconds = max(120.0, 2 * smtp.webhook_timeout)
+    due_at = time.time() if now is None else now
     report: list[dict[str, Any]] = []
-    for row in queue.outbox(status="pending", limit=200):
-        channel = str(row.get("channel") or "user").lower()
-        if channel not in DELIVERABLE:
+    for row in queue.due_outbox(channels, due_at):
+        outbox_id = row["id"]
+        token = queue.claim_outbox(outbox_id, time.time() if now is None else now, lease_seconds)
+        if token is None:
             continue
-        next_attempt = float(row.get("next_attempt_at") or 0.0)
-        if next_attempt and next_attempt > now:
-            continue
+        channel = row["channel"].lower()
+        message = row["message"] or ""
         if channel == "webhook":
-            if not getattr(smtp, "webhook_url", ""):
-                continue
-            ok, detail = deliver_webhook(str(smtp.webhook_url), str(row.get("message") or ""),
-                                         float(getattr(smtp, "webhook_timeout", 10.0)),
-                                         row.get("goal_id"))
+            ok, detail = deliver_webhook(smtp.webhook_url, message, smtp.webhook_timeout,
+                                         row["goal_id"], message_id=outbox_id)
         else:
-            if not getattr(smtp, "smtp_host", ""):
-                continue
-            ok, detail = deliver_email(smtp, f"Argo message {row.get('id')}", str(row.get("message") or ""))
+            ok, detail = deliver_email(smtp, f"Argo message {outbox_id}", message)
         if ok:
-            queue.mark_sent(str(row["id"]))
-            report.append({"id": row["id"], "channel": channel, "status": "sent", "detail": detail})
+            if queue.mark_sent(outbox_id, lease_token=token):
+                report.append({"id": outbox_id, "channel": channel, "status": "sent", "detail": detail})
             continue
         max_attempts = int(getattr(smtp, "max_attempts", 3) or 3)
         backoff = float(getattr(smtp, "backoff_seconds", 2.0) or 0.0)
-        status = queue.mark_failed(str(row["id"]), detail, max_attempts, backoff)
-        report.append({"id": row["id"], "channel": channel, "status": status,
-                       "error": detail, "detail": detail})
+        status = queue.mark_failed(outbox_id, detail, max_attempts, backoff, lease_token=token)
+        if status:
+            report.append({"id": outbox_id, "channel": channel, "status": status,
+                           "error": detail, "detail": detail})
     return report

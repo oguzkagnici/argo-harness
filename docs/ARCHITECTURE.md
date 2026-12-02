@@ -346,9 +346,13 @@ human. Always-on agents are event-driven, stateful across runs, proactive, budge
 delivered through an outbox rather than a streaming chat window. The agent loop is the same; the surrounding
 architecture is different.
 
-**Outbox delivery.** Rows are durable in SQLite; `argo/core/outbox.py` pushes `webhook` and `email` channels from
-the daemon loop with exponential-backoff retries and dead-lettering (`argo outbox --dead`). `default_channel`
-selects where goal results and approvals go; the `user` channel stays manual/printed.
+**Outbox delivery.** Rows are durable in SQLite. Workers atomically claim due webhook and email rows with a
+delivery lease. A worker can reclaim an expired lease, and acknowledgments are accepted only from the
+current claim. Failures use exponential-backoff retries and dead-lettering (`argo outbox --dead`).
+`default_channel` selects where goal results and approvals go. The `user` channel stays manual.
+Webhooks include the stable outbox row ID in `message_id` and the `Idempotency-Key` header. Receivers
+should deduplicate that ID because a crash after remote acceptance can result in another attempt.
+SMTP delivery can repeat in the same crash window.
 
 ---
 

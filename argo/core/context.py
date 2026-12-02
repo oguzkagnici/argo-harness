@@ -18,9 +18,10 @@ import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any, Sequence
 
-from .tokens import estimate_messages, estimate_tokens
+from .tokens import estimate_message, estimate_messages
 from .types import Message, ToolCall
 
 SUMMARY_PROMPT = """You are compacting the conversation history of an autonomous agent so it can keep working.
@@ -242,9 +243,10 @@ class ContextManager:
     def _spill(self, content: str, label: str) -> Path:
         d = Path(self.cfg.spool_dir)
         d.mkdir(parents=True, exist_ok=True)
-        p = d / f"ctx_{int(time.time())}_{abs(hash(label)) % 10**6}.txt"
-        p.write_text(content, encoding="utf-8", errors="replace")
-        return p
+        with NamedTemporaryFile(mode="w", prefix=f"ctx_{label}_", suffix=".txt", dir=d,
+                                encoding="utf-8", errors="replace", delete=False) as spool:
+            spool.write(content)
+            return Path(spool.name)
 
     # ------------------------------------------------------------ microcompact
     def evict_cached_prefix(self, messages: list[Message], now: float | None = None) -> int:
@@ -321,6 +323,17 @@ class ContextManager:
         return "\n\n".join(text[:limit] for text in picked)
 
     # ------------------------------------------------------------- compaction
+    @staticmethod
+    def _tool_safe_cut(messages: Sequence[Message], start: int) -> int:
+        """Move a tail boundary back to include the call that produced its first tool result."""
+        if start < len(messages) and messages[start].role == "tool":
+            first_result = start
+            while first_result > 0 and messages[first_result - 1].role == "tool":
+                first_result -= 1
+            if first_result > 0 and messages[first_result - 1].tool_calls:
+                return first_result - 1
+        return start
+
     async def compact(self, messages: list[Message], keep_recent_tokens: int | None = None) -> list[Message]:
         keep_recent_tokens = keep_recent_tokens or self.cfg.keep_recent_tokens
         if not self.llm or len(messages) < 4:
@@ -328,15 +341,16 @@ class ContextManager:
         # split: system(s) + oldest span to summarize + recent tail
         sys_msgs = [m for m in messages if m.role == "system"]
         convo = [m for m in messages if m.role != "system"]
-        tail: list[Message] = []
         tokens = 0
-        for m in reversed(convo):
-            t = estimate_tokens(m.content or "") + estimate_tokens(m.reasoning or "") + 8
-            if tokens + t > keep_recent_tokens and tail:
+        cut = len(convo)
+        while cut:
+            t = estimate_message(convo[cut - 1])
+            if tokens + t > keep_recent_tokens and cut < len(convo):
                 break
-            tail.insert(0, m)
+            cut -= 1
             tokens += t
-        head = convo[: len(convo) - len(tail)]
+        cut = self._tool_safe_cut(convo, cut)
+        head, tail = convo[:cut], convo[cut:]
         # Summarizing a 1-2 message head costs a full summary call and buys almost nothing; require a
         # substantive span. This prevents the live-run churn where every turn re-summarized 2 messages.
         if len(head) < int(getattr(self.cfg, "compact_min_head_messages", 3)):
@@ -403,9 +417,13 @@ class ContextManager:
         if facts:
             handoff += ("\n\n## VERBATIM FACTS (authoritative; copied from raw history, do not paraphrase)\n"
                         + facts)
-        path = Path(self.cfg.session_dir) / f"handoff_{int(time.time())}.md"
-        path.write_text(handoff, encoding="utf-8")
-        keep = convo[-4:] if convo else []
+        directory = Path(self.cfg.session_dir)
+        directory.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile(mode="w", prefix="handoff_", suffix=".md", dir=directory,
+                                encoding="utf-8", delete=False) as artifact:
+            artifact.write(handoff)
+            path = Path(artifact.name)
+        keep = convo[self._tool_safe_cut(convo, max(0, len(convo) - 4)):]
         note = Message(role="system", content=(
             "<handoff>\nYou are continuing a task in a fresh context window. "
             f"A full handoff was written to {path}. Read it with read_file if you need details.\n\n"
@@ -413,7 +431,7 @@ class ContextManager:
         self.stats.resets += 1
         self.stats.history.append({"type": "reset", "handoff": str(path), "ts": time.time()})
         self._emit("context_reset", handoff=str(path))
-        return handoff, keep + [note]
+        return handoff, [note] + keep
 
     # ---------------------------------------------------------------- policy
     async def manage(self, messages: list[Message], state_summary: str = "") -> list[Message]:
