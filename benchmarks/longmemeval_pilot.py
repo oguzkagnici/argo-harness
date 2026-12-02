@@ -1,0 +1,230 @@
+"""Compare Argo's lexical memory, dreaming, full history, and evidence-only context."""
+from __future__ import annotations
+
+import argparse
+import ast
+import asyncio
+import hashlib
+import json
+import random
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from argo.config import load_config
+from argo.core.tokens import estimate_tokens
+from argo.core.types import Message
+from argo.llm.client import LLMClient, LLMError
+from argo.memory.dream import DreamEngine
+from argo.memory.retrieval import chunk_text
+from argo.memory.store import MemoryStore
+from benchmarks.context_bench import MeasuredCalls
+
+DATASET = "98d7416c24c778c2fee6e6f3006e7a073259d48f"
+GRADER = "9e0b455f4ef0e2ab8f2e582289761153549043fc"
+FULL_HASH = "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442"
+ORACLE_HASH = "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c"
+GRADER_HASH = "ecce9c4c79dc89d99534ac17b383a5cbb5b9f0c69ee98adaf0684742e3d95251"
+SYSTEM = ("Answer the question from the dated conversation history. If the information is missing, "
+          "say that the history does not answer it. Give a concise answer.")
+
+
+def verify(path, expected_hash):
+    with path.open("rb") as source:
+        if hashlib.file_digest(source, "sha256").hexdigest() != expected_hash:
+            raise ValueError(f"{path.name} does not match the pinned upstream file")
+
+
+def stratum(case):
+    return "abstention" if "_abs" in case["question_id"] else case["question_type"]
+
+
+def sample_cases(cases, strata, count, seed):
+    rng = random.Random(seed)
+    groups = {}
+    for item in cases:
+        groups.setdefault(stratum(item), []).append(item)
+    chosen = []
+    for group in strata or sorted(groups):
+        pool = sorted(groups.get(group, []), key=lambda item: item["question_id"])
+        if count > len(pool):
+            raise ValueError(f"{group}: requested {count} cases from {len(pool)}")
+        chosen.extend(rng.sample(pool, count))
+    return chosen
+
+
+def load_cases(args):
+    verify(args.full, FULL_HASH)
+    verify(args.oracle, ORACLE_HASH)
+    verify(args.grader, GRADER_HASH)
+    with args.full.open() as source:
+        cases = sample_cases(json.load(source), args.strata, args.per_stratum, args.seed)
+    with args.oracle.open() as source:
+        oracle = {item["question_id"]: item for item in json.load(source)}
+    # Load just the upstream pure prompt function. CLI/SDK setup is handled by Argo.
+    tree = ast.parse(args.grader.read_text())
+    function = next(node for node in tree.body
+                    if isinstance(node, ast.FunctionDef) and node.name == "get_anscheck_prompt")
+    namespace = {}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), str(args.grader), "exec"), namespace)
+    return cases, oracle, namespace["get_anscheck_prompt"]
+
+
+def sessions(case):
+    return zip(case["haystack_session_ids"], case["haystack_dates"], case["haystack_sessions"], strict=True)
+
+
+def render_session(date, turns):
+    return f"Session date: {date}\n" + "\n".join(f'{turn["role"]}: {turn["content"]}' for turn in turns)
+
+
+def render_history(case):
+    return "\n\n".join(render_session(date, turns) for _, date, turns in sessions(case))
+
+
+async def ingest(store, case):
+    for sid, date, turns in sessions(case):
+        text = render_session(date, turns)
+        for chunk in chunk_text(text):
+            await store.add(chunk.text, kind="transcript", title=f"Session date: {date}",
+                            source="longmemeval", source_ref=sid, embed_now=False)
+        store.log(sid, "system", f"Session date: {date}")
+        for turn in turns:
+            store.log(sid, turn["role"], turn["content"])
+
+
+async def retrieve(store, case, k):
+    hits = await store.retrieve(case["question"], k=k, include_files=False, rerank=False)
+    return "\n\n".join(hit.text for hit in hits)
+
+
+async def score(llm, prompt_fn, case, arm, evidence, timeout, judge):
+    started = time.monotonic()
+    answer_call = MeasuredCalls(llm, timeout, stream=True)
+    judge_call = MeasuredCalls(llm, timeout, stream=True)
+    question = f'Date: {case["question_date"]}\nQuestion: {case["question"]}'
+    user = f"<history>\n{evidence}\n</history>\n\n{question}"
+    answer, verdict = "", None
+    try:
+        response = await answer_call.chat([Message(role="system", content=SYSTEM),
+                                           Message(role="user", content=user)], temperature=0, max_tokens=1200)
+        answer = (response.message.content or "").strip()
+        if answer:
+            prompt = prompt_fn(case["question_type"], case["question"], case["answer"], answer,
+                               abstention=stratum(case) == "abstention")
+            result = await judge_call.chat([Message(role="user", content=prompt)], model=judge,
+                                           temperature=0, max_tokens=800)
+            label = (result.message.content or "").strip().lower().rstrip(".")
+            if label in {"yes", "no"}:
+                verdict = label == "yes"
+            elif label:
+                judge_call.errors.append("invalid_verdict")
+    except (LLMError, TimeoutError):
+        pass
+    return dict(id=case["question_id"], stratum=stratum(case), arm=arm, correct=verdict,
+                hypothesis=answer, estimated_input_tokens=estimate_tokens(user),
+                answer_usage=answer_call.metrics(), judge_usage=judge_call.metrics(),
+                seconds=round(time.monotonic() - started, 2))
+
+
+async def case_rows(args, cfg, llm, prompt, case, oracle, arms):
+    with tempfile.TemporaryDirectory(prefix="argo-longmemeval-") as tmp:
+        store = MemoryStore(Path(tmp) / "memory.sqlite")
+        try:
+            if arms & {"retrieval", "retrieval_dream"}:
+                await ingest(store, case)
+                evidence = await retrieve(store, case, args.k)
+                if "retrieval" in arms:
+                    yield await score(llm, prompt, case, "retrieval", evidence, args.timeout, args.judge_model)
+                if "retrieval_dream" in arms:
+                    yield await dream_row(args, cfg, llm, prompt, case, store)
+        finally:
+            store.close()
+    if "oracle" in arms:
+        yield await score(llm, prompt, case, "oracle", render_history(oracle), args.timeout, args.judge_model)
+    if "full" in arms:
+        yield await score(llm, prompt, case, "full", render_history(case), args.timeout, args.judge_model)
+
+
+async def dream_row(args, cfg, llm, prompt, case, store):
+    dream = MeasuredCalls(llm, args.timeout, stream=True)
+    started = time.monotonic()
+    try:
+        report = await DreamEngine(store, dream, cfg).run(apply=True)
+        status = report.status
+    except (LLMError, TimeoutError):
+        status = "error"
+    if status == "applied":
+        row = await score(llm, prompt, case, "retrieval_dream", await retrieve(store, case, args.k),
+                          args.timeout, args.judge_model)
+    else:
+        row = dict(id=case["question_id"], stratum=stratum(case), arm="retrieval_dream",
+                   correct=None, hypothesis="")
+    row.update(dream_status=status, dream_usage=dream.metrics(),
+               dream_seconds=round(time.monotonic() - started - row.get("seconds", 0), 2))
+    return row
+
+
+async def main(args):
+    cases, oracle, prompt = load_cases(args)
+    for case in cases:
+        control = oracle[case["question_id"]]
+        assert case["question"] == control["question"] and case["answer"] == control["answer"]
+        assert prompt(case["question_type"], case["question"], case["answer"], "fixture",
+                      abstention=stratum(case) == "abstention")
+    ids = {case["question_id"]: stratum(case) for case in cases}
+    if args.self_check:
+        print(f"Verified pinned inputs and paired oracle records: {ids}")
+        return
+    cfg = load_config({"wire_api": "chat"})
+    cfg.models.max_output_tokens = 2200
+    args.judge_model = args.judge_model or cfg.provider.model
+    report = dict(benchmark="longmemeval-s-pilot", dataset_revision=DATASET, grader_revision=GRADER,
+                  seed=args.seed, model=cfg.provider.model, judge_model=args.judge_model, k=args.k,
+                  timeout=args.timeout, case_ids=ids, rows=[])
+    all_arms = {"retrieval", "retrieval_dream", "oracle", "full"}
+    plan = {case_id: set(all_arms) for case_id in ids}
+    if args.retry_unscored:
+        if args.result.resolve() == args.retry_unscored.resolve():
+            raise ValueError("Retry output must have a different path from the original report")
+        original = json.loads(args.retry_unscored.read_text())
+        for key in ("benchmark", "dataset_revision", "grader_revision", "seed", "model", "judge_model", "k", "case_ids"):
+            if original.get(key) != report[key]:
+                raise ValueError(f"Retry differs from the original on {key}")
+        for row in original["rows"]:
+            if row["correct"] is not None:
+                plan[row["id"]].discard(row["arm"])
+        report["retry_of"] = args.retry_unscored.name
+    args.result.parent.mkdir(parents=True, exist_ok=True)
+    args.result.write_text(json.dumps(report, indent=2) + "\n")
+    async with LLMClient(cfg) as llm:
+        for case in cases:
+            async for row in case_rows(args, cfg, llm, prompt, case, oracle[case["question_id"]],
+                                       plan[case["question_id"]]):
+                report["rows"].append(row)
+                args.result.write_text(json.dumps(report, indent=2) + "\n")
+                print(row["id"], row["arm"], row["correct"], row.get("seconds"), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("full", type=Path)
+    parser.add_argument("oracle", type=Path)
+    parser.add_argument("grader", type=Path)
+    parser.add_argument("--strata", nargs="+", default=["knowledge-update", "abstention"])
+    parser.add_argument("--per-stratum", type=int, default=1)
+    parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--k", type=int, default=8)
+    parser.add_argument("--timeout", type=float, default=65)
+    parser.add_argument("--judge-model")
+    parser.add_argument("--retry-unscored", type=Path, help="retry only missing or unscored arms from a report")
+    parser.add_argument("--result", type=Path, default=ROOT / "benchmarks/results/longmemeval_pilot.json")
+    parser.add_argument("--self-check", action="store_true")
+    args = parser.parse_args()
+    if args.per_stratum < 1 or args.k < 1 or args.timeout <= 0:
+        parser.error("--per-stratum, --k, and --timeout must be positive")
+    asyncio.run(main(args))
