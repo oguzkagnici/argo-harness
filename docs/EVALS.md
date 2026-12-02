@@ -7,7 +7,7 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 304 passed
+# 316 passed
 ```
 
 | Area | Checks |
@@ -94,6 +94,7 @@ Full methodology and cached data: `benchmarks/README.md`. JSON records: `benchma
 | Served security (round 2) | 16 tests, no network | multi-key `/trace` 401 without key / 200 with key; anonymous `/healthz` hides model+workspace; approved daemon action runs once and changed args re-block; `policy.ask` fails closed without a callback; both SSE handlers cancel their runner task |
 | Context policies | synthetic 60-step / 29.6k-token transcript, 12 planted facts | full 29,639 tok 12/12 · microcompact 24,023 tok 12/12 · **autocompact 7,502 tok 12/12** · reset 1,225 tok 1/12 |
 | Summary-prompt A/B (live, 36 steps) | default vs `identifiers` compaction prompt, 12k window | both **3/3** with identical ids; `identifiers` 235,636 vs 279,097 tok (−15.6%), 5 vs 3 compactions |
+| Context policy paired (isolated) | 24 steps, seed 7, both orders, provider usage split | both arms **7/7**; clean pair autocompact **−10.0% tokens** at 4.5× wall; reverse order: 2 summary timeouts → handoff reset (totals exclude timeouts) |
 | Fact-ledger ablation | same transcript, ledger disabled | **5/12 → 12/12** recall for +768 tokens |
 
 Interpretation:

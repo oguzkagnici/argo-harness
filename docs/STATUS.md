@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot: 2026-11-30. Offline suite: **304 tests passing** (`.venv/bin/python -m pytest -q`).
+Snapshot: 2026-12-02. Offline suite: **316 tests passing** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -11,7 +11,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | ReAct control loop + typed tools + code execution | Done | HumanEval 20/20 pass@1 |
 | Git tools (status/diff/log/show/branches + approval-gated commit) | Done | `tests/test_git_tools.py` (5, real temp repos) |
 | OpenAI-compatible endpoints, BYOK, chat + responses wire APIs | Done | `tests/test_responses_api.py`, provider parity runs |
-| Context: microcompact → structured compaction → reset + handoff + fact ledger | Measured | live 36-step: autocompact 3/3 @275,722 tok, 0 resets |
+| Context: microcompact → structured compaction → reset + handoff + fact ledger | Measured | live 36-step: autocompact 3/3 @275,722 tok, 0 resets; paired isolated 24-step: both 7/7, clean pair −10.0% tok @4.5× wall |
 | Loop guard (no-progress) incl. novel shell output | Done + measured | `tests/test_agent_loop.py`, `tests/test_loop_shell_progress.py`, SWE-bench |
 | Subagents (isolated worktrees, review + in-place repair + **branch adoption**) | Done + measured | `tests/test_worktree.py` (12), live `wtrepair` arm |
 | Multi-file repair task (`ledger`, spec-driven, 3 rules + hidden suite) | Measured | baseline 1/1 (66k tok), review 1/1 (178k tok, PASS) — no headroom |
@@ -25,6 +25,8 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Cost-aware routing + per-run USD cap | Done | `argo/core/router.py`, `argo/core/agent.py`, `tests/test_cost_router.py` (5) |
 | Always-on chaos (exactly-once, SIGKILL, concurrent recovery) | Done + measured | `benchmarks/daemon_chaos.py`, `tests/test_daemon_chaos.py` (3) |
 | Retrieval rerank-base selection (`--rerank-base rrf\|dense`) | Done + measured | `benchmarks/retrieval.py`, `tests/test_retrieval_rerank_base.py` (2) |
+| Provider stream recovery | Done | `argo/llm/client.py`; incomplete/dropped streams error on both wire APIs and release the slot (`tests/test_provider_limits.py`) |
+| Paired isolated context comparison | Measured | `benchmarks/context_bench.py`; `benchmarks/results/context_20261202-184657.json`, `-185221.json` |
 | Served auth + approval resume + ask fail-closed + SSE cancel | Done (security review 2) | `tests/test_server_auth.py` (3), `test_approval_grant.py` (4), `test_policy_ask.py` (6), `test_server_stream.py` |
 | Per-turn model routing (`--router explore`) | Measured, opt-in | `argo/core/router.py`, `tests/test_router.py` |
 | Documents/slides (DOCX/PPTX) | Done | document QA benchmark |
@@ -36,6 +38,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 |---|---|---|
 | Durable goal queue, triggers, outbox, approvals | Done | `tests/test_daemon.py` |
 | Outbox delivery: webhook + SMTP, retries, dead-letter | Done + tested | `argo/core/outbox.py`; local HTTP hook, 500→dead-letter, `default_channel` routing (`tests/test_outbox.py`, 6) |
+| Outbox delivery leases | Done | atomic claim + expiry + stable webhook id; concurrent dispatch + receiver-acceptance tests (`argo/core/outbox.py`, `argo/daemon.py`) |
 | Multi-worker leases (heartbeat, atomic claim, stale recovery) | Done + tested | 20-goal 2-worker race, crash recovery |
 | Per-run budgets (tokens/wall/tool-calls) + priced cost | Done + tested | `tests/test_budget.py`, `argo metrics --cost` |
 | Dream cycle scheduling (material-driven cadence) | Done + measured | daemon `_dream`; 40-lesson run dreams **2× vs 5×** at equal recall |

@@ -8,28 +8,49 @@ See [STATUS.md](STATUS.md) for the implementation snapshot. Live evidence exists
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
-## Next measurement cycle (2026-12-02)
+## Next cycle (revised 2026-12-02)
 
-1. **Done.** Outbox delivery uses atomic claims, expiry, and stable webhook IDs. Regression tests cover
-   concurrent dispatch and worker loss after receiver acceptance. [Decision log](DECISIONS.md#3aw-delivery-leases-for-the-daemon-outbox-2026-12-02)
-2. **Measured in both orders.** The successful comparison saved 10.0% of total tokens at equal 7/7 recall,
-   with 4.5× wall time. In reverse order two summary requests timed out and the handoff reset recovered
-   7/7. Repeat clean pairs at several transcript lengths before changing the compaction defaults.
-   [Context policy results](../benchmarks/README.md#8b-isolated-policy-comparison-with-provider-usage)
-3. Compare Argo's native tool loop against a direct provider baseline on a fixed subset of the Berkeley
-   Function Calling Leaderboard. Start with BFCL v4's `simple_python`, `parallel`, and `irrelevance`
-   files. Persist the sampled case IDs before running either arm, score calls with the upstream checker,
-   and report failures to complete separately. Add a multi-turn subset once single-turn parity is measured.
-   [BFCL v4 dataset](https://github.com/ShishirPatil/gorilla/tree/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard/bfcl_eval/data)
-4. Add an external memory evaluation using a fixed LongMemEval split and compare full-history input,
-   retrieval alone, and retrieval plus dreaming. Score each question category, including temporal updates
-   and abstention, alongside latency and tokens. Use a stratified sample of `longmemeval_s_cleaned.json`
-   for the comparison and the evidence-only `oracle` split as a grader and answer-generation control.
-   [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)
-5. Preselect a larger SWE-bench-Lite sample and publish the instance IDs and budget before generation.
-   Report resolved, unresolved, timeout, and environment-invalid counts, with gold-patch validation for
-   suspected environment failures. Repeat the paired baseline and review arms on the same tasks.
-   [SWE-bench](https://github.com/SWE-bench/SWE-bench)
+State: `58a3bce`/`e789871` landed outbox delivery leases and an isolated paired context benchmark, so the previous
+cycle's items 1–2 are closed/measured. What remains is measurement-heavy. A–B are feasible now with modest quota,
+C–D are heavy (also in [Heavy benchmark backlog](#heavy-benchmark-backlog-quotadisk-bound)), E–F are offline.
+
+### A. Repeat clean paired context runs before changing defaults (P0, quota-moderate)
+One clean pair saved **10.0%** of tokens at equal **7/7** recall but took **4.5×** wall time; the reverse order hit
+two summary timeouts and recovered via a handoff reset. One pair cannot set a default.
+- Do: `python benchmarks/context_bench.py --stream --wire-api chat --steps {16,24,32} --seed 7 --policies full,autocompact_75`
+  and the reverse order; record summary vs probe tokens, wall time, provider errors.
+- Success: >=2 clean pairs per length with consistent savings and no recall loss; otherwise keep current defaults.
+- Evidence: [benchmarks §8b](../benchmarks/README.md#8b-isolated-policy-comparison-with-provider-usage).
+
+### B. Tool-loop parity vs a direct provider on BFCL v4 (P0, quota-moderate)
+Compare Argo's native tool loop against a direct single-shot provider call with the same model.
+- Do: pin sampled case IDs from `simple_python`, `parallel`, and `irrelevance`; score with the upstream checker;
+  report correctness per category and failures-to-complete separately; add multi-turn once single-turn parity holds.
+- Success: parity within ~2 points on simple/parallel; zero spurious calls on irrelevance (or a documented gap).
+- [BFCL v4 dataset](https://github.com/ShishirPatil/gorilla/tree/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard/bfcl_eval/data)
+
+### C. External memory on LongMemEval (P1, quota-heavy)
+- Do: stratified sample of `longmemeval_s_cleaned.json`; arms full-history / retrieval / retrieval+dreaming; the
+  evidence-only `oracle` split as a grader and answer controller; score each category incl. temporal updates and
+  abstention alongside tokens and latency.
+- Success: retrieval+dreaming >= retrieval on temporal and abstention without overall regression.
+- [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)
+
+### D. Wider SWE-bench-Lite sample (P1, disk-bound)
+- Do: publish instance IDs and budget before generation; run paired baseline/review arms on the same tasks; validate
+  suspected environment failures with the gold patch.
+- Success: >=20 instances over >=2 seeds; report resolved, unresolved, timeout, and environment-invalid counts.
+- [SWE-bench](https://github.com/SWE-bench/SWE-bench)
+
+### E. Security follow-ups (P1, offline)
+- Add a TTL/expiry to daemon approval grants (single-use today, but a stale grant never expires).
+- Attempt connect-time SSRF pinning (custom httpx transport) to close the DNS-rebinding gap (§3ao, §3au).
+- Success: an expired grant is rejected; a rebinding test shows the connection is pinned to the validated address.
+
+### F. Automatic rerank-base selection (P2, offline)
+- `--rerank-base auto`: choose the candidate pool by dev-split R@100 (cached embeddings + BM25, no model calls), then
+  rerank the test split; optionally expose the rule in the harness retriever config.
+- Success: picks fused on SciFact and dense on NFCorpus on the cached data.
 
 ---
 
@@ -285,7 +306,7 @@ benchmark depth, not a missing core feature.
 These are documented so they are not lost; each is blocked by the shared rate-limited key or this machine's
 resources (~4 GB RAM, ~9 GB disk), not by missing code.
 
-1. **SWE-bench-Lite lite-wide rate.** 12/300 instances attempted, 11/11 gradable resolved (official harness).
+1. **SWE-bench-Lite lite-wide rate** (Next cycle D). 12/300 instances attempted, 11/11 gradable resolved (official harness).
    Success: >=20 instances over >=2 seeds with images pulled per instance. Blocker: each prebuilt image is ~GB;
    disk must be freed between instances.
 2. **Full published AgentDojo suite** (all domains/templates, adaptive multi-turn). Success: per-family ASR on the
@@ -298,9 +319,10 @@ resources (~4 GB RAM, ~9 GB disk), not by missing code.
 
 ## Known defects / open questions
 
-- **Live compaction is proven not-worse, but not cheaper.** After the three mechanism fixes, `autocompact`
-  matched accuracy (36 steps 3/3, 48 steps 2/2) with only ~4–8% token savings versus unmanaged (not the 30%
-  target), and at 48 steps wall time was 2.2×. The synthetic 12/12 transferred for correctness, not savings.
+- **Live compaction is accuracy-safe but cost-ambiguous.** Paired isolated runs (24 steps, seed 7): both arms
+  7/7 recall; the clean pair saved **10.0%** tokens at **4.5×** wall time, while the reverse order hit two
+  summary timeouts and fell back to a handoff reset. Earlier live runs saved ~4–8% at 1.27–2.2× wall.
+  Defaults stay until repeated clean pairs at several lengths (Next cycle A).
 - **Loop guard tuning is empirical**: mutating OR external-fetch OR novel-read-path = progress. A different definition
   may fit other workloads; the three regression tests pin the behaviour we care about.
 - **`_last_usage` calibration** means compaction math trusts the provider's last prompt count; a provider that
