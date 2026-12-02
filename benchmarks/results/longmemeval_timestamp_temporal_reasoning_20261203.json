@@ -1,0 +1,166 @@
+{
+  "benchmark": "longmemeval-s-pilot",
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "grader_revision": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+  "seed": 13,
+  "model": "deepseek-v4.1-flash",
+  "judge_model": "qwen3.8-flash-next",
+  "k": 8,
+  "timeout": 60.0,
+  "case_ids": {
+    "c8090214": "temporal-reasoning",
+    "dcfa8644": "temporal-reasoning"
+  },
+  "rows": [
+    {
+      "id": "c8090214",
+      "stratum": "temporal-reasoning",
+      "arm": "retrieval",
+      "correct": true,
+      "hypothesis": "You attended the Holiday Market **7 days before** buying the iPhone 13 Pro (a week before Black Friday).",
+      "estimated_input_tokens": 4247,
+      "answer_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 3883,
+        "completion": 111,
+        "total": 3994,
+        "cached": 0,
+        "reasoning": 86
+      },
+      "judge_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 281,
+        "completion": 75,
+        "total": 356,
+        "cached": 0,
+        "reasoning": 71
+      },
+      "seconds": 20.05,
+      "estimated_evidence_tokens": 4211,
+      "labeled_source_sessions": {
+        "matched": 2,
+        "total": 2
+      },
+      "labeled_turns": {
+        "matched": 2,
+        "total": 2
+      }
+    },
+    {
+      "id": "c8090214",
+      "stratum": "temporal-reasoning",
+      "arm": "retrieval_timestamp",
+      "correct": true,
+      "hypothesis": "You attended the Holiday Market **7 days before** you bought the iPhone 13 Pro (a week before Black Friday).",
+      "estimated_input_tokens": 4247,
+      "answer_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 3883,
+        "completion": 112,
+        "total": 3995,
+        "cached": 3840,
+        "reasoning": 86
+      },
+      "judge_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 282,
+        "completion": 77,
+        "total": 359,
+        "cached": 0,
+        "reasoning": 73
+      },
+      "seconds": 26.01,
+      "estimated_evidence_tokens": 4211,
+      "labeled_source_sessions": {
+        "matched": 2,
+        "total": 2
+      },
+      "labeled_turns": {
+        "matched": 2,
+        "total": 2
+      }
+    },
+    {
+      "id": "dcfa8644",
+      "stratum": "temporal-reasoning",
+      "arm": "retrieval_timestamp",
+      "correct": true,
+      "hypothesis": "14 days.",
+      "estimated_input_tokens": 4087,
+      "answer_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 3722,
+        "completion": 89,
+        "total": 3811,
+        "cached": 0,
+        "reasoning": 84
+      },
+      "judge_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 275,
+        "completion": 51,
+        "total": 326,
+        "cached": 0,
+        "reasoning": 47
+      },
+      "seconds": 8.55,
+      "estimated_evidence_tokens": 4035,
+      "labeled_source_sessions": {
+        "matched": 2,
+        "total": 2
+      },
+      "labeled_turns": {
+        "matched": 2,
+        "total": 2
+      }
+    },
+    {
+      "id": "dcfa8644",
+      "stratum": "temporal-reasoning",
+      "arm": "retrieval",
+      "correct": true,
+      "hypothesis": "14 days passed between January 10 (when you bought the Adidas running shoes) and January 24 (when the Converse shoelace broke).",
+      "estimated_input_tokens": 4087,
+      "answer_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 3722,
+        "completion": 93,
+        "total": 3815,
+        "cached": 3712,
+        "reasoning": 60
+      },
+      "judge_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 304,
+        "completion": 80,
+        "total": 384,
+        "cached": 0,
+        "reasoning": 76
+      },
+      "seconds": 7.93,
+      "estimated_evidence_tokens": 4035,
+      "labeled_source_sessions": {
+        "matched": 2,
+        "total": 2
+      },
+      "labeled_turns": {
+        "matched": 2,
+        "total": 2
+      }
+    }
+  ],
+  "dream_reasoning_effort": null,
+  "dream_transcript_chars": 60000,
+  "dream_max_output_tokens": 2200,
+  "max_chunks_per_session": null,
+  "neighbor_policy": null,
+  "timestamp_policy": "recency_all"
+}

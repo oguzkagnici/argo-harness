@@ -1,0 +1,166 @@
+{
+  "benchmark": "longmemeval-s-pilot",
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "grader_revision": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+  "seed": 13,
+  "model": "deepseek-v4.1-flash",
+  "judge_model": "qwen3.8-flash-next",
+  "k": 8,
+  "timeout": 60.0,
+  "case_ids": {
+    "6a1eabeb": "knowledge-update",
+    "72e3ee87": "knowledge-update"
+  },
+  "rows": [
+    {
+      "id": "6a1eabeb",
+      "stratum": "knowledge-update",
+      "arm": "retrieval",
+      "correct": true,
+      "hypothesis": "The history is inconsistent: it mentions a personal best of **25:50** on 2023/05/30, but also a recent personal best of **27:12** on 2023/05/23. So it doesn\u2019t give a single unambiguous PB; the most recent mention is **25:50**.",
+      "estimated_input_tokens": 4083,
+      "answer_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 3695,
+        "completion": 638,
+        "total": 4333,
+        "cached": 0,
+        "reasoning": 569
+      },
+      "judge_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 254,
+        "completion": 217,
+        "total": 471,
+        "cached": 0,
+        "reasoning": 213
+      },
+      "seconds": 29.24,
+      "estimated_evidence_tokens": 4053,
+      "labeled_source_sessions": {
+        "matched": 2,
+        "total": 2
+      },
+      "labeled_turns": {
+        "matched": 2,
+        "total": 2
+      }
+    },
+    {
+      "id": "6a1eabeb",
+      "stratum": "knowledge-update",
+      "arm": "retrieval_timestamp",
+      "correct": true,
+      "hypothesis": "The history shows your personal best as **25:50** (stated on 2023/05/30). It also mentions an earlier PB of **27:12** on 2023/05/23, so the most recent stated PB is **25:50**.",
+      "estimated_input_tokens": 4083,
+      "answer_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 3695,
+        "completion": 365,
+        "total": 4060,
+        "cached": 3648,
+        "reasoning": 307
+      },
+      "judge_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 244,
+        "completion": 72,
+        "total": 316,
+        "cached": 0,
+        "reasoning": 68
+      },
+      "seconds": 14.39,
+      "estimated_evidence_tokens": 4053,
+      "labeled_source_sessions": {
+        "matched": 2,
+        "total": 2
+      },
+      "labeled_turns": {
+        "matched": 2,
+        "total": 2
+      }
+    },
+    {
+      "id": "72e3ee87",
+      "stratum": "knowledge-update",
+      "arm": "retrieval_timestamp",
+      "correct": true,
+      "hypothesis": "You\u2019ve completed **50 episodes** of Crash Course\u2019s Science series.",
+      "estimated_input_tokens": 4324,
+      "answer_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 3861,
+        "completion": 65,
+        "total": 3926,
+        "cached": 0,
+        "reasoning": 47
+      },
+      "judge_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 173,
+        "completion": 37,
+        "total": 210,
+        "cached": 0,
+        "reasoning": 33
+      },
+      "seconds": 13.62,
+      "estimated_evidence_tokens": 4289,
+      "labeled_source_sessions": {
+        "matched": 2,
+        "total": 2
+      },
+      "labeled_turns": {
+        "matched": 2,
+        "total": 2
+      }
+    },
+    {
+      "id": "72e3ee87",
+      "stratum": "knowledge-update",
+      "arm": "retrieval",
+      "correct": true,
+      "hypothesis": "You\u2019ve completed **50 episodes** of Crash Course\u2019s Science series.",
+      "estimated_input_tokens": 4324,
+      "answer_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 3861,
+        "completion": 73,
+        "total": 3934,
+        "cached": 3840,
+        "reasoning": 55
+      },
+      "judge_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 173,
+        "completion": 39,
+        "total": 212,
+        "cached": 0,
+        "reasoning": 35
+      },
+      "seconds": 10.36,
+      "estimated_evidence_tokens": 4289,
+      "labeled_source_sessions": {
+        "matched": 2,
+        "total": 2
+      },
+      "labeled_turns": {
+        "matched": 2,
+        "total": 2
+      }
+    }
+  ],
+  "dream_reasoning_effort": null,
+  "dream_transcript_chars": 60000,
+  "dream_max_output_tokens": 2200,
+  "max_chunks_per_session": null,
+  "neighbor_policy": null,
+  "timestamp_policy": "recency_all"
+}

@@ -1440,6 +1440,50 @@ testing on a larger sample. The runner's 2,200-token default stays in place.
 [2,200-token record](results/longmemeval_dream_output_2200_20261202.json) ·
 [4,800-token record](results/longmemeval_dream_output_4800_20261202.json)
 
+### LongMemEval-S timestamp-aware lexical reranking
+
+Argo's memory store supplies the same 40 lexical candidates. The recency variant subtracts up to eight
+rank positions using a 30-day exponential decay from the question day to the source-session day.
+Later calendar dates and undated passages receive zero bonus. The gated variant applies the same
+bonus only when the question explicitly signals recency, such as “recent”, “latest”, or “now”.
+Both variants use the baseline's passage-count limit and per-case estimated evidence token cap.
+The decay is a benchmark heuristic. LongMemEval upstream also describes time-aware query expansion.
+[Upstream method](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md#time-aware-query-expansion)
+
+```bash
+python benchmarks/longmemeval_retrieval.py longmemeval_s_cleaned.json --compare-timestamps \
+  --result benchmarks/results/longmemeval_timestamps_20261203.json
+```
+
+| Policy | Mean estimated evidence tokens | Macro session recall | Macro complete-turn recall |
+|---|---:|---:|---:|
+| Eight lexical chunks | 4,149.9 | 88.36% | 73.75% |
+| Recency on every query | 4,139.5 | 88.26% | 73.86% |
+| Recency on explicit current-state queries | 4,149.4 | 88.36% | 73.75% |
+
+The unbudgeted 40-candidate pool reached **97.63% session recall** and **86.05% complete-turn
+recall**. This measures how much evidence was available to a reranker before passage selection.
+The eight-passage cap limits how much of that evidence can fit in the answer prompt.
+
+The live check paired two knowledge-update and two temporal-reasoning questions sampled with
+seed 13 within each category. The manifest was saved before generation. Arm order alternated
+within each category. The answer model was `deepseek-v4.1-flash`, with `qwen3.8-flash-next` judging
+the responses. Baseline and ungated recency both scored **4/4**, with all eight labeled turns
+present in each arm. Prompt evidence estimates matched on all four pairs.
+
+```bash
+for stratum in knowledge-update temporal-reasoning; do
+  python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
+    --strata "$stratum" --seed 13 --per-stratum 2 --arms retrieval retrieval_timestamp \
+    --timestamp-policy recency_all --judge-model qwen3.8-flash-next --timeout 60 \
+    --result "benchmarks/results/longmemeval_timestamp_${stratum//-/_}_20261203.json"
+done
+```
+
+[Full-split results](results/longmemeval_timestamps_20261203.json) ·
+[Knowledge-update answers](results/longmemeval_timestamp_knowledge_update_20261203.json) ·
+[Temporal-reasoning answers](results/longmemeval_timestamp_temporal_reasoning_20261203.json)
+
 ## Reproduce everything
 
 ```bash

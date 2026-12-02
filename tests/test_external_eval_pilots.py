@@ -9,7 +9,7 @@ from argo.memory.store import MemoryStore
 from benchmarks.bfcl_pilot import FIXTURE_OUTPUT, grade, json_schema, replay_messages
 from benchmarks.longmemeval_pilot import (
     Passage, dream_row, expand_neighbors, ingest, passage_context, render_history, render_session,
-    retrieve, sample_cases, select_session_ranks,
+    rerank_timestamps, retrieve, sample_cases, select_session_ranks,
 )
 from benchmarks.longmemeval_retrieval import aggregate, coverage
 
@@ -91,6 +91,23 @@ def test_neighbor_expansion_preserves_the_lexical_budget_and_deduplicates_passag
     selected = expand_neighbors(case, baseline, candidates, k=2, policy="lexical_anchors")
     assert selected == [first, next_chunk]
     assert estimate_tokens(passage_context(selected)) <= estimate_tokens(passage_context(baseline))
+
+
+def test_timestamp_rerank_uses_question_date_and_preserves_evidence_cap():
+    case = {"question": "Where does Rachel live now?", "question_date": "2023/05/01 (Mon) 12:00",
+            "haystack_session_ids": ["old", "future", "new"],
+            "haystack_dates": ["2022/08/02 (Tue) 04:00", "2023/05/03 (Wed) 04:00", "2023/04/30 (Sun) 12:00"]}
+    old = Passage("old", "She moved to Chicago.")
+    future = Passage("future", "A later development.")
+    new = Passage("new", "She moved to suburbs.")
+    baseline = [old]
+    candidates = [old, future, new]
+    selected = rerank_timestamps(case, baseline, candidates, "recency_current")
+    assert selected == [new]
+    assert estimate_tokens(passage_context(selected)) <= estimate_tokens(passage_context(baseline))
+    historical = dict(case, question="Where did Rachel first move?")
+    assert rerank_timestamps(historical, baseline, candidates, "recency_current") == baseline
+    assert rerank_timestamps(historical, baseline, [old, future], "recency_all") == baseline
 
 
 async def test_dream_output_budget_is_local_to_consolidation(monkeypatch):

@@ -7,12 +7,14 @@ import asyncio
 import hashlib
 import json
 import random
+import re
 import sys
 import tempfile
 import time
 from collections import Counter
 from contextlib import closing
 from dataclasses import dataclass, replace
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,9 +36,12 @@ ORACLE_HASH = "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c"
 GRADER_HASH = "ecce9c4c79dc89d99534ac17b383a5cbb5b9f0c69ee98adaf0684742e3d95251"
 SYSTEM = ("Answer the question from the dated conversation history. If the information is missing, "
           "say that the history does not answer it. Give a concise answer.")
-ARMS = ("retrieval", "retrieval_dream", "oracle", "full")
+DEFAULT_ARMS = ("retrieval", "retrieval_dream", "oracle", "full")
+ARMS = (*DEFAULT_ARMS, "retrieval_timestamp")
 DEFAULT_DREAM_OUTPUT_TOKENS = 2200
 NEIGHBOR_POLICIES = ("lexical_anchors", "distinct_anchors")
+TIMESTAMP_POLICIES = ("recency_all", "recency_current")
+CURRENT_QUERY = re.compile(r"\b(?:current(?:ly)?|latest|recent(?:ly)?|now|newest|last updated)\b", re.I)
 
 
 def verify(path, expected_hash):
@@ -140,12 +145,41 @@ def passage_context(passages):
     return "\n\n".join(passage.text for passage in passages)
 
 
+def labeled_turns(case):
+    gold = set(case.get("answer_session_ids", []))
+    return [(sid, "\n".join(f'{turn["role"]}: {turn["content"]}'.splitlines()).strip())
+            for sid, _, history in sessions(case) if sid in gold
+            for turn in history if turn.get("has_answer") is True]
+
+
+def complete_turn_count(selection, turns):
+    return sum(any(sid == source and turn in passage for source, passage in selection) for sid, turn in turns)
+
+
 def fit_passages(priority, budget):
     selected = []
     for passage in dict.fromkeys(priority):
         if estimate_tokens(passage_context([*selected, passage])) <= budget:
             selected.append(passage)
     return selected
+
+
+def rerank_timestamps(case, baseline, candidates, policy):
+    if policy == "recency_current" and not CURRENT_QUERY.search(case["question"]):
+        return baseline
+    question_day = date.fromisoformat(case["question_date"][:10].replace("/", "-"))
+    session_days = {sid: date.fromisoformat(stamp[:10].replace("/", "-"))
+                    for sid, stamp in zip(case["haystack_session_ids"], case["haystack_dates"], strict=True)}
+
+    def priority(row):
+        rank, passage = row
+        day = session_days.get(passage.session_id)
+        if day is None or day > question_day:
+            return rank
+        return rank - 8 * 2 ** (-((question_day - day).days / 30))
+
+    ranked = [passage for _, passage in sorted(enumerate(candidates), key=priority)]
+    return fit_passages(ranked, estimate_tokens(passage_context(baseline)))[:len(baseline)]
 
 
 def expand_neighbors(case, baseline, candidates, k, policy):
@@ -217,7 +251,33 @@ async def score(llm, prompt_fn, case, arm, evidence, timeout, judge):
                 seconds=round(time.monotonic() - started, 2))
 
 
-async def case_rows(args, cfg, llm, prompt, case, oracle, arms):
+async def case_rows(args, cfg, llm, prompt, case, oracle, arms, *, timestamp_first=False):
+    if not arms:
+        return
+    if "retrieval_timestamp" in args.arms:
+        with closing(MemoryStore(":memory:")) as store, closing(MemoryStore(":memory:")) as snapshot:
+            await ingest(store, case, log_transcripts=False)
+            store.db.backup(snapshot.db)
+            baseline = await ranked_passages(snapshot, case["question"], args.k)
+            candidates = await ranked_passages(store, case["question"], 40)
+        ranked = rerank_timestamps(case, baseline, candidates, args.timestamp_policy)
+        options = [("retrieval", baseline), ("retrieval_timestamp", ranked)]
+        if timestamp_first:
+            options.reverse()
+        turns = labeled_turns(case)
+        gold = set(case["answer_session_ids"])
+        for arm, passages in options:
+            if arm not in arms:
+                continue
+            row = await score(llm, prompt, case, arm, passage_context(passages), args.timeout, args.judge_model)
+            yield row | {
+                "estimated_evidence_tokens": estimate_tokens(passage_context(passages)),
+                "labeled_source_sessions": {"matched": len(gold.intersection(p.session_id for p in passages)),
+                                            "total": len(gold)},
+                "labeled_turns": {"matched": complete_turn_count([(p.session_id, p.text) for p in passages], turns),
+                                  "total": len(turns)},
+            }
+        return
     with tempfile.TemporaryDirectory(prefix="argo-longmemeval-") as tmp:
         store = MemoryStore(Path(tmp) / "memory.sqlite")
         try:
@@ -286,13 +346,15 @@ async def main(args):
     report["dream_max_output_tokens"] = args.dream_max_output_tokens
     report["max_chunks_per_session"] = args.max_chunks_per_session
     report["neighbor_policy"] = args.neighbor_policy
+    report["timestamp_policy"] = args.timestamp_policy if "retrieval_timestamp" in args.arms else None
     plan = {case_id: set(args.arms) for case_id in ids}
     if args.retry_unscored:
         if args.result.resolve() == args.retry_unscored.resolve():
             raise ValueError("Retry output must have a different path from the original report")
         original = json.loads(args.retry_unscored.read_text())
         settings = ("benchmark", "dataset_revision", "grader_revision", "seed", "model",
-                    "judge_model", "k", "case_ids", "dream_reasoning_effort", "max_chunks_per_session", "neighbor_policy")
+                    "judge_model", "k", "case_ids", "dream_reasoning_effort", "max_chunks_per_session",
+                    "neighbor_policy", "timestamp_policy")
         for key in settings:
             if original.get(key) != report[key]:
                 raise ValueError(f"Retry differs from the original on {key}")
@@ -307,9 +369,9 @@ async def main(args):
     args.result.parent.mkdir(parents=True, exist_ok=True)
     args.result.write_text(json.dumps(report, indent=2) + "\n")
     async with LLMClient(cfg) as llm:
-        for case in cases:
+        for index, case in enumerate(cases):
             async for row in case_rows(args, cfg, llm, prompt, case, oracle[case["question_id"]],
-                                       plan[case["question_id"]]):
+                                       plan[case["question_id"]], timestamp_first=index % 2 == 1):
                 report["rows"].append(row)
                 args.result.write_text(json.dumps(report, indent=2) + "\n")
                 print(row["id"], row["arm"], row["correct"], row.get("seconds"), flush=True)
@@ -331,7 +393,8 @@ if __name__ == "__main__":
                            help="include neighboring chunks within the baseline evidence token budget")
     parser.add_argument("--timeout", type=float, default=65)
     parser.add_argument("--judge-model")
-    parser.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
+    parser.add_argument("--arms", nargs="+", choices=ARMS, default=DEFAULT_ARMS)
+    parser.add_argument("--timestamp-policy", choices=TIMESTAMP_POLICIES, default="recency_current")
     parser.add_argument("--dream-reasoning-effort", help="override reasoning effort for dream generation only")
     parser.add_argument("--dream-transcript-chars", type=int, default=60_000,
                         help="character budget for transcript bodies in the dream prompt")
@@ -345,4 +408,8 @@ if __name__ == "__main__":
         parser.error("--per-stratum, --k, --timeout, and --dream-transcript-chars must be positive")
     if not 1 <= args.dream_max_output_tokens <= 16_000:
         parser.error("--dream-max-output-tokens must be between 1 and 16000")
+    if "retrieval_timestamp" in args.arms and (set(args.arms) - {"retrieval", "retrieval_timestamp"}
+                                               or args.max_chunks_per_session or args.neighbor_policy
+                                               or args.k > 40):
+        parser.error("timestamp retrieval pairs with plain lexical retrieval at k up to 40")
     asyncio.run(main(args))

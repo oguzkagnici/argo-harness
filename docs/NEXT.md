@@ -43,8 +43,10 @@ The two-case pilot scored 2/2 for the oracle and full history, and 1/2 for lexic
   recall from 88.36% to 92.20% at eight chunks. Complete-turn recall fell from 73.75% to 53.22%,
   and the knowledge-update replay still answered with the stale location. Matched-budget neighbor
   expansion also lost complete-turn recall (68.21% with lexical anchors and 59.47% with distinct
-  anchors). The next comparison can test direct passage reranking with timestamps and score
-  both recovered turns and final answers.
+  anchors). A bounded timestamp prior then moved complete-turn recall from 73.75% to 73.86%
+  and both live arms scored 4/4. The unbudgeted 40-candidate pool contained 86.05% of labeled
+  turns by the same macro recall metric. Keep lexical retrieval as the default and compare a
+  cross-encoder on that candidate pool at the same prompt budget.
   [Retrieval results](../benchmarks/README.md#longmemeval-s-lexical-evidence-coverage)
 - Success: retrieval+dreaming >= retrieval on temporal and abstention without overall regression.
 - [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)
