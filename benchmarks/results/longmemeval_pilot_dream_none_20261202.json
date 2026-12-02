@@ -1,0 +1,57 @@
+{
+  "benchmark": "longmemeval-s-pilot",
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "grader_revision": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+  "seed": 7,
+  "model": "deepseek-v4.1-flash",
+  "judge_model": "deepseek-v4.1-flash",
+  "k": 8,
+  "timeout": 100.0,
+  "case_ids": {
+    "830ce83f": "knowledge-update",
+    "15745da0_abs": "abstention"
+  },
+  "rows": [
+    {
+      "id": "830ce83f",
+      "stratum": "knowledge-update",
+      "arm": "retrieval_dream",
+      "correct": null,
+      "hypothesis": "",
+      "dream_status": "error",
+      "dream_usage": {
+        "calls": 1,
+        "errors": [
+          "timeout"
+        ],
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "dream_seconds": 100.02
+    },
+    {
+      "id": "15745da0_abs",
+      "stratum": "abstention",
+      "arm": "retrieval_dream",
+      "correct": null,
+      "hypothesis": "",
+      "dream_status": "error",
+      "dream_usage": {
+        "calls": 1,
+        "errors": [
+          "timeout"
+        ],
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "dream_seconds": 100.02
+    }
+  ],
+  "dream_reasoning_effort": "none"
+}

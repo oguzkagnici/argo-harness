@@ -16,15 +16,14 @@ Docker path (gold patch 1/1).
    with 4.5× wall time. In reverse order two summary requests timed out and the handoff reset recovered
    7/7. Repeat clean pairs at several transcript lengths before changing the compaction defaults.
    [Context policy results](../benchmarks/README.md#8b-isolated-policy-comparison-with-provider-usage)
-3. Compare Argo's native tool loop against a direct provider baseline on a fixed subset of the Berkeley
-   Function Calling Leaderboard. Start with BFCL v4's `simple_python`, `parallel`, and `irrelevance`
-   files. Persist the sampled case IDs before running either arm, score calls with the upstream checker,
-   and report failures to complete separately. Add a multi-turn subset once single-turn parity is measured.
+3. **BFCL pilot measured.** Both arms scored 6/6 on first tool calls. Parallel cases exposed follow-up
+   timeouts. Expand the fixed sample, add multi-turn scoring, and compare follow-up latency on a matched
+   tool-result replay before changing the agent loop.
    [BFCL v4 dataset](https://github.com/ShishirPatil/gorilla/tree/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard/bfcl_eval/data)
-4. Add an external memory evaluation using a fixed LongMemEval split and compare full-history input,
-   retrieval alone, and retrieval plus dreaming. Score each question category, including temporal updates
-   and abstention, alongside latency and tokens. Use a stratified sample of `longmemeval_s_cleaned.json`
-   for the comparison and the evidence-only `oracle` split as a grader and answer-generation control.
+4. **LongMemEval pilot measured.** Oracle and full history scored 2/2 across attempts, and lexical retrieval
+   scored 1/2. Dreaming remains unscored after timeout and output-budget failures. In the next run,
+   log labeled evidence coverage, use an independent judge, and measure dream completion at several
+   transcript budgets before expanding the sample.
    [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)
 5. Preselect a larger SWE-bench-Lite sample and publish the instance IDs and budget before generation.
    Report resolved, unresolved, timeout, and environment-invalid counts, with gold-patch validation for

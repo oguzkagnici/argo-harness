@@ -1,0 +1,84 @@
+{
+  "benchmark": "longmemeval-s-pilot",
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "grader_revision": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+  "seed": 7,
+  "model": "deepseek-v4.1-flash",
+  "judge_model": "deepseek-v4.1-flash",
+  "k": 8,
+  "timeout": 130.0,
+  "case_ids": {
+    "830ce83f": "knowledge-update",
+    "15745da0_abs": "abstention"
+  },
+  "rows": [
+    {
+      "id": "830ce83f",
+      "stratum": "knowledge-update",
+      "arm": "retrieval_dream",
+      "correct": null,
+      "hypothesis": "",
+      "dream_status": "failed",
+      "dream_usage": {
+        "calls": 1,
+        "errors": [
+          "empty_length"
+        ],
+        "prompt": 20146,
+        "completion": 2200,
+        "total": 22346,
+        "cached": 0,
+        "reasoning": 2200
+      },
+      "dream_seconds": 128.66
+    },
+    {
+      "id": "830ce83f",
+      "stratum": "knowledge-update",
+      "arm": "full",
+      "correct": true,
+      "hypothesis": "The history says Rachel moved to **Chicago**. A later mention says she \u201cmoved back to the suburbs again,\u201d but no specific suburb is named.",
+      "estimated_input_tokens": 126028,
+      "answer_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 104007,
+        "completion": 298,
+        "total": 104305,
+        "cached": 0,
+        "reasoning": 266
+      },
+      "judge_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 158,
+        "completion": 202,
+        "total": 360,
+        "cached": 0,
+        "reasoning": 199
+      },
+      "seconds": 66.84
+    },
+    {
+      "id": "15745da0_abs",
+      "stratum": "abstention",
+      "arm": "retrieval_dream",
+      "correct": null,
+      "hypothesis": "",
+      "dream_status": "error",
+      "dream_usage": {
+        "calls": 1,
+        "errors": [
+          "timeout"
+        ],
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "dream_seconds": 130.02
+    }
+  ],
+  "retry_of": "longmemeval_pilot_20261202.json"
+}

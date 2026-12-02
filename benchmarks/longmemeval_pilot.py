@@ -10,6 +10,7 @@ import random
 import sys
 import tempfile
 import time
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +32,7 @@ ORACLE_HASH = "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c"
 GRADER_HASH = "ecce9c4c79dc89d99534ac17b383a5cbb5b9f0c69ee98adaf0684742e3d95251"
 SYSTEM = ("Answer the question from the dated conversation history. If the information is missing, "
           "say that the history does not answer it. Give a concise answer.")
+ARMS = ("retrieval", "retrieval_dream", "oracle", "full")
 
 
 def verify(path, expected_hash):
@@ -151,7 +153,11 @@ async def case_rows(args, cfg, llm, prompt, case, oracle, arms):
 
 
 async def dream_row(args, cfg, llm, prompt, case, store):
-    dream = MeasuredCalls(llm, args.timeout, stream=True)
+    dream_client = llm
+    if args.dream_reasoning_effort:
+        dream_cfg = replace(cfg, models=replace(cfg.models, reasoning_effort=args.dream_reasoning_effort))
+        dream_client = LLMClient(dream_cfg, client=llm.client)
+    dream = MeasuredCalls(dream_client, args.timeout, stream=True)
     started = time.monotonic()
     try:
         report = await DreamEngine(store, dream, cfg).run(apply=True)
@@ -186,13 +192,15 @@ async def main(args):
     report = dict(benchmark="longmemeval-s-pilot", dataset_revision=DATASET, grader_revision=GRADER,
                   seed=args.seed, model=cfg.provider.model, judge_model=args.judge_model, k=args.k,
                   timeout=args.timeout, case_ids=ids, rows=[])
-    all_arms = {"retrieval", "retrieval_dream", "oracle", "full"}
-    plan = {case_id: set(all_arms) for case_id in ids}
+    report["dream_reasoning_effort"] = args.dream_reasoning_effort
+    plan = {case_id: set(args.arms) for case_id in ids}
     if args.retry_unscored:
         if args.result.resolve() == args.retry_unscored.resolve():
             raise ValueError("Retry output must have a different path from the original report")
         original = json.loads(args.retry_unscored.read_text())
-        for key in ("benchmark", "dataset_revision", "grader_revision", "seed", "model", "judge_model", "k", "case_ids"):
+        settings = ("benchmark", "dataset_revision", "grader_revision", "seed", "model",
+                    "judge_model", "k", "case_ids", "dream_reasoning_effort")
+        for key in settings:
             if original.get(key) != report[key]:
                 raise ValueError(f"Retry differs from the original on {key}")
         for row in original["rows"]:
@@ -221,6 +229,8 @@ if __name__ == "__main__":
     parser.add_argument("--k", type=int, default=8)
     parser.add_argument("--timeout", type=float, default=65)
     parser.add_argument("--judge-model")
+    parser.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
+    parser.add_argument("--dream-reasoning-effort", help="override reasoning effort for dream generation only")
     parser.add_argument("--retry-unscored", type=Path, help="retry only missing or unscored arms from a report")
     parser.add_argument("--result", type=Path, default=ROOT / "benchmarks/results/longmemeval_pilot.json")
     parser.add_argument("--self-check", action="store_true")
