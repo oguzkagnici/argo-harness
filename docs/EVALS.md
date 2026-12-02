@@ -7,7 +7,7 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 320 passed
+# 321 passed
 ```
 
 | Area | Checks |

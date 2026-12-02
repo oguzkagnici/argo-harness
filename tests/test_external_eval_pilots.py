@@ -3,7 +3,8 @@ from types import SimpleNamespace
 from argo.core.types import ToolCall
 from argo.memory.store import MemoryStore
 from benchmarks.bfcl_pilot import FIXTURE_OUTPUT, grade, json_schema, replay_messages
-from benchmarks.longmemeval_pilot import ingest, render_history, retrieve, sample_cases
+from benchmarks.longmemeval_pilot import ingest, render_history, retrieve, sample_cases, select_session_ranks
+from benchmarks.longmemeval_retrieval import aggregate, coverage
 
 
 def test_bfcl_decodes_native_aliases_without_loosening_inputs():
@@ -53,3 +54,20 @@ async def test_longmemeval_ingests_dated_history_without_reference_answers(tmp_p
         store.close()
     absent = dict(case, question_id="example_abs")
     assert sample_cases([case, absent], ["abstention", "knowledge-update"], 1, 7) == [absent, case]
+
+
+def test_longmemeval_diversification_fills_budget_and_counts_distinct_evidence():
+    ranks = ["first", "first", "first", "second", "second", "third"]
+    assert select_session_ranks(ranks, k=4, cap=1) == [0, 3, 5, 1]
+    assert select_session_ranks(ranks, k=4, cap=2) == [0, 1, 3, 4]
+    assert coverage([("first", "user: stale"), ("other", "user: updated")], {"first"},
+                    [("first", "user: updated")])["matched_turns"] == 0
+    rows = [
+        {"gold_sessions": 0, "gold_turns": 0, "baseline": {"matched": 0, "distinct_sessions": 1}},
+        {"gold_sessions": 2, "gold_turns": 2,
+         "baseline": {"matched": 1, "matched_turns": 1, "distinct_sessions": 2}},
+    ]
+    summary = aggregate(rows, "baseline")
+    assert summary["labeled_cases"] == 1
+    assert summary["macro_session_recall"] == 0.5 and summary["all_evidence_cases"] == 0
+    assert summary["macro_complete_turn_recall"] == 0.5 and summary["all_turns_cases"] == 0

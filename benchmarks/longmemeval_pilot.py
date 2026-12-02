@@ -10,6 +10,7 @@ import random
 import sys
 import tempfile
 import time
+from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
@@ -88,26 +89,46 @@ def render_history(case):
     return "\n\n".join(render_session(date, turns) for _, date, turns in sessions(case))
 
 
-async def ingest(store, case):
+async def ingest(store, case, *, log_transcripts=True):
     for sid, date, turns in sessions(case):
         text = render_session(date, turns)
         for chunk in chunk_text(text):
             await store.add(chunk.text, kind="transcript", title=f"Session date: {date}",
                             source="longmemeval", source_ref=sid, embed_now=False)
-        store.log(sid, "system", f"Session date: {date}")
-        for turn in turns:
-            store.log(sid, turn["role"], turn["content"])
+        if log_transcripts:
+            store.log(sid, "system", f"Session date: {date}")
+            for turn in turns:
+                store.log(sid, turn["role"], turn["content"])
 
 
-async def retrieve(store, case, k):
-    hits = await store.retrieve(case["question"], k=k, include_files=False, rerank=False)
-    sessions = set()
-    for hit in hits:
-        item = store.get(hit.id)
-        if item and item.source == "longmemeval":
-            sessions.add(item.source_ref)
+def select_session_ranks(sessions: list[str | None], k: int, cap: int) -> list[int]:
+    """Prefer distinct sessions, filling any remaining slots from the skipped ranks."""
+    selected, skipped = [], []
+    counts: Counter[str] = Counter()
+    for index, sid in enumerate(sessions):
+        if sid is not None:
+            if counts[sid] >= cap:
+                skipped.append(index)
+                continue
+            counts[sid] += 1
+        selected.append(index)
+        if len(selected) == k:
+            break
+    return (selected + skipped)[:k]
+
+
+async def retrieve(store, case, k, max_chunks_per_session=None):
+    pool = max(k, 40) if max_chunks_per_session else 40
+    hits = await store.retrieve(case["question"], k=pool if max_chunks_per_session else k,
+                                include_files=False, rerank=False, candidate_pool=pool)
+    items = [store.get(hit.id) for hit in hits]
+    session_ids = [item.source_ref if item and item.source == "longmemeval" else None for item in items]
+    if max_chunks_per_session:
+        selected = select_session_ranks(session_ids, k, max_chunks_per_session)
+        hits = [hits[index] for index in selected]
+        session_ids = [session_ids[index] for index in selected]
     required = set(case.get("answer_session_ids", []))
-    coverage = {"matched": len(sessions & required), "total": len(required)}
+    coverage = {"matched": len(required.intersection(session_ids)), "total": len(required)}
     return "\n\n".join(hit.text for hit in hits), coverage
 
 
@@ -146,7 +167,7 @@ async def case_rows(args, cfg, llm, prompt, case, oracle, arms):
         try:
             if arms & {"retrieval", "retrieval_dream"}:
                 await ingest(store, case)
-                evidence, coverage = await retrieve(store, case, args.k)
+                evidence, coverage = await retrieve(store, case, args.k, args.max_chunks_per_session)
                 if "retrieval" in arms:
                     row = await score(llm, prompt, case, "retrieval", evidence, args.timeout, args.judge_model)
                     yield row | {"labeled_source_sessions": coverage}
@@ -176,7 +197,7 @@ async def dream_row(args, cfg, llm, prompt, case, store):
         status = "error"
     dream_seconds = round(time.monotonic() - started, 2)
     if status == "applied":
-        evidence, coverage = await retrieve(store, case, args.k)
+        evidence, coverage = await retrieve(store, case, args.k, args.max_chunks_per_session)
         row = await score(llm, prompt, case, "retrieval_dream", evidence, args.timeout, args.judge_model)
         row["labeled_source_sessions"] = coverage
     else:
@@ -206,13 +227,14 @@ async def main(args):
                   timeout=args.timeout, case_ids=ids, rows=[])
     report["dream_reasoning_effort"] = args.dream_reasoning_effort
     report["dream_transcript_chars"] = args.dream_transcript_chars
+    report["max_chunks_per_session"] = args.max_chunks_per_session
     plan = {case_id: set(args.arms) for case_id in ids}
     if args.retry_unscored:
         if args.result.resolve() == args.retry_unscored.resolve():
             raise ValueError("Retry output must have a different path from the original report")
         original = json.loads(args.retry_unscored.read_text())
         settings = ("benchmark", "dataset_revision", "grader_revision", "seed", "model",
-                    "judge_model", "k", "case_ids", "dream_reasoning_effort")
+                    "judge_model", "k", "case_ids", "dream_reasoning_effort", "max_chunks_per_session")
         for key in settings:
             if original.get(key) != report[key]:
                 raise ValueError(f"Retry differs from the original on {key}")
@@ -242,6 +264,8 @@ if __name__ == "__main__":
     parser.add_argument("--per-stratum", type=int, default=1)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--k", type=int, default=8)
+    parser.add_argument("--max-chunks-per-session", type=int, choices=(1, 2),
+                        help="prefer no more than this many chunks from each raw source session")
     parser.add_argument("--timeout", type=float, default=65)
     parser.add_argument("--judge-model")
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)

@@ -1333,6 +1333,47 @@ and failed to produce a parseable consolidation plan. Both dream answers remaine
 [6,000-character run](results/longmemeval_dream_6000_20261202.json) ·
 [18,000-character run](results/longmemeval_dream_18000_20261202.json)
 
+### LongMemEval-S lexical evidence coverage
+
+The offline comparison uses all 500 questions from the pinned cleaned split and reports retrieval
+coverage without answer generation. The baseline asks the Argo memory store for its usual eight
+lexical hits. The other arms retrieve a pool of 40 and prefer at most one or two chunks per source
+session. They fill unused slots from the skipped ranks. All arms start with identical stored notes
+and access counts, and return at most eight chunks. The gold session IDs are used only for scoring.
+Session metrics use all 500 cases. Complete-turn recall uses the 479 cases with at least one
+turn marked `has_answer` in the labeled sessions. A turn counts when one selected chunk from
+its session contains the entire rendered turn. This is a strict check for text split across
+chunks. On abstention cases, the evidence labels can identify related context.
+
+```bash
+python benchmarks/longmemeval_retrieval.py longmemeval_s_cleaned.json \
+  --result benchmarks/results/longmemeval_retrieval_20261202.json
+```
+
+| Selection of eight lexical chunks | Macro session recall | All labeled sessions | Macro complete-turn recall | All labeled turns |
+|---|---:|---:|---:|---:|
+| Argo baseline | 88.36% | 399/500 | 73.75% | 308/479 |
+| Prefer at most two chunks per source session | 90.15% | 409/500 | 66.86% | 260/479 |
+| Prefer one chunk per source session | 92.20% | 428/500 | 53.22% | 187/479 |
+
+The one-chunk preference improved labeled-session coverage on 42 cases. Macro recall rose from
+83.85% to 90.00% on temporal reasoning and from 81.40% to 86.67% on multi-session questions.
+The knowledge-update case `830ce83f` recovered both labeled sessions with either preference,
+up from one in the baseline. In a live replay with the one-chunk preference,
+`deepseek-v4.1-flash` still answered “Chicago” and `qwen3.8-flash-next` marked it incorrect.
+The passage retrieved from the later session omitted the labeled turn about moving back to the suburbs.
+The one-chunk preference reduced complete-turn coverage on 158 cases. Keep the
+benchmark's diversification option for experiments and preserve the current retrieval default.
+[Full-split record](results/longmemeval_retrieval_20261202.json)
+
+```bash
+python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
+  --strata knowledge-update --arms retrieval --max-chunks-per-session 1 \
+  --judge-model qwen3.8-flash-next --timeout 60 --result benchmarks/results/longmemeval_diverse_probe_20261202.json
+```
+
+[Live replay record](results/longmemeval_diverse_probe_20261202.json)
+
 ## Reproduce everything
 
 ```bash
