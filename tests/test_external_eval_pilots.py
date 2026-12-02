@@ -1,9 +1,16 @@
 from types import SimpleNamespace
 
+from argo.config import ArgoConfig
+from argo.core.tokens import estimate_tokens
 from argo.core.types import ToolCall
+from argo.llm.client import LLMClient
+from argo.memory.retrieval import chunk_text
 from argo.memory.store import MemoryStore
 from benchmarks.bfcl_pilot import FIXTURE_OUTPUT, grade, json_schema, replay_messages
-from benchmarks.longmemeval_pilot import ingest, render_history, retrieve, sample_cases, select_session_ranks
+from benchmarks.longmemeval_pilot import (
+    Passage, dream_row, expand_neighbors, ingest, passage_context, render_history, render_session,
+    retrieve, sample_cases, select_session_ranks,
+)
 from benchmarks.longmemeval_retrieval import aggregate, coverage
 
 
@@ -71,3 +78,35 @@ def test_longmemeval_diversification_fills_budget_and_counts_distinct_evidence()
     assert summary["labeled_cases"] == 1
     assert summary["macro_session_recall"] == 0.5 and summary["all_evidence_cases"] == 0
     assert summary["macro_complete_turn_recall"] == 0.5 and summary["all_turns_cases"] == 0
+
+
+def test_neighbor_expansion_preserves_the_lexical_budget_and_deduplicates_passages():
+    date = "2025-02-01"
+    history = [{"role": "user", "content": "a" * 1900}, {"role": "user", "content": "b" * 1900}]
+    case = {"haystack_session_ids": ["real"], "haystack_dates": [date], "haystack_sessions": [history]}
+    first, next_chunk = [Passage("real", f"Session date: {date}\n{chunk.text}")
+                         for chunk in chunk_text(render_session(date, history))]
+    baseline = [first, Passage("other", "irrelevant " * 300)]
+    candidates = [first, first, *baseline]
+    selected = expand_neighbors(case, baseline, candidates, k=2, policy="lexical_anchors")
+    assert selected == [first, next_chunk]
+    assert estimate_tokens(passage_context(selected)) <= estimate_tokens(passage_context(baseline))
+
+
+async def test_dream_output_budget_is_local_to_consolidation(monkeypatch):
+    async def run(engine, *, apply, transcript_chars):
+        assert apply and transcript_chars == 18000
+        assert engine.cfg.models.max_output_tokens == 4800
+        assert engine.llm.client.cfg.models.reasoning_effort == "none"
+        return SimpleNamespace(status="failed", details={"transcript_chars": 18001})
+
+    monkeypatch.setattr("benchmarks.longmemeval_pilot.DreamEngine.run", run)
+    cfg = ArgoConfig()
+    original = cfg.models.max_output_tokens
+    args = SimpleNamespace(dream_max_output_tokens=4800, dream_reasoning_effort="none", timeout=1,
+                           dream_transcript_chars=18000)
+    case = {"question_id": "fixture", "question_type": "knowledge-update"}
+    async with LLMClient(cfg) as client:
+        row = await dream_row(args, cfg, client, None, case, None)
+    assert cfg.models.max_output_tokens == original
+    assert row["correct"] is None and row["dream_finish_reasons"] == []

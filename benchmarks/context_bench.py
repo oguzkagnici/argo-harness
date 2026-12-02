@@ -91,6 +91,7 @@ class MeasuredCalls:
     usage: Usage = field(default_factory=Usage)
     calls: int = 0
     errors: list[str] = field(default_factory=list)
+    finish_reasons: list[str] = field(default_factory=list)
 
     async def chat(self, messages, **kwargs):
         self.calls += 1
@@ -105,6 +106,7 @@ class MeasuredCalls:
             self.errors.append(f"http_{exc.status}" if exc.status else "provider_error")
             raise
         self.usage.add(response.usage)
+        self.finish_reasons.append(response.finish_reason)
         if not (response.message.content or "").strip():
             self.errors.append(f"empty_{response.finish_reason}")
         return response

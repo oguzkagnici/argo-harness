@@ -11,7 +11,8 @@ import sys
 import tempfile
 import time
 from collections import Counter
-from dataclasses import replace
+from contextlib import closing
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +35,8 @@ GRADER_HASH = "ecce9c4c79dc89d99534ac17b383a5cbb5b9f0c69ee98adaf0684742e3d95251"
 SYSTEM = ("Answer the question from the dated conversation history. If the information is missing, "
           "say that the history does not answer it. Give a concise answer.")
 ARMS = ("retrieval", "retrieval_dream", "oracle", "full")
+DEFAULT_DREAM_OUTPUT_TOKENS = 2200
+NEIGHBOR_POLICIES = ("lexical_anchors", "distinct_anchors")
 
 
 def verify(path, expected_hash):
@@ -117,19 +120,72 @@ def select_session_ranks(sessions: list[str | None], k: int, cap: int) -> list[i
     return (selected + skipped)[:k]
 
 
-async def retrieve(store, case, k, max_chunks_per_session=None):
-    pool = max(k, 40) if max_chunks_per_session else 40
-    hits = await store.retrieve(case["question"], k=pool if max_chunks_per_session else k,
-                                include_files=False, rerank=False, candidate_pool=pool)
-    items = [store.get(hit.id) for hit in hits]
-    session_ids = [item.source_ref if item and item.source == "longmemeval" else None for item in items]
+@dataclass(frozen=True)
+class Passage:
+    session_id: str | None
+    text: str
+
+
+async def ranked_passages(store, question, k, pool=40):
+    hits = await store.retrieve(question, k=k, include_files=False, rerank=False, candidate_pool=pool)
+    passages = []
+    for hit in hits:
+        item = store.get(hit.id)
+        sid = item.source_ref if item and item.source == "longmemeval" else None
+        passages.append(Passage(sid, hit.text))
+    return passages
+
+
+def passage_context(passages):
+    return "\n\n".join(passage.text for passage in passages)
+
+
+def fit_passages(priority, budget):
+    selected = []
+    for passage in dict.fromkeys(priority):
+        if estimate_tokens(passage_context([*selected, passage])) <= budget:
+            selected.append(passage)
+    return selected
+
+
+def expand_neighbors(case, baseline, candidates, k, policy):
+    anchor_count = max(1, k // 2)
+    if policy == "distinct_anchors":
+        indices = select_session_ranks([p.session_id for p in candidates], anchor_count, 1)
+        anchors = [candidates[index] for index in indices]
+    else:
+        anchors = baseline[:anchor_count]
+    anchored_sessions = {passage.session_id for passage in anchors}
+    adjacent = {}
+    for sid, date, turns in sessions(case):
+        if sid not in anchored_sessions:
+            continue
+        passages = [Passage(sid, f"Session date: {date}\n{chunk.text}")
+                    for chunk in chunk_text(render_session(date, turns))]
+        for index, passage in enumerate(passages):
+            previous = passages[index - 1:index] if index else []
+            adjacent[passage] = previous + passages[index + 1:index + 2]
+    neighbors = [neighbor for anchor in anchors for neighbor in adjacent.get(anchor, [])]
+    return fit_passages([*anchors, *neighbors, *baseline, *candidates], estimate_tokens(passage_context(baseline)))
+
+
+async def retrieve(store, case, k, max_chunks_per_session=None, neighbor_policy=None):
+    pool = max(k, 40) if max_chunks_per_session or neighbor_policy else 40
+    if neighbor_policy:
+        # Both rankings start from the same access counts.
+        with closing(MemoryStore(":memory:")) as snapshot:
+            store.db.backup(snapshot.db)
+            baseline = await ranked_passages(snapshot, case["question"], k, pool)
+        candidates = await ranked_passages(store, case["question"], pool, pool)
+        passages = expand_neighbors(case, baseline, candidates, k, neighbor_policy)
+    else:
+        passages = await ranked_passages(store, case["question"], pool if max_chunks_per_session else k, pool)
     if max_chunks_per_session:
-        selected = select_session_ranks(session_ids, k, max_chunks_per_session)
-        hits = [hits[index] for index in selected]
-        session_ids = [session_ids[index] for index in selected]
+        selected = select_session_ranks([p.session_id for p in passages], k, max_chunks_per_session)
+        passages = [passages[index] for index in selected]
     required = set(case.get("answer_session_ids", []))
-    coverage = {"matched": len(required.intersection(session_ids)), "total": len(required)}
-    return "\n\n".join(hit.text for hit in hits), coverage
+    coverage = {"matched": len(required.intersection(p.session_id for p in passages)), "total": len(required)}
+    return passage_context(passages), coverage
 
 
 async def score(llm, prompt_fn, case, arm, evidence, timeout, judge):
@@ -167,7 +223,8 @@ async def case_rows(args, cfg, llm, prompt, case, oracle, arms):
         try:
             if arms & {"retrieval", "retrieval_dream"}:
                 await ingest(store, case)
-                evidence, coverage = await retrieve(store, case, args.k, args.max_chunks_per_session)
+                evidence, coverage = await retrieve(store, case, args.k, args.max_chunks_per_session,
+                                                    args.neighbor_policy)
                 if "retrieval" in arms:
                     row = await score(llm, prompt, case, "retrieval", evidence, args.timeout, args.judge_model)
                     yield row | {"labeled_source_sessions": coverage}
@@ -182,29 +239,29 @@ async def case_rows(args, cfg, llm, prompt, case, oracle, arms):
 
 
 async def dream_row(args, cfg, llm, prompt, case, store):
-    dream_client = llm
-    if args.dream_reasoning_effort:
-        dream_cfg = replace(cfg, models=replace(cfg.models, reasoning_effort=args.dream_reasoning_effort))
-        dream_client = LLMClient(dream_cfg, client=llm.client)
-    dream = MeasuredCalls(dream_client, args.timeout, stream=True)
+    dream_cfg = replace(cfg, models=replace(
+        cfg.models, max_output_tokens=args.dream_max_output_tokens,
+        reasoning_effort=args.dream_reasoning_effort or cfg.models.reasoning_effort,
+    ))
+    dream = MeasuredCalls(LLMClient(dream_cfg, client=llm.client), args.timeout, stream=True)
     started = time.monotonic()
     transcript_chars = None
     try:
-        report = await DreamEngine(store, dream, cfg).run(apply=True, transcript_chars=args.dream_transcript_chars)
+        report = await DreamEngine(store, dream, dream_cfg).run(apply=True, transcript_chars=args.dream_transcript_chars)
         status = report.status
         transcript_chars = report.details["transcript_chars"]
     except (LLMError, TimeoutError):
         status = "error"
     dream_seconds = round(time.monotonic() - started, 2)
     if status == "applied":
-        evidence, coverage = await retrieve(store, case, args.k, args.max_chunks_per_session)
+        evidence, coverage = await retrieve(store, case, args.k, args.max_chunks_per_session, args.neighbor_policy)
         row = await score(llm, prompt, case, "retrieval_dream", evidence, args.timeout, args.judge_model)
         row["labeled_source_sessions"] = coverage
     else:
         row = dict(id=case["question_id"], stratum=stratum(case), arm="retrieval_dream",
                    correct=None, hypothesis="")
     row.update(dream_status=status, dream_usage=dream.metrics(), dream_seconds=dream_seconds,
-               rendered_transcript_chars=transcript_chars)
+               dream_finish_reasons=dream.finish_reasons, rendered_transcript_chars=transcript_chars)
     return row
 
 
@@ -220,26 +277,29 @@ async def main(args):
         print(f"Verified pinned inputs and paired oracle records: {ids}")
         return
     cfg = load_config({"wire_api": "chat"})
-    cfg.models.max_output_tokens = 2200
     args.judge_model = args.judge_model or cfg.provider.model
     report = dict(benchmark="longmemeval-s-pilot", dataset_revision=DATASET, grader_revision=GRADER,
                   seed=args.seed, model=cfg.provider.model, judge_model=args.judge_model, k=args.k,
                   timeout=args.timeout, case_ids=ids, rows=[])
     report["dream_reasoning_effort"] = args.dream_reasoning_effort
     report["dream_transcript_chars"] = args.dream_transcript_chars
+    report["dream_max_output_tokens"] = args.dream_max_output_tokens
     report["max_chunks_per_session"] = args.max_chunks_per_session
+    report["neighbor_policy"] = args.neighbor_policy
     plan = {case_id: set(args.arms) for case_id in ids}
     if args.retry_unscored:
         if args.result.resolve() == args.retry_unscored.resolve():
             raise ValueError("Retry output must have a different path from the original report")
         original = json.loads(args.retry_unscored.read_text())
         settings = ("benchmark", "dataset_revision", "grader_revision", "seed", "model",
-                    "judge_model", "k", "case_ids", "dream_reasoning_effort", "max_chunks_per_session")
+                    "judge_model", "k", "case_ids", "dream_reasoning_effort", "max_chunks_per_session", "neighbor_policy")
         for key in settings:
             if original.get(key) != report[key]:
                 raise ValueError(f"Retry differs from the original on {key}")
         if original.get("dream_transcript_chars", 60_000) != args.dream_transcript_chars:
             raise ValueError("Retry differs from the original transcript budget")
+        if original.get("dream_max_output_tokens", DEFAULT_DREAM_OUTPUT_TOKENS) != args.dream_max_output_tokens:
+            raise ValueError("Retry differs from the original dream output budget")
         for row in original["rows"]:
             if row["correct"] is not None:
                 plan[row["id"]].discard(row["arm"])
@@ -264,18 +324,25 @@ if __name__ == "__main__":
     parser.add_argument("--per-stratum", type=int, default=1)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--k", type=int, default=8)
-    parser.add_argument("--max-chunks-per-session", type=int, choices=(1, 2),
-                        help="prefer no more than this many chunks from each raw source session")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--max-chunks-per-session", type=int, choices=(1, 2),
+                           help="prefer no more than this many chunks from each raw source session")
+    selection.add_argument("--neighbor-policy", choices=NEIGHBOR_POLICIES,
+                           help="include neighboring chunks within the baseline evidence token budget")
     parser.add_argument("--timeout", type=float, default=65)
     parser.add_argument("--judge-model")
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
     parser.add_argument("--dream-reasoning-effort", help="override reasoning effort for dream generation only")
     parser.add_argument("--dream-transcript-chars", type=int, default=60_000,
                         help="character budget for transcript bodies in the dream prompt")
+    parser.add_argument("--dream-max-output-tokens", type=int, default=DEFAULT_DREAM_OUTPUT_TOKENS,
+                        help="completion token budget for dream generation only")
     parser.add_argument("--retry-unscored", type=Path, help="retry only missing or unscored arms from a report")
     parser.add_argument("--result", type=Path, default=ROOT / "benchmarks/results/longmemeval_pilot.json")
     parser.add_argument("--self-check", action="store_true")
     args = parser.parse_args()
     if args.per_stratum < 1 or args.k < 1 or args.timeout <= 0 or args.dream_transcript_chars < 1:
         parser.error("--per-stratum, --k, --timeout, and --dream-transcript-chars must be positive")
+    if not 1 <= args.dream_max_output_tokens <= 16_000:
+        parser.error("--dream-max-output-tokens must be between 1 and 16000")
     asyncio.run(main(args))

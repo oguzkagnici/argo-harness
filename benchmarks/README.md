@@ -1374,6 +1374,72 @@ python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_or
 
 [Live replay record](results/longmemeval_diverse_probe_20261202.json)
 
+### LongMemEval-S neighboring passages at a matched evidence budget
+
+For each of 500 cases, the eight-chunk lexical baseline sets the evidence budget using Argo's
+token estimator. Both variants select four anchors, then try each anchor's immediate predecessor
+and successor from the same session. Remaining space goes to ranked chunks. Selection skips
+duplicate passages and any passage that would cross the budget. The first variant anchors on
+the top lexical chunks. The second prefers distinct source sessions when choosing anchors.
+The budget applies to rendered evidence, and each variant can leave space unused.
+
+```bash
+python benchmarks/longmemeval_retrieval.py longmemeval_s_cleaned.json --compare-neighbors \
+  --result benchmarks/results/longmemeval_neighbors_20261202.json
+```
+
+| Policy | Mean estimated evidence tokens | Macro session recall | Macro complete-turn recall |
+|---|---:|---:|---:|
+| Eight lexical chunks | 4,149.9 | 88.36% | 73.75% |
+| Neighbors of top lexical anchors | 4,079.4 | 83.21% | 68.21% |
+| Neighbors of distinct-session anchors | 4,070.2 | 86.55% | 59.47% |
+
+Complete-turn coverage regressed on 64 cases for lexical anchors and 123 for distinct-session
+anchors. Both variants stayed within each case's cap. The previous baseline reproduced across
+all 500 cases. For case `830ce83f`, both variants found one of two labeled sessions and two of
+three labeled turns. Both live replays still answered “Chicago” and the independent
+`qwen3.8-flash-next` judge marked both incorrect. The production retrieval policy stays in place.
+[Full-split replay](results/longmemeval_neighbors_20261202.json)
+
+```bash
+for policy in lexical_anchors distinct_anchors; do
+  python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
+    --strata knowledge-update --arms retrieval --neighbor-policy "$policy" \
+    --judge-model qwen3.8-flash-next --timeout 60 \
+    --result "benchmarks/results/longmemeval_${policy}_probe_20261202.json"
+done
+```
+
+[Lexical-anchor replay](results/longmemeval_lexical_anchors_probe_20261202.json) ·
+[Distinct-anchor replay](results/longmemeval_distinct_anchors_probe_20261202.json)
+
+### LongMemEval-S dream output budget
+
+The output-budget comparison holds the transcript limit at 18,000 characters and uses the
+same knowledge-update case, answer model, judge, and deadline. The output allowance applies only
+to consolidation. A returned finish reason is recorded separately from parse and answer outcomes.
+
+```bash
+for budget in 2200 4800; do
+  python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
+    --strata knowledge-update --arms retrieval_dream --dream-transcript-chars 18000 \
+    --dream-max-output-tokens "$budget" --dream-reasoning-effort none --judge-model qwen3.8-flash-next \
+    --timeout 160 --result "benchmarks/results/longmemeval_dream_output_${budget}_20261202.json"
+done
+```
+
+| Output cap | Reported output tokens | Finish reason | Dream | Answer |
+|---|---:|---|---|---|
+| 2,200 | 2,200 | `length` | Parsing failed after 52.28 s | Unscored |
+| 4,800 | 3,899 | `stop` | Plan applied after 78.16 s | Incorrect |
+
+Both requests reported zero reasoning tokens. The larger budget allowed a complete plan on
+this case. Retrieval afterward still surfaced one of the two labeled sessions and the answer
+stayed “Chicago.” One case can identify an output-limit failure, while answer gains require
+testing on a larger sample. The runner's 2,200-token default stays in place.
+[2,200-token record](results/longmemeval_dream_output_2200_20261202.json) ·
+[4,800-token record](results/longmemeval_dream_output_4800_20261202.json)
+
 ## Reproduce everything
 
 ```bash

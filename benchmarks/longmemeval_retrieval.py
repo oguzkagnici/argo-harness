@@ -14,16 +14,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from argo.memory.store import MemoryStore
-from benchmarks.longmemeval_pilot import DATASET, FULL_HASH, ingest, select_session_ranks, sessions, stratum, verify
+from argo.core.tokens import estimate_tokens
+from benchmarks.longmemeval_pilot import (
+    DATASET, FULL_HASH, NEIGHBOR_POLICIES, expand_neighbors, ingest, passage_context,
+    ranked_passages, select_session_ranks, sessions, stratum, verify,
+)
 
 POLICIES = ("baseline", "max_two_per_session", "max_one_per_session")
 POOL_SIZE = 40
 K = 8
-
-
-async def ranked_chunks(store, question, k):
-    hits = await store.retrieve(question, k=k, include_files=False, rerank=False, candidate_pool=POOL_SIZE)
-    return [(store.get(hit.id).source_ref, hit.text) for hit in hits]
 
 
 def coverage(selection, gold, turns):
@@ -34,25 +33,35 @@ def coverage(selection, gold, turns):
             "distinct_sessions": len(distinct), "chunks": len(selection)}
 
 
-async def evaluate_case(case):
+def measure(passages, gold, turns):
+    return coverage([(p.session_id, p.text) for p in passages], gold, turns) | {
+        "estimated_evidence_tokens": estimate_tokens(passage_context(passages)),
+    }
+
+
+async def evaluate_case(case, compare_neighbors=False):
     # Each retrieval sees the same stored chunks and access counts. The store
     # records accesses on a query, so clone before querying either ranking.
     with closing(MemoryStore(":memory:")) as baseline, closing(MemoryStore(":memory:")) as expanded:
         await ingest(baseline, case, log_transcripts=False)
         baseline.db.backup(expanded.db)
-        normal = await ranked_chunks(baseline, case["question"], K)
-        candidates = await ranked_chunks(expanded, case["question"], POOL_SIZE)
+        normal = await ranked_passages(baseline, case["question"], K, POOL_SIZE)
+        candidates = await ranked_passages(expanded, case["question"], POOL_SIZE, POOL_SIZE)
     gold = set(case["answer_session_ids"])
     turns = [(sid, "\n".join(f'{turn["role"]}: {turn["content"]}'.splitlines()).strip())
              for sid, _, history in sessions(case) if sid in gold
              for turn in history if turn.get("has_answer") is True]
     row = {"id": case["question_id"], "stratum": stratum(case),
            "gold_sessions": len(gold), "gold_turns": len(turns),
-           "baseline": coverage(normal, gold, turns)}
-    source_ids = [sid for sid, _ in candidates]
-    for key, cap in zip(POLICIES[1:], (2, 1), strict=True):
-        selection = [candidates[index] for index in select_session_ranks(source_ids, K, cap)]
-        row[key] = coverage(selection, gold, turns)
+           "baseline": measure(normal, gold, turns)}
+    if compare_neighbors:
+        for key in NEIGHBOR_POLICIES:
+            row[key] = measure(expand_neighbors(case, normal, candidates, K, key), gold, turns)
+    else:
+        source_ids = [p.session_id for p in candidates]
+        for key, cap in zip(POLICIES[1:], (2, 1), strict=True):
+            selection = [candidates[index] for index in select_session_ranks(source_ids, K, cap)]
+            row[key] = measure(selection, gold, turns)
     return row
 
 
@@ -78,23 +87,27 @@ def aggregate(rows, policy):
     }
 
 
-async def run(dataset, output):
+async def run(dataset, output, compare_neighbors=False):
     verify(dataset, FULL_HASH)
     started = time.monotonic()
     with dataset.open() as source:
         cases = json.load(source)
     rows = []
     for case in cases:
-        rows.append(await evaluate_case(case))
+        rows.append(await evaluate_case(case, compare_neighbors))
         if len(rows) % 100 == 0:
             print(f"Scored {len(rows)}/{len(cases)}", flush=True)
     groups = {"all": rows}
     for row in rows:
         groups.setdefault(row["stratum"], []).append(row)
-    summary = {name: {policy: aggregate(group, policy) for policy in POLICIES}
+    policies = ("baseline", *NEIGHBOR_POLICIES) if compare_neighbors else POLICIES
+    summary = {name: {policy: aggregate(group, policy) | {
+        "mean_estimated_evidence_tokens": round(mean(row[policy]["estimated_evidence_tokens"] for row in group), 1),
+    } for policy in policies}
                for name, group in groups.items()}
     report = {"benchmark": "longmemeval-s-lexical-evidence-retrieval", "dataset_revision": DATASET,
-              "k": K, "candidate_pool": POOL_SIZE, "seconds": round(time.monotonic() - started, 2),
+              "k": K, "candidate_pool": POOL_SIZE, "compare_neighbors": compare_neighbors,
+              "seconds": round(time.monotonic() - started, 2),
               "summary": summary, "rows": rows}
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n")
@@ -104,6 +117,8 @@ async def run(dataset, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path)
-    parser.add_argument("--result", type=Path, default=ROOT / "benchmarks/results/longmemeval_retrieval.json")
+    parser.add_argument("--compare-neighbors", action="store_true")
+    parser.add_argument("--result", type=Path)
     args = parser.parse_args()
-    asyncio.run(run(args.dataset, args.result))
+    name = "longmemeval_neighbors.json" if args.compare_neighbors else "longmemeval_retrieval.json"
+    asyncio.run(run(args.dataset, args.result or ROOT / "benchmarks" / "results" / name, args.compare_neighbors))

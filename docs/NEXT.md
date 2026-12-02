@@ -37,11 +37,14 @@ The two-case pilot scored 2/2 for the oracle and full history, and 1/2 for lexic
   abstention alongside tokens and latency.
 - Follow-up: a separate judge confirmed the stale answer at 1/2 labeled evidence sessions retrieved.
   The 6,000-character dream timed out. The 18,000-character dream hit the completion budget and failed
-  parsing. Measure consolidation output budget and completion before expanding the dream arm.
+  parsing. At the same transcript budget, a 4,800-token output cap let the plan apply. The resulting
+  answer stayed stale. Measure whether consolidation preserves labeled updates on a wider fixed sample.
 - Offline retrieval follow-up: preferring one chunk per source session improved macro labeled-session
   recall from 88.36% to 92.20% at eight chunks. Complete-turn recall fell from 73.75% to 53.22%,
-  and the knowledge-update replay still answered with the stale location. Compare adjacent-passage
-  expansion with baseline retrieval at a matched token budget before changing the default.
+  and the knowledge-update replay still answered with the stale location. Matched-budget neighbor
+  expansion also lost complete-turn recall (68.21% with lexical anchors and 59.47% with distinct
+  anchors). The next comparison can test direct passage reranking with timestamps and score
+  both recovered turns and final answers.
   [Retrieval results](../benchmarks/README.md#longmemeval-s-lexical-evidence-coverage)
 - Success: retrieval+dreaming >= retrieval on temporal and abstention without overall regression.
 - [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)

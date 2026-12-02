@@ -1,0 +1,51 @@
+{
+  "benchmark": "longmemeval-s-pilot",
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "grader_revision": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+  "seed": 7,
+  "model": "deepseek-v4.1-flash",
+  "judge_model": "qwen3.8-flash-next",
+  "k": 8,
+  "timeout": 60.0,
+  "case_ids": {
+    "830ce83f": "knowledge-update"
+  },
+  "rows": [
+    {
+      "id": "830ce83f",
+      "stratum": "knowledge-update",
+      "arm": "retrieval",
+      "correct": false,
+      "hypothesis": "Rachel moved to Chicago.",
+      "estimated_input_tokens": 4414,
+      "answer_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 3694,
+        "completion": 39,
+        "total": 3733,
+        "cached": 1472,
+        "reasoning": 32
+      },
+      "judge_usage": {
+        "calls": 1,
+        "errors": [],
+        "prompt": 158,
+        "completion": 45,
+        "total": 203,
+        "cached": 0,
+        "reasoning": 41
+      },
+      "seconds": 18.69,
+      "labeled_source_sessions": {
+        "matched": 1,
+        "total": 2
+      }
+    }
+  ],
+  "dream_reasoning_effort": null,
+  "dream_transcript_chars": 60000,
+  "dream_max_output_tokens": 2200,
+  "max_chunks_per_session": null,
+  "neighbor_policy": "lexical_anchors"
+}

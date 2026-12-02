@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot: 2026-12-02. Offline suite: **321 tests passing** (`.venv/bin/python -m pytest -q`).
+Snapshot: 2026-12-02. Offline suite: **323 tests passing** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -63,7 +63,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Memory learning loop | Measured | see README §3 |
 | SWE-bench-Lite | Measured | **11/11 gradable resolved** (official harness) across sympy, flask, xarray, django, pytest, requests; gold control exposed one environment-invalid instance (`requests-2674`) |
 | BFCL v4 subset | Pilot | Both arms 6/6 first tool decisions. Matched parallel follow-up replay returned one final answer per prefix |
-| LongMemEval-S | Pilot | Oracle and full history 2/2 across attempts, lexical retrieval 1/2. Dream budget follow-up remained unscored |
+| LongMemEval-S | Pilot and full-split evidence retrieval | Oracle and full history 2/2 across attempts, lexical retrieval 1/2. Baseline led neighboring-passage variants on complete-turn recall. A larger dream output budget let consolidation finish, with an incorrect answer |
 | Document QA / citation / repair / workflow replay | Measured | see README; repair now has 3-seed arms (±SD) |
 | Long-horizon context (live) | Measured | 36-step 3/3; **48-step 2/2** (autocompact −4.4% tok, 2.2× wall) |
 | Question-anchored compaction | Measured (null) | 9-step A/B: 2/2 vs 2/2 recall+format, **+7.9% tok**; off by default |
