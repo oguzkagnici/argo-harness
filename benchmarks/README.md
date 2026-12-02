@@ -424,6 +424,34 @@ also shared mutable message objects between policy arms, so later arms could rec
 microcompacted inputs. The current runner isolates each arm. Rerun the comparison before drawing
 conclusions about the relative policies. See [DECISIONS.md](../docs/DECISIONS.md#3av-context-boundaries-benchmark-isolation-and-provider-stream-recovery-2026-12-02).
 
+### 8b. Isolated policy comparison with provider usage
+
+Protocol 2 uses an independent transcript per arm and records provider usage separately for summaries
+and answer probes. It also records model, seed, context target, and request errors. The context target
+controls Argo's compaction policy. The full-history arm sends the transcript against the provider's
+native window.
+
+```bash
+python benchmarks/context_bench.py --stream --wire-api chat --steps 24 --seed 7 \
+  --window 9000 --output 1500 --keep-recent 2000 --timeout 120 --policies full,autocompact_75
+python benchmarks/context_bench.py --stream --wire-api chat --steps 24 --seed 7 \
+  --window 9000 --output 1500 --keep-recent 2000 --timeout 120 --policies autocompact_75,full
+```
+
+Evren `deepseek-v4.1-flash` recovered 7/7 facts in every arm:
+
+| Order | Policy | Summary tokens | Probe tokens | Wall time | Outcome |
+|---|---|---:|---:|---:|---|
+| Full first | Full history | 0 | 9,604 | 16.9 s | Completed |
+| Full first | Autocompact | 6,050 | 2,592 | 75.8 s | One compaction |
+| Autocompact first | Autocompact | 2,217 reported | 2,347 | 300.4 s | Two summary timeouts, then one handoff reset |
+| Autocompact first | Full history | 0 | 9,604 | 23.0 s | Completed |
+
+The successful compaction used 10.0% fewer reported tokens and took 4.5× as long as its full-history
+arm. The reverse order produced a fallback, so it cannot confirm the compaction cost result. Its usage
+totals exclude the timed-out requests. Keep the current context defaults pending repeated clean comparisons.
+[Full first](results/context_20261202-184657.json) · [Autocompact first](results/context_20261202-185221.json)
+
 ## 9. Memory ablations (why the learning loop works)
 
 ```bash

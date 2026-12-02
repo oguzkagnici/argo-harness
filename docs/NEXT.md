@@ -12,16 +12,20 @@ Docker path (gold patch 1/1).
 
 1. **Done.** Outbox delivery uses atomic claims, expiry, and stable webhook IDs. Regression tests cover
    concurrent dispatch and worker loss after receiver acceptance. [Decision log](DECISIONS.md#3aw-delivery-leases-for-the-daemon-outbox-2026-12-02)
-2. Rerun the synthetic context policies with isolated inputs and the same model, probes, and transcript seed.
-   Compare both policy orders and record recall, provider errors, wall time, and estimated prompt size. Before
-   using this benchmark for a cost decision, record actual usage for summary calls and answer probes separately.
+2. **Measured in both orders.** The successful comparison saved 10.0% of total tokens at equal 7/7 recall,
+   with 4.5× wall time. In reverse order two summary requests timed out and the handoff reset recovered
+   7/7. Repeat clean pairs at several transcript lengths before changing the compaction defaults.
+   [Context policy results](../benchmarks/README.md#8b-isolated-policy-comparison-with-provider-usage)
 3. Compare Argo's native tool loop against a direct provider baseline on a fixed subset of the Berkeley
-   Function Calling Leaderboard. Start with single, parallel, and irrelevant-tool cases, then add a
-   multi-turn subset. Record correctness by category and report failures to complete separately.
-   [Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html)
+   Function Calling Leaderboard. Start with BFCL v4's `simple_python`, `parallel`, and `irrelevance`
+   files. Persist the sampled case IDs before running either arm, score calls with the upstream checker,
+   and report failures to complete separately. Add a multi-turn subset once single-turn parity is measured.
+   [BFCL v4 dataset](https://github.com/ShishirPatil/gorilla/tree/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard/bfcl_eval/data)
 4. Add an external memory evaluation using a fixed LongMemEval split and compare full-history input,
    retrieval alone, and retrieval plus dreaming. Score each question category, including temporal updates
-   and abstention, alongside latency and tokens. [LongMemEval](https://github.com/xiaowu0162/LongMemEval)
+   and abstention, alongside latency and tokens. Use a stratified sample of `longmemeval_s_cleaned.json`
+   for the comparison and the evidence-only `oracle` split as a grader and answer-generation control.
+   [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)
 5. Preselect a larger SWE-bench-Lite sample and publish the instance IDs and budget before generation.
    Report resolved, unresolved, timeout, and environment-invalid counts, with gold-patch validation for
    suspected environment failures. Repeat the paired baseline and review arms on the same tasks.
