@@ -24,8 +24,9 @@ two summary timeouts and recovered via a handoff reset. One pair cannot set a de
 
 ### B. Tool-loop parity vs a direct provider on BFCL v4 (P0, quota-moderate)
 The six-case pilot scored 6/6 on first tool decisions in both arms. Three parallel runs timed out on follow-up.
-- Do: replay the same parallel call batches and fixture results with both prompt prefixes to isolate follow-up
-  latency. Expand the fixed sample and add multi-turn scoring after that check.
+Matched replay produced one final answer per prefix. The direct timeout occurred after answer text began,
+and one Argo-prefix request emitted another tool batch.
+- Do: expand the fixed sample, record continuation behavior by case, and add multi-turn scoring.
 - Success: parity within ~2 points on simple/parallel; zero spurious calls on irrelevance (or a documented gap).
 - [BFCL v4 dataset](https://github.com/ShishirPatil/gorilla/tree/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard/bfcl_eval/data)
 

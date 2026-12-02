@@ -60,6 +60,21 @@ class FakeCfg:
     models = type("M", (), {"max_output_tokens": 8000})()
 
 
+async def test_dream_can_bound_transcript_bodies_without_changing_default(tmp_path):
+    store = MemoryStore(tmp_path / "m.sqlite")
+    store.log("old", "user", "The old transcript " + "a" * 100)
+    store.log("new", "user", "The new transcript " + "b" * 100)
+    engine = DreamEngine(store, FakeLLM({"summary": "noop"}), cfg=FakeCfg())
+    try:
+        small = await engine.run(transcript_chars=50)
+        default = await engine.run()
+        assert small.sessions == ["new"]
+        assert set(default.sessions) == {"old", "new"}
+        assert small.details["transcript_chars"] < default.details["transcript_chars"]
+    finally:
+        store.close()
+
+
 @pytest.mark.asyncio
 async def test_dream_rollback_restores_previous_generation(tmp_path):
     store = MemoryStore(tmp_path / "m.sqlite")

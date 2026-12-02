@@ -1234,6 +1234,30 @@ usage from timed-out requests. This six-case smoke test shows call correctness a
 follow-up latency as a measurement target for the larger sample.
 [BFCL run record](results/bfcl_pilot_20261202.json)
 
+### BFCL parallel follow-up replay
+
+The replay takes the two correct parallel call batches from the direct pilot and grades them again
+before sending any requests. Each pair gets the same user prompt, native tool schemas, call IDs,
+arguments, and fixture responses. The `argo_prefix` arm adds Argo's base system prompt for a
+fresh session. Each arm makes one follow-up request through the same streaming client. The runner
+records time to first delta, time to first answer text, total latency, terminal status, and any
+provider-reported usage. It alternates which prefix runs first across the two cases.
+
+```bash
+python benchmarks/bfcl_pilot.py /tmp/gorilla-bfcl --timeout 70 \
+  --replay benchmarks/results/bfcl_pilot_20261202.json
+```
+
+| Case | Direct | Argo prefix |
+|---|---|---|
+| `parallel_1` | First text at 34.56 s, then timed out at 70 s | Final at 54.71 s |
+| `parallel_7` | Final at 14.83 s | Additional tool calls at 7.14 s |
+
+Each prefix produced one final answer in two requests. The direct timeout occurred after answer text
+had already begun. The Argo-prefix arm also produced a new call batch in one follow-up. This replay
+does not establish a general latency advantage for either prefix.
+[Parallel replay record](results/bfcl_parallel_replay_20261202.json)
+
 ### LongMemEval-S
 
 The default smoke sample draws one knowledge-update question and one abstention question using seed 7.
@@ -1283,6 +1307,24 @@ are **2/2 oracle**, **2/2 full history** across attempts, and **1/2 lexical retr
 ```bash
 python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
   --timeout 100 --arms retrieval_dream --dream-reasoning-effort none
+```
+
+### LongMemEval-S dream transcript budgets
+
+The follow-up uses the same knowledge-update case and `deepseek-v4.1-flash` for answer generation.
+It uses Evren's `qwen3.8-flash-next` for grading. The dream arms keep reasoning disabled and limit
+transcript bodies to 6,000 or 18,000 characters. The dream still gets the separate current-memory
+digest and the standard consolidation instructions. Labeled source coverage counts raw-source
+sessions represented in the retrieved chunks. Dream-generated entries have dream provenance, so
+they do not count toward this measure.
+
+```bash
+python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
+  --strata knowledge-update --timeout 90 --judge-model qwen3.8-flash-next --dream-reasoning-effort none \
+  --dream-transcript-chars 6000 --arms retrieval retrieval_dream --result benchmarks/results/longmemeval_dream_6000.json
+python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
+  --strata knowledge-update --timeout 90 --judge-model qwen3.8-flash-next --dream-reasoning-effort none \
+  --dream-transcript-chars 18000 --arms retrieval_dream --result benchmarks/results/longmemeval_dream_18000.json
 ```
 
 ## Reproduce everything

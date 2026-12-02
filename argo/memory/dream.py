@@ -194,15 +194,19 @@ class DreamEngine:
 
     # ------------------------------------------------------------------- run
     async def run(self, session_ids: Sequence[str] | None = None, instructions: str = "",
-                  apply: bool = False, model: str | None = None, max_sessions: int = 30) -> DreamReport:
+                  apply: bool = False, model: str | None = None, max_sessions: int = 30, *,
+                  transcript_chars: int = 60_000) -> DreamReport:
+        if transcript_chars < 1:
+            raise ValueError("transcript_chars must be positive")
         active = self.store.active_generation
         out_gen = active + 1
         ids = list(session_ids) if session_ids else self.store.session_ids(limit=max_sessions)
-        digest, used_sessions = self._transcript_digest(ids)
+        digest, used_sessions = self._transcript_digest(ids, char_budget=transcript_chars)
         items = self.store.list_items(status="active", limit=2000)
         report_id = f"drm_{uuid.uuid4().hex[:10]}"
         report = DreamReport(id=report_id, input_generation=active, output_generation=out_gen,
                              status="running", sessions=used_sessions)
+        report.details["transcript_chars"] = len(digest)
         self.store.db.execute("""INSERT INTO dreams(id,created_at,status,input_generation,output_generation,
                                 instructions,summary,report,sessions) VALUES(?,?,?,?,?,?,?,?,?)""",
                               (report_id, time.time(), "running", active, out_gen, instructions, "",

@@ -101,7 +101,14 @@ async def ingest(store, case):
 
 async def retrieve(store, case, k):
     hits = await store.retrieve(case["question"], k=k, include_files=False, rerank=False)
-    return "\n\n".join(hit.text for hit in hits)
+    sessions = set()
+    for hit in hits:
+        item = store.get(hit.id)
+        if item and item.source == "longmemeval":
+            sessions.add(item.source_ref)
+    required = set(case.get("answer_session_ids", []))
+    coverage = {"matched": len(sessions & required), "total": len(required)}
+    return "\n\n".join(hit.text for hit in hits), coverage
 
 
 async def score(llm, prompt_fn, case, arm, evidence, timeout, judge):
@@ -139,9 +146,10 @@ async def case_rows(args, cfg, llm, prompt, case, oracle, arms):
         try:
             if arms & {"retrieval", "retrieval_dream"}:
                 await ingest(store, case)
-                evidence = await retrieve(store, case, args.k)
+                evidence, coverage = await retrieve(store, case, args.k)
                 if "retrieval" in arms:
-                    yield await score(llm, prompt, case, "retrieval", evidence, args.timeout, args.judge_model)
+                    row = await score(llm, prompt, case, "retrieval", evidence, args.timeout, args.judge_model)
+                    yield row | {"labeled_source_sessions": coverage}
                 if "retrieval_dream" in arms:
                     yield await dream_row(args, cfg, llm, prompt, case, store)
         finally:
@@ -159,19 +167,23 @@ async def dream_row(args, cfg, llm, prompt, case, store):
         dream_client = LLMClient(dream_cfg, client=llm.client)
     dream = MeasuredCalls(dream_client, args.timeout, stream=True)
     started = time.monotonic()
+    transcript_chars = None
     try:
-        report = await DreamEngine(store, dream, cfg).run(apply=True)
+        report = await DreamEngine(store, dream, cfg).run(apply=True, transcript_chars=args.dream_transcript_chars)
         status = report.status
+        transcript_chars = report.details["transcript_chars"]
     except (LLMError, TimeoutError):
         status = "error"
+    dream_seconds = round(time.monotonic() - started, 2)
     if status == "applied":
-        row = await score(llm, prompt, case, "retrieval_dream", await retrieve(store, case, args.k),
-                          args.timeout, args.judge_model)
+        evidence, coverage = await retrieve(store, case, args.k)
+        row = await score(llm, prompt, case, "retrieval_dream", evidence, args.timeout, args.judge_model)
+        row["labeled_source_sessions"] = coverage
     else:
         row = dict(id=case["question_id"], stratum=stratum(case), arm="retrieval_dream",
                    correct=None, hypothesis="")
-    row.update(dream_status=status, dream_usage=dream.metrics(),
-               dream_seconds=round(time.monotonic() - started - row.get("seconds", 0), 2))
+    row.update(dream_status=status, dream_usage=dream.metrics(), dream_seconds=dream_seconds,
+               rendered_transcript_chars=transcript_chars)
     return row
 
 
@@ -193,6 +205,7 @@ async def main(args):
                   seed=args.seed, model=cfg.provider.model, judge_model=args.judge_model, k=args.k,
                   timeout=args.timeout, case_ids=ids, rows=[])
     report["dream_reasoning_effort"] = args.dream_reasoning_effort
+    report["dream_transcript_chars"] = args.dream_transcript_chars
     plan = {case_id: set(args.arms) for case_id in ids}
     if args.retry_unscored:
         if args.result.resolve() == args.retry_unscored.resolve():
@@ -203,6 +216,8 @@ async def main(args):
         for key in settings:
             if original.get(key) != report[key]:
                 raise ValueError(f"Retry differs from the original on {key}")
+        if original.get("dream_transcript_chars", 60_000) != args.dream_transcript_chars:
+            raise ValueError("Retry differs from the original transcript budget")
         for row in original["rows"]:
             if row["correct"] is not None:
                 plan[row["id"]].discard(row["arm"])
@@ -231,10 +246,12 @@ if __name__ == "__main__":
     parser.add_argument("--judge-model")
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
     parser.add_argument("--dream-reasoning-effort", help="override reasoning effort for dream generation only")
+    parser.add_argument("--dream-transcript-chars", type=int, default=60_000,
+                        help="character budget for transcript bodies in the dream prompt")
     parser.add_argument("--retry-unscored", type=Path, help="retry only missing or unscored arms from a report")
     parser.add_argument("--result", type=Path, default=ROOT / "benchmarks/results/longmemeval_pilot.json")
     parser.add_argument("--self-check", action="store_true")
     args = parser.parse_args()
-    if args.per_stratum < 1 or args.k < 1 or args.timeout <= 0:
-        parser.error("--per-stratum, --k, and --timeout must be positive")
+    if args.per_stratum < 1 or args.k < 1 or args.timeout <= 0 or args.dream_transcript_chars < 1:
+        parser.error("--per-stratum, --k, --timeout, and --dream-transcript-chars must be positive")
     asyncio.run(main(args))

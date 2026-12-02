@@ -23,7 +23,8 @@ sys.path.insert(0, str(ROOT))
 
 from argo.config import load_config
 from argo.core.agent import Agent
-from argo.core.types import Message, ToolResult, Usage
+from argo.core.prompts import build_system_prompt
+from argo.core.types import Message, ToolCall, ToolResult, Usage
 from argo.llm.client import LLMClient, LLMError
 from argo.tools.base import ToolRegistry
 
@@ -131,7 +132,7 @@ def grade(checker, category, definitions, expected, aliases, calls):
                                category, "argo-pilot")["valid"]
 
 
-async def run_arm(checker, category, case, expected, arm, timeout):
+def case_functions(case):
     functions, aliases = [], {}
     for definition in case["function"]:
         function = json_schema(definition)
@@ -139,6 +140,11 @@ async def run_arm(checker, category, case, expected, arm, timeout):
         aliases[alias] = function["name"]
         function["name"] = alias
         functions.append(function)
+    return functions, aliases
+
+
+async def run_arm(checker, category, case, expected, arm, timeout):
+    functions, aliases = case_functions(case)
     task = case["question"][0][0]["content"]
     calls, usage = [], Usage()
     observed = False
@@ -184,6 +190,78 @@ async def run_arm(checker, category, case, expected, arm, timeout):
     }
 
 
+def replay_messages(task, calls):
+    return [
+        Message(role="user", content=task),
+        Message(role="assistant", tool_calls=calls),
+        *(Message(role="tool", tool_call_id=call.id, name=call.name, content=FIXTURE_OUTPUT) for call in calls),
+    ]
+
+
+async def replay_arm(llm, messages, tools, timeout):
+    started = time.monotonic()
+    first_delta = first_text = None
+
+    async def observe(delta):
+        nonlocal first_delta, first_text
+        elapsed = round(time.monotonic() - started, 2)
+        if first_delta is None:
+            first_delta = elapsed
+        if first_text is None and delta.text:
+            first_text = elapsed
+
+    usage = Usage()
+    try:
+        async with asyncio.timeout(timeout):
+            response = await llm.collect_stream(messages, tools, on_delta=observe)
+        usage = response.usage
+        if response.message.tool_calls:
+            status = "additional_tool_calls"
+        elif response.finish_reason == "stop":
+            status = "final" if (response.message.content or "").strip() else "empty"
+        else:
+            status = response.finish_reason
+    except TimeoutError:
+        status = "timeout"
+    except LLMError as exc:
+        status = f"http_{exc.status}" if exc.status else "provider_error"
+
+    return {"status": status, "seconds": round(time.monotonic() - started, 2),
+            "first_delta_seconds": first_delta, "first_text_seconds": first_text, "usage": usage.as_dict()}
+
+
+async def replay(args, cases, checker):
+    source = json.loads(args.replay.read_text())
+    cfg = load_config({"wire_api": "chat"})
+    cfg.models.max_output_tokens = 1500
+    cfg.models.temperature = 0
+    if source["dataset_revision"] != REVISION or source["model"] != cfg.provider.model:
+        raise ValueError("Replay source must match the pinned BFCL revision and configured model")
+    if args.result.resolve() == args.replay.resolve():
+        raise ValueError("Replay output must differ from its input")
+    fixtures = {row["id"]: row for row in source["rows"] if row["arm"] == "direct" and row["correct"]}
+    report = {"benchmark": "bfcl-v4-parallel-followup-replay", "dataset_revision": REVISION,
+              "source": args.replay.name, "model": cfg.provider.model, "timeout": args.timeout, "rows": []}
+    args.result.parent.mkdir(parents=True, exist_ok=True)
+    async with LLMClient(cfg) as llm:
+        prefix = Message(role="system", content=build_system_prompt(cfg))
+        for index, (_, case, expected) in enumerate(item for item in cases if item[0] == "parallel"):
+            functions, aliases = case_functions(case)
+            fixture = fixtures[case["id"]]
+            calls = [ToolCall(id=f"call_{n}", **call) for n, call in enumerate(fixture["calls"], 1)]
+            if not grade(checker, "parallel", deepcopy(case["function"]), expected, aliases, calls):
+                raise ValueError(f"Invalid replay fixture for {case['id']}")
+            messages = replay_messages(case["question"][0][0]["content"], calls)
+            tools = [{"type": "function", "function": function} for function in functions]
+            arms = ("direct", "argo_prefix") if index % 2 == 0 else ("argo_prefix", "direct")
+            for arm in arms:
+                history = [prefix, *messages] if arm == "argo_prefix" else messages
+                row = {"id": case["id"], "arm": arm} | await replay_arm(llm, history, tools, args.timeout)
+                report["rows"].append(row)
+                args.result.write_text(json.dumps(report, indent=2) + "\n")
+                print(row["id"], arm, row["status"], row["seconds"], flush=True)
+
+
 async def main(args):
     cases, checker = load_suite(args.checkout)
     # Validate the upstream integration against its own accepted arguments before
@@ -196,6 +274,9 @@ async def main(args):
                                        checker.Language.PYTHON, category, "argo-pilot")["valid"], case["id"]
     if args.self_check:
         print("Verified the six case IDs and accepted reference calls with the pinned BFCL checker.")
+        return
+    if args.replay:
+        await replay(args, cases, checker)
         return
     report = {"benchmark": "bfcl-v4-single-turn-pilot", "dataset_revision": REVISION,
               "model": load_config().provider.model, "case_ids": CASE_IDS, "timeout": args.timeout, "rows": []}
@@ -212,7 +293,14 @@ async def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path)
-    parser.add_argument("--result", type=Path, default=ROOT / "benchmarks/results/bfcl_pilot.json")
+    parser.add_argument("--result", type=Path)
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument("--self-check", action="store_true")
-    asyncio.run(main(parser.parse_args()))
+    parser.add_argument("--replay", type=Path, help="replay parallel calls from an existing pilot result")
+    args = parser.parse_args()
+    if args.timeout <= 0:
+        parser.error("--timeout must be positive")
+    if args.result is None:
+        name = "bfcl_parallel_replay.json" if args.replay else "bfcl_pilot.json"
+        args.result = ROOT / "benchmarks" / "results" / name
+    asyncio.run(main(args))

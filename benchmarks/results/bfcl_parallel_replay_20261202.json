@@ -1,0 +1,69 @@
+{
+  "benchmark": "bfcl-v4-parallel-followup-replay",
+  "dataset_revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "source": "bfcl_pilot_20261202.json",
+  "model": "deepseek-v4.1-flash",
+  "timeout": 70.0,
+  "rows": [
+    {
+      "id": "parallel_1",
+      "arm": "direct",
+      "status": "timeout",
+      "seconds": 70.01,
+      "first_delta_seconds": 11.26,
+      "first_text_seconds": 34.56,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      }
+    },
+    {
+      "id": "parallel_1",
+      "arm": "argo_prefix",
+      "status": "final",
+      "seconds": 54.71,
+      "first_delta_seconds": 8.87,
+      "first_text_seconds": 19.63,
+      "usage": {
+        "prompt": 1611,
+        "completion": 361,
+        "total": 1972,
+        "cached": 0,
+        "reasoning": 87
+      }
+    },
+    {
+      "id": "parallel_7",
+      "arm": "argo_prefix",
+      "status": "additional_tool_calls",
+      "seconds": 7.14,
+      "first_delta_seconds": 5.22,
+      "first_text_seconds": 5.63,
+      "usage": {
+        "prompt": 1473,
+        "completion": 126,
+        "total": 1599,
+        "cached": 0,
+        "reasoning": 25
+      }
+    },
+    {
+      "id": "parallel_7",
+      "arm": "direct",
+      "status": "final",
+      "seconds": 14.83,
+      "first_delta_seconds": 4.05,
+      "first_text_seconds": 9.28,
+      "usage": {
+        "prompt": 476,
+        "completion": 203,
+        "total": 679,
+        "cached": 0,
+        "reasoning": 43
+      }
+    }
+  ]
+}

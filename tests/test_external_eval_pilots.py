@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 from argo.core.types import ToolCall
 from argo.memory.store import MemoryStore
-from benchmarks.bfcl_pilot import grade, json_schema
+from benchmarks.bfcl_pilot import FIXTURE_OUTPUT, grade, json_schema, replay_messages
 from benchmarks.longmemeval_pilot import ingest, render_history, retrieve, sample_cases
 
 
@@ -24,6 +24,17 @@ def test_bfcl_decodes_native_aliases_without_loosening_inputs():
     assert original["type"] == "dict"
 
 
+def test_bfcl_replay_pairs_each_parallel_result_with_its_original_call():
+    calls = [ToolCall("one", "math__factorial", '{"number": 5}'),
+             ToolCall("two", "math__factorial", '{"number": 10}')]
+    task, assistant, *results = replay_messages("Find both factorials", calls)
+    assert task.content == "Find both factorials"
+    assert assistant.tool_calls == calls
+    assert [(result.tool_call_id, result.name, result.content) for result in results] == [
+        (call.id, call.name, FIXTURE_OUTPUT) for call in calls
+    ]
+
+
 async def test_longmemeval_ingests_dated_history_without_reference_answers(tmp_path):
     case = {"question_id": "example", "question_type": "knowledge-update", "question": "What is the color?",
             "answer": "REFERENCE_ONLY", "answer_session_ids": ["a"], "question_date": "2025-03-01",
@@ -33,7 +44,8 @@ async def test_longmemeval_ingests_dated_history_without_reference_answers(tmp_p
     store = MemoryStore(tmp_path / "memory.sqlite")
     try:
         await ingest(store, case)
-        context = await retrieve(store, case, 8)
+        context, coverage = await retrieve(store, case, 8)
+        assert coverage == {"matched": 1, "total": 1}
         assert "2025-02-01" in context and "Color is now green." in context
         assert case["answer"] not in context and case["answer"] not in render_history(case)
         assert len(store.transcripts()) == 4
