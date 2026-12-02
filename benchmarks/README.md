@@ -1254,8 +1254,8 @@ python benchmarks/bfcl_pilot.py /tmp/gorilla-bfcl --timeout 70 \
 | `parallel_7` | Final at 14.83 s | Additional tool calls at 7.14 s |
 
 Each prefix produced one final answer in two requests. The direct timeout occurred after answer text
-had already begun. The Argo-prefix arm also produced a new call batch in one follow-up. This replay
-does not establish a general latency advantage for either prefix.
+had already begun. The Argo-prefix arm also produced a new call batch in one follow-up. The two-case
+sample is too small to establish a general latency advantage.
 [Parallel replay record](results/bfcl_parallel_replay_20261202.json)
 
 ### LongMemEval-S
@@ -1315,8 +1315,7 @@ The follow-up uses the same knowledge-update case and `deepseek-v4.1-flash` for 
 It uses Evren's `qwen3.8-flash-next` for grading. The dream arms keep reasoning disabled and limit
 transcript bodies to 6,000 or 18,000 characters. The dream still gets the separate current-memory
 digest and the standard consolidation instructions. Labeled source coverage counts raw-source
-sessions represented in the retrieved chunks. Dream-generated entries have dream provenance, so
-they do not count toward this measure.
+sessions represented in the retrieved chunks. Dream-generated entries carry separate provenance.
 
 ```bash
 python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
@@ -1326,6 +1325,13 @@ python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_or
   --strata knowledge-update --timeout 90 --judge-model qwen3.8-flash-next --dream-reasoning-effort none \
   --dream-transcript-chars 18000 --arms retrieval_dream --result benchmarks/results/longmemeval_dream_18000.json
 ```
+
+Lexical retrieval found **1/2 labeled evidence sessions** and again gave the stale answer. The separate
+judge marked it incorrect. The 6,000-character dream timed out at **90.03 s**. The 18,000-character
+dream returned in **74.30 s**, used all **2,200 completion tokens** with zero reported reasoning tokens,
+and failed to produce a parseable consolidation plan. Both dream answers remained unscored.
+[6,000-character run](results/longmemeval_dream_6000_20261202.json) ·
+[18,000-character run](results/longmemeval_dream_18000_20261202.json)
 
 ## Reproduce everything
 

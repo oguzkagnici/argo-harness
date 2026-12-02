@@ -62,6 +62,8 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | BEIR full-corpus BM25 | Measured | SciFact 5,183 docs/300 q nDCG 0.6641; NFCorpus 3,633/323 nDCG 0.3077 (quota-free) |
 | Memory learning loop | Measured | see README §3 |
 | SWE-bench-Lite | Measured | **11/11 gradable resolved** (official harness) across sympy, flask, xarray, django, pytest, requests; gold control exposed one environment-invalid instance (`requests-2674`) |
+| BFCL v4 subset | Pilot | Both arms 6/6 first tool decisions. Matched parallel follow-up replay returned one final answer per prefix |
+| LongMemEval-S | Pilot | Oracle and full history 2/2 across attempts, lexical retrieval 1/2. Dream budget follow-up remained unscored |
 | Document QA / citation / repair / workflow replay | Measured | see README; repair now has 3-seed arms (±SD) |
 | Long-horizon context (live) | Measured | 36-step 3/3; **48-step 2/2** (autocompact −4.4% tok, 2.2× wall) |
 | Question-anchored compaction | Measured (null) | 9-step A/B: 2/2 vs 2/2 recall+format, **+7.9% tok**; off by default |

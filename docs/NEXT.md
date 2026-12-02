@@ -34,8 +34,10 @@ and one Argo-prefix request emitted another tool batch.
 The two-case pilot scored 2/2 for the oracle and full history, and 1/2 for lexical retrieval. Dreaming was unscored.
 - Do: stratified sample of `longmemeval_s_cleaned.json`; arms full-history / retrieval / retrieval+dreaming; the
   evidence-only `oracle` split as a grader and answer controller; score each category incl. temporal updates and
-  abstention alongside tokens and latency. Measure dream completion at smaller transcript budgets, log labeled
-  evidence coverage, and use an independent judge for the expanded sample.
+  abstention alongside tokens and latency.
+- Follow-up: a separate judge confirmed the stale answer at 1/2 labeled evidence sessions retrieved.
+  The 6,000-character dream timed out. The 18,000-character dream hit the completion budget and failed
+  parsing. Measure consolidation output budget and completion before expanding the dream arm.
 - Success: retrieval+dreaming >= retrieval on temporal and abstention without overall regression.
 - [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)
 
