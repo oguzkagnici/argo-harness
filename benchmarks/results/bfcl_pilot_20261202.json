@@ -1,0 +1,278 @@
+{
+  "benchmark": "bfcl-v4-single-turn-pilot",
+  "dataset_revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "model": "deepseek-v4.1-flash",
+  "case_ids": {
+    "simple_python": [
+      "simple_python_0",
+      "simple_python_1"
+    ],
+    "parallel": [
+      "parallel_1",
+      "parallel_7"
+    ],
+    "irrelevance": [
+      "irrelevance_0",
+      "irrelevance_1"
+    ]
+  },
+  "timeout": 45.0,
+  "rows": [
+    {
+      "id": "simple_python_0",
+      "category": "simple_python",
+      "arm": "direct",
+      "status": "final",
+      "correct": true,
+      "calls": [
+        {
+          "name": "calculate_triangle_area",
+          "arguments": "{\"base\": 10, \"height\": 5, \"unit\": \"units\"}"
+        }
+      ],
+      "usage": {
+        "prompt": 848,
+        "completion": 171,
+        "total": 1019,
+        "cached": 320,
+        "reasoning": 56
+      },
+      "seconds": 33.22
+    },
+    {
+      "id": "simple_python_0",
+      "category": "simple_python",
+      "arm": "argo",
+      "status": "final",
+      "correct": true,
+      "calls": [
+        {
+          "name": "calculate_triangle_area",
+          "arguments": "{\"base\": 10, \"height\": 5, \"unit\": \"units\"}"
+        }
+      ],
+      "usage": {
+        "prompt": 2984,
+        "completion": 251,
+        "total": 3235,
+        "cached": 1408,
+        "reasoning": 67
+      },
+      "seconds": 44.36
+    },
+    {
+      "id": "simple_python_1",
+      "category": "simple_python",
+      "arm": "argo",
+      "status": "final",
+      "correct": true,
+      "calls": [
+        {
+          "name": "math__factorial",
+          "arguments": "{\"number\": 5}"
+        }
+      ],
+      "usage": {
+        "prompt": 2834,
+        "completion": 285,
+        "total": 3119,
+        "cached": 1344,
+        "reasoning": 84
+      },
+      "seconds": 36.86
+    },
+    {
+      "id": "simple_python_1",
+      "category": "simple_python",
+      "arm": "direct",
+      "status": "final",
+      "correct": true,
+      "calls": [
+        {
+          "name": "math__factorial",
+          "arguments": "{\"number\": 5}"
+        }
+      ],
+      "usage": {
+        "prompt": 692,
+        "completion": 204,
+        "total": 896,
+        "cached": 448,
+        "reasoning": 72
+      },
+      "seconds": 22.75
+    },
+    {
+      "id": "parallel_1",
+      "category": "parallel",
+      "arm": "direct",
+      "status": "timeout",
+      "correct": true,
+      "calls": [
+        {
+          "name": "calculate_em_force",
+          "arguments": "{\"b_field\": 5, \"area\": 2, \"d_time\": 4}"
+        },
+        {
+          "name": "calculate_em_force",
+          "arguments": "{\"b_field\": 5, \"area\": 2, \"d_time\": 10}"
+        }
+      ],
+      "usage": {
+        "prompt": 434,
+        "completion": 184,
+        "total": 618,
+        "cached": 192,
+        "reasoning": 32
+      },
+      "seconds": 45.06
+    },
+    {
+      "id": "parallel_1",
+      "category": "parallel",
+      "arm": "argo",
+      "status": "timeout",
+      "correct": true,
+      "calls": [
+        {
+          "name": "calculate_em_force",
+          "arguments": "{\"b_field\": 5, \"area\": 2, \"d_time\": 4}"
+        },
+        {
+          "name": "calculate_em_force",
+          "arguments": "{\"b_field\": 5, \"area\": 2, \"d_time\": 10}"
+        }
+      ],
+      "usage": {
+        "prompt": 1508,
+        "completion": 205,
+        "total": 1713,
+        "cached": 896,
+        "reasoning": 64
+      },
+      "seconds": 45.07
+    },
+    {
+      "id": "parallel_7",
+      "category": "parallel",
+      "arm": "argo",
+      "status": "timeout",
+      "correct": true,
+      "calls": [
+        {
+          "name": "math__factorial",
+          "arguments": "{\"number\": 5}"
+        },
+        {
+          "name": "math__factorial",
+          "arguments": "{\"number\": 10}"
+        },
+        {
+          "name": "math__factorial",
+          "arguments": "{\"number\": 15}"
+        }
+      ],
+      "usage": {
+        "prompt": 2936,
+        "completion": 299,
+        "total": 3235,
+        "cached": 2240,
+        "reasoning": 88
+      },
+      "seconds": 45.05
+    },
+    {
+      "id": "parallel_7",
+      "category": "parallel",
+      "arm": "direct",
+      "status": "final",
+      "correct": true,
+      "calls": [
+        {
+          "name": "math__factorial",
+          "arguments": "{\"number\": 5}"
+        },
+        {
+          "name": "math__factorial",
+          "arguments": "{\"number\": 10}"
+        },
+        {
+          "name": "math__factorial",
+          "arguments": "{\"number\": 15}"
+        }
+      ],
+      "usage": {
+        "prompt": 794,
+        "completion": 317,
+        "total": 1111,
+        "cached": 448,
+        "reasoning": 63
+      },
+      "seconds": 30.6
+    },
+    {
+      "id": "irrelevance_0",
+      "category": "irrelevance",
+      "arm": "direct",
+      "status": "final",
+      "correct": true,
+      "calls": [],
+      "usage": {
+        "prompt": 349,
+        "completion": 97,
+        "total": 446,
+        "cached": 0,
+        "reasoning": 25
+      },
+      "seconds": 23.45
+    },
+    {
+      "id": "irrelevance_0",
+      "category": "irrelevance",
+      "arm": "argo",
+      "status": "final",
+      "correct": true,
+      "calls": [],
+      "usage": {
+        "prompt": 1423,
+        "completion": 98,
+        "total": 1521,
+        "cached": 0,
+        "reasoning": 60
+      },
+      "seconds": 35.88
+    },
+    {
+      "id": "irrelevance_1",
+      "category": "irrelevance",
+      "arm": "argo",
+      "status": "final",
+      "correct": true,
+      "calls": [],
+      "usage": {
+        "prompt": 1440,
+        "completion": 220,
+        "total": 1660,
+        "cached": 0,
+        "reasoning": 60
+      },
+      "seconds": 6.63
+    },
+    {
+      "id": "irrelevance_1",
+      "category": "irrelevance",
+      "arm": "direct",
+      "status": "final",
+      "correct": true,
+      "calls": [],
+      "usage": {
+        "prompt": 366,
+        "completion": 266,
+        "total": 632,
+        "cached": 0,
+        "reasoning": 77
+      },
+      "seconds": 6.36
+    }
+  ]
+}

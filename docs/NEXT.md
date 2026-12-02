@@ -23,16 +23,18 @@ two summary timeouts and recovered via a handoff reset. One pair cannot set a de
 - Evidence: [benchmarks §8b](../benchmarks/README.md#8b-isolated-policy-comparison-with-provider-usage).
 
 ### B. Tool-loop parity vs a direct provider on BFCL v4 (P0, quota-moderate)
-Compare Argo's native tool loop against a direct single-shot provider call with the same model.
-- Do: pin sampled case IDs from `simple_python`, `parallel`, and `irrelevance`; score with the upstream checker;
-  report correctness per category and failures-to-complete separately; add multi-turn once single-turn parity holds.
+The six-case pilot scored 6/6 on first tool decisions in both arms. Three parallel runs timed out on follow-up.
+- Do: replay the same parallel call batches and fixture results with both prompt prefixes to isolate follow-up
+  latency. Expand the fixed sample and add multi-turn scoring after that check.
 - Success: parity within ~2 points on simple/parallel; zero spurious calls on irrelevance (or a documented gap).
 - [BFCL v4 dataset](https://github.com/ShishirPatil/gorilla/tree/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard/bfcl_eval/data)
 
 ### C. External memory on LongMemEval (P1, quota-heavy)
+The two-case pilot scored 2/2 for the oracle and full history, and 1/2 for lexical retrieval. Dreaming was unscored.
 - Do: stratified sample of `longmemeval_s_cleaned.json`; arms full-history / retrieval / retrieval+dreaming; the
   evidence-only `oracle` split as a grader and answer controller; score each category incl. temporal updates and
-  abstention alongside tokens and latency.
+  abstention alongside tokens and latency. Measure dream completion at smaller transcript budgets, log labeled
+  evidence coverage, and use an independent judge for the expanded sample.
 - Success: retrieval+dreaming >= retrieval on temporal and abstention without overall regression.
 - [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)
 

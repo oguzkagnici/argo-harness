@@ -1202,6 +1202,89 @@ unique goal claims under contention and recovery of stale leases. The same three
 gates (`tests/test_daemon_chaos.py`). Separate outbox tests cover concurrent dispatch, expired delivery
 claims, and stable webhook IDs across a retry after receiver acceptance. See [ARCHITECTURE.md](../docs/ARCHITECTURE.md#9-always-on-mode-argodaemonpy).
 
+## 23. External evaluation pilots
+
+### Berkeley Function Calling Leaderboard v4
+
+The pilot uses two fixed cases each from `simple_python`, `parallel`, and `irrelevance`.
+The direct provider and Argo arms receive the same task and JSON Schema, alternate execution order
+by case, and have a two-turn cap. Argo runs its native agent loop with local fixture tools.
+These tools acknowledge calls without performing the requested operation. A schema adapter converts
+Python `dict` and `float` to JSON Schema `object` and `number`. Dotted function names
+use native-safe aliases and map back to their original names for upstream AST grading.
+
+The AST checker scores the first assistant call batch. Irrelevance requires no calls. End-of-run status
+is recorded independently because a provider can return a correct call and time out on the follow-up.
+The direct arm omits Argo's system prompt and control loop. This measures their combined effect.
+[Pinned BFCL dataset and checker](https://github.com/ShishirPatil/gorilla/tree/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard)
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/ShishirPatil/gorilla.git /tmp/gorilla-bfcl
+git -C /tmp/gorilla-bfcl sparse-checkout set berkeley-function-call-leaderboard
+git -C /tmp/gorilla-bfcl checkout --detach 6ea57973c7a6097fd7c5915698c54c17c5b1b6c8
+python benchmarks/bfcl_pilot.py /tmp/gorilla-bfcl --self-check
+python benchmarks/bfcl_pilot.py /tmp/gorilla-bfcl --timeout 45
+```
+
+Evren `deepseek-v4.1-flash` scored **6/6** on the first tool batch in both arms, including
+both parallel cases and both irrelevant-tool cases. End-to-end completion was **5/6 direct** and
+**4/6 Argo**. All three deadlines were on parallel cases after a correct first batch. The provider
+reported 4,722 tokens for direct and 14,483 for Argo across returned responses. The totals exclude
+usage from timed-out requests. This six-case smoke test shows call correctness and identifies
+follow-up latency as a measurement target for the larger sample.
+[BFCL run record](results/bfcl_pilot_20261202.json)
+
+### LongMemEval-S
+
+The default smoke sample draws one knowledge-update question and one abstention question using seed 7.
+Each case has a fresh SQLite memory store. The four arms are full dated history, the upstream
+evidence-only oracle, Argo lexical retrieval over dated history chunks, and retrieval after applying
+one native dream generation to the same store. Retrieval uses eight chunks with no embedding or rerank
+calls. The dream engine uses its normal limits on transcript ingestion into the dream prompt.
+The oracle is an evidence-availability control. Reference answers go only to the judge.
+Arms run in the order retrieval, retrieval after dreaming, oracle, and full history. The runner
+loads the 265 MiB cleaned split locally to build the sample.
+
+The runner uses the upstream task-specific grading prompts. Answer and judge usage are recorded
+separately, with additional usage for dreaming. A missing or invalid verdict is unscored.
+The pilot uses the same model for generation and judging. A larger comparison should use a
+separate judge and repeat the runs across all question types.
+[Pinned cleaned dataset](https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/tree/98d7416c24c778c2fee6e6f3006e7a073259d48f) ·
+[Pinned grading prompts](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/src/evaluation/evaluate_qa.py)
+
+```bash
+dataset=https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/98d7416c24c778c2fee6e6f3006e7a073259d48f
+curl -fLO "$dataset/longmemeval_s_cleaned.json"
+curl -fLO "$dataset/longmemeval_oracle.json"
+curl -fLO https://raw.githubusercontent.com/xiaowu0162/LongMemEval/9e0b455f4ef0e2ab8f2e582289761153549043fc/src/evaluation/evaluate_qa.py
+python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py --self-check
+python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py
+```
+
+To retry only missing or unscored arms, pass `--retry-unscored ORIGINAL.json --result RETRY.json`.
+The retry validates the original model, judge, case manifest, and retrieval settings.
+It keeps both attempts in separate files so initial deadlines remain visible.
+
+In the first Evren run, oracle evidence scored **2/2**, lexical retrieval **1/2**, and
+full history **1/1 scored**, with one timeout. Both dreams reached the provider deadline and
+were unscored. A local retrieval inspection found only one of the knowledge-update case's two
+labeled evidence sessions among the top eight chunks. Retrieval answered “Chicago” and the oracle
+included a later move back to the suburbs, which matches the reference. The upstream rubric accepts
+an updated answer alongside earlier information.
+[Initial LongMemEval run](results/longmemeval_pilot_20261202.json)
+
+The 130-second retry recovered the full-history knowledge-update answer. On that case the dream
+request used all 2,200 completion tokens for reasoning and returned no JSON. The abstention dream
+timed out again. The dream-only diagnostic set `reasoning_effort=none` for consolidation and both
+requests reached the 100-second deadline. Dream accuracy remains unscored. The final pilot totals
+are **2/2 oracle**, **2/2 full history** across attempts, and **1/2 lexical retrieval**.
+[Retry](results/longmemeval_pilot_retry_20261202.json) · [Dream diagnostic](results/longmemeval_pilot_dream_none_20261202.json)
+
+```bash
+python benchmarks/longmemeval_pilot.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
+  --timeout 100 --arms retrieval_dream --dream-reasoning-effort none
+```
+
 ## Reproduce everything
 
 ```bash

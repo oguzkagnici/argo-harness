@@ -1,0 +1,43 @@
+from types import SimpleNamespace
+
+from argo.core.types import ToolCall
+from argo.memory.store import MemoryStore
+from benchmarks.bfcl_pilot import grade, json_schema
+from benchmarks.longmemeval_pilot import ingest, render_history, retrieve, sample_cases
+
+
+def test_bfcl_decodes_native_aliases_without_loosening_inputs():
+    def checker(definitions, decoded, expected, language, category, model):
+        assert decoded == [{"math.factorial": {"number": 5}}]
+        return {"valid": True}
+
+    upstream = SimpleNamespace(ast_checker=checker, Language=SimpleNamespace(PYTHON="python"))
+    aliases = {"math__factorial": "math.factorial"}
+    assert grade(upstream, "simple_python", [], [], aliases,
+                 [ToolCall("one", "math__factorial", '{"number": 5}')])
+    assert not grade(upstream, "simple_python", [], [], aliases,
+                     [ToolCall("one", "math__factorial", "[5]")])
+    assert grade(upstream, "irrelevance", [], [], aliases, [])
+    assert not grade(upstream, "irrelevance", [], [], aliases, [ToolCall("one", "math__factorial")])
+    original = {"type": "dict", "properties": {"value": {"type": "float"}}}
+    assert json_schema(original) == {"type": "object", "properties": {"value": {"type": "number"}}}
+    assert original["type"] == "dict"
+
+
+async def test_longmemeval_ingests_dated_history_without_reference_answers(tmp_path):
+    case = {"question_id": "example", "question_type": "knowledge-update", "question": "What is the color?",
+            "answer": "REFERENCE_ONLY", "answer_session_ids": ["a"], "question_date": "2025-03-01",
+            "haystack_session_ids": ["a", "b"], "haystack_dates": ["2025-01-01", "2025-02-01"],
+            "haystack_sessions": [[{"role": "user", "content": "Color was red."}],
+                                  [{"role": "user", "content": "Color is now green."}]]}
+    store = MemoryStore(tmp_path / "memory.sqlite")
+    try:
+        await ingest(store, case)
+        context = await retrieve(store, case, 8)
+        assert "2025-02-01" in context and "Color is now green." in context
+        assert case["answer"] not in context and case["answer"] not in render_history(case)
+        assert len(store.transcripts()) == 4
+    finally:
+        store.close()
+    absent = dict(case, question_id="example_abs")
+    assert sample_cases([case, absent], ["abstention", "knowledge-update"], 1, 7) == [absent, case]
