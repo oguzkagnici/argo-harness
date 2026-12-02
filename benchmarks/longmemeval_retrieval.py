@@ -37,14 +37,19 @@ def measure(passages, gold, turns):
     }
 
 
-async def evaluate_case(case, compare_neighbors=False, compare_timestamps=False):
+async def lexical_rankings(case, k=K, pool=POOL_SIZE):
     # Each retrieval sees the same stored chunks and access counts. The store
     # records accesses on a query, so clone before querying either ranking.
     with closing(MemoryStore(":memory:")) as baseline, closing(MemoryStore(":memory:")) as expanded:
         await ingest(baseline, case, log_transcripts=False)
         baseline.db.backup(expanded.db)
-        normal = await ranked_passages(baseline, case["question"], K, POOL_SIZE)
-        candidates = await ranked_passages(expanded, case["question"], POOL_SIZE, POOL_SIZE)
+        normal = await ranked_passages(baseline, case["question"], k, pool)
+        candidates = await ranked_passages(expanded, case["question"], pool, pool)
+    return normal, candidates
+
+
+async def evaluate_case(case, compare_neighbors=False, compare_timestamps=False):
+    normal, candidates = await lexical_rankings(case)
     gold = set(case["answer_session_ids"])
     turns = labeled_turns(case)
     row = {"id": case["question_id"], "stratum": stratum(case),

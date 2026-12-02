@@ -1484,6 +1484,63 @@ done
 [Knowledge-update answers](results/longmemeval_timestamp_knowledge_update_20261203.json) ·
 [Temporal-reasoning answers](results/longmemeval_timestamp_temporal_reasoning_20261203.json)
 
+### LongMemEval-S cross-encoder passage reranking
+
+The comparison freezes 12 cases with seed 17, four each in knowledge update, temporal reasoning,
+and multi-session. Argo supplies the normal eight lexical passages and a separate 40-passage
+candidate ranking from the same store state. Each case makes one request to
+`qwen3-reranker-8b`. Pure cross-encoder and equal-weight reciprocal rank fusion use the same scores.
+Both keep the lexical passage-count and estimated token caps. Incomplete rankings are recorded
+as provider failures and omitted from all matched retrieval metrics.
+
+The first sampled case per category also gets paired baseline and pure cross-encoder answers
+from `deepseek-v4.1-flash`, graded by `qwen3.8-flash-next`. Arm order alternates. The earlier
+stale-location case `830ce83f` is an additional diagnostic outside the summary. The runner
+saves the manifest up front and can resume from completed case rows with `--resume`.
+[Qwen reranker](https://huggingface.co/Qwen/Qwen3-Reranker-8B) ·
+[Reciprocal rank fusion](https://doi.org/10.1145/1571941.1572114)
+
+```bash
+python benchmarks/longmemeval_rerank.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
+  --reranker qwen3-reranker-8b --judge-model qwen3.8-flash-next --diagnostic \
+  --result benchmarks/results/longmemeval_rerank_20261203.json
+```
+
+| Selection | Complete-turn recall on the 12-case sample | Mean estimated evidence tokens | Paired answers |
+|---|---:|---:|---:|
+| Lexical baseline | 93.06% | 4,166.8 | 2/3 |
+| Cross-encoder | 97.22% | 4,054.3 | 3/3 |
+| Lexical plus cross-encoder rank fusion | 93.06% | 4,103.2 | — |
+
+All three policies found every labeled session. The pure cross-encoder recovered every labeled turn
+on 11/12 cases, compared with 10/12 for lexical and fusion. On the separate stale-location case,
+it recovered **3/3 turns** compared with the baseline's **2/3**. The judge accepted the response
+that included the move back to the suburbs. The lexical answer gave only the earlier location.
+[Initial cohort and diagnostic](results/longmemeval_rerank_20261203.json)
+
+The evidence-only transfer check uses four cases from each remaining category with zero answer calls.
+Its sampling manifest is separate from the first cohort.
+
+```bash
+python benchmarks/longmemeval_rerank.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
+  --strata single-session-user single-session-assistant single-session-preference abstention \
+  --per-stratum 4 --answer-per-stratum 0 --seed 17 \
+  --reranker qwen3-reranker-8b --judge-model qwen3.8-flash-next \
+  --result benchmarks/results/longmemeval_rerank_transfer_20261203.json
+```
+
+| Selection | Macro session recall on 16 cases | Complete-turn recall on 13 labeled cases | Mean estimated evidence tokens |
+|---|---:|---:|---:|
+| Lexical baseline | 93.75% | 69.23% | 4,194.4 |
+| Cross-encoder | 96.88% | 73.08% | 4,074.9 |
+| Lexical plus cross-encoder rank fusion | 90.62% | 73.08% | 4,108.4 |
+
+The cross-encoder improved complete-turn recall in both cohorts. The 12-case cohort and the
+16-case transfer cohort are both small, and only the initial cohort had paired answers.
+Median provider reranking time was 3.16 s over the initial cohort and separate diagnostic,
+and 4.33 s on the transfer cohort. All 29 rerank requests produced complete rankings.
+[Transfer cohort](results/longmemeval_rerank_transfer_20261203.json)
+
 ## Reproduce everything
 
 ```bash

@@ -1,0 +1,773 @@
+{
+  "benchmark": "longmemeval-s-cross-encoder-rerank",
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "grader_revision": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+  "model": "deepseek-v4.1-flash",
+  "judge_model": "qwen3.8-flash-next",
+  "reranker": "qwen3-reranker-8b",
+  "seed": 17,
+  "k": 8,
+  "candidate_pool": 40,
+  "rerank_timeout": 45,
+  "answer_timeout": 60,
+  "manifest": [
+    {
+      "id": "e61a7584",
+      "stratum": "knowledge-update",
+      "answer": true,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "b6019101",
+      "stratum": "knowledge-update",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "7401057b",
+      "stratum": "knowledge-update",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "945e3d21",
+      "stratum": "knowledge-update",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "dcfa8644",
+      "stratum": "temporal-reasoning",
+      "answer": true,
+      "cross_encoder_first": true,
+      "diagnostic": false
+    },
+    {
+      "id": "9a707b81",
+      "stratum": "temporal-reasoning",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "gpt4_93159ced",
+      "stratum": "temporal-reasoning",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "gpt4_7de946e7",
+      "stratum": "temporal-reasoning",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "d905b33f",
+      "stratum": "multi-session",
+      "answer": true,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "a3332713",
+      "stratum": "multi-session",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "cc06de0d",
+      "stratum": "multi-session",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "55241a1f",
+      "stratum": "multi-session",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "830ce83f",
+      "stratum": "knowledge-update",
+      "answer": true,
+      "cross_encoder_first": true,
+      "diagnostic": true
+    }
+  ],
+  "rows": [
+    {
+      "id": "e61a7584",
+      "stratum": "knowledge-update",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4372
+      },
+      "answers": [
+        {
+          "id": "e61a7584",
+          "stratum": "knowledge-update",
+          "arm": "baseline",
+          "correct": false,
+          "hypothesis": "The history is inconsistent: you said you\u2019d had Luna for **about 9 months** earlier on 2023/11/30, but later said **about 6 months**. So the history does not give a single consistent answer.",
+          "estimated_input_tokens": 4396,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3738,
+            "completion": 182,
+            "total": 3920,
+            "cached": 0,
+            "reasoning": 131
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 206,
+            "completion": 497,
+            "total": 703,
+            "cached": 0,
+            "reasoning": 493
+          },
+          "seconds": 16.58
+        },
+        {
+          "id": "e61a7584",
+          "stratum": "knowledge-update",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "You\u2019ve had Luna for about **9 months** (as stated in the 2023/11/30 conversation).",
+          "estimated_input_tokens": 4184,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3632,
+            "completion": 192,
+            "total": 3824,
+            "cached": 0,
+            "reasoning": 165
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 182,
+            "completion": 44,
+            "total": 226,
+            "cached": 0,
+            "reasoning": 40
+          },
+          "seconds": 11.45
+        }
+      ],
+      "rerank_seconds": 10.05,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4159
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4315
+      }
+    },
+    {
+      "id": "b6019101",
+      "stratum": "knowledge-update",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4307
+      },
+      "answers": [],
+      "rerank_seconds": 8.76,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3961
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4123
+      }
+    },
+    {
+      "id": "7401057b",
+      "stratum": "knowledge-update",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4408
+      },
+      "answers": [],
+      "rerank_seconds": 3.42,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4344
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4395
+      }
+    },
+    {
+      "id": "945e3d21",
+      "stratum": "knowledge-update",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 1,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4050
+      },
+      "answers": [],
+      "rerank_seconds": 3.26,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3994
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 1,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3907
+      }
+    },
+    {
+      "id": "dcfa8644",
+      "stratum": "temporal-reasoning",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4035
+      },
+      "answers": [
+        {
+          "id": "dcfa8644",
+          "stratum": "temporal-reasoning",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "14 days passed between buying the Adidas running shoes on January 10th and realizing the Converse shoelace had broken on January 24th.",
+          "estimated_input_tokens": 4072,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3708,
+            "completion": 107,
+            "total": 3815,
+            "cached": 0,
+            "reasoning": 74
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 304,
+            "completion": 78,
+            "total": 382,
+            "cached": 0,
+            "reasoning": 74
+          },
+          "seconds": 5.73
+        },
+        {
+          "id": "dcfa8644",
+          "stratum": "temporal-reasoning",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "14 days passed between buying the Adidas running shoes on January 10 and realizing the Converse shoelace had broken on January 24.",
+          "estimated_input_tokens": 4087,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3722,
+            "completion": 94,
+            "total": 3816,
+            "cached": 512,
+            "reasoning": 63
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 302,
+            "completion": 81,
+            "total": 383,
+            "cached": 0,
+            "reasoning": 77
+          },
+          "seconds": 4.23
+        }
+      ],
+      "rerank_seconds": 5.84,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4021
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3996
+      }
+    },
+    {
+      "id": "9a707b81",
+      "stratum": "temporal-reasoning",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4345
+      },
+      "answers": [],
+      "rerank_seconds": 3.16,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 7,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4170
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 8,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4273
+      }
+    },
+    {
+      "id": "gpt4_93159ced",
+      "stratum": "temporal-reasoning",
+      "gold_sessions": 2,
+      "gold_turns": 3,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4206
+      },
+      "answers": [],
+      "rerank_seconds": 3.0,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3954
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4111
+      }
+    },
+    {
+      "id": "gpt4_7de946e7",
+      "stratum": "temporal-reasoning",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4206
+      },
+      "answers": [],
+      "rerank_seconds": 2.97,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4203
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4198
+      }
+    },
+    {
+      "id": "d905b33f",
+      "stratum": "multi-session",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 7,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4328
+      },
+      "answers": [
+        {
+          "id": "d905b33f",
+          "stratum": "multi-session",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "You got a **20% discount** on the book ($30 original price, $24 after discount).",
+          "estimated_input_tokens": 4362,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3659,
+            "completion": 100,
+            "total": 3759,
+            "cached": 0,
+            "reasoning": 77
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 197,
+            "completion": 45,
+            "total": 242,
+            "cached": 0,
+            "reasoning": 41
+          },
+          "seconds": 3.6
+        },
+        {
+          "id": "d905b33f",
+          "stratum": "multi-session",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "You got a **20% discount** on the book: it was originally **$30** and you paid **$24** ($6 off).",
+          "estimated_input_tokens": 4204,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3792,
+            "completion": 247,
+            "total": 4039,
+            "cached": 0,
+            "reasoning": 215
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 206,
+            "completion": 50,
+            "total": 256,
+            "cached": 0,
+            "reasoning": 46
+          },
+          "seconds": 5.13
+        }
+      ],
+      "rerank_seconds": 2.89,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4170
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 7,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4236
+      }
+    },
+    {
+      "id": "a3332713",
+      "stratum": "multi-session",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3537
+      },
+      "answers": [],
+      "rerank_seconds": 3.11,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3510
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3510
+      }
+    },
+    {
+      "id": "cc06de0d",
+      "stratum": "multi-session",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3992
+      },
+      "answers": [],
+      "rerank_seconds": 3.25,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3984
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3992
+      }
+    },
+    {
+      "id": "55241a1f",
+      "stratum": "multi-session",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4215
+      },
+      "answers": [],
+      "rerank_seconds": 3.12,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4182
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4182
+      }
+    },
+    {
+      "id": "830ce83f",
+      "stratum": "knowledge-update",
+      "gold_sessions": 2,
+      "gold_turns": 3,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4427
+      },
+      "answers": [
+        {
+          "id": "830ce83f",
+          "stratum": "knowledge-update",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "Rachel moved to **Chicago**. Later in the history, she is also mentioned as having \u201cmoved back to the suburbs again,\u201d but the specific suburb is not given.",
+          "estimated_input_tokens": 4077,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3561,
+            "completion": 221,
+            "total": 3782,
+            "cached": 0,
+            "reasoning": 185
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 186,
+            "completion": 401,
+            "total": 587,
+            "cached": 0,
+            "reasoning": 397
+          },
+          "seconds": 13.39
+        },
+        {
+          "id": "830ce83f",
+          "stratum": "knowledge-update",
+          "arm": "baseline",
+          "correct": false,
+          "hypothesis": "Rachel moved to Chicago.",
+          "estimated_input_tokens": 4457,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3807,
+            "completion": 39,
+            "total": 3846,
+            "cached": 0,
+            "reasoning": 32
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 158,
+            "completion": 47,
+            "total": 205,
+            "cached": 0,
+            "reasoning": 43
+          },
+          "seconds": 3.17
+        }
+      ],
+      "rerank_seconds": 2.91,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 3,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4047
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 3,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4397
+      }
+    }
+  ],
+  "summary": {
+    "planned": 12,
+    "paired": 12,
+    "errors": {},
+    "baseline": {
+      "cases": 12,
+      "labeled_cases": 12,
+      "macro_session_recall": 1.0,
+      "all_evidence_cases": 12,
+      "any_evidence_cases": 12,
+      "improved_vs_baseline": 0,
+      "regressed_vs_baseline": 0,
+      "mean_distinct_sessions": 4,
+      "turn_labeled_cases": 12,
+      "macro_complete_turn_recall": 0.9306,
+      "all_turns_cases": 10,
+      "regressed_turn_coverage_vs_baseline": 0,
+      "mean_estimated_evidence_tokens": 4166.8
+    },
+    "cross_encoder": {
+      "cases": 12,
+      "labeled_cases": 12,
+      "macro_session_recall": 1.0,
+      "all_evidence_cases": 12,
+      "any_evidence_cases": 12,
+      "improved_vs_baseline": 0,
+      "regressed_vs_baseline": 0,
+      "mean_distinct_sessions": 3.917,
+      "turn_labeled_cases": 12,
+      "macro_complete_turn_recall": 0.9722,
+      "all_turns_cases": 11,
+      "regressed_turn_coverage_vs_baseline": 0,
+      "mean_estimated_evidence_tokens": 4054.3
+    },
+    "rrf": {
+      "cases": 12,
+      "labeled_cases": 12,
+      "macro_session_recall": 1.0,
+      "all_evidence_cases": 12,
+      "any_evidence_cases": 12,
+      "improved_vs_baseline": 0,
+      "regressed_vs_baseline": 0,
+      "mean_distinct_sessions": 3.833,
+      "turn_labeled_cases": 12,
+      "macro_complete_turn_recall": 0.9306,
+      "all_turns_cases": 10,
+      "regressed_turn_coverage_vs_baseline": 0,
+      "mean_estimated_evidence_tokens": 4103.2
+    },
+    "answers": {
+      "paired": 3,
+      "baseline": 2,
+      "cross_encoder": 3
+    }
+  }
+}

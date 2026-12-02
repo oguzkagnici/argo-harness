@@ -1,0 +1,664 @@
+{
+  "benchmark": "longmemeval-s-cross-encoder-rerank",
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "grader_revision": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+  "model": "deepseek-v4.1-flash",
+  "judge_model": "qwen3.8-flash-next",
+  "reranker": "qwen3-reranker-8b",
+  "seed": 17,
+  "k": 8,
+  "candidate_pool": 40,
+  "rerank_timeout": 45,
+  "answer_timeout": 60,
+  "manifest": [
+    {
+      "id": "c960da58",
+      "stratum": "single-session-user",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "8e9d538c",
+      "stratum": "single-session-user",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "b320f3f8",
+      "stratum": "single-session-user",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "8a137a7f",
+      "stratum": "single-session-user",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "352ab8bd",
+      "stratum": "single-session-assistant",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "e8a79c70",
+      "stratum": "single-session-assistant",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "d596882b",
+      "stratum": "single-session-assistant",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "8aef76bc",
+      "stratum": "single-session-assistant",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "95228167",
+      "stratum": "single-session-preference",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "1c0ddc50",
+      "stratum": "single-session-preference",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "09d032c9",
+      "stratum": "single-session-preference",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "fca70973",
+      "stratum": "single-session-preference",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "031748ae_abs",
+      "stratum": "abstention",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "2311e44b_abs",
+      "stratum": "abstention",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "6aeb4375_abs",
+      "stratum": "abstention",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "gpt4_70e84552_abs",
+      "stratum": "abstention",
+      "answer": false,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    }
+  ],
+  "rows": [
+    {
+      "id": "c960da58",
+      "stratum": "single-session-user",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3932
+      },
+      "answers": [],
+      "rerank_seconds": 3.08,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3913
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3869
+      }
+    },
+    {
+      "id": "8e9d538c",
+      "stratum": "single-session-user",
+      "gold_sessions": 1,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4309
+      },
+      "answers": [],
+      "rerank_seconds": 6.19,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4146
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4309
+      }
+    },
+    {
+      "id": "b320f3f8",
+      "stratum": "single-session-user",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4187
+      },
+      "answers": [],
+      "rerank_seconds": 5.96,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4137
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 7,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4159
+      }
+    },
+    {
+      "id": "8a137a7f",
+      "stratum": "single-session-user",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4249
+      },
+      "answers": [],
+      "rerank_seconds": 6.16,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3859
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3765
+      }
+    },
+    {
+      "id": "352ab8bd",
+      "stratum": "single-session-assistant",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4612
+      },
+      "answers": [],
+      "rerank_seconds": 5.32,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4473
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4554
+      }
+    },
+    {
+      "id": "e8a79c70",
+      "stratum": "single-session-assistant",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4382
+      },
+      "answers": [],
+      "rerank_seconds": 6.36,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4205
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4382
+      }
+    },
+    {
+      "id": "d596882b",
+      "stratum": "single-session-assistant",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4217
+      },
+      "answers": [],
+      "rerank_seconds": 3.33,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4152
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4147
+      }
+    },
+    {
+      "id": "8aef76bc",
+      "stratum": "single-session-assistant",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4091
+      },
+      "answers": [],
+      "rerank_seconds": 3.06,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3920
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4043
+      }
+    },
+    {
+      "id": "95228167",
+      "stratum": "single-session-preference",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4341
+      },
+      "answers": [],
+      "rerank_seconds": 3.34,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4224
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4281
+      }
+    },
+    {
+      "id": "1c0ddc50",
+      "stratum": "single-session-preference",
+      "gold_sessions": 1,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4252
+      },
+      "answers": [],
+      "rerank_seconds": 5.83,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4169
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4203
+      }
+    },
+    {
+      "id": "09d032c9",
+      "stratum": "single-session-preference",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 0,
+        "matched_turns": 0,
+        "distinct_sessions": 8,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4196
+      },
+      "answers": [],
+      "rerank_seconds": 3.15,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 8,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4118
+      },
+      "rrf": {
+        "matched": 0,
+        "matched_turns": 0,
+        "distinct_sessions": 8,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4177
+      }
+    },
+    {
+      "id": "fca70973",
+      "stratum": "single-session-preference",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4151
+      },
+      "answers": [],
+      "rerank_seconds": 5.33,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 7,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3995
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4038
+      }
+    },
+    {
+      "id": "031748ae_abs",
+      "stratum": "abstention",
+      "gold_sessions": 2,
+      "gold_turns": 0,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 0,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4035
+      },
+      "answers": [],
+      "rerank_seconds": 3.01,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 0,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4034
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 0,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4035
+      }
+    },
+    {
+      "id": "2311e44b_abs",
+      "stratum": "abstention",
+      "gold_sessions": 2,
+      "gold_turns": 0,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 0,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3857
+      },
+      "answers": [],
+      "rerank_seconds": 2.97,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 0,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3852
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 0,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3857
+      }
+    },
+    {
+      "id": "6aeb4375_abs",
+      "stratum": "abstention",
+      "gold_sessions": 2,
+      "gold_turns": 0,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 0,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4368
+      },
+      "answers": [],
+      "rerank_seconds": 3.28,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 0,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4201
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 0,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4130
+      }
+    },
+    {
+      "id": "gpt4_70e84552_abs",
+      "stratum": "abstention",
+      "gold_sessions": 2,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 1,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3931
+      },
+      "answers": [],
+      "rerank_seconds": 5.35,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3801
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3786
+      }
+    }
+  ],
+  "summary": {
+    "planned": 16,
+    "paired": 16,
+    "errors": {},
+    "baseline": {
+      "cases": 16,
+      "labeled_cases": 16,
+      "macro_session_recall": 0.9375,
+      "all_evidence_cases": 15,
+      "any_evidence_cases": 15,
+      "improved_vs_baseline": 0,
+      "regressed_vs_baseline": 0,
+      "mean_distinct_sessions": 4.438,
+      "turn_labeled_cases": 13,
+      "macro_complete_turn_recall": 0.6923,
+      "all_turns_cases": 8,
+      "regressed_turn_coverage_vs_baseline": 0,
+      "mean_estimated_evidence_tokens": 4194.4
+    },
+    "cross_encoder": {
+      "cases": 16,
+      "labeled_cases": 16,
+      "macro_session_recall": 0.9688,
+      "all_evidence_cases": 15,
+      "any_evidence_cases": 16,
+      "improved_vs_baseline": 1,
+      "regressed_vs_baseline": 1,
+      "mean_distinct_sessions": 4.75,
+      "turn_labeled_cases": 13,
+      "macro_complete_turn_recall": 0.7308,
+      "all_turns_cases": 9,
+      "regressed_turn_coverage_vs_baseline": 0,
+      "mean_estimated_evidence_tokens": 4074.9
+    },
+    "rrf": {
+      "cases": 16,
+      "labeled_cases": 16,
+      "macro_session_recall": 0.9062,
+      "all_evidence_cases": 14,
+      "any_evidence_cases": 15,
+      "improved_vs_baseline": 0,
+      "regressed_vs_baseline": 1,
+      "mean_distinct_sessions": 4.562,
+      "turn_labeled_cases": 13,
+      "macro_complete_turn_recall": 0.7308,
+      "all_turns_cases": 9,
+      "regressed_turn_coverage_vs_baseline": 0,
+      "mean_estimated_evidence_tokens": 4108.4
+    },
+    "answers": {
+      "paired": 0,
+      "baseline": 0,
+      "cross_encoder": 0
+    }
+  }
+}

@@ -1,5 +1,6 @@
 from types import SimpleNamespace
 
+import pytest
 from argo.config import ArgoConfig
 from argo.core.tokens import estimate_tokens
 from argo.core.types import ToolCall
@@ -12,6 +13,24 @@ from benchmarks.longmemeval_pilot import (
     rerank_timestamps, retrieve, sample_cases, select_session_ranks,
 )
 from benchmarks.longmemeval_retrieval import aggregate, coverage
+from benchmarks.longmemeval_rerank import rerank_passages, summarize
+
+
+def test_cross_encoder_selection_respects_budget_and_requires_complete_ranking():
+    first, second, third = [Passage(str(i), "passage " + str(i) * 100) for i in range(3)]
+    baseline = [first, second]
+    candidates = [first, second, third]
+    selected = rerank_passages(baseline, candidates, [(2, .9), (0, .4), (1, .1)])
+    assert selected["cross_encoder"] == [third, first]
+    for passages in selected.values():
+        assert len(passages) <= 2
+        assert estimate_tokens(passage_context(passages)) <= estimate_tokens(passage_context(baseline))
+    with pytest.raises(ValueError, match="invalid provider ranking"):
+        rerank_passages(baseline, candidates, [(2, .9), (0, .4), (0, .1)])
+    assert summarize([{"rerank_error": "timeout"}]) == {
+        "planned": 1, "paired": 0, "errors": {"timeout": 1},
+        "answers": {"paired": 0, "baseline": 0, "cross_encoder": 0},
+    }
 
 
 def test_bfcl_decodes_native_aliases_without_loosening_inputs():
