@@ -613,6 +613,34 @@ using 987 tokens. Across the three completed cases, totals were 12/12 answers, 1
 15/15 valid links, and 2,441 returned tokens. The initial timeout stays in the first sweep.
 [Museum retry](results/report_evidence_20261203-130655.json)
 
+### 9e. Paired claim review on frozen drafts
+
+`benchmarks/report_review.py` extends the fixed packets to six reports and 24 slots. Five drafts have
+known problems such as stale values, missing evidence links, an omission, or an extra citation. One draft
+is clean and checks whether review introduces errors. Each pair uses the same packet and begins with the
+same frozen draft. The reviewer receives the original questions, sources, and draft. The gold answers and
+accepted source sets are supplied only to the scorer.
+
+```bash
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/report_review.py \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --model deepseek-v4.1-flash --workers 3
+```
+
+The benchmark measures repairs and regressions per slot. Token counts and latency cover the additional
+review call. If review fails, the delivered report retains the draft and the failure is recorded.
+Use `--case CASE_ID` to rerun a case. The frozen faults make this a repair diagnostic.
+
+At the 90-second deadline, two reviews completed and four retained their drafts. The delivered answers
+stayed at 18/24 and fully supported findings improved from 11/19 to 12/19. The completed reviews used
+2,507 returned tokens. [First pass](results/report_review_20261203-135723.json)
+
+The four timed-out cases completed on retry with a 150-second deadline. Across the six completed
+reviews, answers improved from 18/24 to 24/24, fully supported findings from 11/19 to 19/19, and valid
+citation links from 21/29 to 31/31. No correct answer or fully supported claim regressed.
+Successful reviews used 7,740 returned tokens with a median request time of 34.84 seconds.
+USD cost was unavailable. [Three-case retry](results/report_review_20261203-135722.json) ·
+[Transit retry](results/report_review_20261203-135859.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

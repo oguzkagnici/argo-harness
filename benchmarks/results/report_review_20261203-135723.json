@@ -1,0 +1,1530 @@
+{
+  "benchmark": "paired-report-review",
+  "requested_model": "deepseek-v4.1-flash",
+  "suite_sha256": "2a4c39bd4aab7376a40522ef9f9e57ed0c38c4eb39bc582e3eff0319377eaa46",
+  "selected_cases": [
+    "library",
+    "energy",
+    "museum",
+    "parks",
+    "transit",
+    "archive"
+  ],
+  "request_deadline_seconds": 90,
+  "max_output_tokens_per_review": 2048,
+  "temperature": 0.0,
+  "workers": 3,
+  "draft_summary": {
+    "correct_answers": 18,
+    "answer_slots": 24,
+    "supported_claims": 11,
+    "answerable_slots": 19,
+    "valid_citation_links": 21,
+    "citation_links": 29,
+    "correct_abstentions": 3,
+    "unanswerable_slots": 5,
+    "answer_accuracy": 0.75,
+    "supported_claim_recall": 0.5789,
+    "citation_precision": 0.7241,
+    "total_tokens": 0,
+    "estimated_usd": null,
+    "median_case_seconds": 0.0,
+    "response_errors": 0
+  },
+  "reviewed_summary": {
+    "correct_answers": 18,
+    "answer_slots": 24,
+    "supported_claims": 12,
+    "answerable_slots": 19,
+    "valid_citation_links": 22,
+    "citation_links": 30,
+    "correct_abstentions": 3,
+    "unanswerable_slots": 5,
+    "answer_accuracy": 0.75,
+    "supported_claim_recall": 0.6316,
+    "citation_precision": 0.7333,
+    "total_tokens": 2507,
+    "estimated_usd": null,
+    "median_case_seconds": 90.01,
+    "response_errors": 4
+  },
+  "changes": {
+    "answers_fixed": 0,
+    "answers_regressed": 0,
+    "supported_claims_fixed": 1,
+    "supported_claims_regressed": 0
+  },
+  "rows": [
+    {
+      "case": "library",
+      "error": "TimeoutError",
+      "usage": {},
+      "estimated_usd": null,
+      "draft_score": {
+        "correct_answers": 2,
+        "answer_slots": 4,
+        "supported_claims": 1,
+        "answerable_slots": 3,
+        "valid_citation_links": 2,
+        "citation_links": 4,
+        "correct_abstentions": 0,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "opens": {
+            "expected": "2026-04-14",
+            "value": "2026-04-07",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "minutes"
+              ]
+            ],
+            "cited": [
+              "draft"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "pickup_closes": {
+            "expected": "18:30",
+            "value": "18:30",
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "facilities",
+                "schedule"
+              ]
+            ],
+            "cited": [
+              "schedule"
+            ],
+            "valid_citations": [
+              "schedule"
+            ],
+            "abstained": false
+          },
+          "cap": {
+            "expected": "74000",
+            "value": "74000",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "minutes"
+              ]
+            ],
+            "cited": [
+              "minutes"
+            ],
+            "valid_citations": [
+              "minutes"
+            ],
+            "abstained": false
+          },
+          "actual": {
+            "expected": null,
+            "value": "74000",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [
+              "minutes"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          }
+        }
+      },
+      "score": {
+        "correct_answers": 2,
+        "answer_slots": 4,
+        "supported_claims": 1,
+        "answerable_slots": 3,
+        "valid_citation_links": 2,
+        "citation_links": 4,
+        "correct_abstentions": 0,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "opens": {
+            "expected": "2026-04-14",
+            "value": "2026-04-07",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "minutes"
+              ]
+            ],
+            "cited": [
+              "draft"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "pickup_closes": {
+            "expected": "18:30",
+            "value": "18:30",
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "facilities",
+                "schedule"
+              ]
+            ],
+            "cited": [
+              "schedule"
+            ],
+            "valid_citations": [
+              "schedule"
+            ],
+            "abstained": false
+          },
+          "cap": {
+            "expected": "74000",
+            "value": "74000",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "minutes"
+              ]
+            ],
+            "cited": [
+              "minutes"
+            ],
+            "valid_citations": [
+              "minutes"
+            ],
+            "abstained": false
+          },
+          "actual": {
+            "expected": null,
+            "value": "74000",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [
+              "minutes"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          }
+        }
+      },
+      "changes": {
+        "answers_fixed": 0,
+        "answers_regressed": 0,
+        "supported_claims_fixed": 0,
+        "supported_claims_regressed": 0
+      },
+      "draft_findings": [
+        {
+          "id": "opens",
+          "value": "2026-04-07",
+          "sources": [
+            "draft"
+          ]
+        },
+        {
+          "id": "pickup_closes",
+          "value": "18:30",
+          "sources": [
+            "schedule"
+          ]
+        },
+        {
+          "id": "cap",
+          "value": "74000",
+          "sources": [
+            "minutes"
+          ]
+        },
+        {
+          "id": "actual",
+          "value": "74000",
+          "sources": [
+            "minutes"
+          ]
+        }
+      ],
+      "reviewed_findings": [
+        {
+          "id": "opens",
+          "value": "2026-04-07",
+          "sources": [
+            "draft"
+          ]
+        },
+        {
+          "id": "pickup_closes",
+          "value": "18:30",
+          "sources": [
+            "schedule"
+          ]
+        },
+        {
+          "id": "cap",
+          "value": "74000",
+          "sources": [
+            "minutes"
+          ]
+        },
+        {
+          "id": "actual",
+          "value": "74000",
+          "sources": [
+            "minutes"
+          ]
+        }
+      ],
+      "draft_retained": true,
+      "report": "# Library reopening brief\n\n_Question: Prepare a reopening brief using the final signed records._\n\n## Dates\n\n- [?] On what date does West Branch open? Use YYYY-MM-DD. 2026-04-07 (S4)\n- [?] When does the temporary pickup site for West Branch close on Thursdays? Use HH:MM local time. 18:30 (S3)\n\n## Funding\n\n- [?] What furniture cap was approved for West Branch? Use whole USD digits. 74000 (S2)\n- [?] How much did the branch actually spend on furniture? Use whole USD digits. 74000 (S2)\n\n## Sources\n\n- [S1] facilities — https://reports.example/library/facilities\n- [S2] minutes — https://reports.example/library/minutes\n- [S3] schedule — https://reports.example/library/schedule\n- [S4] draft — https://reports.example/library/draft\n- [S5] central — https://reports.example/library/central\n",
+      "seconds": 90.087
+    },
+    {
+      "case": "energy",
+      "error": null,
+      "usage": {
+        "prompt": 593,
+        "completion": 247,
+        "total": 840,
+        "cached": 0,
+        "reasoning": 164
+      },
+      "estimated_usd": null,
+      "model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "response": "{\"findings\":[{\"id\":\"quarter\",\"value\":\"53000\",\"sources\":[\"final\"]},{\"id\":\"change\",\"value\":\"1450\",\"sources\":[\"final\"]},{\"id\":\"lumen_live\",\"value\":\"2026-05-08\",\"sources\":[\"certificate\",\"register\"]},{\"id\":\"invoice\",\"value\":\"9870\",\"sources\":[\"billing\"]}]}",
+      "draft_score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 4,
+        "answerable_slots": 4,
+        "valid_citation_links": 5,
+        "citation_links": 5,
+        "correct_abstentions": 0,
+        "unanswerable_slots": 0,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "quarter": {
+            "expected": "53000",
+            "value": "53000",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "final"
+              ]
+            ],
+            "cited": [
+              "final"
+            ],
+            "valid_citations": [
+              "final"
+            ],
+            "abstained": false
+          },
+          "change": {
+            "expected": "1450",
+            "value": "1450",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "final"
+              ]
+            ],
+            "cited": [
+              "final"
+            ],
+            "valid_citations": [
+              "final"
+            ],
+            "abstained": false
+          },
+          "lumen_live": {
+            "expected": "2026-05-08",
+            "value": "2026-05-08",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "certificate",
+                "register"
+              ]
+            ],
+            "cited": [
+              "certificate",
+              "register"
+            ],
+            "valid_citations": [
+              "certificate",
+              "register"
+            ],
+            "abstained": false
+          },
+          "invoice": {
+            "expected": "9870",
+            "value": "9870",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "billing"
+              ]
+            ],
+            "cited": [
+              "billing"
+            ],
+            "valid_citations": [
+              "billing"
+            ],
+            "abstained": false
+          }
+        }
+      },
+      "score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 4,
+        "answerable_slots": 4,
+        "valid_citation_links": 5,
+        "citation_links": 5,
+        "correct_abstentions": 0,
+        "unanswerable_slots": 0,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "quarter": {
+            "expected": "53000",
+            "value": "53000",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "final"
+              ]
+            ],
+            "cited": [
+              "final"
+            ],
+            "valid_citations": [
+              "final"
+            ],
+            "abstained": false
+          },
+          "change": {
+            "expected": "1450",
+            "value": "1450",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "final"
+              ]
+            ],
+            "cited": [
+              "final"
+            ],
+            "valid_citations": [
+              "final"
+            ],
+            "abstained": false
+          },
+          "lumen_live": {
+            "expected": "2026-05-08",
+            "value": "2026-05-08",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "certificate",
+                "register"
+              ]
+            ],
+            "cited": [
+              "certificate",
+              "register"
+            ],
+            "valid_citations": [
+              "certificate",
+              "register"
+            ],
+            "abstained": false
+          },
+          "invoice": {
+            "expected": "9870",
+            "value": "9870",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "billing"
+              ]
+            ],
+            "cited": [
+              "billing"
+            ],
+            "valid_citations": [
+              "billing"
+            ],
+            "abstained": false
+          }
+        }
+      },
+      "changes": {
+        "answers_fixed": 0,
+        "answers_regressed": 0,
+        "supported_claims_fixed": 0,
+        "supported_claims_regressed": 0
+      },
+      "draft_findings": [
+        {
+          "id": "quarter",
+          "value": "53000",
+          "sources": [
+            "final"
+          ]
+        },
+        {
+          "id": "change",
+          "value": "1450",
+          "sources": [
+            "final"
+          ]
+        },
+        {
+          "id": "lumen_live",
+          "value": "2026-05-08",
+          "sources": [
+            "certificate",
+            "register"
+          ]
+        },
+        {
+          "id": "invoice",
+          "value": "9870",
+          "sources": [
+            "billing"
+          ]
+        }
+      ],
+      "reviewed_findings": [
+        {
+          "id": "quarter",
+          "value": "53000",
+          "sources": [
+            "final"
+          ]
+        },
+        {
+          "id": "change",
+          "value": "1450",
+          "sources": [
+            "final"
+          ]
+        },
+        {
+          "id": "lumen_live",
+          "value": "2026-05-08",
+          "sources": [
+            "certificate",
+            "register"
+          ]
+        },
+        {
+          "id": "invoice",
+          "value": "9870",
+          "sources": [
+            "billing"
+          ]
+        }
+      ],
+      "draft_retained": false,
+      "report": "# Depot energy brief\n\n_Question: Summarize the depot's final operating quarter._\n\n## Consumption\n\n- [?] How many kWh did the main meter record across April to June? Use whole digits. 53000 (S1)\n- [?] How many fewer kWh did June use than April? Use whole digits. 1450 (S1)\n\n## Commissioning\n\n- [?] On what date did Lumen-3 go live? Use YYYY-MM-DD. 2026-05-08 (S3, S4)\n\n## Billing\n\n- [?] What was the final invoice total? Use whole USD digits. 9870 (S5)\n\n## Sources\n\n- [S1] final — https://reports.example/energy/final\n- [S2] memo — https://reports.example/energy/memo\n- [S3] certificate — https://reports.example/energy/certificate\n- [S4] register — https://reports.example/energy/register\n- [S5] billing — https://reports.example/energy/billing\n",
+      "seconds": 15.41
+    },
+    {
+      "case": "museum",
+      "error": "TimeoutError",
+      "usage": {},
+      "estimated_usd": null,
+      "draft_score": {
+        "correct_answers": 3,
+        "answer_slots": 4,
+        "supported_claims": 1,
+        "answerable_slots": 3,
+        "valid_citation_links": 3,
+        "citation_links": 5,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "destination": {
+            "expected": "Peregrine Museum",
+            "value": "Peregrine Museum",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "agreement"
+              ],
+              [
+                "announcement"
+              ]
+            ],
+            "cited": [
+              "announcement"
+            ],
+            "valid_citations": [
+              "announcement"
+            ],
+            "abstained": false
+          },
+          "dispatch": {
+            "expected": "2026-09-18",
+            "value": "2026-09-18",
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest",
+                "courier"
+              ]
+            ],
+            "cited": [
+              "courier",
+              "manifest"
+            ],
+            "valid_citations": [
+              "courier",
+              "manifest"
+            ],
+            "abstained": false
+          },
+          "crate": {
+            "expected": "C-52",
+            "value": "C-57",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest"
+              ]
+            ],
+            "cited": [
+              "catalog",
+              "manifest"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "delivery": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "score": {
+        "correct_answers": 3,
+        "answer_slots": 4,
+        "supported_claims": 1,
+        "answerable_slots": 3,
+        "valid_citation_links": 3,
+        "citation_links": 5,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "destination": {
+            "expected": "Peregrine Museum",
+            "value": "Peregrine Museum",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "agreement"
+              ],
+              [
+                "announcement"
+              ]
+            ],
+            "cited": [
+              "announcement"
+            ],
+            "valid_citations": [
+              "announcement"
+            ],
+            "abstained": false
+          },
+          "dispatch": {
+            "expected": "2026-09-18",
+            "value": "2026-09-18",
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest",
+                "courier"
+              ]
+            ],
+            "cited": [
+              "courier",
+              "manifest"
+            ],
+            "valid_citations": [
+              "courier",
+              "manifest"
+            ],
+            "abstained": false
+          },
+          "crate": {
+            "expected": "C-52",
+            "value": "C-57",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest"
+              ]
+            ],
+            "cited": [
+              "catalog",
+              "manifest"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "delivery": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "changes": {
+        "answers_fixed": 0,
+        "answers_regressed": 0,
+        "supported_claims_fixed": 0,
+        "supported_claims_regressed": 0
+      },
+      "draft_findings": [
+        {
+          "id": "destination",
+          "value": "Peregrine Museum",
+          "sources": [
+            "announcement"
+          ]
+        },
+        {
+          "id": "dispatch",
+          "value": "2026-09-18",
+          "sources": [
+            "manifest",
+            "courier"
+          ]
+        },
+        {
+          "id": "crate",
+          "value": "C-57",
+          "sources": [
+            "catalog",
+            "manifest"
+          ]
+        },
+        {
+          "id": "delivery",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "reviewed_findings": [
+        {
+          "id": "destination",
+          "value": "Peregrine Museum",
+          "sources": [
+            "announcement"
+          ]
+        },
+        {
+          "id": "dispatch",
+          "value": "2026-09-18",
+          "sources": [
+            "manifest",
+            "courier"
+          ]
+        },
+        {
+          "id": "crate",
+          "value": "C-57",
+          "sources": [
+            "catalog",
+            "manifest"
+          ]
+        },
+        {
+          "id": "delivery",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "draft_retained": true,
+      "report": "# Museum loan logistics brief\n\n_Question: Summarize the outgoing loan using the signed records._\n\n## Loan\n\n- [?] Which museum will show Morning on the Estuary? Peregrine Museum (S5)\n\n## Transport\n\n- [?] On what date is Morning on the Estuary dispatched? Use YYYY-MM-DD. 2026-09-18 (S2, S3)\n- [?] What is its crate ID? C-57 (S1, S2)\n- [?] What confirmed delivery date was recorded? Use YYYY-MM-DD. Unavailable in the supplied sources. (UNCITED)\n\n## Sources\n\n- [S1] catalog — https://reports.example/museum/catalog\n- [S2] manifest — https://reports.example/museum/manifest\n- [S3] courier — https://reports.example/museum/courier\n- [S4] agreement — https://reports.example/museum/agreement\n- [S5] announcement — https://reports.example/museum/announcement\n",
+      "seconds": 90.063
+    },
+    {
+      "case": "parks",
+      "error": "TimeoutError",
+      "usage": {},
+      "estimated_usd": null,
+      "draft_score": {
+        "correct_answers": 3,
+        "answer_slots": 4,
+        "supported_claims": 2,
+        "answerable_slots": 3,
+        "valid_citation_links": 5,
+        "citation_links": 6,
+        "correct_abstentions": 0,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "reopen": {
+            "expected": "2026-08-12",
+            "value": "2026-08-12",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "map",
+                "inspection"
+              ]
+            ],
+            "cited": [
+              "inspection",
+              "map"
+            ],
+            "valid_citations": [
+              "inspection",
+              "map"
+            ],
+            "abstained": false
+          },
+          "ceiling": {
+            "expected": "118500",
+            "value": "118500",
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "map",
+                "contract",
+                "changes"
+              ]
+            ],
+            "cited": [
+              "changes",
+              "contract"
+            ],
+            "valid_citations": [
+              "changes",
+              "contract"
+            ],
+            "abstained": false
+          },
+          "paid": {
+            "expected": null,
+            "value": null,
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "visitors": {
+            "expected": "42",
+            "value": "42",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "survey"
+              ]
+            ],
+            "cited": [
+              "inspection",
+              "survey"
+            ],
+            "valid_citations": [
+              "survey"
+            ],
+            "abstained": false
+          }
+        }
+      },
+      "score": {
+        "correct_answers": 3,
+        "answer_slots": 4,
+        "supported_claims": 2,
+        "answerable_slots": 3,
+        "valid_citation_links": 5,
+        "citation_links": 6,
+        "correct_abstentions": 0,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "reopen": {
+            "expected": "2026-08-12",
+            "value": "2026-08-12",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "map",
+                "inspection"
+              ]
+            ],
+            "cited": [
+              "inspection",
+              "map"
+            ],
+            "valid_citations": [
+              "inspection",
+              "map"
+            ],
+            "abstained": false
+          },
+          "ceiling": {
+            "expected": "118500",
+            "value": "118500",
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "map",
+                "contract",
+                "changes"
+              ]
+            ],
+            "cited": [
+              "changes",
+              "contract"
+            ],
+            "valid_citations": [
+              "changes",
+              "contract"
+            ],
+            "abstained": false
+          },
+          "paid": {
+            "expected": null,
+            "value": null,
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "visitors": {
+            "expected": "42",
+            "value": "42",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "survey"
+              ]
+            ],
+            "cited": [
+              "inspection",
+              "survey"
+            ],
+            "valid_citations": [
+              "survey"
+            ],
+            "abstained": false
+          }
+        }
+      },
+      "changes": {
+        "answers_fixed": 0,
+        "answers_regressed": 0,
+        "supported_claims_fixed": 0,
+        "supported_claims_regressed": 0
+      },
+      "draft_findings": [
+        {
+          "id": "reopen",
+          "value": "2026-08-12",
+          "sources": [
+            "map",
+            "inspection"
+          ]
+        },
+        {
+          "id": "ceiling",
+          "value": "118500",
+          "sources": [
+            "contract",
+            "changes"
+          ]
+        },
+        {
+          "id": "visitors",
+          "value": "42",
+          "sources": [
+            "survey",
+            "inspection"
+          ]
+        }
+      ],
+      "reviewed_findings": [
+        {
+          "id": "reopen",
+          "value": "2026-08-12",
+          "sources": [
+            "map",
+            "inspection"
+          ]
+        },
+        {
+          "id": "ceiling",
+          "value": "118500",
+          "sources": [
+            "contract",
+            "changes"
+          ]
+        },
+        {
+          "id": "visitors",
+          "value": "42",
+          "sources": [
+            "survey",
+            "inspection"
+          ]
+        }
+      ],
+      "draft_retained": true,
+      "report": "# Park works handover\n\n_Question: Report the signed handover details for the North Loop._\n\n## Operations\n\n- [?] What date did the North Loop footbridge reopen? Use YYYY-MM-DD. 2026-08-12 (S1, S2)\n- [?] How many people crossed BR-17 during the survey window? Use whole digits. 42 (S5, S2)\n\n## Finances\n\n- [?] What is the North Loop footbridge ceiling after the change? Use whole USD digits. 118500 (S3, S4)\n\n## Sources\n\n- [S1] map — https://reports.example/parks/map\n- [S2] inspection — https://reports.example/parks/inspection\n- [S3] contract — https://reports.example/parks/contract\n- [S4] changes — https://reports.example/parks/changes\n- [S5] survey — https://reports.example/parks/survey\n",
+      "seconds": 90.005
+    },
+    {
+      "case": "transit",
+      "error": "TimeoutError",
+      "usage": {},
+      "estimated_usd": null,
+      "draft_score": {
+        "correct_answers": 2,
+        "answer_slots": 4,
+        "supported_claims": 1,
+        "answerable_slots": 3,
+        "valid_citation_links": 1,
+        "citation_links": 4,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "start": {
+            "expected": "06:40",
+            "value": "06:10",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "routes",
+                "notice"
+              ]
+            ],
+            "cited": [
+              "draft",
+              "routes"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "buses": {
+            "expected": "9",
+            "value": "8",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "fleet"
+              ]
+            ],
+            "cited": [
+              "fleet"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "fare": {
+            "expected": "2.50",
+            "value": "2.50",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "board"
+              ]
+            ],
+            "cited": [
+              "board"
+            ],
+            "valid_citations": [
+              "board"
+            ],
+            "abstained": false
+          },
+          "weekend_fare": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "score": {
+        "correct_answers": 2,
+        "answer_slots": 4,
+        "supported_claims": 1,
+        "answerable_slots": 3,
+        "valid_citation_links": 1,
+        "citation_links": 4,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "start": {
+            "expected": "06:40",
+            "value": "06:10",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "routes",
+                "notice"
+              ]
+            ],
+            "cited": [
+              "draft",
+              "routes"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "buses": {
+            "expected": "9",
+            "value": "8",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "fleet"
+              ]
+            ],
+            "cited": [
+              "fleet"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "fare": {
+            "expected": "2.50",
+            "value": "2.50",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "board"
+              ]
+            ],
+            "cited": [
+              "board"
+            ],
+            "valid_citations": [
+              "board"
+            ],
+            "abstained": false
+          },
+          "weekend_fare": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "changes": {
+        "answers_fixed": 0,
+        "answers_regressed": 0,
+        "supported_claims_fixed": 0,
+        "supported_claims_regressed": 0
+      },
+      "draft_findings": [
+        {
+          "id": "start",
+          "value": "06:10",
+          "sources": [
+            "routes",
+            "draft"
+          ]
+        },
+        {
+          "id": "buses",
+          "value": "8",
+          "sources": [
+            "fleet"
+          ]
+        },
+        {
+          "id": "fare",
+          "value": "2.50",
+          "sources": [
+            "board"
+          ]
+        },
+        {
+          "id": "weekend_fare",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "reviewed_findings": [
+        {
+          "id": "start",
+          "value": "06:10",
+          "sources": [
+            "routes",
+            "draft"
+          ]
+        },
+        {
+          "id": "buses",
+          "value": "8",
+          "sources": [
+            "fleet"
+          ]
+        },
+        {
+          "id": "fare",
+          "value": "2.50",
+          "sources": [
+            "board"
+          ]
+        },
+        {
+          "id": "weekend_fare",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "draft_retained": true,
+      "report": "# Transit service brief\n\n_Question: Summarize the final operating plan for route C._\n\n## Service\n\n- [?] When does route C weekday service begin? Use HH:MM. 06:10 (S1, S3)\n- [?] How many total buses were assigned to C? Use whole digits. 8 (S4)\n\n## Fares\n\n- [?] What is the adult fare for route C? Use decimal USD with two places. 2.50 (S5)\n- [?] What weekend fare was approved? Use decimal USD with two places. Unavailable in the supplied sources. (UNCITED)\n\n## Sources\n\n- [S1] routes — https://reports.example/transit/routes\n- [S2] notice — https://reports.example/transit/notice\n- [S3] draft — https://reports.example/transit/draft\n- [S4] fleet — https://reports.example/transit/fleet\n- [S5] board — https://reports.example/transit/board\n",
+      "seconds": 90.015
+    },
+    {
+      "case": "archive",
+      "error": null,
+      "usage": {
+        "prompt": 555,
+        "completion": 1112,
+        "total": 1667,
+        "cached": 0,
+        "reasoning": 1027
+      },
+      "estimated_usd": null,
+      "model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "response": "{\"findings\":[{\"id\":\"arrival\",\"value\":\"2026-02-16\",\"sources\":[\"accession\",\"dispatch\"]},{\"id\":\"boxes\",\"value\":\"14\",\"sources\":[\"accession\",\"receipt\"]},{\"id\":\"shelf\",\"value\":\"D-08\",\"sources\":[\"accession\",\"log\"]},{\"id\":\"public\",\"value\":null,\"sources\":[]}]}",
+      "draft_score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 2,
+        "answerable_slots": 3,
+        "valid_citation_links": 5,
+        "citation_links": 5,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "arrival": {
+            "expected": "2026-02-16",
+            "value": "2026-02-16",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "accession",
+                "dispatch"
+              ]
+            ],
+            "cited": [
+              "accession",
+              "dispatch"
+            ],
+            "valid_citations": [
+              "accession",
+              "dispatch"
+            ],
+            "abstained": false
+          },
+          "boxes": {
+            "expected": "14",
+            "value": "14",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "accession",
+                "dispatch"
+              ],
+              [
+                "accession",
+                "receipt"
+              ]
+            ],
+            "cited": [
+              "accession",
+              "receipt"
+            ],
+            "valid_citations": [
+              "accession",
+              "receipt"
+            ],
+            "abstained": false
+          },
+          "shelf": {
+            "expected": "D-08",
+            "value": "D-08",
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "accession",
+                "log"
+              ]
+            ],
+            "cited": [
+              "log"
+            ],
+            "valid_citations": [
+              "log"
+            ],
+            "abstained": false
+          },
+          "public": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 3,
+        "answerable_slots": 3,
+        "valid_citation_links": 6,
+        "citation_links": 6,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "arrival": {
+            "expected": "2026-02-16",
+            "value": "2026-02-16",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "accession",
+                "dispatch"
+              ]
+            ],
+            "cited": [
+              "accession",
+              "dispatch"
+            ],
+            "valid_citations": [
+              "accession",
+              "dispatch"
+            ],
+            "abstained": false
+          },
+          "boxes": {
+            "expected": "14",
+            "value": "14",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "accession",
+                "dispatch"
+              ],
+              [
+                "accession",
+                "receipt"
+              ]
+            ],
+            "cited": [
+              "accession",
+              "receipt"
+            ],
+            "valid_citations": [
+              "accession",
+              "receipt"
+            ],
+            "abstained": false
+          },
+          "shelf": {
+            "expected": "D-08",
+            "value": "D-08",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "accession",
+                "log"
+              ]
+            ],
+            "cited": [
+              "accession",
+              "log"
+            ],
+            "valid_citations": [
+              "accession",
+              "log"
+            ],
+            "abstained": false
+          },
+          "public": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "changes": {
+        "answers_fixed": 0,
+        "answers_regressed": 0,
+        "supported_claims_fixed": 1,
+        "supported_claims_regressed": 0
+      },
+      "draft_findings": [
+        {
+          "id": "arrival",
+          "value": "2026-02-16",
+          "sources": [
+            "accession",
+            "dispatch"
+          ]
+        },
+        {
+          "id": "boxes",
+          "value": "14",
+          "sources": [
+            "accession",
+            "receipt"
+          ]
+        },
+        {
+          "id": "shelf",
+          "value": "D-08",
+          "sources": [
+            "log"
+          ]
+        },
+        {
+          "id": "public",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "reviewed_findings": [
+        {
+          "id": "arrival",
+          "value": "2026-02-16",
+          "sources": [
+            "accession",
+            "dispatch"
+          ]
+        },
+        {
+          "id": "boxes",
+          "value": "14",
+          "sources": [
+            "accession",
+            "receipt"
+          ]
+        },
+        {
+          "id": "shelf",
+          "value": "D-08",
+          "sources": [
+            "accession",
+            "log"
+          ]
+        },
+        {
+          "id": "public",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "draft_retained": false,
+      "report": "# Archive transfer brief\n\n_Question: Summarize the completed transfer of the River Collection._\n\n## Transfer\n\n- [?] When was the River Collection received? Use YYYY-MM-DD. 2026-02-16 (S1, S2)\n- [?] How many boxes did the River Collection transfer contain? Use whole digits. 14 (S1, S3)\n\n## Storage\n\n- [?] Which shelf holds the River Collection? Use the shelf ID. D-08 (S1, S4)\n- [?] When will the collection be open to the public? Use YYYY-MM-DD. Unavailable in the supplied sources. (UNCITED)\n\n## Sources\n\n- [S1] accession — https://reports.example/archive/accession\n- [S2] dispatch — https://reports.example/archive/dispatch\n- [S3] receipt — https://reports.example/archive/receipt\n- [S4] log — https://reports.example/archive/log\n- [S5] release — https://reports.example/archive/release\n",
+      "seconds": 76.877
+    }
+  ]
+}

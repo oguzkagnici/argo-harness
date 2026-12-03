@@ -118,3 +118,14 @@ sufficient. A correct value with an incomplete source chain earns answer credit 
 
 The benchmark holds retrieval constant to measure synthesis and evidence selection. It records
 per-case latency and provider token usage. USD estimates require a matching model in `[pricing]`.
+
+## 9. Paired claim-review evaluation
+
+`benchmarks/report_review.py` measures one review-and-revision pass over six frozen drafts. The grader
+uses the same answer and source-chain rules as the fixed-source benchmark. A clean draft checks for
+regressions. Deliberate faults exercise stale values, gaps in multi-source evidence, and missing findings.
+The run records the additional review tokens and latency.
+
+The production claim verifier now requires a quoted span to occur in the source text shown to the model
+before accepting a `supported` or `partial` verdict. It stores the quote from the source that earned
+the selected verdict. The model still assesses whether that evidence entails the claim.

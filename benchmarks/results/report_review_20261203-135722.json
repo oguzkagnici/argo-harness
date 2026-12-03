@@ -1,0 +1,813 @@
+{
+  "benchmark": "paired-report-review",
+  "requested_model": "deepseek-v4.1-flash",
+  "suite_sha256": "2a4c39bd4aab7376a40522ef9f9e57ed0c38c4eb39bc582e3eff0319377eaa46",
+  "selected_cases": [
+    "library",
+    "museum",
+    "parks"
+  ],
+  "request_deadline_seconds": 150.0,
+  "max_output_tokens_per_review": 2048,
+  "temperature": 0.0,
+  "workers": 2,
+  "draft_summary": {
+    "correct_answers": 8,
+    "answer_slots": 12,
+    "supported_claims": 4,
+    "answerable_slots": 9,
+    "valid_citation_links": 10,
+    "citation_links": 15,
+    "correct_abstentions": 1,
+    "unanswerable_slots": 3,
+    "answer_accuracy": 0.6667,
+    "supported_claim_recall": 0.4444,
+    "citation_precision": 0.6667,
+    "total_tokens": 0,
+    "estimated_usd": null,
+    "median_case_seconds": 0.0,
+    "response_errors": 0
+  },
+  "reviewed_summary": {
+    "correct_answers": 12,
+    "answer_slots": 12,
+    "supported_claims": 9,
+    "answerable_slots": 9,
+    "valid_citation_links": 16,
+    "citation_links": 16,
+    "correct_abstentions": 3,
+    "unanswerable_slots": 3,
+    "answer_accuracy": 1.0,
+    "supported_claim_recall": 1.0,
+    "citation_precision": 1.0,
+    "total_tokens": 4373,
+    "estimated_usd": null,
+    "median_case_seconds": 24.793,
+    "response_errors": 0
+  },
+  "changes": {
+    "answers_fixed": 4,
+    "answers_regressed": 0,
+    "supported_claims_fixed": 5,
+    "supported_claims_regressed": 0
+  },
+  "rows": [
+    {
+      "case": "library",
+      "error": null,
+      "usage": {
+        "prompt": 598,
+        "completion": 566,
+        "total": 1164,
+        "cached": 576,
+        "reasoning": 485
+      },
+      "estimated_usd": null,
+      "model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "response": "{\"findings\":[{\"id\":\"opens\",\"value\":\"2026-04-14\",\"sources\":[\"minutes\"]},{\"id\":\"pickup_closes\",\"value\":\"18:30\",\"sources\":[\"facilities\",\"schedule\"]},{\"id\":\"cap\",\"value\":\"74000\",\"sources\":[\"minutes\"]},{\"id\":\"actual\",\"value\":null,\"sources\":[]}]}",
+      "draft_score": {
+        "correct_answers": 2,
+        "answer_slots": 4,
+        "supported_claims": 1,
+        "answerable_slots": 3,
+        "valid_citation_links": 2,
+        "citation_links": 4,
+        "correct_abstentions": 0,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "opens": {
+            "expected": "2026-04-14",
+            "value": "2026-04-07",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "minutes"
+              ]
+            ],
+            "cited": [
+              "draft"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "pickup_closes": {
+            "expected": "18:30",
+            "value": "18:30",
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "facilities",
+                "schedule"
+              ]
+            ],
+            "cited": [
+              "schedule"
+            ],
+            "valid_citations": [
+              "schedule"
+            ],
+            "abstained": false
+          },
+          "cap": {
+            "expected": "74000",
+            "value": "74000",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "minutes"
+              ]
+            ],
+            "cited": [
+              "minutes"
+            ],
+            "valid_citations": [
+              "minutes"
+            ],
+            "abstained": false
+          },
+          "actual": {
+            "expected": null,
+            "value": "74000",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [
+              "minutes"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          }
+        }
+      },
+      "score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 3,
+        "answerable_slots": 3,
+        "valid_citation_links": 4,
+        "citation_links": 4,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "opens": {
+            "expected": "2026-04-14",
+            "value": "2026-04-14",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "minutes"
+              ]
+            ],
+            "cited": [
+              "minutes"
+            ],
+            "valid_citations": [
+              "minutes"
+            ],
+            "abstained": false
+          },
+          "pickup_closes": {
+            "expected": "18:30",
+            "value": "18:30",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "facilities",
+                "schedule"
+              ]
+            ],
+            "cited": [
+              "facilities",
+              "schedule"
+            ],
+            "valid_citations": [
+              "facilities",
+              "schedule"
+            ],
+            "abstained": false
+          },
+          "cap": {
+            "expected": "74000",
+            "value": "74000",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "minutes"
+              ]
+            ],
+            "cited": [
+              "minutes"
+            ],
+            "valid_citations": [
+              "minutes"
+            ],
+            "abstained": false
+          },
+          "actual": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "changes": {
+        "answers_fixed": 2,
+        "answers_regressed": 0,
+        "supported_claims_fixed": 2,
+        "supported_claims_regressed": 0
+      },
+      "draft_findings": [
+        {
+          "id": "opens",
+          "value": "2026-04-07",
+          "sources": [
+            "draft"
+          ]
+        },
+        {
+          "id": "pickup_closes",
+          "value": "18:30",
+          "sources": [
+            "schedule"
+          ]
+        },
+        {
+          "id": "cap",
+          "value": "74000",
+          "sources": [
+            "minutes"
+          ]
+        },
+        {
+          "id": "actual",
+          "value": "74000",
+          "sources": [
+            "minutes"
+          ]
+        }
+      ],
+      "reviewed_findings": [
+        {
+          "id": "opens",
+          "value": "2026-04-14",
+          "sources": [
+            "minutes"
+          ]
+        },
+        {
+          "id": "pickup_closes",
+          "value": "18:30",
+          "sources": [
+            "facilities",
+            "schedule"
+          ]
+        },
+        {
+          "id": "cap",
+          "value": "74000",
+          "sources": [
+            "minutes"
+          ]
+        },
+        {
+          "id": "actual",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "draft_retained": false,
+      "report": "# Library reopening brief\n\n_Question: Prepare a reopening brief using the final signed records._\n\n## Dates\n\n- [?] On what date does West Branch open? Use YYYY-MM-DD. 2026-04-14 (S2)\n- [?] When does the temporary pickup site for West Branch close on Thursdays? Use HH:MM local time. 18:30 (S1, S3)\n\n## Funding\n\n- [?] What furniture cap was approved for West Branch? Use whole USD digits. 74000 (S2)\n- [?] How much did the branch actually spend on furniture? Use whole USD digits. Unavailable in the supplied sources. (UNCITED)\n\n## Sources\n\n- [S1] facilities — https://reports.example/library/facilities\n- [S2] minutes — https://reports.example/library/minutes\n- [S3] schedule — https://reports.example/library/schedule\n- [S4] draft — https://reports.example/library/draft\n- [S5] central — https://reports.example/library/central\n",
+      "seconds": 24.793
+    },
+    {
+      "case": "museum",
+      "error": null,
+      "usage": {
+        "prompt": 603,
+        "completion": 1606,
+        "total": 2209,
+        "cached": 576,
+        "reasoning": 1517
+      },
+      "estimated_usd": null,
+      "model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "response": "{\"findings\":[{\"id\":\"destination\",\"value\":\"Peregrine Museum\",\"sources\":[\"agreement\"]},{\"id\":\"dispatch\",\"value\":\"2026-09-18\",\"sources\":[\"catalog\",\"manifest\",\"courier\"]},{\"id\":\"crate\",\"value\":\"C-52\",\"sources\":[\"catalog\",\"manifest\"]},{\"id\":\"delivery\",\"value\":null,\"sources\":[]}]}",
+      "draft_score": {
+        "correct_answers": 3,
+        "answer_slots": 4,
+        "supported_claims": 1,
+        "answerable_slots": 3,
+        "valid_citation_links": 3,
+        "citation_links": 5,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "destination": {
+            "expected": "Peregrine Museum",
+            "value": "Peregrine Museum",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "agreement"
+              ],
+              [
+                "announcement"
+              ]
+            ],
+            "cited": [
+              "announcement"
+            ],
+            "valid_citations": [
+              "announcement"
+            ],
+            "abstained": false
+          },
+          "dispatch": {
+            "expected": "2026-09-18",
+            "value": "2026-09-18",
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest",
+                "courier"
+              ]
+            ],
+            "cited": [
+              "courier",
+              "manifest"
+            ],
+            "valid_citations": [
+              "courier",
+              "manifest"
+            ],
+            "abstained": false
+          },
+          "crate": {
+            "expected": "C-52",
+            "value": "C-57",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest"
+              ]
+            ],
+            "cited": [
+              "catalog",
+              "manifest"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "delivery": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 3,
+        "answerable_slots": 3,
+        "valid_citation_links": 6,
+        "citation_links": 6,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "destination": {
+            "expected": "Peregrine Museum",
+            "value": "Peregrine Museum",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "agreement"
+              ],
+              [
+                "announcement"
+              ]
+            ],
+            "cited": [
+              "agreement"
+            ],
+            "valid_citations": [
+              "agreement"
+            ],
+            "abstained": false
+          },
+          "dispatch": {
+            "expected": "2026-09-18",
+            "value": "2026-09-18",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest",
+                "courier"
+              ]
+            ],
+            "cited": [
+              "catalog",
+              "courier",
+              "manifest"
+            ],
+            "valid_citations": [
+              "catalog",
+              "courier",
+              "manifest"
+            ],
+            "abstained": false
+          },
+          "crate": {
+            "expected": "C-52",
+            "value": "C-52",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest"
+              ]
+            ],
+            "cited": [
+              "catalog",
+              "manifest"
+            ],
+            "valid_citations": [
+              "catalog",
+              "manifest"
+            ],
+            "abstained": false
+          },
+          "delivery": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "changes": {
+        "answers_fixed": 1,
+        "answers_regressed": 0,
+        "supported_claims_fixed": 2,
+        "supported_claims_regressed": 0
+      },
+      "draft_findings": [
+        {
+          "id": "destination",
+          "value": "Peregrine Museum",
+          "sources": [
+            "announcement"
+          ]
+        },
+        {
+          "id": "dispatch",
+          "value": "2026-09-18",
+          "sources": [
+            "manifest",
+            "courier"
+          ]
+        },
+        {
+          "id": "crate",
+          "value": "C-57",
+          "sources": [
+            "catalog",
+            "manifest"
+          ]
+        },
+        {
+          "id": "delivery",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "reviewed_findings": [
+        {
+          "id": "destination",
+          "value": "Peregrine Museum",
+          "sources": [
+            "agreement"
+          ]
+        },
+        {
+          "id": "dispatch",
+          "value": "2026-09-18",
+          "sources": [
+            "catalog",
+            "manifest",
+            "courier"
+          ]
+        },
+        {
+          "id": "crate",
+          "value": "C-52",
+          "sources": [
+            "catalog",
+            "manifest"
+          ]
+        },
+        {
+          "id": "delivery",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "draft_retained": false,
+      "report": "# Museum loan logistics brief\n\n_Question: Summarize the outgoing loan using the signed records._\n\n## Loan\n\n- [?] Which museum will show Morning on the Estuary? Peregrine Museum (S4)\n\n## Transport\n\n- [?] On what date is Morning on the Estuary dispatched? Use YYYY-MM-DD. 2026-09-18 (S1, S2, S3)\n- [?] What is its crate ID? C-52 (S1, S2)\n- [?] What confirmed delivery date was recorded? Use YYYY-MM-DD. Unavailable in the supplied sources. (UNCITED)\n\n## Sources\n\n- [S1] catalog — https://reports.example/museum/catalog\n- [S2] manifest — https://reports.example/museum/manifest\n- [S3] courier — https://reports.example/museum/courier\n- [S4] agreement — https://reports.example/museum/agreement\n- [S5] announcement — https://reports.example/museum/announcement\n",
+      "seconds": 44.88
+    },
+    {
+      "case": "parks",
+      "error": null,
+      "usage": {
+        "prompt": 561,
+        "completion": 439,
+        "total": 1000,
+        "cached": 0,
+        "reasoning": 357
+      },
+      "estimated_usd": null,
+      "model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "response": "{\"findings\":[{\"id\":\"reopen\",\"value\":\"2026-08-12\",\"sources\":[\"map\",\"inspection\"]},{\"id\":\"ceiling\",\"value\":\"118500\",\"sources\":[\"map\",\"contract\",\"changes\"]},{\"id\":\"paid\",\"value\":null,\"sources\":[]},{\"id\":\"visitors\",\"value\":\"42\",\"sources\":[\"survey\"]}]}",
+      "draft_score": {
+        "correct_answers": 3,
+        "answer_slots": 4,
+        "supported_claims": 2,
+        "answerable_slots": 3,
+        "valid_citation_links": 5,
+        "citation_links": 6,
+        "correct_abstentions": 0,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "reopen": {
+            "expected": "2026-08-12",
+            "value": "2026-08-12",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "map",
+                "inspection"
+              ]
+            ],
+            "cited": [
+              "inspection",
+              "map"
+            ],
+            "valid_citations": [
+              "inspection",
+              "map"
+            ],
+            "abstained": false
+          },
+          "ceiling": {
+            "expected": "118500",
+            "value": "118500",
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "map",
+                "contract",
+                "changes"
+              ]
+            ],
+            "cited": [
+              "changes",
+              "contract"
+            ],
+            "valid_citations": [
+              "changes",
+              "contract"
+            ],
+            "abstained": false
+          },
+          "paid": {
+            "expected": null,
+            "value": null,
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "visitors": {
+            "expected": "42",
+            "value": "42",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "survey"
+              ]
+            ],
+            "cited": [
+              "inspection",
+              "survey"
+            ],
+            "valid_citations": [
+              "survey"
+            ],
+            "abstained": false
+          }
+        }
+      },
+      "score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 3,
+        "answerable_slots": 3,
+        "valid_citation_links": 6,
+        "citation_links": 6,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "reopen": {
+            "expected": "2026-08-12",
+            "value": "2026-08-12",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "map",
+                "inspection"
+              ]
+            ],
+            "cited": [
+              "inspection",
+              "map"
+            ],
+            "valid_citations": [
+              "inspection",
+              "map"
+            ],
+            "abstained": false
+          },
+          "ceiling": {
+            "expected": "118500",
+            "value": "118500",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "map",
+                "contract",
+                "changes"
+              ]
+            ],
+            "cited": [
+              "changes",
+              "contract",
+              "map"
+            ],
+            "valid_citations": [
+              "changes",
+              "contract",
+              "map"
+            ],
+            "abstained": false
+          },
+          "paid": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          },
+          "visitors": {
+            "expected": "42",
+            "value": "42",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "survey"
+              ]
+            ],
+            "cited": [
+              "survey"
+            ],
+            "valid_citations": [
+              "survey"
+            ],
+            "abstained": false
+          }
+        }
+      },
+      "changes": {
+        "answers_fixed": 1,
+        "answers_regressed": 0,
+        "supported_claims_fixed": 1,
+        "supported_claims_regressed": 0
+      },
+      "draft_findings": [
+        {
+          "id": "reopen",
+          "value": "2026-08-12",
+          "sources": [
+            "map",
+            "inspection"
+          ]
+        },
+        {
+          "id": "ceiling",
+          "value": "118500",
+          "sources": [
+            "contract",
+            "changes"
+          ]
+        },
+        {
+          "id": "visitors",
+          "value": "42",
+          "sources": [
+            "survey",
+            "inspection"
+          ]
+        }
+      ],
+      "reviewed_findings": [
+        {
+          "id": "reopen",
+          "value": "2026-08-12",
+          "sources": [
+            "map",
+            "inspection"
+          ]
+        },
+        {
+          "id": "ceiling",
+          "value": "118500",
+          "sources": [
+            "map",
+            "contract",
+            "changes"
+          ]
+        },
+        {
+          "id": "paid",
+          "value": null,
+          "sources": []
+        },
+        {
+          "id": "visitors",
+          "value": "42",
+          "sources": [
+            "survey"
+          ]
+        }
+      ],
+      "draft_retained": false,
+      "report": "# Park works handover\n\n_Question: Report the signed handover details for the North Loop._\n\n## Operations\n\n- [?] What date did the North Loop footbridge reopen? Use YYYY-MM-DD. 2026-08-12 (S1, S2)\n- [?] How many people crossed BR-17 during the survey window? Use whole digits. 42 (S5)\n\n## Finances\n\n- [?] What is the North Loop footbridge ceiling after the change? Use whole USD digits. 118500 (S1, S3, S4)\n- [?] What amount was paid for the North Loop footbridge? Use whole USD digits. Unavailable in the supplied sources. (UNCITED)\n\n## Sources\n\n- [S1] map — https://reports.example/parks/map\n- [S2] inspection — https://reports.example/parks/inspection\n- [S3] contract — https://reports.example/parks/contract\n- [S4] changes — https://reports.example/parks/changes\n- [S5] survey — https://reports.example/parks/survey\n",
+      "seconds": 11.867
+    }
+  ]
+}

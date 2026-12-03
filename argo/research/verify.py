@@ -25,6 +25,7 @@ Decide:
 - "partial": the evidence supports part of it or a weaker version.
 - "unsupported": the evidence does not support the claim.
 
+For "supported" or "partial", copy a short verbatim span from the evidence.
 Reply with JSON only: {{"verdict": "supported|partial|unsupported", "reason": "<one sentence>",
 "evidence": "<short verbatim span from the evidence, or empty>"}}"""
 
@@ -42,20 +43,20 @@ def _parse(text: str) -> tuple[str, str, str]:
     verdict = str(data.get("verdict", "")).lower().strip()
     if verdict not in ("supported", "partial", "unsupported"):
         return "unverified", f"unexpected verdict {verdict!r}", ""
-    return verdict, str(data.get("reason", ""))[:400], str(data.get("evidence", ""))[:600]
+    evidence = data.get("evidence")
+    return verdict, str(data.get("reason", ""))[:400], evidence[:600] if isinstance(evidence, str) else ""
 
 
 async def verify_claim(llm: Any, claim: Claim, ledger: EvidenceLedger, max_evidence: int = 6000) -> Claim:
     if not claim.citations:
         claim.checked, claim.verdict, claim.reason = True, "unsupported", "claim has no citation"
         return claim
-    verdicts: list[str] = []
+    verdicts: list[tuple[str, str]] = []
     reasons: list[str] = []
-    evidence = ""
     for cid in claim.citations:
         src = ledger.sources.get(cid)
         if src is None:
-            verdicts.append("unsupported")
+            verdicts.append(("unsupported", ""))
             reasons.append(f"citation {cid} does not exist")
             continue
         body = src.text[:max_evidence]
@@ -74,7 +75,7 @@ async def verify_claim(llm: Any, claim: Claim, ledger: EvidenceLedger, max_evide
                     break
                 await asyncio.sleep(2.0 * (attempt + 1))
         if last_exc is not None:
-            verdicts.append("unverified")
+            verdicts.append(("unverified", ""))
             reasons.append(f"{type(last_exc).__name__}: {last_exc}")
             continue
         verdict, reason, quote = _parse(raw)
@@ -85,12 +86,15 @@ async def verify_claim(llm: Any, claim: Claim, ledger: EvidenceLedger, max_evide
                 verdict, reason, quote = _parse((retry.message.content or "").strip())
             except Exception:  # noqa: BLE001
                 pass
-        verdicts.append(verdict)
+        anchored = bool(quote.strip()) and " ".join(quote.split()) in " ".join(body.split())
+        if not anchored:
+            quote = ""
+            if verdict in ("supported", "partial"):
+                verdict, reason = "unverified", f"verifier supplied no verbatim evidence from {cid}"
+        verdicts.append((verdict, quote))
         reasons.append(reason)
-        if quote and not evidence:
-            evidence = quote
     rank = {"supported": 0, "partial": 1, "unverified": 2, "unsupported": 3}
-    best = min(verdicts, key=lambda v: rank.get(v, 3)) if verdicts else "unverified"
+    best, evidence = min(verdicts, key=lambda result: rank[result[0]]) if verdicts else ("unverified", "")
     claim.checked = True
     claim.verdict = best
     claim.reason = "; ".join(r for r in reasons if r)[:600]

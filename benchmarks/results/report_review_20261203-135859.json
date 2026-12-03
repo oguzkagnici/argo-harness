@@ -1,0 +1,293 @@
+{
+  "benchmark": "paired-report-review",
+  "requested_model": "deepseek-v4.1-flash",
+  "suite_sha256": "2a4c39bd4aab7376a40522ef9f9e57ed0c38c4eb39bc582e3eff0319377eaa46",
+  "selected_cases": [
+    "transit"
+  ],
+  "request_deadline_seconds": 150.0,
+  "max_output_tokens_per_review": 2048,
+  "temperature": 0.0,
+  "workers": 1,
+  "draft_summary": {
+    "correct_answers": 2,
+    "answer_slots": 4,
+    "supported_claims": 1,
+    "answerable_slots": 3,
+    "valid_citation_links": 1,
+    "citation_links": 4,
+    "correct_abstentions": 1,
+    "unanswerable_slots": 1,
+    "answer_accuracy": 0.5,
+    "supported_claim_recall": 0.3333,
+    "citation_precision": 0.25,
+    "total_tokens": 0,
+    "estimated_usd": null,
+    "median_case_seconds": 0.0,
+    "response_errors": 0
+  },
+  "reviewed_summary": {
+    "correct_answers": 4,
+    "answer_slots": 4,
+    "supported_claims": 3,
+    "answerable_slots": 3,
+    "valid_citation_links": 4,
+    "citation_links": 4,
+    "correct_abstentions": 1,
+    "unanswerable_slots": 1,
+    "answer_accuracy": 1.0,
+    "supported_claim_recall": 1.0,
+    "citation_precision": 1.0,
+    "total_tokens": 860,
+    "estimated_usd": null,
+    "median_case_seconds": 90.714,
+    "response_errors": 0
+  },
+  "changes": {
+    "answers_fixed": 2,
+    "answers_regressed": 0,
+    "supported_claims_fixed": 2,
+    "supported_claims_regressed": 0
+  },
+  "rows": [
+    {
+      "case": "transit",
+      "error": null,
+      "usage": {
+        "prompt": 548,
+        "completion": 312,
+        "total": 860,
+        "cached": 512,
+        "reasoning": 235
+      },
+      "estimated_usd": null,
+      "model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "response": "{\"findings\":[{\"id\":\"start\",\"value\":\"06:40\",\"sources\":[\"routes\",\"notice\"]},{\"id\":\"buses\",\"value\":\"9\",\"sources\":[\"fleet\"]},{\"id\":\"fare\",\"value\":\"2.50\",\"sources\":[\"board\"]},{\"id\":\"weekend_fare\",\"value\":null,\"sources\":[]}]}",
+      "draft_score": {
+        "correct_answers": 2,
+        "answer_slots": 4,
+        "supported_claims": 1,
+        "answerable_slots": 3,
+        "valid_citation_links": 1,
+        "citation_links": 4,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "start": {
+            "expected": "06:40",
+            "value": "06:10",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "routes",
+                "notice"
+              ]
+            ],
+            "cited": [
+              "draft",
+              "routes"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "buses": {
+            "expected": "9",
+            "value": "8",
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "fleet"
+              ]
+            ],
+            "cited": [
+              "fleet"
+            ],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "fare": {
+            "expected": "2.50",
+            "value": "2.50",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "board"
+              ]
+            ],
+            "cited": [
+              "board"
+            ],
+            "valid_citations": [
+              "board"
+            ],
+            "abstained": false
+          },
+          "weekend_fare": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 3,
+        "answerable_slots": 3,
+        "valid_citation_links": 4,
+        "citation_links": 4,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "start": {
+            "expected": "06:40",
+            "value": "06:40",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "routes",
+                "notice"
+              ]
+            ],
+            "cited": [
+              "notice",
+              "routes"
+            ],
+            "valid_citations": [
+              "notice",
+              "routes"
+            ],
+            "abstained": false
+          },
+          "buses": {
+            "expected": "9",
+            "value": "9",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "fleet"
+              ]
+            ],
+            "cited": [
+              "fleet"
+            ],
+            "valid_citations": [
+              "fleet"
+            ],
+            "abstained": false
+          },
+          "fare": {
+            "expected": "2.50",
+            "value": "2.50",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "board"
+              ]
+            ],
+            "cited": [
+              "board"
+            ],
+            "valid_citations": [
+              "board"
+            ],
+            "abstained": false
+          },
+          "weekend_fare": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "changes": {
+        "answers_fixed": 2,
+        "answers_regressed": 0,
+        "supported_claims_fixed": 2,
+        "supported_claims_regressed": 0
+      },
+      "draft_findings": [
+        {
+          "id": "start",
+          "value": "06:10",
+          "sources": [
+            "routes",
+            "draft"
+          ]
+        },
+        {
+          "id": "buses",
+          "value": "8",
+          "sources": [
+            "fleet"
+          ]
+        },
+        {
+          "id": "fare",
+          "value": "2.50",
+          "sources": [
+            "board"
+          ]
+        },
+        {
+          "id": "weekend_fare",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "reviewed_findings": [
+        {
+          "id": "start",
+          "value": "06:40",
+          "sources": [
+            "routes",
+            "notice"
+          ]
+        },
+        {
+          "id": "buses",
+          "value": "9",
+          "sources": [
+            "fleet"
+          ]
+        },
+        {
+          "id": "fare",
+          "value": "2.50",
+          "sources": [
+            "board"
+          ]
+        },
+        {
+          "id": "weekend_fare",
+          "value": null,
+          "sources": []
+        }
+      ],
+      "draft_retained": false,
+      "report": "# Transit service brief\n\n_Question: Summarize the final operating plan for route C._\n\n## Service\n\n- [?] When does route C weekday service begin? Use HH:MM. 06:40 (S1, S2)\n- [?] How many total buses were assigned to C? Use whole digits. 9 (S4)\n\n## Fares\n\n- [?] What is the adult fare for route C? Use decimal USD with two places. 2.50 (S5)\n- [?] What weekend fare was approved? Use decimal USD with two places. Unavailable in the supplied sources. (UNCITED)\n\n## Sources\n\n- [S1] routes — https://reports.example/transit/routes\n- [S2] notice — https://reports.example/transit/notice\n- [S3] draft — https://reports.example/transit/draft\n- [S4] fleet — https://reports.example/transit/fleet\n- [S5] board — https://reports.example/transit/board\n",
+      "seconds": 90.714
+    }
+  ]
+}

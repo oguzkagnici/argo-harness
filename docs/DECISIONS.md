@@ -1104,6 +1104,25 @@ and 10/10 supported claims over 2,441 returned tokens. The first sweep and retry
 [First sweep](../benchmarks/results/report_evidence_20261203-130526.json) ·
 [Museum retry](../benchmarks/results/report_evidence_20261203-130655.json)
 
+## 3bb. Paired claim review on fixed drafts (2026-12-03)
+
+**Reference.** Self-Refine uses model-generated feedback to revise an initial output. This diagnostic
+combines checking and revision in one call, then scores exact values and evidence chains with the existing
+fixed-packet grader. [Self-Refine](https://arxiv.org/abs/2303.17651)
+
+**Decision.** Freeze six drafts, including a clean control, to measure whether review catches known
+errors without changing correct findings. Give the reviewer the original source packet and draft.
+Keep the draft when review times out or returns malformed output. Record added tokens and latency
+and keep first-pass and retry measurements separate.
+
+**Verifier fix.** A positive claim verdict now requires a verbatim span from the source excerpt shown
+to the model. The stored quote comes from the source whose verdict was selected.
+
+**Measured.** The 90-second sweep improved supported findings from 11/19 to 12/19 and retained four
+drafts after timeouts. With targeted retries at 150 seconds, completed reviews reached 24/24 exact answers
+and 19/19 supported findings, with zero regressions. Keep review opt-in while testing provider latency
+and naturally occurring draft errors. [Benchmark results](../benchmarks/README.md#9e-paired-claim-review-on-frozen-drafts)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

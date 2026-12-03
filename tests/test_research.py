@@ -79,7 +79,30 @@ class FlakyLLM:
         if self.calls == 1:
             raise RuntimeError("429 from provider")
         return LLMResponse(message=Message(role="assistant", content=json.dumps(
-            {"verdict": "supported", "reason": "ok", "evidence": "x"})), usage=Usage())
+            {"verdict": "supported", "reason": "ok", "evidence": "Throughput rose 12%"})), usage=Usage())
+
+
+@pytest.mark.asyncio
+async def test_verifier_requires_verbatim_source_evidence_and_keeps_quote_from_best_verdict():
+    class OrderedLLM:
+        def __init__(self, *replies):
+            self.replies = iter(replies)
+
+        async def chat(self, messages, tools=None, **kwargs):
+            verdict, evidence = next(self.replies)
+            payload = json.dumps({"verdict": verdict, "evidence": evidence})
+            return LLMResponse(message=Message(role="assistant", content=payload), usage=Usage())
+
+    ledger = EvidenceLedger()
+    ledger.add_source("https://a.example", "Throughput rose.")
+    ledger.add_source("https://b.example", "Throughput rose\n12% in Q3.")
+    claim = ledger.add_claim("Throughput rose 12% in Q3.", ["S1"])
+    await verify_ledger(ledger, OrderedLLM(("supported", "12% in Q3")))
+    assert claim.verdict == "unverified" and not claim.evidence
+    assert "verbatim evidence from S1" in claim.reason
+    claim.citations.append("S2")
+    await verify_ledger(ledger, OrderedLLM(("partial", "Throughput rose"), ("supported", "Throughput rose 12%")))
+    assert claim.verdict == "supported" and claim.evidence == "Throughput rose 12%"
 
 
 @pytest.mark.asyncio

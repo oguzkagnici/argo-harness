@@ -13,7 +13,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Preview workflow parameters and possible side effects, then inspect step results in JSON. | Report failed expectations, repaired selectors, and steps left after a stop. | The local browser drift benchmark checks two parameter sets, server-side ticket fields, exact submit counts, and the terminal page. |
 | Now | Inspect a per-goal history of approvals, retries, and checkpoint recovery from the CLI and API. | Show why a goal is still pausing and its last checkpointed tool outcome. | Measure local restart time and checkpoint overhead, and verify tool effects and final results across repeated restarts. |
 | Now | Measure evidence-backed report synthesis on fixed source packets. | Keep the rubric verdict consistent with its pass flag. | Score exact answers, complete evidence chains, citation precision, abstention, token use, and latency. |
-| Next | Review claim support before exporting longer research reports. | Surface stale or conflicting evidence and the source chain needed for each finding. | Compare draft and reviewed reports on a larger fixed set and measure the cost of review. |
+| Now | Compare draft and reviewed reports in a six-case repair diagnostic. | Require verbatim source evidence for positive claim verdicts. | Record repairs, regressions, timeouts, token use, and review latency. |
+| Next | Review claim support before exporting longer research reports. | Surface stale or conflicting evidence and the source chain needed for each finding. | Compare review with a fresh draft against the same sources and measure quality on naturally occurring errors. |
 
 ### Benchmark queue
 
@@ -29,8 +30,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
 
-The next implementation slice is claim-level review of longer reports. Compare draft and reviewed
-reports on identical source packets, including the token and latency cost of review.
+The next implementation slice is an opt-in evidence review before export, evaluated against naturally
+occurring draft errors and a fresh-draft control.
 
 ## 1. Where Argo stands
 
