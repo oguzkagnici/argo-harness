@@ -641,6 +641,34 @@ Successful reviews used 7,740 returned tokens with a median request time of 34.8
 USD cost was unavailable. [Three-case retry](results/report_review_20261203-135722.json) ·
 [Transit retry](results/report_review_20261203-135859.json)
 
+### 9f. Review versus a fresh draft
+
+`benchmarks/report_review_control.py` generates a first draft on each of the three newer source packets
+from the paired suite. It sends the same generation prompt for a fresh draft, and uses the first draft as
+additional input to the review arm. Both arms have one additional call. Scores use the fixed answer
+and evidence grader. The matched aggregate uses cases where all three requests completed. The raw
+results retain partial cases, request failures and all returned token counts.
+
+```bash
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/report_review_control.py \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --model deepseek-v4.1-flash
+```
+
+The first Evren sweep produced two complete comparisons. Each arm answered all eight slots correctly.
+Fully supported findings were 5/6 for the original drafts, 6/6 for fresh drafts, and 5/6 after review.
+The transit draft and reviewed version cited the service notice alone. The fresh draft also cited
+the route inventory that links the service name to route C.
+
+On matched cases, the additional fresh calls used 2,000 returned tokens and took 70.06 seconds at the
+median. The additional review calls used 2,105 tokens and took 87.32 seconds at the median. The parks
+fresh request timed out at 150 seconds. [First sweep](results/report_review_control_20261203-142225.json)
+
+The parks fresh-only retry scored 4/4 answers and supported all three answerable findings. Using
+that result, all three arms answered 12/12 slots. Fresh drafting supported 9/9 findings, compared
+with 8/9 for both the initial and reviewed drafts. Successful follow-up calls returned 2,757 fresh
+tokens and 3,352 review tokens. The retry ran separately from the first sweep.
+[Parks retry](results/report_review_control_retry_20261203-224428.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

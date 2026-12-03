@@ -1123,6 +1123,22 @@ drafts after timeouts. With targeted retries at 150 seconds, completed reviews r
 and 19/19 supported findings, with zero regressions. Keep review opt-in while testing provider latency
 and naturally occurring draft errors. [Benchmark results](../benchmarks/README.md#9e-paired-claim-review-on-frozen-drafts)
 
+## 3bc. Joint evidence check before export (2026-12-03)
+
+**Reference.** ALCE grades citations at the claim level and tests evidence sources jointly. An answer
+can require multiple passages. [ALCE](https://arxiv.org/abs/2305.14627)
+
+**Decision.** An opt-in check of `write_report` supplies a claim and its cited excerpts together.
+The model judges the full chain and Argo requires a matching quote from every cited source. The check
+operates on the report snapshot and blocks export when a claim fails, including unplaced findings.
+The review-versus-fresh-draft benchmark measures synthesis choices separately using generated drafts.
+
+**Measured.** The live export check on Evren accepted a claim requiring two sources and returned
+both source quotes. Across three synthesis cases, including one fresh-only retry, fresh drafting
+supported 9/9 findings and review supported 8/9, with all 12 answers correct in both arms. Keep
+the export check opt-in and evaluate review on a larger set before choosing a default.
+[Benchmark results](../benchmarks/README.md#9f-review-versus-a-fresh-draft)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

@@ -1,0 +1,141 @@
+{
+  "benchmark": "report-review-vs-fresh-draft",
+  "source_run": "report_review_control_20261203-142225.json",
+  "suite_sha256": "3e0506a13eb9a2238a7d9c4863c99f9236da102b7412595262063a7f191a17bb",
+  "case": "parks",
+  "arm": "fresh",
+  "per_request_timeout": 150,
+  "row": {
+    "error": null,
+    "usage": {
+      "prompt": 408,
+      "completion": 349,
+      "total": 757,
+      "cached": 0,
+      "reasoning": 267
+    },
+    "estimated_usd": null,
+    "model": "deepseek-v4.1-flash",
+    "finish_reason": "stop",
+    "response": "{\"findings\":[{\"id\":\"reopen\",\"value\":\"2026-08-12\",\"sources\":[\"map\",\"inspection\"]},{\"id\":\"ceiling\",\"value\":\"118500\",\"sources\":[\"map\",\"contract\",\"changes\"]},{\"id\":\"paid\",\"value\":null,\"sources\":[]},{\"id\":\"visitors\",\"value\":\"42\",\"sources\":[\"survey\"]}]}",
+    "findings": [
+      {
+        "id": "reopen",
+        "value": "2026-08-12",
+        "sources": [
+          "map",
+          "inspection"
+        ]
+      },
+      {
+        "id": "ceiling",
+        "value": "118500",
+        "sources": [
+          "map",
+          "contract",
+          "changes"
+        ]
+      },
+      {
+        "id": "paid",
+        "value": null,
+        "sources": []
+      },
+      {
+        "id": "visitors",
+        "value": "42",
+        "sources": [
+          "survey"
+        ]
+      }
+    ],
+    "score": {
+      "correct_answers": 4,
+      "answer_slots": 4,
+      "supported_claims": 3,
+      "answerable_slots": 3,
+      "valid_citation_links": 6,
+      "citation_links": 6,
+      "correct_abstentions": 1,
+      "unanswerable_slots": 1,
+      "unexpected_ids": [],
+      "duplicate_ids": [],
+      "slots": {
+        "reopen": {
+          "expected": "2026-08-12",
+          "value": "2026-08-12",
+          "answer_correct": true,
+          "fully_supported": true,
+          "acceptable_evidence_sets": [
+            [
+              "map",
+              "inspection"
+            ]
+          ],
+          "cited": [
+            "inspection",
+            "map"
+          ],
+          "valid_citations": [
+            "inspection",
+            "map"
+          ],
+          "abstained": false
+        },
+        "ceiling": {
+          "expected": "118500",
+          "value": "118500",
+          "answer_correct": true,
+          "fully_supported": true,
+          "acceptable_evidence_sets": [
+            [
+              "map",
+              "contract",
+              "changes"
+            ]
+          ],
+          "cited": [
+            "changes",
+            "contract",
+            "map"
+          ],
+          "valid_citations": [
+            "changes",
+            "contract",
+            "map"
+          ],
+          "abstained": false
+        },
+        "paid": {
+          "expected": null,
+          "value": null,
+          "answer_correct": true,
+          "fully_supported": false,
+          "acceptable_evidence_sets": [],
+          "cited": [],
+          "valid_citations": [],
+          "abstained": true
+        },
+        "visitors": {
+          "expected": "42",
+          "value": "42",
+          "answer_correct": true,
+          "fully_supported": true,
+          "acceptable_evidence_sets": [
+            [
+              "survey"
+            ]
+          ],
+          "cited": [
+            "survey"
+          ],
+          "valid_citations": [
+            "survey"
+          ],
+          "abstained": false
+        }
+      }
+    },
+    "seconds": 47.953
+  }
+}

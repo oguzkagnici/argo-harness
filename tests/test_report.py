@@ -8,10 +8,11 @@ import pytest
 
 from argo.config import ArgoConfig
 from argo.core.types import LLMResponse, Message, Usage
+from argo.llm.client import LLMError
 from argo.research.ledger import EvidenceLedger
 from argo.research.report import ReportOutline, review_report, synthesize
 from argo.tools import research as research_tools
-from argo.tools.base import ToolContext
+from argo.tools.base import ToolContext, ToolRegistry
 
 
 def make_ctx(tmp_path: Path) -> ToolContext:
@@ -140,7 +141,7 @@ async def test_tools_outline_write_review(tmp_path):
         {"title": "Lead", "claim_ids": ["C2"]},
     ])
     assert not ok.is_error
-    written = research_tools._write(ctx, "Orion")
+    written = await research_tools._write(ctx, "Orion")
     assert not written.is_error and written.content.startswith("# Orion")
     assert written.metadata["claims_placed"] == 2
 
@@ -158,8 +159,60 @@ async def test_review_requires_report_and_llm(tmp_path):
     _seed_tools(ctx)
     research_tools._outline(ctx, "q", [{"title": "A", "claim_ids": ["C1"]}])
     assert (await research_tools._review(ctx)).is_error  # outline but no report
-    research_tools._write(ctx)
+    await research_tools._write(ctx)
     assert (await research_tools._review(ctx)).is_error  # report but no llm
+
+
+async def test_checked_report_export_validates_joint_evidence(tmp_path):
+    ctx = make_ctx(tmp_path)
+    _seed_tools(ctx)
+    research_tools._add_claim(ctx, "Orion is managed by a team led by Mira Chen.", ["S1", "S2"])
+    research_tools._outline(ctx, "who leads Orion?", [{"title": "Lead", "claim_ids": ["C3"]}])
+    ctx.extra["llm"] = ScriptedLLM([
+        json.dumps({"verdict": "supported", "quotes": quotes}) for quotes in [
+            {"S1": "Orion is managed by Helios."},
+            {"S2": "The lead is Mira Chen."},
+            {"S1": "Orion is managed by Helios.", "S2": "The lead is Mira Chen."},
+        ]
+    ])
+    registry = ToolRegistry(ctx)
+    research_tools.register(registry)
+    output = await registry.execute("write_report", {"require_evidence": True})
+    assert not output.is_error and "[OK] Orion is managed by a team led by Mira Chen." in output.content
+    assert output.metadata["evidence_quotes"]["C3"] == {
+        "S1": "Orion is managed by Helios.", "S2": "The lead is Mira Chen.",
+    }
+    assert "Other findings" in output.content and len(output.metadata["evidence_quotes"]) == 3
+    assert ctx.extra["ledger"].claims["C3"].verdict == "unverified"
+
+
+@pytest.mark.parametrize("reply", [
+    {"verdict": "supported", "quotes": {"S1": "Orion is managed by Helios."}},
+    {"verdict": "supported", "quotes": {"S1": "invented quote", "S2": "The lead is Mira Chen."}},
+    {"verdict": "insufficient", "reason": "The source chain does not support that role."},
+])
+async def test_checked_export_refuses_incomplete_or_unanchored_evidence(tmp_path, reply):
+    ctx = make_ctx(tmp_path)
+    research_tools._add_source(ctx, "http://a", "Orion is managed by Helios.")
+    research_tools._add_source(ctx, "http://b", "The lead is Mira Chen.")
+    research_tools._add_claim(ctx, "Orion is managed by a team led by Mira Chen.", ["S1", "S2"])
+    research_tools._outline(ctx, "who leads Orion?", [{"title": "Lead", "claim_ids": ["C1"]}])
+    assert not (await research_tools._write(ctx)).is_error
+    ctx.extra["llm"] = ScriptedLLM([json.dumps(reply)])
+    failure = await research_tools._write(ctx, require_evidence=True)
+    assert failure.is_error and "C1" in failure.metadata["evidence_issues"]
+    assert "report_markdown" not in ctx.extra
+
+
+async def test_checked_export_reports_provider_errors_without_returning_markdown(tmp_path):
+    ctx = make_ctx(tmp_path)
+    research_tools._add_source(ctx, "http://a", "Orion is managed by Helios.")
+    research_tools._add_claim(ctx, "Orion is managed by Helios.", ["S1"])
+    research_tools._outline(ctx, "q", [{"title": "Team", "claim_ids": ["C1"]}])
+    ctx.extra["llm"] = ScriptedLLM([LLMError("provider response metadata")])
+    failure = await research_tools._write(ctx, require_evidence=True)
+    assert failure.is_error and failure.metadata["evidence_issues"] == {"C1": "evidence review request failed"}
+    assert "provider response metadata" not in failure.content and "report_markdown" not in ctx.extra
 
 
 async def test_review_retries_on_rate_limit_then_parses():

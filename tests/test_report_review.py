@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 import pytest
@@ -6,6 +7,7 @@ from argo.config import ArgoConfig
 from argo.core.types import LLMResponse, Message, Usage
 from benchmarks.report_evidence import Case, Slot, grade
 from benchmarks.report_review import PAIRS, Pair, review_pair, review_prompt
+from benchmarks.report_review_control import compare_case, summarize_comparison
 
 
 def test_frozen_suite_contains_clean_controls_and_drafts_with_repairs():
@@ -43,3 +45,32 @@ async def test_review_scores_repairs_and_keeps_draft_when_response_is_invalid(tm
     failure = await review_pair(cfg, Reviewer("malformed"), pair, 1)
     assert failure["draft_retained"] and failure["error"] == "JSONDecodeError"
     assert failure["score"] == failure["draft_score"] and failure["usage"]["total"] == 100
+
+
+@pytest.mark.asyncio
+async def test_fresh_control_uses_same_prompt_and_excludes_incomplete_pairs(tmp_path):
+    case = PAIRS[0].case
+
+    class Provider:
+        def __init__(self):
+            self.prompts = []
+
+        async def chat(self, messages, **kwargs):
+            text = messages[0].content
+            self.prompts.append(text)
+            findings = (PAIRS[0].findings() if "DRAFT:" not in text else [
+                {"id": slot.id, "value": slot.answer, "sources": list(slot.evidence[0]) if slot.evidence else []}
+                for slot in case.slots
+            ])
+            return LLMResponse(message=Message(role="assistant", content=json.dumps({"findings": findings})),
+                               usage=Usage(80, 20, 100))
+
+    provider = Provider()
+    outcome = await compare_case(ArgoConfig(data_dir=tmp_path), provider, case, 1, asyncio.Semaphore(1))
+    assert provider.prompts[0] == provider.prompts[1]
+    assert "2026-04-07" in provider.prompts[2].split("DRAFT:")[1]
+    assert outcome["reviewed"]["changes"]["answers_fixed"] == 2
+    assert summarize_comparison([outcome])["matched_cases"] == [case.id]
+    incomplete = dict(outcome, fresh=dict(outcome["fresh"], error="TimeoutError"))
+    summary = summarize_comparison([incomplete])
+    assert summary["matched_cases"] == [] and summary["request_failures"]["fresh"] == 1

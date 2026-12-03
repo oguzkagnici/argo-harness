@@ -129,3 +129,15 @@ The run records the additional review tokens and latency.
 The production claim verifier now requires a quoted span to occur in the source text shown to the model
 before accepting a `supported` or `partial` verdict. It stores the quote from the source that earned
 the selected verdict. The model still assesses whether that evidence entails the claim.
+
+## 10. Evidence check before Markdown export
+
+Call `write_report` with `require_evidence: true` to check the report before it is returned. Each claim's
+cited excerpts are supplied together, so the reviewer can check relationships that need several sources.
+Every cited source must contribute a quote that occurs in the excerpt. Missing sources, malformed
+responses, insufficient evidence, or mismatched quotes block the checked export and identify the claim.
+This includes claims the composer places under **Other findings**. Move section introductions into
+cited ledger claims before checked export. Success includes a map of claim IDs and source quotes.
+
+The check uses excerpts already recorded in the session ledger. Semantic support is model-judged and
+quote presence is checked by Argo. The ordinary `write_report` behavior remains available.

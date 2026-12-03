@@ -1,11 +1,14 @@
 """Research tools backed by the evidence ledger (R1) and citation verifier (R2)."""
 from __future__ import annotations
 
+import asyncio
+from copy import deepcopy
+
 from ..core.types import ToolResult
 from ..research.ledger import EvidenceLedger
 from ..research.plan import CoveragePlan
 from ..research.report import ReportOutline, review_report, synthesize
-from ..research.verify import verify_ledger
+from ..research.verify import verify_ledger, verify_report_claim
 from .base import ToolContext, ToolRegistry
 
 
@@ -104,21 +107,52 @@ def _outline(ctx: ToolContext, question: str, sections: list) -> ToolResult:
         return ToolResult(f"Unknown claim ids: {', '.join(unknown)}. Valid claim ids: {valid}. "
                           "Record claims with add_claim first.", is_error=True)
     ctx.extra["report_outline"] = outline
+    ctx.extra.pop("report_markdown", None)
     ctx.emit("research_outline", question=question, sections=len(outline.sections))
     return ToolResult(f"Saved report outline. Call write_report to compose it from the ledger.\n{outline.render()}",
                       metadata={"sections": len(outline.sections)})
 
 
-def _write(ctx: ToolContext, title: str = "") -> ToolResult:
+async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = False) -> ToolResult:
     outline = ctx.extra.get("report_outline")
     if not isinstance(outline, ReportOutline):
         return ToolResult("No report outline; call outline_report first.", is_error=True)
     ledger = _ledger(ctx)
+    evidence = {}
+    if require_evidence:
+        ctx.extra.pop("report_markdown", None)
+        llm = ctx.extra.get("llm")
+        if llm is None:
+            return ToolResult("Evidence review needs an LLM client.", is_error=True)
+        if not ledger.claims:
+            return ToolResult("Evidence review requires at least one recorded claim.", is_error=True)
+        if any(section.intro.strip() for section in outline.sections):
+            return ToolResult("Move section introductions into cited ledger claims before checked export.",
+                              is_error=True)
+        ledger, outline = deepcopy((ledger, outline))
+        sem = asyncio.Semaphore(2)
+
+        async def check(claim):
+            async with sem:
+                return await verify_report_claim(ledger, claim, llm)
+
+        # The composer also includes unplaced claims in Other findings.
+        findings = await asyncio.gather(*(check(claim) for claim in ledger.claims.values()))
+        issues = {cid: issue for cid, (_, issue) in zip(ledger.claims, findings, strict=True) if issue}
+        if issues:
+            return ToolResult("Evidence review blocked report export.\n" +
+                              "\n".join(f"- {cid}: {issue}" for cid, issue in issues.items()),
+                              is_error=True, metadata={"evidence_issues": issues})
+        for claim, (quotes, _) in zip(ledger.claims.values(), findings, strict=True):
+            claim.checked, claim.verdict = True, "supported"
+            evidence[claim.id] = quotes
     try:
         markdown, stats = synthesize(ledger, outline, title or None)
     except KeyError as exc:
         return ToolResult(str(exc).strip("'"), is_error=True)
     ctx.extra["report_markdown"] = markdown
+    if require_evidence:
+        stats["evidence_quotes"] = evidence
     ctx.emit("research_report_written", sections=stats["sections"], claims_placed=stats["claims_placed"])
     return ToolResult(markdown, metadata=stats)
 
@@ -199,9 +233,10 @@ def register(reg: ToolRegistry) -> None:
             _outline, read_only=True, category="research")
     reg.add("write_report",
             "Compose the markdown report from the saved outline and the evidence ledger. Every bullet is a "
-            "recorded claim with its citations and verification verdict.",
-            {"type": "object", "properties": {"title": {"type": "string"}}},
-            _write, read_only=True, category="research")
+            "recorded claim. Set require_evidence to check all claims against their cited excerpts before export.",
+            {"type": "object", "properties": {"title": {"type": "string"},
+                                              "require_evidence": {"type": "boolean", "default": False}}},
+            _write, read_only=True, parallel_safe=False, timeout=600, category="research")
     reg.add("review_report",
             "Read-only rubric review (relevance, faithfulness, completeness, citation quality) of the composed "
             "report; never rewrites it. Returns per-dimension scores, issues and pass/revise.",

@@ -247,6 +247,10 @@ PPTX decks use `slides` with `layout` in `title | bullets | section | two_column
 themes (`slate | light | warm | forest | mono`), and speaker notes. The agent verifies outputs with
 `read_document` and can run `review_work` with explicit acceptance criteria.
 
+For research reports, ask the agent to use checked export. The `write_report` tool accepts
+`require_evidence: true` to check every finding against the recorded source excerpts before returning
+Markdown. [Research report design](docs/DEEP_RESEARCH.md#10-evidence-check-before-markdown-export)
+
 ## Memory, dreaming, retrieval
 
 - **Layers:** raw transcripts (ground truth, searchable) → atomic notes → wiki topic pages → durable profile →
