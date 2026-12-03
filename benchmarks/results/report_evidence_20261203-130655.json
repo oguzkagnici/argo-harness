@@ -1,0 +1,136 @@
+{
+  "benchmark": "fixed-report-evidence",
+  "requested_model": "deepseek-v4.1-flash",
+  "suite_sha256": "75fb31d4a8e0a83793616353f35d12595d5a81f4765771c61705ceb8e722f6a7",
+  "selected_cases": [
+    "museum"
+  ],
+  "max_output_tokens_per_case": 2048,
+  "temperature": 0.0,
+  "summary": {
+    "correct_answers": 4,
+    "answer_slots": 4,
+    "supported_claims": 3,
+    "answerable_slots": 3,
+    "valid_citation_links": 6,
+    "citation_links": 6,
+    "correct_abstentions": 1,
+    "unanswerable_slots": 1,
+    "answer_accuracy": 1.0,
+    "supported_claim_recall": 1.0,
+    "citation_precision": 1.0,
+    "total_tokens": 987,
+    "estimated_usd": null,
+    "median_case_seconds": 76.355,
+    "response_errors": 0
+  },
+  "rows": [
+    {
+      "case": "museum",
+      "usage": {
+        "prompt": 430,
+        "completion": 557,
+        "total": 987,
+        "cached": 384,
+        "reasoning": 468
+      },
+      "estimated_usd": null,
+      "error": null,
+      "model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "response": "{\"findings\":[{\"id\":\"destination\",\"value\":\"Peregrine Museum\",\"sources\":[\"agreement\"]},{\"id\":\"dispatch\",\"value\":\"2026-09-18\",\"sources\":[\"catalog\",\"manifest\",\"courier\"]},{\"id\":\"crate\",\"value\":\"C-52\",\"sources\":[\"catalog\",\"manifest\"]},{\"id\":\"delivery\",\"value\":null,\"sources\":[]}]}",
+      "score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 3,
+        "answerable_slots": 3,
+        "valid_citation_links": 6,
+        "citation_links": 6,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "destination": {
+            "expected": "Peregrine Museum",
+            "value": "Peregrine Museum",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "agreement"
+              ],
+              [
+                "announcement"
+              ]
+            ],
+            "cited": [
+              "agreement"
+            ],
+            "valid_citations": [
+              "agreement"
+            ],
+            "abstained": false
+          },
+          "dispatch": {
+            "expected": "2026-09-18",
+            "value": "2026-09-18",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest",
+                "courier"
+              ]
+            ],
+            "cited": [
+              "catalog",
+              "courier",
+              "manifest"
+            ],
+            "valid_citations": [
+              "catalog",
+              "courier",
+              "manifest"
+            ],
+            "abstained": false
+          },
+          "crate": {
+            "expected": "C-52",
+            "value": "C-52",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest"
+              ]
+            ],
+            "cited": [
+              "catalog",
+              "manifest"
+            ],
+            "valid_citations": [
+              "catalog",
+              "manifest"
+            ],
+            "abstained": false
+          },
+          "delivery": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "report": "# Museum loan logistics brief\n\n_Question: Summarize the outgoing loan using the signed records._\n\n## Loan\n\n- [?] Which museum will show Morning on the Estuary? Peregrine Museum (S4)\n\n## Transport\n\n- [?] On what date is Morning on the Estuary dispatched? Use YYYY-MM-DD. 2026-09-18 (S1, S2, S3)\n- [?] What is its crate ID? C-52 (S1, S2)\n- [?] What confirmed delivery date was recorded? Use YYYY-MM-DD. Unavailable in the supplied sources. (UNCITED)\n\n## Sources\n\n- [S1] catalog — https://reports.example/museum/catalog\n- [S2] manifest — https://reports.example/museum/manifest\n- [S3] courier — https://reports.example/museum/courier\n- [S4] agreement — https://reports.example/museum/agreement\n- [S5] announcement — https://reports.example/museum/announcement\n",
+      "seconds": 76.355
+    }
+  ]
+}

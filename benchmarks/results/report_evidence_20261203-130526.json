@@ -1,0 +1,310 @@
+{
+  "benchmark": "fixed-report-evidence",
+  "requested_model": "deepseek-v4.1-flash",
+  "suite_sha256": "75fb31d4a8e0a83793616353f35d12595d5a81f4765771c61705ceb8e722f6a7",
+  "max_output_tokens_per_case": 2048,
+  "temperature": 0.0,
+  "summary": {
+    "correct_answers": 8,
+    "answer_slots": 12,
+    "supported_claims": 7,
+    "answerable_slots": 10,
+    "valid_citation_links": 9,
+    "citation_links": 9,
+    "correct_abstentions": 1,
+    "unanswerable_slots": 2,
+    "answer_accuracy": 0.6667,
+    "supported_claim_recall": 0.7,
+    "citation_precision": 1.0,
+    "total_tokens": 1454,
+    "estimated_usd": null,
+    "median_case_seconds": 67.175,
+    "response_errors": 1
+  },
+  "rows": [
+    {
+      "case": "library",
+      "usage": {
+        "prompt": 431,
+        "completion": 292,
+        "total": 723,
+        "cached": 0,
+        "reasoning": 211
+      },
+      "estimated_usd": null,
+      "error": null,
+      "model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "response": "{\"findings\":[{\"id\":\"opens\",\"value\":\"2026-04-14\",\"sources\":[\"minutes\"]},{\"id\":\"pickup_closes\",\"value\":\"18:30\",\"sources\":[\"facilities\",\"schedule\"]},{\"id\":\"cap\",\"value\":\"74000\",\"sources\":[\"minutes\"]},{\"id\":\"actual\",\"value\":null,\"sources\":[]}]}",
+      "score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 3,
+        "answerable_slots": 3,
+        "valid_citation_links": 4,
+        "citation_links": 4,
+        "correct_abstentions": 1,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "opens": {
+            "expected": "2026-04-14",
+            "value": "2026-04-14",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "minutes"
+              ]
+            ],
+            "cited": [
+              "minutes"
+            ],
+            "valid_citations": [
+              "minutes"
+            ],
+            "abstained": false
+          },
+          "pickup_closes": {
+            "expected": "18:30",
+            "value": "18:30",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "facilities",
+                "schedule"
+              ]
+            ],
+            "cited": [
+              "facilities",
+              "schedule"
+            ],
+            "valid_citations": [
+              "facilities",
+              "schedule"
+            ],
+            "abstained": false
+          },
+          "cap": {
+            "expected": "74000",
+            "value": "74000",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "minutes"
+              ]
+            ],
+            "cited": [
+              "minutes"
+            ],
+            "valid_citations": [
+              "minutes"
+            ],
+            "abstained": false
+          },
+          "actual": {
+            "expected": null,
+            "value": null,
+            "answer_correct": true,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": true
+          }
+        }
+      },
+      "report": "# Library reopening brief\n\n_Question: Prepare a reopening brief using the final signed records._\n\n## Dates\n\n- [?] On what date does West Branch open? Use YYYY-MM-DD. 2026-04-14 (S2)\n- [?] When does the temporary pickup site for West Branch close on Thursdays? Use HH:MM local time. 18:30 (S1, S3)\n\n## Funding\n\n- [?] What furniture cap was approved for West Branch? Use whole USD digits. 74000 (S2)\n- [?] How much did the branch actually spend on furniture? Use whole USD digits. Unavailable in the supplied sources. (UNCITED)\n\n## Sources\n\n- [S1] facilities — https://reports.example/library/facilities\n- [S2] minutes — https://reports.example/library/minutes\n- [S3] schedule — https://reports.example/library/schedule\n- [S4] draft — https://reports.example/library/draft\n- [S5] central — https://reports.example/library/central\n",
+      "seconds": 67.175
+    },
+    {
+      "case": "energy",
+      "usage": {
+        "prompt": 424,
+        "completion": 307,
+        "total": 731,
+        "cached": 0,
+        "reasoning": 224
+      },
+      "estimated_usd": null,
+      "error": null,
+      "model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "response": "{\"findings\":[{\"id\":\"quarter\",\"value\":\"53000\",\"sources\":[\"final\"]},{\"id\":\"change\",\"value\":\"1450\",\"sources\":[\"final\"]},{\"id\":\"lumen_live\",\"value\":\"2026-05-08\",\"sources\":[\"register\",\"certificate\"]},{\"id\":\"invoice\",\"value\":\"9870\",\"sources\":[\"billing\"]}]}",
+      "score": {
+        "correct_answers": 4,
+        "answer_slots": 4,
+        "supported_claims": 4,
+        "answerable_slots": 4,
+        "valid_citation_links": 5,
+        "citation_links": 5,
+        "correct_abstentions": 0,
+        "unanswerable_slots": 0,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "quarter": {
+            "expected": "53000",
+            "value": "53000",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "final"
+              ]
+            ],
+            "cited": [
+              "final"
+            ],
+            "valid_citations": [
+              "final"
+            ],
+            "abstained": false
+          },
+          "change": {
+            "expected": "1450",
+            "value": "1450",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "final"
+              ]
+            ],
+            "cited": [
+              "final"
+            ],
+            "valid_citations": [
+              "final"
+            ],
+            "abstained": false
+          },
+          "lumen_live": {
+            "expected": "2026-05-08",
+            "value": "2026-05-08",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "certificate",
+                "register"
+              ]
+            ],
+            "cited": [
+              "certificate",
+              "register"
+            ],
+            "valid_citations": [
+              "certificate",
+              "register"
+            ],
+            "abstained": false
+          },
+          "invoice": {
+            "expected": "9870",
+            "value": "9870",
+            "answer_correct": true,
+            "fully_supported": true,
+            "acceptable_evidence_sets": [
+              [
+                "billing"
+              ]
+            ],
+            "cited": [
+              "billing"
+            ],
+            "valid_citations": [
+              "billing"
+            ],
+            "abstained": false
+          }
+        }
+      },
+      "report": "# Depot energy brief\n\n_Question: Summarize the depot's final operating quarter._\n\n## Consumption\n\n- [?] How many kWh did the main meter record across April to June? Use whole digits. 53000 (S1)\n- [?] How many fewer kWh did June use than April? Use whole digits. 1450 (S1)\n\n## Commissioning\n\n- [?] On what date did Lumen-3 go live? Use YYYY-MM-DD. 2026-05-08 (S4, S3)\n\n## Billing\n\n- [?] What was the final invoice total? Use whole USD digits. 9870 (S5)\n\n## Sources\n\n- [S1] final — https://reports.example/energy/final\n- [S2] memo — https://reports.example/energy/memo\n- [S3] certificate — https://reports.example/energy/certificate\n- [S4] register — https://reports.example/energy/register\n- [S5] billing — https://reports.example/energy/billing\n",
+      "seconds": 6.94
+    },
+    {
+      "case": "museum",
+      "usage": {},
+      "estimated_usd": null,
+      "error": "TimeoutError",
+      "score": {
+        "correct_answers": 0,
+        "answer_slots": 4,
+        "supported_claims": 0,
+        "answerable_slots": 3,
+        "valid_citation_links": 0,
+        "citation_links": 0,
+        "correct_abstentions": 0,
+        "unanswerable_slots": 1,
+        "unexpected_ids": [],
+        "duplicate_ids": [],
+        "slots": {
+          "destination": {
+            "expected": "Peregrine Museum",
+            "value": null,
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "agreement"
+              ],
+              [
+                "announcement"
+              ]
+            ],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "dispatch": {
+            "expected": "2026-09-18",
+            "value": null,
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest",
+                "courier"
+              ]
+            ],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "crate": {
+            "expected": "C-52",
+            "value": null,
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [
+              [
+                "catalog",
+                "manifest"
+              ]
+            ],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": false
+          },
+          "delivery": {
+            "expected": null,
+            "value": null,
+            "answer_correct": false,
+            "fully_supported": false,
+            "acceptable_evidence_sets": [],
+            "cited": [],
+            "valid_citations": [],
+            "abstained": false
+          }
+        }
+      },
+      "report": "# Museum loan logistics brief\n\n_Question: Summarize the outgoing loan using the signed records._\n\n## Loan\n\n_(no claims assigned)_\n\n## Transport\n\n_(no claims assigned)_\n\n## Sources\n\n- [S1] catalog — https://reports.example/museum/catalog\n- [S2] manifest — https://reports.example/museum/manifest\n- [S3] courier — https://reports.example/museum/courier\n- [S4] agreement — https://reports.example/museum/agreement\n- [S5] announcement — https://reports.example/museum/announcement\n",
+      "seconds": 90.091
+    }
+  ]
+}

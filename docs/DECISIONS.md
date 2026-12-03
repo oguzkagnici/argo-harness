@@ -1086,6 +1086,24 @@ effect each. An in-flight kill remained interrupted. Median local kill-to-finish
 waiting and polling skipped. Checkpoint save medians ranged from 0.75 ms at 4 KiB to 4.57 ms at 256 KiB.
 [Raw benchmark results](../benchmarks/results/daemon_chaos_20261203-124042.json)
 
+## 3ba. Fixed multi-source report evidence benchmark (2026-12-03)
+
+**Reference.** ALCE measures correctness and citation quality separately. BrowseComp uses precise
+answers to grade research tasks. Argo uses fixed packets and explicit evidence sets to measure synthesis
+with retrieval held constant. [ALCE](https://arxiv.org/abs/2305.14627) ·
+[BrowseComp](https://openai.com/index/browsecomp/)
+
+**Decision.** Score exact answer values, complete evidence chains, and the precision of submitted links.
+Render the same findings through the evidence ledger and report composer. Keep token counts and latency
+alongside quality scores. A report review marked `revise` also carries `passed: false`.
+
+**Measured.** The initial Evren sweep returned 1,454 tokens for two completed cases. Their eight
+answers were correct and their seven answerable findings were fully supported. One request expired
+at the 90-second case deadline. The retry completed, bringing the completed cases to 12/12 answer slots
+and 10/10 supported claims over 2,441 returned tokens. The first sweep and retry are preserved separately.
+[First sweep](../benchmarks/results/report_evidence_20261203-130526.json) ·
+[Museum retry](../benchmarks/results/report_evidence_20261203-130655.json)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

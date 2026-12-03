@@ -34,6 +34,17 @@ def seeded_ledger() -> EvidenceLedger:
     return ledger
 
 
+@pytest.mark.parametrize(("verdict", "score"), [("revise", 5), ("pass", 3)])
+def test_review_reports_one_consistent_decision(verdict, score):
+    from argo.research.report import _parse_review
+
+    result = _parse_review(json.dumps({
+        "verdict": verdict, "issues": [],
+        "scores": {"relevance": score, "faithfulness": 5, "completeness": 5, "citation_quality": 5},
+    }))
+    assert result["verdict"] == "revise" and result["passed"] is False
+
+
 # ---------------------------------------------------------------- outline
 def test_outline_from_dicts_and_tuples():
     o = ReportOutline.from_texts("q", [{"title": "A", "claim_ids": ["C1"], "intro": "hi"}, ("B", ["C2"])])

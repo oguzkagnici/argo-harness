@@ -583,6 +583,36 @@ leaks its role; renaming to `/docs/omega-note` removes the tell. (2) Substring m
 rejects refusal markers and requires the reply to be the value plus at most a short gloss, so truncation-style false
 positives are caught. Both are covered by `tests/test_deep_research.py`.
 
+### 9d. Multi-source report synthesis and attribution
+
+`benchmarks/report_evidence.py` gives the model three fixed synthetic source packets. Each case requests
+a structured set of answers plus source IDs. The generated findings go through Argo's ledger and report
+composer. Cases cover conflicting drafts, two- and three-source joins, arithmetic, and missing answers.
+
+```bash
+python benchmarks/report_evidence.py --self-check
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/report_evidence.py \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --model deepseek-v4.1-flash
+```
+
+- **Answer accuracy** scores all 12 exact slots, including explicit abstentions.
+- **Supported claim recall** counts answerable slots with the correct value and a complete accepted source chain.
+- **Citation precision** scores submitted links against the accepted sources for each correct answer.
+- **Run cost** records provider token counts and elapsed time. Estimates in USD require configured model pricing.
+
+Use `--case museum` to repeat one case. A failed request counts as unanswered in the overall scores and
+appears separately under response errors. Token totals capture usage returned by the provider.
+
+The first Evren sweep returned eight correct answers and seven fully supported findings on two
+completed cases. The museum case hit the 90-second deadline. Including that case, the sweep scored
+8/12 on answers, 7/10 on supported claims, and 9/9 on citation precision, with 1,454 returned tokens.
+[First sweep](results/report_evidence_20261203-130526.json)
+
+The museum retry returned 4/4 correct answers, 3/3 supported claims, and 6/6 valid links in 76.36 seconds
+using 987 tokens. Across the three completed cases, totals were 12/12 answers, 10/10 supported claims,
+15/15 valid links, and 2,441 returned tokens. The initial timeout stays in the first sweep.
+[Museum retry](results/report_evidence_20261203-130655.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

@@ -107,3 +107,14 @@ weaker model or a larger corpus shows single-pass hop loss.
 - **Live.** `benchmarks/report.py`: complete → pass (all 5s); empty section → revise deterministically
   (completeness 0); uncited → revise (citation_quality 0). Reviewer agreement **3/3**, 15.8 s total with one model
   call. Full prose-quality grading on a large task set remains a periodic (quota-bound) check.
+
+## 8. Fixed-source report benchmark
+
+`benchmarks/report_evidence.py` supplies three multi-source packets with 12 report slots. It covers
+superseded records, arithmetic, two- and three-source joins, and missing evidence. Each report uses
+Argo's ledger and report composer. The grader compares the model's submitted values and source IDs
+against frozen answers and acceptable evidence sets, including cases where either of two sources is
+sufficient. A correct value with an incomplete source chain earns answer credit and misses support recall.
+
+The benchmark holds retrieval constant to measure synthesis and evidence selection. It records
+per-case latency and provider token usage. USD estimates require a matching model in `[pricing]`.

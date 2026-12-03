@@ -181,14 +181,16 @@ def _parse_review(text: str) -> dict[str, Any]:
     for key in ("relevance", "faithfulness", "completeness", "citation_quality"):
         try:
             scores[key] = max(0, min(5, int(round(float(raw_scores.get(key, 0))))))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             scores[key] = 0
     issues = [str(i)[:300] for i in (data.get("issues") or []) if str(i).strip()][:10]
     verdict = str(data.get("verdict", "")).lower().strip()
     if verdict not in ("pass", "revise"):
         verdict = "revise"
-    passed = bool(scores) and min(scores.values()) >= 4 and not any(
+    passed = verdict == "pass" and min(scores.values()) >= 4 and not any(
         "fabricat" in i.lower() or "faithful" in i.lower() for i in issues)
+    if not passed:
+        verdict = "revise"
     return {"verdict": verdict, "scores": scores, "issues": issues, "passed": passed}
 
 
