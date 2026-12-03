@@ -174,6 +174,11 @@ function weights all three. Access counts increase on use, giving frequently use
 search. It displays the complete note, generation, status, recorded time, and any stored provenance or
 evidence. The command reads local SQLite data without invoking a provider or incrementing the access count.
 
+`argo memory answer` uses the normal memory retriever and passes bounded note excerpts and stored evidence
+to the answer model. Each displayed claim must cite one or more excerpts with a verbatim quote. Argo checks
+the quote against the input snapshot, drops claims with invalid references, and prints full memory IDs that
+`argo memory show` can resolve. This check establishes quote provenance. Claim support is a separate evaluation.
+
 ### 4.4 Why both SQLite and markdown?
 
 SQLite is the operational store (transactions, generations, embeddings, access counts). Markdown export is the

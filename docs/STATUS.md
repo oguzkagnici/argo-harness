@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot: 2026-12-03. Offline suite: **330 tests passing** (`.venv/bin/python -m pytest -q`).
+Snapshot: 2026-12-03. Offline suite: **333 tests passing** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -19,6 +19,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Retrieval: BM25 + dense + weighted RRF + cross-encoder rerank | Measured on 2 corpora | SciFact + NFCorpus |
 | Memory: dream consolidation, wiki extraction | Measured + scaled | 6/24/40-lesson runs; at 40 one pass = 1.00 correct, 2 passes 3.7× cost → default 1 pass (`--dream-generations` opt-in) |
 | Memory provenance inspection | Done | `argo memory show` resolves search citations and shows the stored source and evidence without provider calls |
+| Cited memory answers | Opt-in | `argo memory answer` validates quotes against retrieved excerpts, and `argo memory show` opens cited notes. Offline checks and a live Evren fixture |
 | Research: evidence ledger + citation verifier | Done | `benchmarks/citation.py`, `tests/test_research.py` |
 | Deep research (exact-answer, cached pages) | Measured | `benchmarks/deep_research.py` (R4): 6/6 base, 4/4 3-hop |
 | Research coverage plan (enforced decomposition) | Measured, opt-in | `argo/research/plan.py`, `tests/test_coverage_plan.py` |

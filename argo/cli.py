@@ -22,7 +22,8 @@ from .config import load_config
 from .core.agent import Agent
 from .core.events import Event
 from .core.session import Session, list_sessions
-from .llm.client import LLMClient
+from .llm.client import LLMClient, LLMError
+from .memory.answer import answer_memory
 from .memory.dream import DreamEngine
 from .memory.store import MemoryStore
 
@@ -408,14 +409,17 @@ def mem_search(query: str = typer.Argument(...), k: int = typer.Option(8, "--k")
 
 async def _mem_search(cfg, query: str, k: int, files: bool) -> None:
     async with LLMClient(cfg) as llm:
-        mem = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace), embed=llm.embed,
-                          rerank=lambda q, d, n: llm.rerank(q, d, top_n=n),
-                          model=cfg.models.embedding_model or "default")
-        hits = await mem.retrieve(query, k=k, include_files=files)
+        with closing(_retrieval_memory(cfg, llm)) as mem:
+            hits = await mem.retrieve(query, k=k, include_files=files)
         for h in hits:
             console.print(f"[cyan]{h.citation()}[/] [dim]score={h.score:.3f} {h.layer}/{h.kind}[/]")
             console.print(h.text[:600] + ("…" if len(h.text) > 600 else ""))
-        mem.close()
+
+
+def _retrieval_memory(cfg, llm):
+    return MemoryStore(cfg.memory_db, workspace=str(cfg.workspace), embed=llm.embed,
+                       rerank=lambda q, d, n: llm.rerank(q, d, top_n=n),
+                       model=cfg.models.embedding_model or "default")
 
 
 @memory_app.command("show")
@@ -446,6 +450,38 @@ def mem_show(reference: str = typer.Argument(..., help="A memory ID, unique pref
             console.print(f"{label}  {value}", markup=False)
     if item.evidence:
         console.print(Panel(Text(item.evidence), title="Stored evidence"))
+
+
+@memory_app.command("answer")
+def mem_answer(question: str = typer.Argument(..., help="A question about your saved memories."),
+               k: int = typer.Option(6, "--k", min=1, max=12, help="Maximum notes to consider."),
+               workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
+    """Answer a question with inspectable memory citations and verbatim quotes."""
+    if not question.strip():
+        raise typer.BadParameter("Enter a question.", param_hint="question")
+    cfg = _cfg(None, None, workspace)
+    try:
+        asyncio.run(_mem_answer(cfg, question.strip(), k))
+    except LLMError as exc:
+        err_console.print(str(exc), markup=False)
+        raise typer.Exit(1) from exc
+
+
+async def _mem_answer(cfg, question: str, k: int) -> None:
+    if not cfg.memory_db.is_file():
+        console.print("No supported answer found in saved memory.")
+        return
+    async with LLMClient(cfg) as llm:
+        with closing(_retrieval_memory(cfg, llm)) as mem:
+            answer = await answer_memory(mem, llm, question, k)
+    if not answer.claims:
+        console.print("No supported answer found in saved memory.")
+    for claim in answer.claims:
+        console.print(claim.text, markup=False, highlight=False)
+        for citation in claim.citations:
+            console.print(f"  [mem:{citation.id}] “{citation.quote}”", markup=False, highlight=False)
+    if answer.omitted:
+        console.print(f"Omitted {answer.omitted} claim(s) whose quotes or references could not be verified.")
 
 
 @memory_app.command("add")

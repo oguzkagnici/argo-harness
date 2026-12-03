@@ -7,12 +7,13 @@ backed by these checks, the benchmark suite, or cited literature.
 
 ```bash
 pytest -q
-# 330 passed
+# 333 passed
 ```
 
 | Area | Checks |
 |---|---|
 | Git tools | real temp repos: status/diff (worktree+staged)/log/show/branches, commit add_all + explicit paths, refusal paths | 5 tests, no network |
+| Cited memory answers | Validate quotes against the supplied excerpt, reject fabricated references, resolve printed IDs, and skip provider calls when the store is absent | 3 offline tests and a live Evren fixture through `argo memory answer` and `argo memory show` |
 | Served approvals | destructive tool blocks until `POST /v1/approvals/<id>`, denial/timeout deny, policy levels, key guard | 5 tests, no model |
 | MCP subagent scoping | child starts only named servers, no MCP by default, unknown names rejected | 5 tests, real MCP fixture |
 | Router | policy parsing (`explore`, `review`, `explore,review`, rejection of unknown/`off,+`), explore escalation rules, reviewer child picks the cheap model only under `review` | 8 tests, no model |

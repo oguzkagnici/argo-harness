@@ -4,7 +4,7 @@ Ordered by (a) what is currently *unproven or broken*, (b) how much evidence exi
 (c) cost in rate limit/quota on this shared machine. Every item lists the success criterion so it can be closed with
 a measurement, not an opinion.
 
-See [STATUS.md](STATUS.md) for the implementation snapshot. Live evidence exists for retrieval, memory, repair, documents, citation,
+See [ROADMAP.md](ROADMAP.md#current-product-roadmap) for feature priorities and [STATUS.md](STATUS.md) for the implementation snapshot. Live evidence exists for retrieval, memory, repair, documents, citation,
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
@@ -55,10 +55,11 @@ The two-case pilot scored 2/2 for the oracle and full history, and 1/2 for lexic
 - Success: retrieval+dreaming >= retrieval on temporal and abstention without overall regression.
 - [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)
 
-**Feature shipped.** `argo memory show` resolves a search citation or unique ID prefix and displays the
-stored note and provenance. The next feature is an opt-in answer mode that exposes inspectable references.
-With identical oracle evidence, the dated-evidence prompt cited existing session labels in 7/7 answers
-and tied the baseline at 5/7 correct. Add actual citation-support checks for that opt-in mode.
+**Features shipped.** `argo memory show` resolves a search citation or unique ID prefix and displays the
+stored note and provenance. `argo memory answer` emits inspectable references with quotes checked against
+the actual excerpts passed to the model. With identical oracle evidence, the dated-evidence prompt
+cited existing session labels in 7/7 answers and tied the baseline at 5/7 correct.
+The next evaluation should grade whether each displayed quote supports the claim.
 [Grounded-answer diagnostic](../benchmarks/README.md#longmemeval-s-answers-with-dated-evidence)
 
 ### D. Wider SWE-bench-Lite sample (P1, disk-bound)

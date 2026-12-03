@@ -145,6 +145,7 @@ argo daemon                         # always-on: triggers, queue, approvals, dre
 argo dream --apply                  # consolidate memory now
 argo memory list|search|add|stats|export --git|activate|dreams
 argo memory show '[mem:m_abc123]'    # inspect a citation from memory search
+argo memory answer "Which units should I use?"  # answer with inspectable quotes from saved memory
 argo index ./docs                   # embed workspace files for recall
 argo workflow list|show|extract ID --name NAME|run NAME -p key=value
 argo session list|show ID
@@ -303,7 +304,7 @@ Codex, DeepSeek Harness, OpenHands, Instinct, Hermes, and Anthropic's always-on 
 ## Tests
 
 ```bash
-pytest -q            # 330 unit/integration tests, no network required
+pytest -q            # 333 unit/integration tests, no network required
 argo doctor          # live provider check
 ```
 

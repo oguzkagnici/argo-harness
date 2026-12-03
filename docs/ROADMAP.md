@@ -1,7 +1,34 @@
 # Roadmap
 
-This is the working plan after the first full implementation + benchmark pass. It prioritizes capabilities that
-are both high-value and measurable. Every item should ship with an eval or a reproducible check.
+Argo delivers small features alongside evaluation. Ship a useful workflow with a reproducible
+check, then use broader benchmark results to decide which settings to promote to defaults.
+See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
+
+## Current product roadmap
+
+| Horizon | Major features | Minor features and reliability | Benchmarks and release evidence |
+|---|---|---|---|
+| Now | Opt-in cited memory answers in the CLI. `argo memory answer` links each displayed claim to its saved notes. | Inspect a citation with `argo memory show`. Check quote presence against the excerpts shown to the model and report dropped claims. | Offline CLI and citation checks, an Evren smoke test, and the fixed-evidence LongMemEval diagnostic. |
+| Next | Durable run controls across CLI and API. Start with an inspectable pause and resume flow that preserves progress and requires a fresh decision for expired approval grants. | Approval expiry, clearer pending states, and a per-run history of approvals, retries, and checkpoint recovery. | Restart a worker during a run and verify state recovery, fresh approval requirements, and duplicate-side-effect prevention. Extend daemon chaos tests. |
+| Next | Reviewable workflow execution. Preview resolved parameters and proposed side effects before running a saved workflow, then inspect each step's result. | Improve the replay diff, selector repair visibility, and workflow failure messages. | Expand the workflow drift suite with parameter changes, controlled side effects, and terminal-state checks. |
+| Later | Evidence-backed research reports on longer multi-source tasks, including review of claim support from cached source snapshots. | Add source freshness and export controls, and improve run cost and latency reporting. | Run a fixed BrowseComp-style task set and a report slice scored for answer accuracy, citation support, and cost. |
+
+### Benchmark queue
+
+- **Memory answers.** Compare cited and plain answers on a larger fixed LongMemEval sample. Grade
+  answer correctness, abstention, and whether each quoted passage actually supports its claim.
+  Keep reranker latency visible so a gain in evidence recall does not stand in for answer accuracy.
+- **Tool calling.** Expand the BFCL v4 subset to include multi-turn tasks. Record correct calls,
+  correct continuations, and timeouts separately from overall completion.
+- **Long context.** Repeat both policy orders at several transcript lengths. Measure recall, tokens,
+  wall time, and summary failures before changing compaction defaults.
+- **Coding.** Freeze a broader SWE-bench-Lite sample and budgets before running. Compare baseline and
+  review on the same tasks and use gold patches to validate suspected environment failures.
+- **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
+  Grade terminal state, recovery, and approval behavior.
+
+The next implementation slice is one end-to-end pause and resume flow plus the restart and approval
+tests that exercise it. Memory citation grading can proceed in parallel with those changes.
 
 ## 1. Where Argo stands
 
@@ -14,7 +41,7 @@ wire APIs.
 Measured: HumanEval 20/20; SciFact RRF+rerank nDCG@10 0.916; memory loop stale 1.00→0.00 / corrected 0.00→1.00;
 workflow replay 5/5; local repair loop 5/5; review overhead +35% tokens / 3.2× wall on easy fixes.
 
-## 2. Deep research track (planned, not yet implemented)
+## 2. Deep research track
 
 Benchmark landscape, metrics and cost-aware evaluation plan: [`DEEP_RESEARCH.md`](DEEP_RESEARCH.md).
 
