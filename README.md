@@ -249,7 +249,8 @@ themes (`slate | light | warm | forest | mono`), and speaker notes. The agent ve
 
 For research reports, ask the agent to use checked export. The `write_report` tool accepts
 `require_evidence: true` to check every finding against the recorded source excerpts before returning
-Markdown. [Research report design](docs/DEEP_RESEARCH.md#10-evidence-check-before-markdown-export)
+Markdown. Ask the agent to save it with `export_report` and a destination path. The file includes
+the verified quotes and source references. [Research report design](docs/DEEP_RESEARCH.md#10-evidence-check-before-markdown-export)
 
 ## Memory, dreaming, retrieval
 

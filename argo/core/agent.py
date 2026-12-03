@@ -42,7 +42,7 @@ CheckpointFn = Callable[[dict[str, Any] | None, bool], str | None]
 
 PROGRESS_TOOLS = {"write_file", "edit_file", "apply_patch", "create_document", "make_dir", "delete_path",
                   "remember", "forget", "save_workflow", "run_workflow", "index_workspace", "update_plan",
-                  "spawn_subagent", "notify"}
+                  "spawn_subagent", "notify", "export_report"}
 # Read-only tools whose every non-duplicate call returns new external information. Treating them as progress
 # keeps the no-progress guard aimed at "verify my own artifact in a loop" rather than legitimate long research
 # chains (e.g. 36 sequential fetches); exact repeats are already blocked by the duplicate-call guard.

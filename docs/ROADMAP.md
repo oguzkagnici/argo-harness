@@ -15,7 +15,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Measure evidence-backed report synthesis on fixed source packets. | Keep the rubric verdict consistent with its pass flag. | Score exact answers, complete evidence chains, citation precision, abstention, token use, and latency. |
 | Now | Compare draft and reviewed reports in a six-case repair diagnostic. | Require verbatim source evidence for positive claim verdicts. | Record repairs, regressions, timeouts, token use, and review latency. |
 | Now | Check joint source support before exporting reports with `write_report(require_evidence=true)`. | Surface unsupported claim IDs and validated quotes by source. | Compare review with a fresh draft on model-generated findings from the same source packet. |
-| Next | Preserve checked report evidence across sessions and exports. | Show source age and include quote provenance with exported findings. | Evaluate larger packets with independently curated contradictions and incomplete evidence. |
+| Now | Save checked Markdown reports with their quote provenance. | Link claims to quotes and source entries with the excerpt recording time. | Verify that evidence remains inspectable after the session state is cleared. |
+| Next | Evaluate report evidence checks on longer dossiers. | Surface conflicting evidence and missing links in multi-source findings. | Freeze a larger set with independently curated contradictions and incomplete evidence. |
 
 ### Benchmark queue
 
@@ -31,8 +32,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
 
-The next implementation slice is to preserve quote provenance with checked reports so reviewers can
-inspect the evidence after a session ends.
+The next implementation slice is a benchmark of the checked export path on longer dossiers with
+conflicting sources and incomplete evidence.
 
 ## 1. Where Argo stands
 

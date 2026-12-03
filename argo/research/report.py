@@ -14,6 +14,7 @@ import asyncio
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any
 
 from .ledger import VERDICT_MARK, EvidenceLedger
@@ -103,11 +104,20 @@ def _validate(ledger: EvidenceLedger, outline: ReportOutline) -> None:
 
 
 def synthesize(ledger: EvidenceLedger, outline: ReportOutline, title: str | None = None,
-               include_unplaced: bool = True) -> "tuple[str, dict[str, object]]":
+               include_unplaced: bool = True, *,
+               evidence: dict[str, dict[str, str]] | None = None) -> "tuple[str, dict[str, object]]":
     """Compose a markdown report whose facts are only ledger claims. Returns (markdown, stats)."""
     _validate(ledger, outline)
     used: set[str] = set()
     lines: list[str] = [f"# {title or outline.question or 'Research report'}", ""]
+
+    def claim_line(cid: str) -> str:
+        claim = ledger.claims[cid]
+        mark = VERDICT_MARK.get(claim.verdict, "?")
+        cites = ", ".join(claim.citations) or "UNCITED"
+        link = f" · [Evidence {cid}](#evidence-{cid.lower()})" if evidence and cid in evidence else ""
+        return f"- [{mark}] {claim.text} ({cites}){link}"
+
     if outline.question:
         lines += [f"_Question: {outline.question}_", ""]
     for sec in outline.sections:
@@ -119,10 +129,7 @@ def synthesize(ledger: EvidenceLedger, outline: ReportOutline, title: str | None
             if cid in seen_in_section:
                 continue
             seen_in_section.add(cid)
-            claim = ledger.claims[cid]
-            mark = VERDICT_MARK.get(claim.verdict, "?")
-            cites = ", ".join(claim.citations) or "UNCITED"
-            lines.append(f"- [{mark}] {claim.text} ({cites})")
+            lines.append(claim_line(cid))
             used.add(cid)
         if not seen_in_section:
             lines.append("_(no claims assigned)_")
@@ -131,13 +138,25 @@ def synthesize(ledger: EvidenceLedger, outline: ReportOutline, title: str | None
     if unplaced and include_unplaced:
         lines += ["## Other findings", ""]
         for cid in unplaced:
-            claim = ledger.claims[cid]
-            mark = VERDICT_MARK.get(claim.verdict, "?")
-            cites = ", ".join(claim.citations) or "UNCITED"
-            lines.append(f"- [{mark}] {claim.text} ({cites})")
+            lines.append(claim_line(cid))
         lines.append("")
+    if evidence:
+        lines += ["## Evidence", ""]
+        for cid, quotes in evidence.items():
+            if cid not in used and not (include_unplaced and cid in unplaced):
+                continue
+            lines += [f'<a id="evidence-{cid.lower()}"></a>', f"### {cid}", ""]
+            for sid, quote in quotes.items():
+                # Fences preserve Markdown and HTML from excerpts as literal text.
+                fence = "~" * max(3, 1 + max((len(run) for run in re.findall(r"~+", quote)), default=0))
+                lines += [f"[{sid}](#source-{sid.lower()})", "", fence, quote, fence, ""]
     lines += ["## Sources", ""]
     for src in ledger.sources.values():
+        if evidence:
+            recorded = datetime.fromtimestamp(src.fetched_at, UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
+            lines += [f'<a id="source-{src.id.lower()}"></a>', ""]
+            lines += [f"- [{src.id}] {src.title + ' — ' if src.title else ''}{src.url} (recorded {recorded})", ""]
+            continue
         lines.append(f"- [{src.id}] {src.title + ' — ' if src.title else ''}{src.url}")
     stats: dict[str, object] = {
         "sections": len(outline.sections),

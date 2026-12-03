@@ -141,3 +141,9 @@ cited ledger claims before checked export. Success includes a map of claim IDs a
 
 The check uses excerpts already recorded in the session ledger. Semantic support is model-judged and
 quote presence is checked by Argo. The ordinary `write_report` behavior remains available.
+
+Each checked claim links to an evidence appendix. The appendix preserves the verified quote with a
+link to its source entry, including the source URL and when the excerpt was recorded in UTC.
+`export_report(path="reports/brief.md")` writes the complete checked Markdown snapshot through the normal
+write permissions and replaces the destination. The file is readable after the session ends. A new
+outline, claim, or source requires another check before exporting the current report.

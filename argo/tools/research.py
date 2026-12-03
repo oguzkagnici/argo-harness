@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import asyncio
 from copy import deepcopy
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from ..core.types import ToolResult
 from ..research.ledger import EvidenceLedger
@@ -19,6 +21,7 @@ def _ledger(ctx: ToolContext) -> EvidenceLedger:
 def _add_source(ctx: ToolContext, url: str, content: str, title: str = "") -> ToolResult:
     ledger = _ledger(ctx)
     src = ledger.add_source(url, content, title)
+    ctx.extra.pop("checked_report", None)
     ctx.emit("research_source", source=src.id, url=src.url)
     return ToolResult(f"Recorded source [{src.id}] {src.url} ({len(src.text)} chars). Cite it as {src.id}.",
                       metadata={"source_id": src.id})
@@ -30,6 +33,7 @@ def _add_claim(ctx: ToolContext, text: str, source_ids: list[str], quote: str = 
     if missing:
         return ToolResult(f"Unknown source ids: {', '.join(missing)}. Record sources first.", is_error=True)
     claim = ledger.add_claim(text, source_ids, quote)
+    ctx.extra.pop("checked_report", None)
     ctx.emit("research_claim", claim=claim.id, citations=claim.citations)
     return ToolResult(f"Recorded claim [{claim.id}] citing {', '.join(claim.citations)}.",
                       metadata={"claim_id": claim.id})
@@ -108,6 +112,7 @@ def _outline(ctx: ToolContext, question: str, sections: list) -> ToolResult:
                           "Record claims with add_claim first.", is_error=True)
     ctx.extra["report_outline"] = outline
     ctx.extra.pop("report_markdown", None)
+    ctx.extra.pop("checked_report", None)
     ctx.emit("research_outline", question=question, sections=len(outline.sections))
     return ToolResult(f"Saved report outline. Call write_report to compose it from the ledger.\n{outline.render()}",
                       metadata={"sections": len(outline.sections)})
@@ -119,6 +124,7 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
         return ToolResult("No report outline; call outline_report first.", is_error=True)
     ledger = _ledger(ctx)
     evidence = {}
+    ctx.extra.pop("checked_report", None)
     if require_evidence:
         ctx.extra.pop("report_markdown", None)
         llm = ctx.extra.get("llm")
@@ -147,14 +153,33 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
             claim.checked, claim.verdict = True, "supported"
             evidence[claim.id] = quotes
     try:
-        markdown, stats = synthesize(ledger, outline, title or None)
+        markdown, stats = synthesize(ledger, outline, title or None, evidence=evidence)
     except KeyError as exc:
         return ToolResult(str(exc).strip("'"), is_error=True)
     ctx.extra["report_markdown"] = markdown
     if require_evidence:
         stats["evidence_quotes"] = evidence
+        ctx.extra["checked_report"] = markdown
     ctx.emit("research_report_written", sections=stats["sections"], claims_placed=stats["claims_placed"])
     return ToolResult(markdown, metadata=stats)
+
+
+def _export(ctx: ToolContext, path: str) -> ToolResult:
+    markdown = ctx.extra.get("checked_report")
+    if not isinstance(markdown, str):
+        return ToolResult("Run write_report with require_evidence=true before exporting.", is_error=True)
+    target = ctx.resolve(path, write=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile("w", encoding="utf-8", dir=target.parent, prefix=".report-", delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            handle.write(markdown)
+            handle.close()
+            temporary.replace(target)
+        finally:
+            temporary.unlink(missing_ok=True)
+    ctx.emit("file_written", path=str(target), chars=len(markdown))
+    return ToolResult(f"Exported checked report to {target}", metadata={"path": str(target)})
 
 
 async def _review(ctx: ToolContext) -> ToolResult:
@@ -237,6 +262,11 @@ def register(reg: ToolRegistry) -> None:
             {"type": "object", "properties": {"title": {"type": "string"},
                                               "require_evidence": {"type": "boolean", "default": False}}},
             _write, read_only=True, parallel_safe=False, timeout=600, category="research")
+    reg.add("export_report",
+            "Save the last checked report as Markdown, including the verified quotes and source references. "
+            "Replaces the destination if it already exists.",
+            {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]},
+            _export, read_only=False, parallel_safe=False, category="research")
     reg.add("review_report",
             "Read-only rubric review (relevance, faithfulness, completeness, citation quality) of the composed "
             "report; never rewrites it. Returns per-dimension scores, issues and pass/revise.",

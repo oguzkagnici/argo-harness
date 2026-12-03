@@ -1139,6 +1139,19 @@ supported 9/9 findings and review supported 8/9, with all 12 answers correct in 
 the export check opt-in and evaluate review on a larger set before choosing a default.
 [Benchmark results](../benchmarks/README.md#9f-review-versus-a-fresh-draft)
 
+## 3bd. Preserve checked evidence in report exports
+
+**Reference.** W3C PROV describes provenance as information about how an artifact was produced that
+helps assess its reliability. [PROV Overview](https://www.w3.org/TR/prov-overview/)
+
+**Decision.** Keep the claim, checked quote, source URL, and excerpt recording time together in the
+Markdown export. The export tool writes the reviewed snapshot directly under normal workspace write
+permissions. It replaces the destination atomically.
+
+**Verification.** The export passes through the tool registry, preserves literal quote formatting,
+and leaves a readable report after the session state is cleared. Changing the ledger invalidates the
+pending checked snapshot.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

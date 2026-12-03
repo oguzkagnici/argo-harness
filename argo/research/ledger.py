@@ -57,6 +57,7 @@ class EvidenceLedger:
             src = self.sources[self._by_url[key]]
             if len(text or "") > len(src.text):
                 src.text = text
+                src.fetched_at = time.time()
             if title and not src.title:
                 src.title = title
             return src

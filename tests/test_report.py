@@ -184,6 +184,38 @@ async def test_checked_report_export_validates_joint_evidence(tmp_path):
     }
     assert "Other findings" in output.content and len(output.metadata["evidence_quotes"]) == 3
     assert ctx.extra["ledger"].claims["C3"].verdict == "unverified"
+    assert "[Evidence C3](#evidence-c3)" in output.content
+    assert '<a id="evidence-c3"></a>' in output.content
+    assert "[S2](#source-s2)" in output.content
+    assert '<a id="source-s2"></a>' in output.content
+    assert "The lead is Mira Chen." in output.content.split("## Evidence")[1]
+
+    ctx.approvals = lambda *_: False
+    denied = await registry.execute("export_report", {"path": "reports/orion.md"})
+    assert denied.is_error and not (tmp_path / "reports/orion.md").exists()
+    ctx.approvals = None
+    exported = await registry.execute("export_report", {"path": "reports/orion.md"})
+    assert not exported.is_error
+    path = Path(exported.metadata["path"])
+    research_tools._add_claim(ctx, "Unreviewed new material.", ["S1"])
+    assert (await registry.execute("export_report", {"path": "stale.md"})).is_error
+    ctx.extra.clear()
+    assert path.read_text(encoding="utf-8") == output.content
+    assert not (tmp_path / "stale.md").exists()
+
+
+def test_evidence_appendix_preserves_literal_quote_and_recorded_date():
+    ledger = EvidenceLedger()
+    source = ledger.add_source("https://reports.example/memo", "Quote")
+    source.fetched_at = 0
+    claim = ledger.add_claim("Claim", [source.id])
+    outline = ReportOutline.from_texts("q", [("Section", [claim.id])])
+    quote = "Exact wording\n~~~\n<script>literal</script>"
+    report, _ = synthesize(ledger, outline, evidence={claim.id: {source.id: quote}})
+    assert f"~~~~\n{quote}\n~~~~" in report
+    assert "https://reports.example/memo (recorded 1970-01-01 00:00:00 UTC)" in report
+    plain, _ = synthesize(ledger, outline)
+    assert "## Evidence" not in plain
 
 
 @pytest.mark.parametrize("reply", [
