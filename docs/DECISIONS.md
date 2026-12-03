@@ -1152,6 +1152,21 @@ permissions. It replaces the destination atomically.
 and leaves a readable report after the session state is cleared. Changing the ledger invalidates the
 pending checked snapshot.
 
+## 3be. Checked export on longer source dossiers
+
+**Reference.** FEVER distinguishes supporting evidence, refuting evidence, and insufficient information.
+Its evidence labels motivate separate fixtures for contradictions and missing links.
+[FEVER](https://arxiv.org/abs/1803.05355)
+
+**Decision.** Exercise the actual Markdown export path with six synthetic dossiers. Check the saved
+quotes and source links, and count provider failures separately from semantic decisions. Treat the
+uncited correction as a diagnostic because the current checker receives only the cited excerpts.
+
+**Measured.** Evren passed both valid exports and blocked all three cases with insufficient or
+contradictory cited evidence. A newer uncited correction did not prevent the stale report from
+exporting. That case defines a regression target for checking relevant corrections.
+[Benchmark results](../benchmarks/results/report_export_20261203-231859.json)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

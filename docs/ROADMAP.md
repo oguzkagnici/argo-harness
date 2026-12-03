@@ -16,7 +16,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Compare draft and reviewed reports in a six-case repair diagnostic. | Require verbatim source evidence for positive claim verdicts. | Record repairs, regressions, timeouts, token use, and review latency. |
 | Now | Check joint source support before exporting reports with `write_report(require_evidence=true)`. | Surface unsupported claim IDs and validated quotes by source. | Compare review with a fresh draft on model-generated findings from the same source packet. |
 | Now | Save checked Markdown reports with their quote provenance. | Link claims to quotes and source entries with the excerpt recording time. | Verify that evidence remains inspectable after the session state is cleared. |
-| Next | Evaluate report evidence checks on longer dossiers. | Surface conflicting evidence and missing links in multi-source findings. | Freeze a larger set with independently curated contradictions and incomplete evidence. |
+| Now | Evaluate checked export with longer fixed dossiers. | Verify that saved reports preserve quotes and that rejected reports leave no artifact. | Grade supported, refuted, and incomplete evidence, including an uncited-correction diagnostic. |
+| Next | Check relevant recorded corrections before exporting a claim. | Surface conflicting evidence and missing links in multi-source findings. | Compare a citation-only check with a bounded scan for relevant contradictory sources. |
 
 ### Benchmark queue
 
@@ -32,8 +33,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
 
-The next implementation slice is a benchmark of the checked export path on longer dossiers with
-conflicting sources and incomplete evidence.
+The next implementation slice is a bounded check for relevant corrections outside the claim's
+citation list.
 
 ## 1. Where Argo stands
 

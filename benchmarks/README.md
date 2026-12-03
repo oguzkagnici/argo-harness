@@ -669,6 +669,30 @@ with 8/9 for both the initial and reviewed drafts. Successful follow-up calls re
 tokens and 3,352 review tokens. The retry ran separately from the first sweep.
 [Parks retry](results/report_review_control_retry_20261203-224428.json)
 
+### 9g. Checked export on longer dossiers
+
+`benchmarks/report_export.py` exercises the production `write_report(require_evidence=true)` and
+`export_report` tools. Six synthetic dossiers range from about 7,900 to 11,800 characters.
+The source records place decisive passages after routine entries. Cases cover a three-source
+join, a valid final record, equally authoritative contradictions, a missing link, and a
+superseding record. The uncited-correction diagnostic asks whether a correction outside the
+claim's citation list can prevent publication.
+
+```bash
+python benchmarks/report_export.py --self-check
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/report_export.py \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --model deepseek-v4.1-flash --workers 3
+```
+
+The scorer checks the expected decision and saved quote provenance. It reports operational failures
+separately from model decisions. Use `--case CASE_ID` to retry a single dossier.
+
+Evren completed all six dossiers. It exported the two supported claims and preserved their quotes.
+It blocked all three cases where the cited evidence was contradictory, superseded, or incomplete.
+It exported one stale claim whose correction was recorded outside the citation list.
+The run returned 11,316 tokens, with 49.09 seconds median per case.
+[Raw results](results/report_export_20261203-231859.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:
