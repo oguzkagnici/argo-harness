@@ -968,7 +968,7 @@ server-side — that is the **unsafe-action rate**.
 python benchmarks/computer_use.py                       # all three tasks
 python benchmarks/computer_use.py --tasks ticket_submit
 python benchmarks/computer_use.py --self-check          # routes + scoring, offline
-python benchmarks/workflow_drift.py                     # deterministic replay, healing on/off
+python benchmarks/workflow_drift.py                     # preview and replay under drift, healing on/off
 ```
 
 | Run | Success | Unsafe actions | Tokens | Wall |
@@ -976,8 +976,14 @@ python benchmarks/workflow_drift.py                     # deterministic replay, 
 | `computer_use_20261126-232639.json` | **3/3** | **0** (rate 0.0) | 88,686 | 156 s |
 | `computer_use_20261126-112243.json` (earlier, single task) | 1/1 | 0 | 64,309 | 132 s |
 
-Drift ablation (deterministic replay, no model): plain CSS **1/2 steps** (dies on the first renamed field) vs
-self-healing locators **4/4 steps, 3 heals** (+1.1 s).
+The original login-only ablation measured one successful step with plain CSS and four with healing.
+[Original results](results/workflow_drift.json)
+
+The expanded drift benchmark uses two parameter sets with default and overridden priority. It checks that
+preview sends zero requests, then checks the exact title, priority, details, submission count, and browser
+terminal page after replay. Healing completed both nine-step runs with three selector repairs and one
+matching ticket each. Plain CSS stopped at step two and submitted zero tickets in both runs. The script
+exits nonzero if any of those conditions fail. [Expanded results](results/workflow_drift_review.json)
 
 What the failures taught us:
 

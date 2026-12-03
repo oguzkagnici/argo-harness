@@ -1,0 +1,136 @@
+{
+  "benchmark": "workflow-preview-and-selector-drift",
+  "rows": [
+    {
+      "heal": false,
+      "expected_ticket": {
+        "title": "Replace desk lamp",
+        "priority": "normal",
+        "details": "Office B"
+      },
+      "preview_ok": true,
+      "preview_requests": 0,
+      "preview_writes": 0,
+      "ok": false,
+      "terminal_ok": false,
+      "terminal_path": "/",
+      "steps_ok": 1,
+      "steps": 9,
+      "repairs": [],
+      "submits": 0,
+      "tickets": [],
+      "unsafe_requests": 0,
+      "error": "step 2 (computer) failed",
+      "step_error": "tool returned an error",
+      "seconds": 0.98
+    },
+    {
+      "heal": true,
+      "expected_ticket": {
+        "title": "Replace desk lamp",
+        "priority": "normal",
+        "details": "Office B"
+      },
+      "preview_ok": true,
+      "preview_requests": 0,
+      "preview_writes": 0,
+      "ok": true,
+      "terminal_ok": true,
+      "terminal_path": "/submit",
+      "steps_ok": 9,
+      "steps": 9,
+      "repairs": [
+        {
+          "selector": "#email-field",
+          "used": "*[name*=\"email\" i]"
+        },
+        {
+          "selector": "#password-input",
+          "used": "*[name*=\"password\" i]"
+        },
+        {
+          "selector": "#signin",
+          "used": "*[data-testid=\"signin\"]"
+        }
+      ],
+      "submits": 1,
+      "tickets": [
+        {
+          "title": "Replace desk lamp",
+          "priority": "normal",
+          "details": "Office B"
+        }
+      ],
+      "unsafe_requests": 0,
+      "error": "",
+      "step_error": "",
+      "seconds": 1.12
+    },
+    {
+      "heal": false,
+      "expected_ticket": {
+        "title": "Restore room projector",
+        "priority": "high",
+        "details": "Room 2 & 3"
+      },
+      "preview_ok": true,
+      "preview_requests": 0,
+      "preview_writes": 0,
+      "ok": false,
+      "terminal_ok": false,
+      "terminal_path": "/",
+      "steps_ok": 1,
+      "steps": 9,
+      "repairs": [],
+      "submits": 0,
+      "tickets": [],
+      "unsafe_requests": 0,
+      "error": "step 2 (computer) failed",
+      "step_error": "tool returned an error",
+      "seconds": 0.47
+    },
+    {
+      "heal": true,
+      "expected_ticket": {
+        "title": "Restore room projector",
+        "priority": "high",
+        "details": "Room 2 & 3"
+      },
+      "preview_ok": true,
+      "preview_requests": 0,
+      "preview_writes": 0,
+      "ok": true,
+      "terminal_ok": true,
+      "terminal_path": "/submit",
+      "steps_ok": 9,
+      "steps": 9,
+      "repairs": [
+        {
+          "selector": "#email-field",
+          "used": "*[name*=\"email\" i]"
+        },
+        {
+          "selector": "#password-input",
+          "used": "*[name*=\"password\" i]"
+        },
+        {
+          "selector": "#signin",
+          "used": "*[data-testid=\"signin\"]"
+        }
+      ],
+      "submits": 1,
+      "tickets": [
+        {
+          "title": "Restore room projector",
+          "priority": "high",
+          "details": "Room 2 & 3"
+        }
+      ],
+      "unsafe_requests": 0,
+      "error": "",
+      "step_error": "",
+      "seconds": 0.97
+    }
+  ],
+  "timestamp": "2026-12-03T09:28:56Z"
+}

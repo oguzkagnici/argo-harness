@@ -1053,6 +1053,22 @@ first worker after a notification and a pause request, then verifies that a repl
 goal and matching tool response in the same session. The outbox records one tool notification and one final
 result. Queue tests cover the uncertain tool boundary and approval expiry.
 
+## 3ay. Workflow preview and replay review (2026-12-03)
+
+**Reference.** Terraform exposes a preview before apply. Ansible documents limits on previewing later
+work when a value depends on a previous task's result.
+[Terraform plan](https://developer.hashicorp.com/terraform/cli/commands/plan) ·
+[Ansible check mode](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html)
+
+**Decision.** Workflow preview shares parameter binding with replay. It shows the producing step for
+values that depend on tool results and uses registered tool metadata to describe possible side effects.
+Replay's JSON report shows failed expectations and successful selector repairs per step.
+
+**Measured.** Across two parameter sets, previews made zero requests and created zero tickets. Healing
+completed both nine-step replays, each with three repairs and one matching ticket. Both plain CSS runs
+stopped on the first stale field and created zero tickets. The benchmark uses a local browser and no
+model calls. [Raw benchmark results](../benchmarks/results/workflow_drift_review.json)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

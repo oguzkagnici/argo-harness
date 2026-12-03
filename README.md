@@ -147,7 +147,9 @@ argo memory list|search|add|stats|export --git|activate|dreams
 argo memory show '[mem:m_abc123]'    # inspect a citation from memory search
 argo memory answer "Which units should I use?"  # answer with inspectable quotes from saved memory
 argo index ./docs                   # embed workspace files for recall
-argo workflow list|show|extract ID --name NAME|run NAME -p key=value
+argo workflow list|show|extract ID --name NAME
+argo workflow preview NAME -p key=value   # resolve inputs and inspect proposed tool actions
+argo workflow run NAME -p key=value --json # execute and report step outcomes and selector repairs
 argo session list|show ID
 argo trace ID                       # timeline of tools/usage/compactions for a session
 argo metrics [--dir DIR]            # tokens, tool error rate, slowest tools, stop reasons

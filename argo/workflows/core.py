@@ -21,8 +21,12 @@ import uuid
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote, quote_plus
+
+from ..core.security import redact_text
 
 VAR_RE = re.compile(r"\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}")
+SECRET_NAME = re.compile(r"(?:password|passwd|secret|token|credential|api[-_ .]?key|authorization)", re.I)
 
 
 @dataclass
@@ -123,6 +127,84 @@ def _substitute(value: Any, variables: dict[str, Any]) -> Any:
     return value
 
 
+def _bind_params(wf: Workflow, params: dict[str, Any], variables: dict[str, Any] | None = None
+                 ) -> tuple[dict[str, Any], list[str]]:
+    bound = {**wf.param_defaults(), **(variables or {}), **params}
+    missing = [name for name in wf.required_params() if bound.get(name) in (None, "")]
+    return bound, missing
+
+
+def _references(value: Any):
+    if isinstance(value, str):
+        yield from VAR_RE.findall(value)
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _references(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _references(item)
+
+
+def _display(value: Any, secrets: set[str]) -> Any:
+    if isinstance(value, str):
+        for secret in sorted(secrets, key=len, reverse=True):
+            value = value.replace(secret, "***")
+        return redact_text(value)
+    if isinstance(value, dict):
+        return {key: "***" if SECRET_NAME.search(key) else _display(item, secrets)
+                for key, item in value.items()}
+    if isinstance(value, list):
+        return [_display(item, secrets) for item in value]
+    return value
+
+
+def _workflow_secrets(wf: Workflow, variables: dict[str, Any]) -> set[str]:
+    secrets = {value for key, value in variables.items()
+               if isinstance(value, str) and value and SECRET_NAME.search(key)}
+    for step in wf.steps:
+        args = step.args
+        if step.tool == "computer" and SECRET_NAME.search(str(args.get("selector", ""))):
+            text = _substitute(args.get("text"), variables)
+            if isinstance(text, str) and text and not VAR_RE.search(text):
+                secrets.add(text)
+    return secrets | {encoded for value in secrets for encoded in (quote(value, safe=""), quote_plus(value))}
+
+
+def preview_workflow(wf: Workflow, params: dict[str, Any], registry: Any) -> dict[str, Any]:
+    """Resolve input bindings using the replay rules and describe actions without executing tools."""
+    variables, missing = _bind_params(wf, params)
+    secrets = _workflow_secrets(wf, variables)
+    captures: dict[str, int] = {}
+    steps: list[dict[str, Any]] = []
+    for index, step in enumerate(wf.steps, 1):
+        refs = set(_references(step.args))
+        runtime = {}
+        for ref in sorted(refs):
+            producer = max((i for name, i in captures.items() if ref == name or ref.startswith(name + ".")),
+                           default=0)
+            if producer:
+                runtime[ref] = producer
+        visible = {key: value for key, value in variables.items() if key not in runtime}
+        args = _substitute(step.args, visible)
+        tool = registry.tools.get(step.tool)
+        if tool is None:
+            effect = "unknown"
+        elif registry.allow is not None and step.tool not in registry.allow:
+            effect = "not_allowed"
+        else:
+            effect = "read_only" if tool.read_only else "may_have_side_effects"
+        steps.append({
+            "step": index, "tool": step.tool, "args": _display(args, secrets), "effect": effect,
+            "runtime_inputs": runtime, "unbound_inputs": sorted(refs - visible.keys() - runtime.keys()),
+            "save_as": step.save_as, "expect_contains": _display(step.expect_contains, secrets),
+            "expect_exit_zero": step.expect_exit_zero, "max_attempts": 1 + max(0, step.retries),
+            "on_error": step.on_error,
+        })
+        if step.save_as:
+            captures[step.save_as] = index
+    return {"name": wf.name, "params": _display(variables, secrets), "missing_params": missing, "steps": steps}
+
+
 @dataclass
 class StepResult:
     index: int
@@ -131,6 +213,8 @@ class StepResult:
     output: str
     attempts: int = 1
     skipped: bool = False
+    error: str = ""
+    selector_repair: dict[str, str] | None = None
 
 
 @dataclass
@@ -142,6 +226,16 @@ class WorkflowRun:
     duration_s: float
     error: str = ""
 
+    def report(self, wf: Workflow, params: dict[str, Any]) -> dict[str, Any]:
+        secrets = _workflow_secrets(wf, _bind_params(wf, params)[0])
+        steps = []
+        for result in self.steps:
+            step = asdict(result)
+            step["step"] = step.pop("index") + 1
+            steps.append(_display(step, secrets))
+        return {"name": self.name, "ok": self.ok, "error": self.error, "duration_s": self.duration_s,
+                "steps": steps, "remaining_steps": len(wf.steps) - len(steps)}
+
     def summary(self, max_chars: int = 6000) -> str:
         lines = [f"Workflow '{self.name}': {'SUCCESS' if self.ok else 'FAILED'} "
                  f"({sum(s.ok for s in self.steps)}/{len(self.steps)} steps ok, {self.duration_s:.1f}s)"]
@@ -150,6 +244,8 @@ class WorkflowRun:
         for s in self.steps:
             mark = "skipped" if s.skipped else ("ok" if s.ok else "FAIL")
             lines.append(f"\n[{s.index + 1}] {s.tool} — {mark}" + (f" (attempts={s.attempts})" if s.attempts > 1 else ""))
+            if s.error:
+                lines.append(f"    {s.error}")
             body = s.output.strip()
             if body:
                 if len(body) > 700:
@@ -162,8 +258,7 @@ class WorkflowRun:
 async def run_workflow(wf: Workflow, params: dict[str, Any], registry: Any,
                        variables: dict[str, Any] | None = None) -> WorkflowRun:
     started = time.monotonic()
-    variables = {**wf.param_defaults(), **(variables or {}), **params}
-    missing = [p for p in wf.required_params() if p not in variables or variables[p] in (None, "")]
+    variables, missing = _bind_params(wf, params, variables)
     if missing:
         return WorkflowRun(wf.name, False, [], variables, 0.0, f"missing required params: {', '.join(missing)}")
     results: list[StepResult] = []
@@ -174,24 +269,29 @@ async def run_workflow(wf: Workflow, params: dict[str, Any], registry: Any,
         attempt = 0
         last = None
         step_ok = False
+        failure = ""
         while attempt <= max(0, step.retries):
             attempt += 1
             res = await registry.execute(step.tool, args)
             last = res
             text = res.content or ""
-            good = not res.is_error
-            if good and step.expect_contains:
-                good = step.expect_contains.lower() in text.lower()
-            if good and step.expect_exit_zero:
-                good = "exit_code: 0" in text
-            if good:
+            if res.is_error:
+                failure = "tool returned an error"
+            elif step.expect_contains and step.expect_contains.lower() not in text.lower():
+                failure = f"output did not contain {step.expect_contains!r}"
+            elif step.expect_exit_zero and "exit_code: 0" not in text:
+                failure = "output did not report exit code 0"
+            else:
+                failure = ""
                 step_ok = True
                 break
             if attempt <= step.retries:
                 import asyncio
                 await asyncio.sleep(min(2 ** (attempt - 1), 8))
         output = last.content if last else "(no result)"
-        results.append(StepResult(i, step.tool, step_ok, output, attempt))
+        repair = last.metadata.get("selector_repair") if last else None
+        results.append(StepResult(i, step.tool, step_ok, output, attempt, error=failure,
+                                  selector_repair=repair))
         if step.save_as and last is not None:
             variables[step.save_as] = last.content
             for meta_key, meta_val in last.metadata.items():

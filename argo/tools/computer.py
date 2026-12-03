@@ -55,11 +55,12 @@ async def _save_state(ctx: ToolContext, state) -> None:
         pass
 
 
-def _record_heal(ctx: ToolContext, state: dict, action: str, selector: str, used: str) -> None:
+def _record_heal(ctx: ToolContext, state: dict, action: str, selector: str, used: str) -> dict[str, str]:
     """Remember the working locator so later steps and replays skip the drift."""
     heals = state.setdefault("heals", {})
     heals[f"{action}:{selector}"] = used
     ctx.emit("selector_heal", action=action, selector=selector, used=used)
+    return {"selector": selector, "used": used}
 
 
 async def _shot(ctx: ToolContext, page, label: str = "shot", full_page: bool = False) -> tuple[str, str]:
@@ -280,11 +281,12 @@ async def _computer(ctx: ToolContext, action: str, url: str = "", selector: str 
         if action == "back":
             await page.go_back(); await page.wait_for_timeout(ms)
         heal_note = ""
+        selector_repair = None
         if action == "click":
             if selector or text:
                 locator, used, heal_note = await _resolve(page, selector, text)
                 if heal_note:
-                    _record_heal(ctx, state, action, selector, used)
+                    selector_repair = _record_heal(ctx, state, action, selector, used)
                 await locator.click()
             elif x is not None and y is not None:
                 await page.mouse.click(x, y)
@@ -297,7 +299,7 @@ async def _computer(ctx: ToolContext, action: str, url: str = "", selector: str 
                 return ToolResult("type needs a selector", is_error=True)
             locator, used, heal_note = await _resolve(page, selector)
             if heal_note:
-                _record_heal(ctx, state, action, selector, used)
+                selector_repair = _record_heal(ctx, state, action, selector, used)
             await locator.fill(text)
             if enter:
                 await locator.press("Enter")
@@ -308,7 +310,7 @@ async def _computer(ctx: ToolContext, action: str, url: str = "", selector: str 
                 return ToolResult("select needs a selector for the <select> element", is_error=True)
             locator, used, heal_note = await _resolve(page, selector)
             if heal_note:
-                _record_heal(ctx, state, action, selector, used)
+                selector_repair = _record_heal(ctx, state, action, selector, used)
             try:
                 await locator.select_option(value=text)
             except Exception:  # noqa: BLE001 - fall back to the visible label
@@ -327,7 +329,7 @@ async def _computer(ctx: ToolContext, action: str, url: str = "", selector: str 
                     await page.wait_for_selector(selector, timeout=max(1000, ms * 5))
                 except Exception:
                     locator, used, heal_note = await _resolve(page, selector)
-                    _record_heal(ctx, state, action, selector, used)
+                    selector_repair = _record_heal(ctx, state, action, selector, used)
                     await locator.wait_for(state="visible", timeout=max(1000, ms * 5))
             else:
                 await page.wait_for_timeout(ms)
@@ -352,8 +354,10 @@ async def _computer(ctx: ToolContext, action: str, url: str = "", selector: str 
         shot_path, data_url = await _shot(ctx, page, action)
         dom = await _dom_summary(page)
         prefix = f"{heal_note}\n" if heal_note else ""
-        return ToolResult(f"{prefix}{action} ok. URL: {page.url}\nScreenshot: {shot_path}\n\n{dom}",
-                          metadata={"image": data_url, "screenshot": shot_path, "url": page.url})
+        metadata = {"image": data_url, "screenshot": shot_path, "url": page.url}
+        if selector_repair:
+            metadata["selector_repair"] = selector_repair
+        return ToolResult(f"{prefix}{action} ok. URL: {page.url}\nScreenshot: {shot_path}\n\n{dom}", metadata=metadata)
     except Exception as exc:  # noqa: BLE001
         try:
             shot_path, data_url = await _shot(ctx, page, "error")

@@ -313,6 +313,14 @@ harness pattern of structured tool actions (Codex patches, Claude Code tool call
 **Expectations and retries** make replays verifiable: `expect_contains`, `expect_exit_zero`, `retries`,
 `on_error`. Variables (`save_as`) allow later steps to consume earlier outputs.
 
+**Preview and review.** `argo workflow preview NAME -p key=value` uses the same defaults and substitution
+rules as replay. It reports resolved tool arguments and possible side effects from the built-in tool
+catalog without calling any workflow tool. A value from `save_as` names its producing step and resolves
+during replay. Steps with unknown tools show an unknown effect, including tools supplied by MCP servers
+that are only loaded during execution. Tool bodies and external state determine the actual effects.
+`argo workflow run NAME --json` reports attempts, failed expectations, selector repairs, and the count of
+remaining steps after a stop.
+
 **Computer-use extraction** (see `docs/COMPUTER_USE.md`) turns a browser session into a parameterized workflow
 (e.g. `url` + `name`), then replays it with new inputs. Grok Bot's advertised "learn a routine by watching you
 do it once" is the same product idea; Argo's version is transparent and inspectable.

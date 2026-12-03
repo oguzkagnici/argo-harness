@@ -622,11 +622,7 @@ async def _wf_extract(cfg, session_id: str, name: str, instructions: str) -> Non
                                f"params: {', '.join(p['name'] for p in wf.params) or 'none'}"))
 
 
-@workflow_app.command("run")
-def wf_run(name: str = typer.Argument(...), params: list[str] = typer.Option([], "--param", "-p",
-                                                                             help="key=value"),
-           workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
-    cfg = _cfg(None, None, workspace)
+def _workflow_params(params: list[str]) -> dict:
     kv = {}
     for item in params:
         if "=" not in item:
@@ -636,10 +632,38 @@ def wf_run(name: str = typer.Argument(...), params: list[str] = typer.Option([],
             kv[k] = json.loads(v)
         except json.JSONDecodeError:
             kv[k] = v
-    asyncio.run(_wf_run(cfg, name, kv))
+    return kv
 
 
-async def _wf_run(cfg, name: str, params: dict) -> None:
+@workflow_app.command("preview")
+def wf_preview(name: str, params: list[str] = typer.Option([], "--param", "-p", help="key=value"),
+               workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
+    """Show resolved workflow steps and possible side effects without running tools."""
+    from .tools.base import ToolContext
+    from .workflows.core import load_workflow, preview_workflow
+
+    cfg = _cfg(None, None, workspace)
+    wf = load_workflow(Path(cfg.workflow_dir), name)
+    if not wf:
+        err_console.print(f"[red]workflow {name!r} not found[/]")
+        raise typer.Exit(1)
+    agent = Agent(cfg)
+    agent.tool_ctx = ToolContext(cfg=cfg, events=agent.events)
+    preview = preview_workflow(wf, _workflow_params(params), agent._build_registry())
+    typer.echo(json.dumps(preview, indent=2, ensure_ascii=False))
+    if preview["missing_params"]:
+        raise typer.Exit(1)
+
+
+@workflow_app.command("run")
+def wf_run(name: str = typer.Argument(...), params: list[str] = typer.Option([], "--param", "-p",
+                                                                             help="key=value"),
+           workspace: Optional[str] = typer.Option(None, "--workspace"),
+           json_output: bool = typer.Option(False, "--json", help="Show structured step results.")) -> None:
+    asyncio.run(_wf_run(_cfg(None, None, workspace), name, _workflow_params(params), json_output))
+
+
+async def _wf_run(cfg, name: str, params: dict, json_output: bool = False) -> None:
     from .tools.base import ToolContext
     from .workflows.core import load_workflow, run_workflow
     wf = load_workflow(Path(cfg.workflow_dir), name)
@@ -651,7 +675,10 @@ async def _wf_run(cfg, name: str, params: dict) -> None:
         agent.tool_ctx = ToolContext(cfg=cfg, memory=agent.memory, session=agent.session, events=agent.events)
         reg = agent._build_registry()
         run = await run_workflow(wf, params, reg)
-        console.print(Markdown("```\n" + run.summary() + "\n```"))
+        if json_output:
+            typer.echo(json.dumps(run.report(wf, params), indent=2, ensure_ascii=False))
+        else:
+            console.print(Markdown("```\n" + run.summary() + "\n```"))
         if not run.ok:
             raise typer.Exit(1)
 
