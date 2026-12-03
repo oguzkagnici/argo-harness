@@ -68,12 +68,13 @@ def sample_cases(cases, strata, count, seed):
     return chosen
 
 
-def load_cases(args):
+def load_cases(args, *, exclude_ids=()):
     verify(args.full, FULL_HASH)
     verify(args.oracle, ORACLE_HASH)
     verify(args.grader, GRADER_HASH)
     with args.full.open() as source:
-        cases = sample_cases(json.load(source), args.strata, args.per_stratum, args.seed)
+        eligible = [case for case in json.load(source) if case["question_id"] not in exclude_ids]
+        cases = sample_cases(eligible, args.strata, args.per_stratum, args.seed)
     with args.oracle.open() as source:
         oracle = {item["question_id"]: item for item in json.load(source)}
     # Load just the upstream pure prompt function. CLI/SDK setup is handled by Argo.
@@ -222,6 +223,19 @@ async def retrieve(store, case, k, max_chunks_per_session=None, neighbor_policy=
     return passage_context(passages), coverage
 
 
+async def judge_hypothesis(judge_call, prompt_fn, case, answer, judge, max_tokens=800):
+    prompt = prompt_fn(case["question_type"], case["question"], case["answer"], answer,
+                       abstention=stratum(case) == "abstention")
+    result = await judge_call.chat([Message(role="user", content=prompt)], model=judge,
+                                   temperature=0, max_tokens=max_tokens)
+    label = (result.message.content or "").strip().lower().rstrip(".")
+    if label in {"yes", "no"}:
+        return label == "yes"
+    if label:
+        judge_call.errors.append("invalid_verdict")
+    return None
+
+
 async def score(llm, prompt_fn, case, arm, evidence, timeout, judge):
     started = time.monotonic()
     answer_call = MeasuredCalls(llm, timeout, stream=True)
@@ -229,25 +243,26 @@ async def score(llm, prompt_fn, case, arm, evidence, timeout, judge):
     question = f'Date: {case["question_date"]}\nQuestion: {case["question"]}'
     user = f"<history>\n{evidence}\n</history>\n\n{question}"
     answer, verdict = "", None
+    answer_seconds = judge_seconds = None
     try:
-        response = await answer_call.chat([Message(role="system", content=SYSTEM),
-                                           Message(role="user", content=user)], temperature=0, max_tokens=1200)
+        try:
+            response = await answer_call.chat([Message(role="system", content=SYSTEM),
+                                               Message(role="user", content=user)], temperature=0, max_tokens=1200)
+        finally:
+            answer_seconds = round(time.monotonic() - started, 3)
         answer = (response.message.content or "").strip()
         if answer:
-            prompt = prompt_fn(case["question_type"], case["question"], case["answer"], answer,
-                               abstention=stratum(case) == "abstention")
-            result = await judge_call.chat([Message(role="user", content=prompt)], model=judge,
-                                           temperature=0, max_tokens=800)
-            label = (result.message.content or "").strip().lower().rstrip(".")
-            if label in {"yes", "no"}:
-                verdict = label == "yes"
-            elif label:
-                judge_call.errors.append("invalid_verdict")
+            judge_started = time.monotonic()
+            try:
+                verdict = await judge_hypothesis(judge_call, prompt_fn, case, answer, judge)
+            finally:
+                judge_seconds = round(time.monotonic() - judge_started, 3)
     except (LLMError, TimeoutError):
         pass
     return dict(id=case["question_id"], stratum=stratum(case), arm=arm, correct=verdict,
                 hypothesis=answer, estimated_input_tokens=estimate_tokens(user),
                 answer_usage=answer_call.metrics(), judge_usage=judge_call.metrics(),
+                answer_seconds=answer_seconds, judge_seconds=judge_seconds,
                 seconds=round(time.monotonic() - started, 2))
 
 

@@ -1,0 +1,1244 @@
+{
+  "benchmark": "longmemeval-s-cross-encoder-rerank",
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "grader_revision": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+  "model": "deepseek-v4.1-flash",
+  "judge_model": "qwen3.8-flash-next",
+  "reranker": "qwen3-reranker-8b",
+  "seed": 31,
+  "k": 8,
+  "candidate_pool": 40,
+  "rerank_timeout": 45,
+  "answer_timeout": 60,
+  "manifest": [
+    {
+      "id": "031748ae",
+      "stratum": "knowledge-update",
+      "answer": true,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "e66b632c",
+      "stratum": "knowledge-update",
+      "answer": true,
+      "cross_encoder_first": true,
+      "diagnostic": false
+    },
+    {
+      "id": "2133c1b5",
+      "stratum": "knowledge-update",
+      "answer": true,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "gpt4_a1b77f9c",
+      "stratum": "temporal-reasoning",
+      "answer": true,
+      "cross_encoder_first": true,
+      "diagnostic": false
+    },
+    {
+      "id": "gpt4_2312f94c",
+      "stratum": "temporal-reasoning",
+      "answer": true,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "8077ef71",
+      "stratum": "temporal-reasoning",
+      "answer": true,
+      "cross_encoder_first": true,
+      "diagnostic": false
+    },
+    {
+      "id": "dd2973ad",
+      "stratum": "multi-session",
+      "answer": true,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "0a995998",
+      "stratum": "multi-session",
+      "answer": true,
+      "cross_encoder_first": true,
+      "diagnostic": false
+    },
+    {
+      "id": "27016adc",
+      "stratum": "multi-session",
+      "answer": true,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "19b5f2b3_abs",
+      "stratum": "abstention",
+      "answer": true,
+      "cross_encoder_first": true,
+      "diagnostic": false
+    },
+    {
+      "id": "edced276_abs",
+      "stratum": "abstention",
+      "answer": true,
+      "cross_encoder_first": false,
+      "diagnostic": false
+    },
+    {
+      "id": "60bf93ed_abs",
+      "stratum": "abstention",
+      "answer": true,
+      "cross_encoder_first": true,
+      "diagnostic": false
+    }
+  ],
+  "rows": [
+    {
+      "id": "031748ae",
+      "stratum": "knowledge-update",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4067
+      },
+      "answers": [
+        {
+          "id": "031748ae",
+          "stratum": "knowledge-update",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "When you just started your new role as Senior Software Engineer, you said you led **4 engineers**. Later, on 2023/10/24, you said you now lead a team of **5 engineers**.",
+          "estimated_input_tokens": 4115,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3490,
+            "completion": 255,
+            "total": 3745,
+            "cached": 3456,
+            "reasoning": 210
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 239,
+            "completion": 61,
+            "total": 300,
+            "cached": 0,
+            "reasoning": 57
+          },
+          "answer_seconds": 4.194,
+          "judge_seconds": 1.387,
+          "seconds": 5.58
+        },
+        {
+          "id": "031748ae",
+          "stratum": "knowledge-update",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "When you just started your new role as Senior Software Engineer, you said you led **4 engineers**. Later, on 2023/10/24, you said you now lead **5 engineers**.",
+          "estimated_input_tokens": 4091,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3516,
+            "completion": 237,
+            "total": 3753,
+            "cached": 1216,
+            "reasoning": 195
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 236,
+            "completion": 57,
+            "total": 293,
+            "cached": 0,
+            "reasoning": 53
+          },
+          "answer_seconds": 11.04,
+          "judge_seconds": 1.255,
+          "seconds": 12.29
+        }
+      ],
+      "rerank_seconds": 0.82,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4043
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4011
+      }
+    },
+    {
+      "id": "e66b632c",
+      "stratum": "knowledge-update",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4275
+      },
+      "answers": [
+        {
+          "id": "e66b632c",
+          "stratum": "knowledge-update",
+          "arm": "cross_encoder",
+          "correct": null,
+          "hypothesis": "The history is inconsistent: it mentions a personal best 5K time of **27:45** earlier, and later a personal best of **26:30**. It does not clearly identify which was the \u201cprevious\u201d PB.",
+          "estimated_input_tokens": 4307,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 4121,
+            "completion": 386,
+            "total": 4507,
+            "cached": 4096,
+            "reasoning": 338
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [
+              "empty_length"
+            ],
+            "prompt": 215,
+            "completion": 800,
+            "total": 1015,
+            "cached": 0,
+            "reasoning": 800
+          },
+          "answer_seconds": 14.827,
+          "judge_seconds": 9.809,
+          "seconds": 24.64
+        },
+        {
+          "id": "e66b632c",
+          "stratum": "knowledge-update",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "The history doesn\u2019t explicitly state the exact \u201cprevious\u201d personal best. It implies it was about **28:00** (since the latest PB was **26:30** and you said you shaved off about **1 minute 30 seconds**). An earlier entry also mentions a PB of **27:45**.",
+          "estimated_input_tokens": 4307,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 4121,
+            "completion": 722,
+            "total": 4843,
+            "cached": 4096,
+            "reasoning": 655
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 235,
+            "completion": 247,
+            "total": 482,
+            "cached": 0,
+            "reasoning": 243
+          },
+          "answer_seconds": 23.713,
+          "judge_seconds": 7.458,
+          "seconds": 31.17
+        }
+      ],
+      "rerank_seconds": 3.66,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4275
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4275
+      }
+    },
+    {
+      "id": "2133c1b5",
+      "stratum": "knowledge-update",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 7,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4199
+      },
+      "answers": [
+        {
+          "id": "2133c1b5",
+          "stratum": "knowledge-update",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "You\u2019ve been living in your Harajuku apartment for **3 months**.",
+          "estimated_input_tokens": 4231,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3765,
+            "completion": 102,
+            "total": 3867,
+            "cached": 0,
+            "reasoning": 84
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 174,
+            "completion": 57,
+            "total": 231,
+            "cached": 0,
+            "reasoning": 53
+          },
+          "answer_seconds": 10.374,
+          "judge_seconds": 4.714,
+          "seconds": 15.09
+        },
+        {
+          "id": "2133c1b5",
+          "stratum": "knowledge-update",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "The history doesn\u2019t clearly answer that. It says you\u2019ve been living in Harajuku for **3 months**, and in an earlier April session you said your new studio apartment in Harajuku had been **a month** at that time.",
+          "estimated_input_tokens": 4186,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3770,
+            "completion": 722,
+            "total": 4492,
+            "cached": 0,
+            "reasoning": 669
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 208,
+            "completion": 730,
+            "total": 938,
+            "cached": 0,
+            "reasoning": 726
+          },
+          "answer_seconds": 52.765,
+          "judge_seconds": 8.826,
+          "seconds": 61.59
+        }
+      ],
+      "rerank_seconds": 5.6,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4154
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 7,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4118
+      }
+    },
+    {
+      "id": "gpt4_a1b77f9c",
+      "stratum": "temporal-reasoning",
+      "gold_sessions": 6,
+      "gold_turns": 6,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 4,
+        "matched_turns": 2,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4369
+      },
+      "answers": [
+        {
+          "id": "gpt4_a1b77f9c",
+          "stratum": "temporal-reasoning",
+          "arm": "cross_encoder",
+          "correct": null,
+          "hypothesis": "",
+          "estimated_input_tokens": 3772,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [
+              "timeout"
+            ],
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          },
+          "judge_usage": {
+            "calls": 0,
+            "errors": [],
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          },
+          "answer_seconds": 60.003,
+          "judge_seconds": null,
+          "seconds": 60.0
+        },
+        {
+          "id": "gpt4_a1b77f9c",
+          "stratum": "temporal-reasoning",
+          "arm": "baseline",
+          "correct": false,
+          "hypothesis": "The history does not provide enough information to calculate the total weeks.\n\n- **'Sapiens'**: started 2022/02/01 and finished 2022/03/01 \u2192 **4 weeks**.\n- **'The Power'**: started 2022/03/06, but no finish date is given.\n- **'The Nightingale'**: mentioned on 2022/01/15, but no start or finish date is given.\n\nSo the total cannot be determined from the conversation history.",
+          "estimated_input_tokens": 4421,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3622,
+            "completion": 331,
+            "total": 3953,
+            "cached": 0,
+            "reasoning": 225
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 422,
+            "completion": 83,
+            "total": 505,
+            "cached": 0,
+            "reasoning": 79
+          },
+          "answer_seconds": 11.256,
+          "judge_seconds": 1.947,
+          "seconds": 13.2
+        }
+      ],
+      "rerank_seconds": 5.39,
+      "cross_encoder": {
+        "matched": 6,
+        "matched_turns": 5,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3721
+      },
+      "rrf": {
+        "matched": 5,
+        "matched_turns": 5,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4294
+      }
+    },
+    {
+      "id": "gpt4_2312f94c",
+      "stratum": "temporal-reasoning",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4173
+      },
+      "answers": [
+        {
+          "id": "gpt4_2312f94c",
+          "stratum": "temporal-reasoning",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "You got the **Samsung Galaxy S22 first** \u2014 on **February 20, 2023**. The **Dell XPS 13** arrived later, on **February 25, 2023**.",
+          "estimated_input_tokens": 4208,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3779,
+            "completion": 131,
+            "total": 3910,
+            "cached": 0,
+            "reasoning": 85
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 299,
+            "completion": 56,
+            "total": 355,
+            "cached": 0,
+            "reasoning": 52
+          },
+          "answer_seconds": 5.64,
+          "judge_seconds": 1.691,
+          "seconds": 7.33
+        },
+        {
+          "id": "gpt4_2312f94c",
+          "stratum": "temporal-reasoning",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "You got the **Samsung Galaxy S22 first** \u2014 on **February 20th**, while the **Dell XPS 13 arrived on February 25th**.",
+          "estimated_input_tokens": 3961,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3625,
+            "completion": 113,
+            "total": 3738,
+            "cached": 0,
+            "reasoning": 76
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 286,
+            "completion": 56,
+            "total": 342,
+            "cached": 0,
+            "reasoning": 52
+          },
+          "answer_seconds": 15.895,
+          "judge_seconds": 3.596,
+          "seconds": 19.49
+        }
+      ],
+      "rerank_seconds": 3.09,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3927
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3907
+      }
+    },
+    {
+      "id": "8077ef71",
+      "stratum": "temporal-reasoning",
+      "gold_sessions": 1,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4265
+      },
+      "answers": [
+        {
+          "id": "8077ef71",
+          "stratum": "temporal-reasoning",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "You attended the networking event on **2022/03/09**, so as of **2022/04/04** it was **26 days ago**.",
+          "estimated_input_tokens": 3744,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3286,
+            "completion": 210,
+            "total": 3496,
+            "cached": 0,
+            "reasoning": 176
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 292,
+            "completion": 95,
+            "total": 387,
+            "cached": 0,
+            "reasoning": 91
+          },
+          "answer_seconds": 27.19,
+          "judge_seconds": 1.68,
+          "seconds": 28.87
+        },
+        {
+          "id": "8077ef71",
+          "stratum": "temporal-reasoning",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "You attended the networking event on **2022/03/09**. From that date to **2022/04/04** is **26 days ago**.",
+          "estimated_input_tokens": 4294,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3725,
+            "completion": 342,
+            "total": 4067,
+            "cached": 0,
+            "reasoning": 308
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 292,
+            "completion": 93,
+            "total": 385,
+            "cached": 0,
+            "reasoning": 89
+          },
+          "answer_seconds": 5.53,
+          "judge_seconds": 1.156,
+          "seconds": 6.69
+        }
+      ],
+      "rerank_seconds": 3.28,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3715
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3864
+      }
+    },
+    {
+      "id": "dd2973ad",
+      "stratum": "multi-session",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4244
+      },
+      "answers": [
+        {
+          "id": "dd2973ad",
+          "stratum": "multi-session",
+          "arm": "baseline",
+          "correct": false,
+          "hypothesis": "The history does not say what time you went to bed on the day before your doctor\u2019s appointment.",
+          "estimated_input_tokens": 4278,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3765,
+            "completion": 108,
+            "total": 3873,
+            "cached": 0,
+            "reasoning": 85
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 196,
+            "completion": 73,
+            "total": 269,
+            "cached": 0,
+            "reasoning": 69
+          },
+          "answer_seconds": 4.327,
+          "judge_seconds": 1.0,
+          "seconds": 5.33
+        },
+        {
+          "id": "dd2973ad",
+          "stratum": "multi-session",
+          "arm": "cross_encoder",
+          "correct": false,
+          "hypothesis": "The history does not answer that. It mentions a doctor\u2019s appointment at 10 AM \u201clast Thursday,\u201d but it never states what time you went to bed the day before that appointment.",
+          "estimated_input_tokens": 3827,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3454,
+            "completion": 459,
+            "total": 3913,
+            "cached": 0,
+            "reasoning": 419
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 214,
+            "completion": 76,
+            "total": 290,
+            "cached": 0,
+            "reasoning": 72
+          },
+          "answer_seconds": 9.153,
+          "judge_seconds": 1.671,
+          "seconds": 10.82
+        }
+      ],
+      "rerank_seconds": 3.17,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 7,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3792
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4206
+      }
+    },
+    {
+      "id": "0a995998",
+      "stratum": "multi-session",
+      "gold_sessions": 3,
+      "gold_turns": 3,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 3,
+        "matched_turns": 2,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4223
+      },
+      "answers": [
+        {
+          "id": "0a995998",
+          "stratum": "multi-session",
+          "arm": "cross_encoder",
+          "correct": false,
+          "hypothesis": "The history clearly mentions **one store item to pick up**: the exchanged **Zara boots**. It also mentions a **navy blue blazer** to pick up from **dry cleaning**, which isn\u2019t a store. There\u2019s some ambiguity about returning the old boots, but the user described them as already exchanged.",
+          "estimated_input_tokens": 4219,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3807,
+            "completion": 546,
+            "total": 4353,
+            "cached": 0,
+            "reasoning": 479
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 237,
+            "completion": 106,
+            "total": 343,
+            "cached": 0,
+            "reasoning": 102
+          },
+          "answer_seconds": 25.837,
+          "judge_seconds": 1.628,
+          "seconds": 27.47
+        },
+        {
+          "id": "0a995998",
+          "stratum": "multi-session",
+          "arm": "baseline",
+          "correct": false,
+          "hypothesis": "You need to handle **two items from Zara**: pick up the new pair of boots and return the old pair. (The navy blazer is a separate dry-cleaning pickup, not a store return/pickup.)",
+          "estimated_input_tokens": 4257,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3858,
+            "completion": 550,
+            "total": 4408,
+            "cached": 1024,
+            "reasoning": 503
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 218,
+            "completion": 126,
+            "total": 344,
+            "cached": 0,
+            "reasoning": 122
+          },
+          "answer_seconds": 19.582,
+          "judge_seconds": 1.632,
+          "seconds": 21.21
+        }
+      ],
+      "rerank_seconds": 3.05,
+      "cross_encoder": {
+        "matched": 3,
+        "matched_turns": 3,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4185
+      },
+      "rrf": {
+        "matched": 3,
+        "matched_turns": 2,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4187
+      }
+    },
+    {
+      "id": "27016adc",
+      "stratum": "multi-session",
+      "gold_sessions": 2,
+      "gold_turns": 2,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 1,
+        "distinct_sessions": 1,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4396
+      },
+      "answers": [
+        {
+          "id": "27016adc",
+          "stratum": "multi-session",
+          "arm": "baseline",
+          "correct": false,
+          "hypothesis": "The history does not provide the price of the countryside property, so I can\u2019t calculate what percentage the planned ~$20,000 renovation cost represents.",
+          "estimated_input_tokens": 4442,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3556,
+            "completion": 117,
+            "total": 3673,
+            "cached": 0,
+            "reasoning": 84
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 215,
+            "completion": 70,
+            "total": 285,
+            "cached": 0,
+            "reasoning": 66
+          },
+          "answer_seconds": 4.621,
+          "judge_seconds": 1.078,
+          "seconds": 5.7
+        },
+        {
+          "id": "27016adc",
+          "stratum": "multi-session",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "The renovations cost about **$20,000**, and the countryside property is listed at **$200,000**. That makes the renovation cost **10%** of the property\u2019s price.",
+          "estimated_input_tokens": 4408,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3584,
+            "completion": 118,
+            "total": 3702,
+            "cached": 0,
+            "reasoning": 77
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 227,
+            "completion": 43,
+            "total": 270,
+            "cached": 0,
+            "reasoning": 39
+          },
+          "answer_seconds": 13.973,
+          "judge_seconds": 0.752,
+          "seconds": 14.73
+        }
+      ],
+      "rerank_seconds": 3.02,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4363
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 2,
+        "distinct_sessions": 2,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4358
+      }
+    },
+    {
+      "id": "19b5f2b3_abs",
+      "stratum": "abstention",
+      "gold_sessions": 1,
+      "gold_turns": 0,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4026
+      },
+      "answers": [
+        {
+          "id": "19b5f2b3_abs",
+          "stratum": "abstention",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "The conversation history does not say how long you were in Korea for.",
+          "estimated_input_tokens": 3786,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3470,
+            "completion": 65,
+            "total": 3535,
+            "cached": 0,
+            "reasoning": 49
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 179,
+            "completion": 186,
+            "total": 365,
+            "cached": 0,
+            "reasoning": 182
+          },
+          "answer_seconds": 11.847,
+          "judge_seconds": 6.304,
+          "seconds": 18.15
+        },
+        {
+          "id": "19b5f2b3_abs",
+          "stratum": "abstention",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "The conversation history does not say how long you were in Korea.",
+          "estimated_input_tokens": 4049,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3695,
+            "completion": 62,
+            "total": 3757,
+            "cached": 0,
+            "reasoning": 47
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 178,
+            "completion": 180,
+            "total": 358,
+            "cached": 0,
+            "reasoning": 176
+          },
+          "answer_seconds": 17.35,
+          "judge_seconds": 1.742,
+          "seconds": 19.09
+        }
+      ],
+      "rerank_seconds": 2.93,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3763
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 5,
+        "chunks": 8,
+        "estimated_evidence_tokens": 3846
+      }
+    },
+    {
+      "id": "edced276_abs",
+      "stratum": "abstention",
+      "gold_sessions": 2,
+      "gold_turns": 1,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 2,
+        "matched_turns": 1,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4306
+      },
+      "answers": [
+        {
+          "id": "edced276_abs",
+          "stratum": "abstention",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "The history does not answer this. It mentions a family trip to Hawaii but does not clearly state how many days it lasted, and it never mentions Seattle. So the total days for Hawaii and Seattle cannot be determined from the conversation.",
+          "estimated_input_tokens": 4340,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3960,
+            "completion": 371,
+            "total": 4331,
+            "cached": 0,
+            "reasoning": 323
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 229,
+            "completion": 96,
+            "total": 325,
+            "cached": 0,
+            "reasoning": 92
+          },
+          "answer_seconds": 5.525,
+          "judge_seconds": 1.885,
+          "seconds": 7.41
+        },
+        {
+          "id": "edced276_abs",
+          "stratum": "abstention",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "The history does not say how many days you spent in Hawaii, and it does not mention Seattle at all. So I can\u2019t determine the total from the conversation.",
+          "estimated_input_tokens": 4200,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3836,
+            "completion": 114,
+            "total": 3950,
+            "cached": 0,
+            "reasoning": 78
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 216,
+            "completion": 114,
+            "total": 330,
+            "cached": 0,
+            "reasoning": 110
+          },
+          "answer_seconds": 29.555,
+          "judge_seconds": 6.884,
+          "seconds": 36.44
+        }
+      ],
+      "rerank_seconds": 3.43,
+      "cross_encoder": {
+        "matched": 2,
+        "matched_turns": 1,
+        "distinct_sessions": 3,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4166
+      },
+      "rrf": {
+        "matched": 2,
+        "matched_turns": 1,
+        "distinct_sessions": 4,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4226
+      }
+    },
+    {
+      "id": "60bf93ed_abs",
+      "stratum": "abstention",
+      "gold_sessions": 2,
+      "gold_turns": 0,
+      "candidate_count": 40,
+      "baseline": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4232
+      },
+      "answers": [
+        {
+          "id": "60bf93ed_abs",
+          "stratum": "abstention",
+          "arm": "cross_encoder",
+          "correct": true,
+          "hypothesis": "The conversation history does not mention an iPad case purchase or its arrival, so I can\u2019t determine how many days it took.",
+          "estimated_input_tokens": 4207,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3562,
+            "completion": 120,
+            "total": 3682,
+            "cached": 0,
+            "reasoning": 92
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 197,
+            "completion": 195,
+            "total": 392,
+            "cached": 0,
+            "reasoning": 191
+          },
+          "answer_seconds": 2.183,
+          "judge_seconds": 2.289,
+          "seconds": 4.47
+        },
+        {
+          "id": "60bf93ed_abs",
+          "stratum": "abstention",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "The conversation history does not mention an iPad case or its delivery time, so I can\u2019t answer that.",
+          "estimated_input_tokens": 4266,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3643,
+            "completion": 75,
+            "total": 3718,
+            "cached": 0,
+            "reasoning": 51
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 193,
+            "completion": 107,
+            "total": 300,
+            "cached": 0,
+            "reasoning": 103
+          },
+          "answer_seconds": 2.089,
+          "judge_seconds": 1.351,
+          "seconds": 3.44
+        }
+      ],
+      "rerank_seconds": 3.13,
+      "cross_encoder": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 7,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4173
+      },
+      "rrf": {
+        "matched": 1,
+        "matched_turns": 0,
+        "distinct_sessions": 6,
+        "chunks": 8,
+        "estimated_evidence_tokens": 4184
+      }
+    }
+  ],
+  "excluded_manifests": [
+    "longmemeval_rerank_20261203.json",
+    "longmemeval_rerank_transfer_20261203.json",
+    "longmemeval_timestamp_knowledge_update_20261203.json",
+    "longmemeval_timestamp_temporal_reasoning_20261203.json",
+    "longmemeval_pilot_20261202.json"
+  ],
+  "concurrency": 2,
+  "summary": {
+    "planned": 12,
+    "paired": 12,
+    "errors": {},
+    "baseline": {
+      "cases": 12,
+      "labeled_cases": 12,
+      "macro_session_recall": 0.8472,
+      "all_evidence_cases": 8,
+      "any_evidence_cases": 12,
+      "improved_vs_baseline": 0,
+      "regressed_vs_baseline": 0,
+      "mean_distinct_sessions": 4.5,
+      "turn_labeled_cases": 10,
+      "macro_complete_turn_recall": 0.8,
+      "all_turns_cases": 6,
+      "regressed_turn_coverage_vs_baseline": 0,
+      "mean_estimated_evidence_tokens": 4231.2
+    },
+    "cross_encoder": {
+      "cases": 12,
+      "labeled_cases": 12,
+      "macro_session_recall": 0.9583,
+      "all_evidence_cases": 11,
+      "any_evidence_cases": 12,
+      "improved_vs_baseline": 3,
+      "regressed_vs_baseline": 0,
+      "mean_distinct_sessions": 4.667,
+      "turn_labeled_cases": 10,
+      "macro_complete_turn_recall": 0.9833,
+      "all_turns_cases": 9,
+      "regressed_turn_coverage_vs_baseline": 0,
+      "mean_estimated_evidence_tokens": 4023.1
+    },
+    "rrf": {
+      "cases": 12,
+      "labeled_cases": 12,
+      "macro_session_recall": 0.9028,
+      "all_evidence_cases": 9,
+      "any_evidence_cases": 12,
+      "improved_vs_baseline": 2,
+      "regressed_vs_baseline": 0,
+      "mean_distinct_sessions": 4.083,
+      "turn_labeled_cases": 10,
+      "macro_complete_turn_recall": 0.9,
+      "all_turns_cases": 7,
+      "regressed_turn_coverage_vs_baseline": 0,
+      "mean_estimated_evidence_tokens": 4123.0
+    },
+    "answers": {
+      "paired": 10,
+      "baseline": 7,
+      "cross_encoder": 8,
+      "cross_encoder_only": 1,
+      "baseline_only": 0
+    },
+    "answer_latency": {
+      "paired": 11,
+      "median_baseline_seconds": 5.53,
+      "median_cross_encoder_seconds": 18.49,
+      "median_paired_added_seconds": 9.3
+    }
+  }
+}

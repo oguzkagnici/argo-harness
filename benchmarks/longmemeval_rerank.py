@@ -9,6 +9,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -17,8 +18,9 @@ from argo.config import load_config
 from argo.core.tokens import estimate_tokens
 from argo.llm.client import LLMClient, LLMError
 from argo.memory.retrieval import rrf
+from benchmarks.context_bench import MeasuredCalls
 from benchmarks.longmemeval_pilot import (
-    DATASET, GRADER, fit_passages, labeled_turns, load_cases, passage_context, score, stratum,
+    DATASET, GRADER, fit_passages, judge_hypothesis, labeled_turns, load_cases, passage_context, score, stratum,
 )
 from benchmarks.longmemeval_retrieval import K, POOL_SIZE, aggregate, lexical_rankings, measure
 
@@ -48,6 +50,13 @@ async def evaluate(args, llm, prompt, case, *, answer, reverse):
     row = {"id": case["question_id"], "stratum": stratum(case), "gold_sessions": len(gold),
            "gold_turns": len(turns), "candidate_count": len(candidates), "baseline": measure(baseline, gold, turns),
            "answers": []}
+
+    async def record(name, passages):
+        row["answers"].append(await score(llm, prompt, case, name, passage_context(passages),
+                                          args.answer_timeout, args.judge_model))
+
+    if answer and not reverse:
+        await record("baseline", baseline)
     started = time.monotonic()
     try:
         async with asyncio.timeout(args.rerank_timeout):
@@ -62,15 +71,12 @@ async def evaluate(args, llm, prompt, case, *, answer, reverse):
         row["rerank_error"] = "invalid_ranking"
     row["rerank_seconds"] = round(time.monotonic() - started, 2)
 
-    if "rerank_error" in row:
-        return row
-
-    row.update({name: measure(passages, gold, turns) for name, passages in selections.items()})
-    if answer:
-        arms = (("baseline", baseline), ("cross_encoder", selections["cross_encoder"]))
-        for name, passages in reversed(arms) if reverse else arms:
-            row["answers"].append(await score(llm, prompt, case, name, passage_context(passages),
-                                                args.answer_timeout, args.judge_model))
+    if "rerank_error" not in row:
+        row.update({name: measure(passages, gold, turns) for name, passages in selections.items()})
+        if answer:
+            await record("cross_encoder", selections["cross_encoder"])
+    if answer and reverse:
+        await record("baseline", baseline)
     return row
 
 
@@ -101,6 +107,23 @@ def summarize(rows):
                     for row in answer_pairs for answer in row["answers"] if answer["arm"] == policy)
         for policy in POLICIES[:2]
     }
+    if answer_pairs:
+        outcomes = [{answer["arm"]: answer["correct"] for answer in row["answers"]} for row in answer_pairs]
+        output["answers"].update({
+            "cross_encoder_only": sum(pair["cross_encoder"] and not pair["baseline"] for pair in outcomes),
+            "baseline_only": sum(pair["baseline"] and not pair["cross_encoder"] for pair in outcomes),
+        })
+    timed = [(row["rerank_seconds"], {answer["arm"]: answer["answer_seconds"] for answer in row["answers"]})
+             for row in paired if len(row["answers"]) == 2 and
+             all(answer.get("hypothesis") and answer.get("answer_seconds") is not None for answer in row["answers"])]
+    if timed:
+        output["answer_latency"] = {
+            "paired": len(timed),
+            "median_baseline_seconds": round(median(times["baseline"] for _, times in timed), 2),
+            "median_cross_encoder_seconds": round(median(rerank + times["cross_encoder"] for rerank, times in timed), 2),
+            "median_paired_added_seconds": round(median(
+                rerank + times["cross_encoder"] - times["baseline"] for rerank, times in timed), 2),
+        }
     return output
 
 
@@ -110,8 +133,37 @@ def write_report(path, report):
     temp.replace(path)
 
 
+def excluded_case_ids(paths):
+    excluded = set()
+    for path in paths:
+        source = json.loads(path.read_text())
+        if "manifest" in source:
+            excluded.update(row["id"] for row in source["manifest"])
+        else:
+            excluded.update(source["case_ids"])
+    return excluded
+
+
+async def regrade_unscored(args, llm, prompt, cases, rows):
+    by_id = {case["question_id"]: case for case in cases}
+    for row in rows:
+        for answer in row["answers"]:
+            if answer["correct"] is not None or not answer["hypothesis"]:
+                continue
+            judge = MeasuredCalls(llm, args.answer_timeout, stream=True)
+            started = time.monotonic()
+            try:
+                answer["correct"] = await judge_hypothesis(judge, prompt, by_id[row["id"]],
+                                                           answer["hypothesis"], args.judge_model,
+                                                           args.regrade_max_output_tokens)
+            except (LLMError, TimeoutError):
+                pass
+            answer["regrade"] = {"seconds": round(time.monotonic() - started, 3), "usage": judge.metrics()}
+            print(row["id"], answer["arm"], "regrade", answer["correct"], flush=True)
+
+
 async def main(args):
-    cases, oracle, prompt = load_cases(args)
+    cases, oracle, prompt = load_cases(args, exclude_ids=excluded_case_ids(args.exclude_result))
     planned = plan_cases(cases, args.answer_per_stratum)
     sampled_ids = set(planned)
     if args.diagnostic and DIAGNOSTIC_ID not in sampled_ids:
@@ -140,26 +192,42 @@ async def main(args):
               "reranker": args.reranker, "seed": args.seed, "k": K, "candidate_pool": POOL_SIZE,
               "rerank_timeout": args.rerank_timeout, "answer_timeout": args.answer_timeout,
               "manifest": manifest, "rows": []}
-    if args.resume:
-        previous = json.loads(args.result.read_text())
+    if args.exclude_result:
+        report["excluded_manifests"] = [path.name for path in args.exclude_result]
+    if args.concurrency > 1:
+        report["concurrency"] = args.concurrency
+    source = args.regrade_unscored or (args.result if args.resume else None)
+    if args.regrade_unscored and source.resolve() == args.result.resolve():
+        raise ValueError("Regrade output must have a different path from the original report")
+    if source:
+        previous = json.loads(source.read_text())
         if any(previous.get(key) != value for key, value in report.items() if key != "rows"):
-            raise ValueError("Resume settings or manifest differ from the saved run")
+            raise ValueError("Settings or manifest differ from the saved run")
         report["rows"] = previous["rows"]
     args.result.parent.mkdir(parents=True, exist_ok=True)
+    if args.regrade_unscored:
+        async with LLMClient(cfg) as llm:
+            await regrade_unscored(args, llm, prompt, cases, report["rows"])
+        report["regrade_of"] = source.name
+        report["regrade_max_output_tokens"] = args.regrade_max_output_tokens
+        report["summary"] = summarize([r for r in report["rows"] if r["id"] in sampled_ids])
+        write_report(args.result, report)
+        return
     completed = {row["id"] for row in report["rows"]}
     report["summary"] = summarize([r for r in report["rows"] if r["id"] in sampled_ids])
     write_report(args.result, report)
+    pending = [(case, plan) for case, plan in zip(cases, manifest, strict=True) if plan["id"] not in completed]
     async with LLMClient(cfg) as llm:
-        for case, plan in zip(cases, manifest, strict=True):
-            if plan["id"] in completed:
-                continue
-            row = await evaluate(args, llm, prompt, case, answer=plan["answer"], reverse=plan["cross_encoder_first"])
-            report["rows"].append(row)
-            stratified = [r for r in report["rows"] if r["id"] in sampled_ids]
-            report["summary"] = summarize(stratified)
+        for start in range(0, len(pending), args.concurrency):
+            batch = pending[start:start + args.concurrency]
+            rows = await asyncio.gather(*(evaluate(args, llm, prompt, case, answer=plan["answer"],
+                                                   reverse=plan["cross_encoder_first"]) for case, plan in batch))
+            report["rows"].extend(rows)
+            report["summary"] = summarize([r for r in report["rows"] if r["id"] in sampled_ids])
             write_report(args.result, report)
-            print(row["id"], row.get("rerank_error", "ranked"), row["rerank_seconds"],
-                  [(a["arm"], a["correct"]) for a in row["answers"]], flush=True)
+            for row in rows:
+                print(row["id"], row.get("rerank_error", "ranked"), row["rerank_seconds"],
+                      [(a["arm"], a["correct"]) for a in row["answers"]], flush=True)
 
 
 if __name__ == "__main__":
@@ -176,11 +244,21 @@ if __name__ == "__main__":
     parser.add_argument("--rerank-timeout", type=float, default=45)
     parser.add_argument("--answer-timeout", type=float, default=60)
     parser.add_argument("--diagnostic", action="store_true")
-    parser.add_argument("--resume", action="store_true", help="continue a saved result with an identical manifest")
+    parser.add_argument("--exclude-result", type=Path, action="append", default=[],
+                        help="exclude case IDs in an earlier run's manifest; repeat for several runs")
+    parser.add_argument("--concurrency", type=int, default=1, help="maximum cases in flight")
+    continuation = parser.add_mutually_exclusive_group()
+    continuation.add_argument("--resume", action="store_true", help="continue a saved result with an identical manifest")
+    continuation.add_argument("--regrade-unscored", type=Path, help="judge saved answers that lack a verdict")
+    parser.add_argument("--regrade-max-output-tokens", type=int, default=2000)
     parser.add_argument("--result", type=Path, default=ROOT / "benchmarks/results/longmemeval_rerank.json")
     args = parser.parse_args()
     if args.per_stratum < 1 or not 0 <= args.answer_per_stratum <= args.per_stratum:
         parser.error("answer cases per stratum must be between zero and the positive sample size")
     if args.rerank_timeout <= 0 or args.answer_timeout <= 0:
         parser.error("timeouts must be positive")
+    if args.concurrency < 1:
+        parser.error("--concurrency must be positive")
+    if args.regrade_max_output_tokens < 1:
+        parser.error("--regrade-max-output-tokens must be positive")
     asyncio.run(main(args))

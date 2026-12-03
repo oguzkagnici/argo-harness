@@ -47,8 +47,10 @@ The two-case pilot scored 2/2 for the oracle and full history, and 1/2 for lexic
   and both live arms scored 4/4. The unbudgeted 40-candidate pool contained 86.05% of labeled
   turns by the same macro recall metric. Cross-encoder reranking increased complete-turn recall
   from 93.06% to 97.22% on 12 cases and from 69.23% to 73.08% on 13 labeled transfer cases.
-  Run a larger paired answer comparison and measure the latency trade-off before changing
-  retrieval defaults. [Cross-encoder results](../benchmarks/README.md#longmemeval-s-cross-encoder-passage-reranking)
+  The 12-case paired follow-up lifted complete-turn recall from 80.00% to 98.33%, with answers
+  tied at 8/11 judged pairs and a median paired cost of 9.30 s. Keep the current retrieval
+  defaults. Investigate errors where all labeled turns were retrieved and test targeted reranking
+  on cases with weak lexical evidence. [Paired results](../benchmarks/README.md#longmemeval-s-paired-answer-and-latency-follow-up)
   [Retrieval results](../benchmarks/README.md#longmemeval-s-lexical-evidence-coverage)
 - Success: retrieval+dreaming >= retrieval on temporal and abstention without overall regression.
 - [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)

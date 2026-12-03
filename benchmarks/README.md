@@ -1541,6 +1541,59 @@ Median provider reranking time was 3.16 s over the initial cohort and separate d
 and 4.33 s on the transfer cohort. All 29 rerank requests produced complete rankings.
 [Transfer cohort](results/longmemeval_rerank_transfer_20261203.json)
 
+### LongMemEval-S paired answer and latency follow-up
+
+The follow-up samples three cases each from knowledge-update, temporal-reasoning, multi-session,
+and abstention with seed 31. It excludes published pilot case IDs before sampling and records
+the manifest before the first provider call. The answer model, separate judge, candidate pool,
+and evidence caps match the earlier cross-encoder pilot. Arm order alternates with at most two
+cases in flight. The baseline goes straight to answer generation. The cross-encoder arm makes
+the rerank request first.
+
+Answer latency measures the time to complete the streamed answer. The baseline uses the generation
+duration, and the cross-encoder arm adds its rerank duration. Shared lexical retrieval and the judge
+call are outside these measurements. Accuracy and latency use complete pairs, with the paired
+denominators recorded separately.
+
+```bash
+python benchmarks/longmemeval_rerank.py longmemeval_s_cleaned.json longmemeval_oracle.json evaluate_qa.py \
+  --strata knowledge-update temporal-reasoning multi-session abstention \
+  --per-stratum 3 --answer-per-stratum 3 --seed 31 --concurrency 2 \
+  --reranker qwen3-reranker-8b --judge-model qwen3.8-flash-next \
+  --exclude-result benchmarks/results/longmemeval_rerank_20261203.json \
+  --exclude-result benchmarks/results/longmemeval_rerank_transfer_20261203.json \
+  --exclude-result benchmarks/results/longmemeval_timestamp_knowledge_update_20261203.json \
+  --exclude-result benchmarks/results/longmemeval_timestamp_temporal_reasoning_20261203.json \
+  --exclude-result benchmarks/results/longmemeval_pilot_20261202.json \
+  --result benchmarks/results/longmemeval_paired_answers_20261203.json
+```
+
+For judgment-only recovery, repeat the command with
+`--regrade-unscored benchmarks/results/longmemeval_paired_answers_20261203.json`,
+`--regrade-max-output-tokens 2000`, and a separate `--result` path. This asks the same judge
+to score saved answers that lack a verdict and preserves their original generation timings.
+
+| Outcome | Lexical baseline | Cross-encoder |
+|---|---:|---:|
+| Macro complete-turn recall, 10 labeled cases | 80.00% | 98.33% |
+| Macro session recall, 12 cases | 84.72% | 95.83% |
+| Correct answers, 11 fully judged pairs | 8/11 | 8/11 |
+| Correct and completed, all 12 scheduled cases | 8/12 | 8/12 |
+| Median time to complete answer, 11 timed pairs | 5.53 s | 18.49 s |
+
+Each arm won one judged pair. All 12 rerank requests completed, with a median duration of
+3.15 s. The median of the per-pair answer latency increases was **9.30 s** including reranking
+and generation; this is calculated from paired differences. One cross-encoder generation hit
+the 60-second deadline. A different cross-encoder answer used the judge's initial allowance
+without receiving a verdict. The judge-only retry marked that saved answer incorrect and
+kept every generation timing from the original run.
+
+The cross-encoder increased evidence coverage on this sample. Final answer accuracy was tied,
+and several answers were still incorrect with every labeled turn available. The production
+retrieval configuration stays in place.
+[Original run](results/longmemeval_paired_answers_20261203.json) ·
+[Judge-only recovery](results/longmemeval_paired_answers_regrade_20261203.json)
+
 ## Reproduce everything
 
 ```bash

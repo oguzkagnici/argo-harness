@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pytest
 from argo.config import ArgoConfig
 from argo.core.tokens import estimate_tokens
-from argo.core.types import ToolCall
+from argo.core.types import LLMResponse, Message, ToolCall, Usage
 from argo.llm.client import LLMClient
 from argo.memory.retrieval import chunk_text
 from argo.memory.store import MemoryStore
@@ -13,7 +13,7 @@ from benchmarks.longmemeval_pilot import (
     rerank_timestamps, retrieve, sample_cases, select_session_ranks,
 )
 from benchmarks.longmemeval_retrieval import aggregate, coverage
-from benchmarks.longmemeval_rerank import rerank_passages, summarize
+from benchmarks.longmemeval_rerank import excluded_case_ids, regrade_unscored, rerank_passages, summarize
 
 
 def test_cross_encoder_selection_respects_budget_and_requires_complete_ranking():
@@ -31,6 +31,50 @@ def test_cross_encoder_selection_respects_budget_and_requires_complete_ranking()
         "planned": 1, "paired": 0, "errors": {"timeout": 1},
         "answers": {"paired": 0, "baseline": 0, "cross_encoder": 0},
     }
+
+
+def test_paired_rerank_reports_marginal_latency_without_judge_time(tmp_path):
+    initial = tmp_path / "initial.json"
+    initial.write_text('{"manifest": [{"id": "used"}]}')
+    pilot = tmp_path / "pilot.json"
+    pilot.write_text('{"case_ids": {"another": "temporal-reasoning"}}')
+    assert excluded_case_ids([initial, pilot]) == {"used", "another"}
+
+    metrics = {"matched": 1, "matched_turns": 1, "distinct_sessions": 1, "estimated_evidence_tokens": 10}
+    rows = [{"gold_sessions": 1, "gold_turns": 1, "rerank_seconds": 3,
+             "baseline": metrics, "cross_encoder": metrics, "rrf": metrics,
+             "answers": [
+                 {"arm": "cross_encoder", "correct": True, "hypothesis": "new",
+                  "answer_seconds": 4, "judge_seconds": 15},
+                 {"arm": "baseline", "correct": False, "hypothesis": "old",
+                  "answer_seconds": 2, "judge_seconds": 34},
+             ]}]
+    summary = summarize(rows)
+    assert summary["answers"] == {
+        "paired": 1, "baseline": 0, "cross_encoder": 1, "cross_encoder_only": 1, "baseline_only": 0,
+    }
+    assert summary["answer_latency"] == {
+        "paired": 1, "median_baseline_seconds": 2, "median_cross_encoder_seconds": 7,
+        "median_paired_added_seconds": 5,
+    }
+
+
+async def test_regrade_only_judges_saved_unscored_answers():
+    async def collect(messages, *, model, temperature, max_tokens):
+        assert messages[0].content == "judge saved answer"
+        assert model == "judge-model" and max_tokens == 2000
+        return LLMResponse(Message(role="assistant", content="Yes."), Usage())
+
+    llm = SimpleNamespace(collect_stream=collect)
+    args = SimpleNamespace(answer_timeout=1, judge_model="judge-model", regrade_max_output_tokens=2000)
+    baseline = {"arm": "baseline", "correct": False, "hypothesis": "already scored"}
+    cross = {"arm": "cross_encoder", "correct": None, "hypothesis": "saved answer", "answer_seconds": 9}
+    case = {"question_id": "fixture", "question_type": "knowledge-update", "question": "Q", "answer": "A"}
+    await regrade_unscored(args, llm, lambda _kind, _question, _answer, response, **_: "judge " + response,
+                          [case], [{"id": "fixture", "answers": [baseline, cross]}])
+    assert baseline["correct"] is False and "regrade" not in baseline
+    assert cross["correct"] is True and cross["answer_seconds"] == 9
+    assert cross["regrade"]["usage"]["calls"] == 1
 
 
 def test_bfcl_decodes_native_aliases_without_loosening_inputs():
