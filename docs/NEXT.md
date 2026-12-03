@@ -57,7 +57,9 @@ The two-case pilot scored 2/2 for the oracle and full history, and 1/2 for lexic
 
 **Feature shipped.** `argo memory show` resolves a search citation or unique ID prefix and displays the
 stored note and provenance. The next feature is an opt-in answer mode that exposes inspectable references.
-Evaluate answer quality and citation support before using that mode as a default.
+With identical oracle evidence, the dated-evidence prompt cited existing session labels in 7/7 answers
+and tied the baseline at 5/7 correct. Add actual citation-support checks for that opt-in mode.
+[Grounded-answer diagnostic](../benchmarks/README.md#longmemeval-s-answers-with-dated-evidence)
 
 ### D. Wider SWE-bench-Lite sample (P1, disk-bound)
 - Do: publish instance IDs and budget before generation; run paired baseline/review arms on the same tasks; validate

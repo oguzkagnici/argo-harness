@@ -1626,6 +1626,13 @@ python benchmarks/longmemeval_grounding.py longmemeval_oracle.json evaluate_qa.p
   --result benchmarks/results/longmemeval_grounding_retry_20261203.json
 ```
 
+After recovery, both prompts scored **5/7**, with the same two cases wrong. The dated-evidence
+prompt supplied a resolvable session label in **7/7** answers. All recovered generations used
+the same evidence as their original pair. The accuracy comparison includes the retries, and
+the initial run records the three generation timeouts separately. The prompt produced visible
+references and the answer score tied on this diagnostic.
+[Recovery results](results/longmemeval_grounding_retry_20261203.json)
+
 ## Reproduce everything
 
 ```bash
