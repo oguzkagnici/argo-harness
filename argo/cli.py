@@ -34,6 +34,8 @@ session_app = typer.Typer(help="Inspect sessions and traces.")
 app.add_typer(memory_app, name="memory")
 app.add_typer(workflow_app, name="workflow")
 app.add_typer(session_app, name="session")
+goal_app = typer.Typer(help="Control durable daemon goals.")
+app.add_typer(goal_app, name="goal")
 
 console = Console()
 err_console = Console(stderr=True)
@@ -862,9 +864,40 @@ def goals_cmd(limit: int = typer.Option(30, "--limit"),
     q = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
     table = Table("id", "status", "source", "created", "goal")
     for g in q.list_goals(limit):
-        table.add_row(g["id"][:10], g["status"], g["source"],
+        status = "pausing" if g["pause_requested"] else g["status"]
+        table.add_row(g["id"], status, g["source"],
                       time.strftime("%m-%d %H:%M", time.localtime(g["created_at"])), (g["goal"] or "")[:70])
     console.print(table)
+
+
+def _control_goal(goal_id: str, workspace: str | None, paused: bool) -> None:
+    from .daemon import GoalQueue
+
+    cfg = _cfg(None, None, workspace)
+    q = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
+    try:
+        state = q.set_paused(goal_id, paused)
+    finally:
+        q.db.close()
+    if state is None:
+        console.print(f"Unknown goal {goal_id}")
+        raise typer.Exit(1)
+    status = "pausing" if state["pause_requested"] else state["status"]
+    console.print(f"{goal_id} {status}")
+    if status not in (("paused", "pausing") if paused else ("pending",)):
+        raise typer.Exit(1)
+
+
+@goal_app.command("pause")
+def goal_pause(goal_id: str, workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
+    """Pause a queued or running goal at a safe boundary."""
+    _control_goal(goal_id, workspace, paused=True)
+
+
+@goal_app.command("resume")
+def goal_resume(goal_id: str, workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
+    """Return a paused goal to the queue."""
+    _control_goal(goal_id, workspace, paused=False)
 
 
 @app.command("enqueue")

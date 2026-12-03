@@ -607,6 +607,23 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         authorize(request)
         return {"goals": queue.list_goals(limit)}
 
+    def control_goal(goal_id: str, request: Request, paused: bool) -> dict[str, Any]:
+        authorize(request)
+        state = queue.set_paused(goal_id, paused)
+        if state is None:
+            raise HTTPException(404, "goal not found")
+        if state["status"] != ("paused" if paused else "pending") and not (paused and state["pause_requested"]):
+            raise HTTPException(409, detail=state)
+        return state
+
+    @app.post("/v1/goals/{goal_id}/pause")
+    async def pause_goal(goal_id: str, request: Request) -> dict[str, Any]:
+        return control_goal(goal_id, request, paused=True)
+
+    @app.post("/v1/goals/{goal_id}/resume")
+    async def resume_goal(goal_id: str, request: Request) -> dict[str, Any]:
+        return control_goal(goal_id, request, paused=False)
+
     @app.get("/v1/approvals")
     async def approvals_list(request: Request) -> dict[str, Any]:
         authorize(request)

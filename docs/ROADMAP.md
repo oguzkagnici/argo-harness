@@ -9,8 +9,9 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Horizon | Major features | Minor features and reliability | Benchmarks and release evidence |
 |---|---|---|---|
 | Now | Opt-in cited memory answers in the CLI. `argo memory answer` links each displayed claim to its saved notes. | Inspect a citation with `argo memory show`. Check quote presence against the excerpts shown to the model and report dropped claims. | Offline CLI and citation checks, an Evren smoke test, and the fixed-evidence LongMemEval diagnostic. |
-| Next | Durable run controls across CLI and API. Start with an inspectable pause and resume flow that preserves progress and requires a fresh decision for expired approval grants. | Approval expiry, clearer pending states, and a per-run history of approvals, retries, and checkpoint recovery. | Restart a worker during a run and verify state recovery, fresh approval requirements, and duplicate-side-effect prevention. Extend daemon chaos tests. |
+| Now | Pause and resume daemon goals from the CLI and API. A replacement worker restores the session and completed tool results. | Single-use, goal-scoped approval grants expire after one hour. Goals with uncertain tool effects are marked interrupted. | A killed-worker regression verifies context recovery and one recorded tool effect. Queue tests cover expired grants and uncertain tool batches. |
 | Next | Reviewable workflow execution. Preview resolved parameters and proposed side effects before running a saved workflow, then inspect each step's result. | Improve the replay diff, selector repair visibility, and workflow failure messages. | Expand the workflow drift suite with parameter changes, controlled side effects, and terminal-state checks. |
+| Next | Add a per-goal history of approvals, retries, and checkpoint recovery. | Show why a run is still pausing and the last confirmed tool result on interrupted runs. | Extend daemon chaos tests across provider calls, tool batches, final-result delivery, and repeated restarts. |
 | Later | Evidence-backed research reports on longer multi-source tasks, including review of claim support from cached source snapshots. | Add source freshness and export controls, and improve run cost and latency reporting. | Run a fixed BrowseComp-style task set and a report slice scored for answer accuracy, citation support, and cost. |
 
 ### Benchmark queue
@@ -27,8 +28,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
 
-The next implementation slice is one end-to-end pause and resume flow plus the restart and approval
-tests that exercise it. Memory citation grading can proceed in parallel with those changes.
+The next implementation slice is a workflow preview that resolves parameters and shows proposed side
+effects before execution. Expand the workflow drift suite alongside it.
 
 ## 1. Where Argo stands
 

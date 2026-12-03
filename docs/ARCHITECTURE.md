@@ -335,16 +335,19 @@ permissions, outbox**. Argo implements all five:
 | Permissions | danger guard + approval queue + read-only trigger allowlists; tool registry policy |
 | Outbox | `outbox` table; `notify` tool; `argo outbox` dispatcher; final result enqueued automatically |
 
-**Crash safety.** Goals survive process restarts; a claimed goal is `running` and can be reconciled. Trigger
-dedupe prevents storms (a webhook burst does not fan out into duplicate runs). The daemon is a single worker
-by default, matching Anthropic's "one active worker per inbox" guidance.
+**Pause and recovery.** Queued goals pause immediately. A running goal stops at a checkpoint between tool
+batches. SQLite stores the session ID, redacted context, completed tool results, and run limits used so far.
+A replacement worker restores that checkpoint and keeps writing to the same session. A worker whose lease
+expired loses permission to start another tool batch or publish a final result. When a lease expires during a
+tool batch or in-session background job, the goal becomes `interrupted` for operator inspection. Browser
+connections and other live tool handles belong to the worker that opened them.
 
 **Proactive research.** A trigger can be marked `--read-only`, which restricts the run to read-only tools
 (`web_search`, `fetch_url`, `read_*`, `recall`, …). This mirrors OpenAI Dots' read-only background research.
 
 **Approvals.** Risky actions are blocked and written to `approvals` + the outbox, with the tool/args/reason.
-The operator can inspect (`argo approvals list`) and decide. (Resuming the exact deferred call is a roadmap item;
-the current behavior is fail-safe denial with a resumable goal path.)
+The operator can inspect (`argo approvals list`) and decide. An approval creates a follow-up goal and grants
+that goal one execution of the exact tool and arguments for one hour. Expiry continues while a goal is paused.
 
 **Scheduled dreaming.** The daemon runs a dream cycle every `--dream-hours` (default 24h) with `apply=True`,
 so long-running agents consolidate between runs without a human in the loop. A cycle is skipped unless at least
@@ -373,6 +376,7 @@ SMTP delivery can repeat in the same crash window.
 - `POST /v1/agent` — native task API with SSE events (`tool_call`, `usage`, `run_end`, `result`).
 - `/v1/models`, `/v1/embeddings`, `/v1/rerank` — gateway passthrough.
 - `/v1/memory/*`, `/v1/dream`, `/hooks/{name}`, `/v1/goals`, `/v1/approvals`, `/v1/triggers`.
+- `POST /v1/goals/{goal_id}/pause` and `POST /v1/goals/{goal_id}/resume` control daemon goals.
 - Optional bearer auth; a semaphore bounds concurrent runs.
 
 The design goal is drop-in compatibility: existing OpenAI clients get an agent with tools and memory without

@@ -199,7 +199,7 @@ def test_daemon_routes_goal_result_to_webhook(tmp_path, hook, monkeypatch):
     cfg = make_cfg(tmp_path, webhook_url=hook, default_channel="webhook")
     daemon = daemon_mod.Daemon(cfg)
     daemon.queue.enqueue("write the report")
-    goal = daemon.queue.claim_next()
+    goal = daemon.queue.claim_next(daemon.worker_id)
     asyncio.run(daemon._execute(goal))
     assert daemon.queue.outbox()[0]["channel"] == "webhook"  # enqueued on the delivery channel
     daemon._deliver_outbox()

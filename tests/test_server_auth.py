@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from argo.config import ArgoConfig  # noqa: E402
 from argo.core.quota import KeyLimit  # noqa: E402
+from argo.daemon import GoalQueue  # noqa: E402
 from argo.server import create_app  # noqa: E402
 
 
@@ -48,3 +49,20 @@ def test_healthz_single_key_mode(tmp_path):
     c = TestClient(app)
     assert "model" not in c.get("/healthz").json()
     assert "model" in c.get("/healthz", headers={"Authorization": "Bearer secret"}).json()
+
+
+def test_goal_controls_require_auth_and_report_conflicts(tmp_path):
+    cfg = make_cfg(tmp_path)
+    queue = GoalQueue(cfg.data_dir / "daemon.sqlite")
+    gid = queue.enqueue("control from API")
+    base = f"/v1/goals/{gid}"
+    headers = {"Authorization": "Bearer secret"}
+    with TestClient(create_app(cfg, require_key="secret")) as client:
+        assert client.post(base + "/pause").status_code == 401
+        assert client.post("/v1/goals/unknown/pause", headers=headers).status_code == 404
+        assert client.post(base + "/pause", headers=headers).json()["status"] == "paused"
+        assert client.post(base + "/resume", headers=headers).json()["status"] == "pending"
+        queue.claim_next("worker")
+        assert client.post(base + "/pause", headers=headers).json()["pause_requested"] == 1
+        assert client.post(base + "/resume", headers=headers).status_code == 409
+        assert "checkpoint" not in client.get("/v1/goals", headers=headers).json()["goals"][0]

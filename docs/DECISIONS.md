@@ -1037,6 +1037,22 @@ A review flagged ten issues. Verdicts and changes (all with regression tests; su
 - Regression tests cover concurrent dispatch, legacy database rows, stale ownership, and recovery after
   receiver acceptance. The receiver-acceptance test confirms that both attempts carry the same ID.
 
+## 3ax. Durable daemon pause and resume (2026-12-03)
+
+**Reference.** LangGraph's durable execution guide recommends persisting the results of tasks with side
+effects and using idempotent operations when a task may need to run again after failure.
+[LangGraph durable execution](https://docs.langchain.com/oss/python/langgraph/durable-execution)
+
+**Decision.** Argo stores the current conversation at safe boundaries between tool batches. A batch can
+include arbitrary tools, so a lost worker lease while tools are active leaves the goal for operator
+inspection. The final goal update and its result notification commit together. Approval grants are scoped to
+their follow-up goal, single-use, and expire after one hour.
+
+**Verification.** The offline regression uses real daemon workers and a scripted provider. It terminates the
+first worker after a notification and a pause request, then verifies that a replacement sees the original
+goal and matching tool response in the same session. The outbox records one tool notification and one final
+result. Queue tests cover the uncertain tool boundary and approval expiry.
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

@@ -38,6 +38,7 @@ from .types import Message, ToolCall, ToolResult, Usage
 
 DeltaHandler = Callable[[StreamDelta], Awaitable[None] | None]
 ApprovalFn = Callable[[Any, dict[str, Any], str], Awaitable[bool] | bool]
+CheckpointFn = Callable[[dict[str, Any] | None, bool], str | None]
 
 PROGRESS_TOOLS = {"write_file", "edit_file", "apply_patch", "create_document", "make_dir", "delete_path",
                   "remember", "forget", "save_workflow", "run_workflow", "index_workspace", "update_plan",
@@ -775,13 +776,17 @@ class Agent:
 
     # ------------------------------------------------------------------ run
     async def run(self, task: str, session: Session | None = None,
-                  continue_conversation: bool = False, stream: bool | None = None) -> RunResult:
+                  continue_conversation: bool = False, stream: bool | None = None,
+                  *, checkpoint: CheckpointFn | None = None,
+                  restore: dict[str, Any] | None = None) -> RunResult:
         await self._ensure_clients()
         assert self.memory is not None
         self.budget.check()
 
         if session is not None:
             self.session = session
+            if checkpoint is not None:
+                self.session.memory = self.memory
         elif self.session is None:
             self.session = Session.create(self.cfg, self.memory)
         self.session.meta["goal"] = task
@@ -798,12 +803,18 @@ class Agent:
             self.ctxmgr = ContextManager(self.cfg, llm=self._llm, events=self.events)
         self.ctxmgr.tool_tokens = estimate_tools(schemas)
 
-        if not self.messages or not continue_conversation:
-            self.messages = await self._build_context(task)
-        user_msg = Message(role="user", content=task)
-        self.messages.append(user_msg)
-        self.session.log_message(user_msg)
-        self.session.record("run_start", task=task, depth=self.depth)
+        restored = restore or {}
+        if restore is not None:
+            self.messages = restored["messages"]
+            self.session.files_touched = restored["files"]
+            self.session.record("run_resume")
+        else:
+            if not self.messages or not continue_conversation:
+                self.messages = await self._build_context(task)
+            user_msg = Message(role="user", content=task)
+            self.messages.append(user_msg)
+            self.session.log_message(user_msg)
+            self.session.record("run_start", task=task, depth=self.depth)
         if self._session_unsub is not None:
             self._session_unsub()
         self._session_unsub = self.events.subscribe(self._mirror_event)
@@ -814,20 +825,44 @@ class Agent:
                             total_tokens=self.last_usage.total_tokens,
                             cached_tokens=self.last_usage.cached_tokens,
                             reasoning_tokens=self.last_usage.reasoning_tokens)
-        iterations = 0
-        self._wrote = False
+        iterations = restored.get("iterations", 0)
+        self.iterations = iterations if restore is not None else self.iterations
+        self._wrote = restored.get("wrote", False)
+        if restore is not None:
+            self._no_progress = restored["no_progress"]
+            self._nudges = restored["nudges"]
+            self._sig_counts = restored["sig_counts"]
+            self._seen_reads = set(restored["seen_reads"])
+            self._seen_outputs = set(restored["seen_outputs"])
         self._turn_signal = TurnSignal()
         self._task_writes = self.router.intent_is_mutating(task)
         stop_reason = "final"
         final_text = ""
-        empty_retries = 0
-        coverage_nudges = 0
-        run_start = time.time()
-        run_tokens = 0
-        run_cost = 0.0
-        tool_calls = 0
+        empty_retries = restored.get("empty_retries", 0)
+        coverage_nudges = restored.get("coverage_nudges", 0)
+        run_start = time.time() - restored.get("elapsed", 0.0)
+        run_tokens = restored.get("run_tokens", 0)
+        run_cost = restored.get("run_cost", 0.0)
+        tool_calls = restored.get("tool_calls", 0)
         last_turn_usage = Usage()
-        last_content = ""
+        last_content = restored.get("last_content", "")
+        no_progress_limit = max(2, int(getattr(self.cfg, "no_progress_limit", 10) or 10))
+
+        def save_boundary(*, start_tools: bool = False) -> str | None:
+            if checkpoint is None:
+                return None
+            background = self.tool_ctx.extra.get("background")
+            active = background is not None and any(j.status == "running" for j in background.jobs.values())
+            state = None if start_tools else {
+                "messages": self.messages, "files": self.session.files_touched, "iterations": iterations,
+                "wrote": self._wrote, "no_progress": self._no_progress, "nudges": self._nudges,
+                "sig_counts": self._sig_counts, "seen_reads": sorted(self._seen_reads),
+                "seen_outputs": sorted(self._seen_outputs), "empty_retries": empty_retries,
+                "coverage_nudges": coverage_nudges, "elapsed": time.time() - run_start,
+                "run_tokens": run_tokens, "run_cost": run_cost, "tool_calls": tool_calls,
+                "last_content": last_content,
+            }
+            return checkpoint(state, active)
 
         def over_limit() -> str | None:
             if self.run_limits["max_wall"] and (time.time() - run_start) > self.run_limits["max_wall"]:
@@ -841,6 +876,13 @@ class Agent:
             return None
 
         while iterations < self.max_iterations:
+            if stopped := save_boundary():
+                stop_reason = stopped
+                break
+            if restore is not None and self._no_progress >= no_progress_limit:
+                stop_reason = "no_progress"
+                self.events.emit("loop_stop", reason="no_progress")
+                break
             iterations += 1
             self.iterations += 1
             try:
@@ -919,6 +961,9 @@ class Agent:
                     continue
                 break
 
+            if stopped := save_boundary(start_tools=True):
+                stop_reason = stopped
+                break
             tool_calls += len(assistant.tool_calls)
             results = await self._execute_tool_calls(assistant.tool_calls)
             if results:
@@ -970,16 +1015,19 @@ class Agent:
                 self._seen_reads.clear()  # after an edit, re-reading a file is legitimate verification
             if not (mutating_progress or external_progress or read_progress or output_progress):
                 self._no_progress += 1
-                limit = max(2, int(getattr(self.cfg, "no_progress_limit", 10) or 10))
-                nudge_at = {max(2, int(limit * 0.4)), max(3, int(limit * 0.7))}
+                nudge_at = {max(2, int(no_progress_limit * 0.4)), max(3, int(no_progress_limit * 0.7))}
                 if self._no_progress in nudge_at and self._nudges < 2:
                     self._nudges += 1
                     self.messages.append(Message(role="user", content=LOOP_NUDGE))
                     self.events.emit("loop_nudge", reason="no_progress", count=self._no_progress)
-                if self._no_progress >= limit:
-                    stop_reason = "no_progress"
-                    self.events.emit("loop_stop", reason="no_progress")
-                    break
+            stalled = self._no_progress >= no_progress_limit
+            if (stalled or iterations == self.max_iterations) and (stopped := save_boundary()):
+                stop_reason = stopped
+                break
+            if stalled:
+                stop_reason = "no_progress"
+                self.events.emit("loop_stop", reason="no_progress")
+                break
         else:
             stop_reason = "max_iterations"
 
@@ -995,7 +1043,7 @@ class Agent:
             except Exception:
                 final_text = "(stopped at step limit; no summary available)"
 
-        review_meta = await self._maybe_auto_review()
+        review_meta = None if stop_reason in ("paused", "lease_lost") else await self._maybe_auto_review()
         if review_meta is not None:
             final_text = (final_text + "\n\n---\nAUTO-REVIEW (risk=%d, %s):\n%s" %
                           (review_meta["score"], ", ".join(review_meta["reasons"]),

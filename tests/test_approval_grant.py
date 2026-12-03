@@ -33,9 +33,11 @@ def test_approved_action_is_allowed_exactly_once(tmp_path):
     assert len(pending) == 1
     aid = pending[0]["id"]
 
-    d.queue.decide(aid, approve=True)
-    assert approve(tool, args, "resume") is True, "the approved exact call runs"
-    assert approve(tool, args, "resume again") is False, "the grant is single-use"
+    followup = d.queue.decide(aid, approve=True)["resumed_goal"]
+    assert approve(tool, args, "") is False, "the original goal cannot spend the follow-up grant"
+    resume = d._approvals(followup)
+    assert resume(tool, args, "resume") is True, "the approved exact call runs"
+    assert resume(tool, args, "resume again") is False, "the grant is single-use"
 
 
 def test_approved_grant_does_not_cover_changed_arguments(tmp_path):
@@ -46,9 +48,9 @@ def test_approved_grant_does_not_cover_changed_arguments(tmp_path):
     args = {"command": "sudo systemctl restart argo"}
     assert approve(tool, args, "") is False
     aid = d.queue.pending_approvals()[0]["id"]
-    d.queue.decide(aid, approve=True)
+    followup = d.queue.decide(aid, approve=True)["resumed_goal"]
     # a different command must not inherit the grant
-    assert approve(tool, {"command": "sudo rm -rf /"}, "") is False
+    assert d._approvals(followup)(tool, {"command": "sudo rm -rf /"}, "") is False
     pending = d.queue.pending_approvals()
     assert len(pending) == 1 and "rm -rf" in pending[0]["args"], "changed args need a fresh approval"
 

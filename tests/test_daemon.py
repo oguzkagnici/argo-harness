@@ -1,15 +1,17 @@
 """Daemon tests: dangerous-action approvals, outbox delivery, read-only trigger allowlist."""
 from __future__ import annotations
 
+import asyncio
 import json
+import multiprocessing
 
 import pytest
 
 import argo.daemon as daemon_mod
 from argo.config import ArgoConfig
-from argo.core.agent import RunResult
+from argo.core.agent import Agent, RunResult
 from argo.core.events import EventBus
-from argo.core.types import Usage
+from argo.core.types import LLMResponse, Message, ToolCall, Usage
 from argo.daemon import Daemon
 
 
@@ -70,7 +72,7 @@ async def test_execute_finishes_goal_and_delivers_outbox(tmp_path, monkeypatch):
     monkeypatch.setattr(daemon_mod, "Agent", CaptureAgent)
     d = Daemon(make_cfg(tmp_path))
     d.queue.enqueue("write the quarterly report")
-    goal = d.queue.claim_next()
+    goal = d.queue.claim_next(d.worker_id)
     await d._execute(goal)
 
     stored = d.queue.list_goals()[0]
@@ -86,7 +88,8 @@ async def test_read_only_trigger_restricts_tools(tmp_path, monkeypatch):
     d = Daemon(make_cfg(tmp_path))
     tid = d.queue.add_trigger("daily", "interval", {"seconds": 60, "read_only": True}, "summarize inbox")
     gid = d.queue.enqueue("summarize inbox", source="trigger:daily", trigger_id=tid)
-    goal = next(g for g in d.queue.list_goals() if g["id"] == gid)
+    goal = d.queue.claim_next(d.worker_id)
+    assert goal["id"] == gid
     await d._execute(goal)
 
     allow = CaptureAgent.last.kwargs["allow_tools"]
@@ -96,7 +99,7 @@ async def test_read_only_trigger_restricts_tools(tmp_path, monkeypatch):
 
     # A manual goal (no trigger) keeps the full toolset.
     d.queue.enqueue("manual task")
-    await d._execute(d.queue.claim_next())
+    await d._execute(d.queue.claim_next(d.worker_id))
     assert CaptureAgent.last.kwargs["allow_tools"] is None
 
 
@@ -217,6 +220,101 @@ def test_stolen_goal_heartbeat_is_rejected(tmp_path):
     assert d.queue.heartbeat(gid, "worker-b") is False
 
 
+def _checkpoint_worker(workspace, reached_second_turn=None):
+    class ScriptedLLM:
+        async def embed(self, texts, model=None):
+            return [[0.0] for _ in texts]
+
+        async def rerank(self, query, docs, top_n=None):
+            return list(range(len(docs)))
+
+        async def chat(self, messages, tools=None, **kwargs):
+            observations = [msg for msg in messages if msg.role == "tool"]
+            if not observations:
+                return LLMResponse(message=Message(role="assistant", tool_calls=[
+                    ToolCall("note", "notify", '{"message":"one side effect"}'),
+                ]), usage=Usage())
+            assert any(msg.tool_call_id == "note" for msg in observations)
+            assert any(call.id == "note" for msg in messages for call in msg.tool_calls)
+            assert sum(msg.content == "send a notification" for msg in messages) == 1
+            if reached_second_turn is not None:
+                reached_second_turn.set()
+                await asyncio.Future()
+            return LLMResponse(message=Message(role="assistant", content="finished from restored history"),
+                               usage=Usage())
+
+    daemon_mod.Agent = lambda cfg, **kwargs: Agent(cfg, llm=ScriptedLLM(), **kwargs)
+    d = Daemon(make_cfg(workspace))
+    asyncio.run(d._execute(d.queue.claim_next(d.worker_id)))
+
+
+def test_pause_request_survives_killed_worker_and_resume_uses_completed_turn(tmp_path):
+    d = Daemon(make_cfg(tmp_path))
+    gid = d.queue.enqueue("send a notification")
+    ctx = multiprocessing.get_context("spawn")
+    ready = ctx.Event()
+    worker = ctx.Process(target=_checkpoint_worker, args=(tmp_path, ready))
+    worker.start()
+    try:
+        assert ready.wait(15), "worker never reached its second provider turn"
+        assert d.queue.set_paused(gid, True)["pause_requested"] == 1
+        assert d.queue.claim_next("other") is None
+        assert [entry["message"] for entry in d.queue.outbox()] == ["one side effect"]
+    finally:
+        worker.terminate()
+        worker.join(10)
+    assert worker.exitcode is not None and worker.exitcode != 0
+    _age_goal(d.queue, gid)
+    assert d.queue.recover_stale() == []
+    paused = d.queue.list_goals()[0]
+    assert paused["status"] == "paused"
+    assert "checkpoint" not in paused
+    assert d.queue.set_paused(gid, False)["status"] == "pending"
+
+    replacement = ctx.Process(target=_checkpoint_worker, args=(tmp_path,))
+    replacement.start()
+    try:
+        replacement.join(15)
+        assert replacement.exitcode == 0
+    finally:
+        if replacement.is_alive():
+            replacement.kill()
+            replacement.join(10)
+    done = d.queue.list_goals()[0]
+    assert done["status"] == "done" and done["session_id"] == paused["session_id"]
+    assert [entry["message"] for entry in d.queue.outbox()] == [
+        "one side effect", "finished from restored history",
+    ]
+
+
+def test_pause_between_provider_response_and_tools_uses_last_safe_checkpoint(tmp_path):
+    d = Daemon(make_cfg(tmp_path))
+    gid = d.queue.enqueue("pause before action")
+    assert d.queue.claim_next(d.worker_id)["id"] == gid
+    assert d.queue.checkpoint(gid, d.worker_id, "sess", '{"messages":[]}') is None
+    assert d.queue.set_paused(gid, True)["pause_requested"] == 1
+    assert d.queue.checkpoint(gid, d.worker_id, "sess", None) == "paused"
+    assert d.queue.checkpoint(gid, d.worker_id, "sess", None) == "lease_lost"
+    assert not d.queue.finish(gid, worker_id=d.worker_id)
+    assert d.queue.enqueue("pause before action") is None
+    assert d.queue.set_paused(gid, False)["status"] == "pending"
+    assert d.queue.claim_next("replacement")["checkpoint"] == '{"messages":[]}'
+
+
+def test_recovery_quarantines_an_incomplete_tool_batch(tmp_path):
+    d = Daemon(make_cfg(tmp_path))
+    gid = d.queue.enqueue("one uncertain action")
+    d.queue.claim_next(d.worker_id)
+    assert d.queue.checkpoint(gid, d.worker_id, "sess", '{"messages":[]}') is None
+    assert d.queue.checkpoint(gid, d.worker_id, "sess", None) is None
+    assert d.queue.set_paused(gid, True)["pause_requested"] == 1
+    _age_goal(d.queue, gid)
+    assert d.queue.recover_stale() == []
+    assert d.queue.set_paused(gid, False)["status"] == "interrupted"
+    assert d.queue.claim_next("replacement") is None
+    assert "inspect their effects" in d.queue.list_goals()[0]["error"]
+
+
 async def test_execute_renews_lease_while_running(tmp_path, monkeypatch):
     import asyncio
 
@@ -296,3 +394,44 @@ def test_approval_deny_does_not_enqueue_work(tmp_path):
     res = d.queue.decide(aid, False)
     assert res["approved"] is False and res["resumed_goal"] is None
     assert all("operator approved" not in g["goal"] for g in d.queue.list_goals())
+
+
+def test_paused_approval_grants_expire_and_stay_scoped_to_their_followup(tmp_path):
+    d = Daemon(make_cfg(tmp_path))
+    original = d.queue.enqueue("review maintenance")
+    args = {"command": "example"}
+    aid = d.queue.request_approval(original, "bash", args, "fixture")
+    resumed = d.queue.decide(aid, True)["resumed_goal"]
+    assert not d.queue.consume_grant(original, "bash", args)
+    assert not d.queue.consume_grant(resumed, "bash", {"command": "elsewhere"})
+    d.queue.set_paused(resumed, True)
+    with d.queue.db:
+        d.queue.db.execute("UPDATE approvals SET decided_at=decided_at-? WHERE id=?",
+                           (daemon_mod.APPROVAL_GRANT_SECONDS + 1, aid))
+    assert d.queue.set_paused(resumed, False)["status"] == "pending"
+    assert not d.queue.consume_grant(resumed, "bash", args)
+    assert d.queue.decide(aid, True)["resumed_goal"] is None
+
+    fresh = d.queue.request_approval(resumed, "bash", args, "fixture")
+    followup = d.queue.decide(fresh, True)["resumed_goal"]
+    assert d.queue.consume_grant(followup, "bash", args)
+    assert not d.queue.consume_grant(followup, "bash", args)
+
+
+def test_goal_cli_lists_full_id_and_controls_queued_goal(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from argo import cli
+
+    cfg = make_cfg(tmp_path)
+    monkeypatch.setattr(cli, "_cfg", lambda *args: cfg)
+    d = Daemon(cfg)
+    gid = d.queue.enqueue("queued task")
+    runner = CliRunner()
+    assert gid in runner.invoke(cli.app, ["goals"]).stdout
+    paused = runner.invoke(cli.app, ["goal", "pause", gid])
+    assert paused.exit_code == 0 and "paused" in paused.stdout
+    assert d.queue.claim_next("worker") is None
+    resumed = runner.invoke(cli.app, ["goal", "resume", gid])
+    assert resumed.exit_code == 0 and "pending" in resumed.stdout
+    assert d.queue.claim_next("worker")["id"] == gid
