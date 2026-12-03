@@ -1594,6 +1594,38 @@ retrieval configuration stays in place.
 [Original run](results/longmemeval_paired_answers_20261203.json) ·
 [Judge-only recovery](results/longmemeval_paired_answers_regrade_20261203.json)
 
+### LongMemEval-S answers with dated evidence
+
+This diagnostic freezes seven cases from the paired answer report. Three previously produced an
+incorrect cross-encoder answer despite retrieving every labeled turn. Four previously passed with
+complete evidence in at least one arm. Each pair receives byte-identical dated history from the
+upstream evidence-only oracle, with local session labels such as `[S1]`. The baseline uses Argo's
+existing answer instruction. The treatment asks the model to check chronological updates, date
+calculations, or multi-session facts, then briefly cite its supporting sessions.
+
+Answer generation uses `deepseek-v4.1-flash`; the upstream prompt grades answers through
+`qwen3.8-flash-next` with a 2,000-token judgment allowance. Arm order alternates and two cases can
+be in flight. Citation counts check whether referenced session labels exist. Semantic support
+would require a separate citation evaluation. This is a selected diagnostic cohort.
+
+```bash
+python benchmarks/longmemeval_grounding.py longmemeval_oracle.json evaluate_qa.py \
+  --judge-model qwen3.8-flash-next --result benchmarks/results/longmemeval_grounding_20261203.json
+```
+
+The initial 65-second run completed **4/4 correct** in both arms among fully judged pairs.
+Three answers timed out, two baseline and one dated-evidence. All six completed dated-evidence
+answers cited at least one valid session label. The recovery reruns only the missing generations
+with a 120-second deadline, saving a separate report and preserving completed answers.
+[Initial diagnostic](results/longmemeval_grounding_20261203.json)
+
+```bash
+python benchmarks/longmemeval_grounding.py longmemeval_oracle.json evaluate_qa.py \
+  --judge-model qwen3.8-flash-next --timeout 120 \
+  --retry-missing-answers benchmarks/results/longmemeval_grounding_20261203.json \
+  --result benchmarks/results/longmemeval_grounding_retry_20261203.json
+```
+
 ## Reproduce everything
 
 ```bash

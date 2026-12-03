@@ -55,6 +55,10 @@ The two-case pilot scored 2/2 for the oracle and full history, and 1/2 for lexic
 - Success: retrieval+dreaming >= retrieval on temporal and abstention without overall regression.
 - [LongMemEval data and grader](https://github.com/xiaowu0162/LongMemEval/blob/9e0b455f4ef0e2ab8f2e582289761153549043fc/README.md)
 
+**Feature shipped.** `argo memory show` resolves a search citation or unique ID prefix and displays the
+stored note and provenance. The next feature is an opt-in answer mode that exposes inspectable references.
+Evaluate answer quality and citation support before using that mode as a default.
+
 ### D. Wider SWE-bench-Lite sample (P1, disk-bound)
 - Do: publish instance IDs and budget before generation; run paired baseline/review arms on the same tasks; validate
   suspected environment failures with the gold patch.

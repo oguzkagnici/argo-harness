@@ -70,20 +70,25 @@ def sample_cases(cases, strata, count, seed):
 
 def load_cases(args, *, exclude_ids=()):
     verify(args.full, FULL_HASH)
-    verify(args.oracle, ORACLE_HASH)
-    verify(args.grader, GRADER_HASH)
     with args.full.open() as source:
         eligible = [case for case in json.load(source) if case["question_id"] not in exclude_ids]
         cases = sample_cases(eligible, args.strata, args.per_stratum, args.seed)
-    with args.oracle.open() as source:
+    oracle, prompt = load_oracle_and_grader(args.oracle, args.grader)
+    return cases, oracle, prompt
+
+
+def load_oracle_and_grader(oracle_path, grader_path):
+    verify(oracle_path, ORACLE_HASH)
+    verify(grader_path, GRADER_HASH)
+    with oracle_path.open() as source:
         oracle = {item["question_id"]: item for item in json.load(source)}
     # Load just the upstream pure prompt function. CLI/SDK setup is handled by Argo.
-    tree = ast.parse(args.grader.read_text())
+    tree = ast.parse(grader_path.read_text())
     function = next(node for node in tree.body
                     if isinstance(node, ast.FunctionDef) and node.name == "get_anscheck_prompt")
     namespace = {}
-    exec(compile(ast.Module(body=[function], type_ignores=[]), str(args.grader), "exec"), namespace)
-    return cases, oracle, namespace["get_anscheck_prompt"]
+    exec(compile(ast.Module(body=[function], type_ignores=[]), str(grader_path), "exec"), namespace)
+    return oracle, namespace["get_anscheck_prompt"]
 
 
 def sessions(case):
@@ -236,7 +241,7 @@ async def judge_hypothesis(judge_call, prompt_fn, case, answer, judge, max_token
     return None
 
 
-async def score(llm, prompt_fn, case, arm, evidence, timeout, judge):
+async def score(llm, prompt_fn, case, arm, evidence, timeout, judge, *, system_prompt=SYSTEM, judge_max_tokens=800):
     started = time.monotonic()
     answer_call = MeasuredCalls(llm, timeout, stream=True)
     judge_call = MeasuredCalls(llm, timeout, stream=True)
@@ -246,7 +251,7 @@ async def score(llm, prompt_fn, case, arm, evidence, timeout, judge):
     answer_seconds = judge_seconds = None
     try:
         try:
-            response = await answer_call.chat([Message(role="system", content=SYSTEM),
+            response = await answer_call.chat([Message(role="system", content=system_prompt),
                                                Message(role="user", content=user)], temperature=0, max_tokens=1200)
         finally:
             answer_seconds = round(time.monotonic() - started, 3)
@@ -254,7 +259,7 @@ async def score(llm, prompt_fn, case, arm, evidence, timeout, judge):
         if answer:
             judge_started = time.monotonic()
             try:
-                verdict = await judge_hypothesis(judge_call, prompt_fn, case, answer, judge)
+                verdict = await judge_hypothesis(judge_call, prompt_fn, case, answer, judge, judge_max_tokens)
             finally:
                 judge_seconds = round(time.monotonic() - judge_started, 3)
     except (LLMError, TimeoutError):

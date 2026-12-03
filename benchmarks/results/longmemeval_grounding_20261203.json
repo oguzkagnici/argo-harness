@@ -1,0 +1,616 @@
+{
+  "benchmark": "longmemeval-s-fixed-evidence-grounding",
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "grader_revision": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+  "model": "deepseek-v4.1-flash",
+  "judge_model": "qwen3.8-flash-next",
+  "judge_max_tokens": 2000,
+  "timeout": 65,
+  "concurrency": 2,
+  "prompts": {
+    "baseline": "Answer the question from the dated conversation history. If the information is missing, say that the history does not answer it. Give a concise answer.",
+    "dated_evidence": "Answer the question from the dated conversation history. If the information is missing, say that the history does not answer it. Give a concise answer. Check the exact dated statements that support the answer. If a fact changed, favor the latest direct statement relevant to the question. For elapsed time, use the dates of the events. For counts or comparisons, identify the relevant facts before combining them. Give the answer first and cite its source session labels, such as [S1], in a short evidence sentence. For missing information, state what the history establishes if that helps explain the uncertainty."
+  },
+  "manifest": [
+    {
+      "id": "e66b632c",
+      "category": "prior_error",
+      "order": [
+        "baseline",
+        "dated_evidence"
+      ]
+    },
+    {
+      "id": "031748ae",
+      "category": "control",
+      "order": [
+        "dated_evidence",
+        "baseline"
+      ]
+    },
+    {
+      "id": "dd2973ad",
+      "category": "prior_error",
+      "order": [
+        "baseline",
+        "dated_evidence"
+      ]
+    },
+    {
+      "id": "27016adc",
+      "category": "control",
+      "order": [
+        "dated_evidence",
+        "baseline"
+      ]
+    },
+    {
+      "id": "0a995998",
+      "category": "prior_error",
+      "order": [
+        "baseline",
+        "dated_evidence"
+      ]
+    },
+    {
+      "id": "gpt4_2312f94c",
+      "category": "control",
+      "order": [
+        "dated_evidence",
+        "baseline"
+      ]
+    },
+    {
+      "id": "19b5f2b3_abs",
+      "category": "control",
+      "order": [
+        "baseline",
+        "dated_evidence"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "e66b632c",
+      "category": "prior_error",
+      "stratum": "knowledge-update",
+      "evidence_sha256": "6c0d40332d01b98248f24a92712e87427f5edca64467a31d645a2db76ac37e25",
+      "evidence_sessions": 2,
+      "answers": [
+        {
+          "id": "e66b632c",
+          "stratum": "knowledge-update",
+          "arm": "baseline",
+          "correct": null,
+          "hypothesis": "",
+          "estimated_input_tokens": 6981,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [
+              "timeout"
+            ],
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          },
+          "judge_usage": {
+            "calls": 0,
+            "errors": [],
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          },
+          "answer_seconds": 65.01,
+          "judge_seconds": null,
+          "seconds": 65.01,
+          "cited_sessions": [],
+          "unknown_sessions": []
+        },
+        {
+          "id": "e66b632c",
+          "stratum": "knowledge-update",
+          "arm": "dated_evidence",
+          "correct": false,
+          "hypothesis": "Your previous personal best time for the charity 5K was **26 minutes and 30 seconds** [S2]. This is the latest direct statement; an earlier session had listed 27:45 [S1].",
+          "estimated_input_tokens": 6981,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 6611,
+            "completion": 363,
+            "total": 6974,
+            "cached": 0,
+            "reasoning": 317
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 213,
+            "completion": 262,
+            "total": 475,
+            "cached": 0,
+            "reasoning": 258
+          },
+          "answer_seconds": 23.029,
+          "judge_seconds": 10.472,
+          "seconds": 33.5,
+          "cited_sessions": [
+            1,
+            2
+          ],
+          "unknown_sessions": []
+        }
+      ]
+    },
+    {
+      "id": "031748ae",
+      "category": "control",
+      "stratum": "knowledge-update",
+      "evidence_sha256": "59511c1b24578482be7d4f4ea0c4e771ddee5e5729341332e890fac56d940cbd",
+      "evidence_sessions": 2,
+      "answers": [
+        {
+          "id": "031748ae",
+          "stratum": "knowledge-update",
+          "arm": "dated_evidence",
+          "correct": null,
+          "hypothesis": "",
+          "estimated_input_tokens": 6354,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [
+              "timeout"
+            ],
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          },
+          "judge_usage": {
+            "calls": 0,
+            "errors": [],
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          },
+          "answer_seconds": 65.002,
+          "judge_seconds": null,
+          "seconds": 65.0,
+          "cited_sessions": [],
+          "unknown_sessions": []
+        },
+        {
+          "id": "031748ae",
+          "stratum": "knowledge-update",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "When you just started your new role as Senior Software Engineer (May 2023), you led **4 engineers**. As of October 2023, you said you now lead **5 engineers**.",
+          "estimated_input_tokens": 6354,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 5328,
+            "completion": 241,
+            "total": 5569,
+            "cached": 0,
+            "reasoning": 200
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 235,
+            "completion": 56,
+            "total": 291,
+            "cached": 0,
+            "reasoning": 52
+          },
+          "answer_seconds": 20.886,
+          "judge_seconds": 4.303,
+          "seconds": 25.19,
+          "cited_sessions": [],
+          "unknown_sessions": []
+        }
+      ]
+    },
+    {
+      "id": "dd2973ad",
+      "category": "prior_error",
+      "stratum": "multi-session",
+      "evidence_sha256": "832dc21f6bf99327f5117c7557831458040ae59f00c021647b8ce71958b5d95b",
+      "evidence_sessions": 2,
+      "answers": [
+        {
+          "id": "dd2973ad",
+          "stratum": "multi-session",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "You went to bed at **2 AM** on the day before your doctor\u2019s appointment.",
+          "estimated_input_tokens": 6348,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 5623,
+            "completion": 222,
+            "total": 5845,
+            "cached": 0,
+            "reasoning": 201
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 194,
+            "completion": 59,
+            "total": 253,
+            "cached": 0,
+            "reasoning": 55
+          },
+          "answer_seconds": 7.91,
+          "judge_seconds": 2.457,
+          "seconds": 10.37,
+          "cited_sessions": [],
+          "unknown_sessions": []
+        },
+        {
+          "id": "dd2973ad",
+          "stratum": "multi-session",
+          "arm": "dated_evidence",
+          "correct": true,
+          "hypothesis": "You went to bed at **2 AM** on the day before your doctor\u2019s appointment. [S1] says you \u201cdidn\u2019t get to bed until 2 AM last Wednesday,\u201d and [S2] says the doctor\u2019s appointment was \u201c10 AM last Thursday.\u201d",
+          "estimated_input_tokens": 6348,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 5711,
+            "completion": 324,
+            "total": 6035,
+            "cached": 0,
+            "reasoning": 264
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 231,
+            "completion": 61,
+            "total": 292,
+            "cached": 0,
+            "reasoning": 57
+          },
+          "answer_seconds": 15.534,
+          "judge_seconds": 1.914,
+          "seconds": 17.45,
+          "cited_sessions": [
+            1,
+            2
+          ],
+          "unknown_sessions": []
+        }
+      ]
+    },
+    {
+      "id": "27016adc",
+      "category": "control",
+      "stratum": "multi-session",
+      "evidence_sha256": "631d0dfa36434eaeff8b30a1fd91fd48f89bfd26e7795205bb2efee3ce136ad0",
+      "evidence_sessions": 2,
+      "answers": [
+        {
+          "id": "27016adc",
+          "stratum": "multi-session",
+          "arm": "dated_evidence",
+          "correct": true,
+          "hypothesis": "The renovation cost is **10%** of the countryside property\u2019s price ($20,000 \u00f7 $200,000 = 0.10). The 5-acre property was listed at $200,000 [S1], and the planned renovations were estimated at around $20,000 [S2].",
+          "estimated_input_tokens": 10969,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 8546,
+            "completion": 193,
+            "total": 8739,
+            "cached": 0,
+            "reasoning": 129
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 259,
+            "completion": 47,
+            "total": 306,
+            "cached": 0,
+            "reasoning": 43
+          },
+          "answer_seconds": 7.623,
+          "judge_seconds": 2.449,
+          "seconds": 10.07,
+          "cited_sessions": [
+            1,
+            2
+          ],
+          "unknown_sessions": []
+        },
+        {
+          "id": "27016adc",
+          "stratum": "multi-session",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "The renovations are estimated at **$20,000**, and the countryside property is listed at **$200,000**. That makes the renovation cost **10%** of the property\u2019s price ($20,000 \u00f7 $200,000 = 0.10).",
+          "estimated_input_tokens": 10969,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 8458,
+            "completion": 107,
+            "total": 8565,
+            "cached": 0,
+            "reasoning": 51
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 251,
+            "completion": 41,
+            "total": 292,
+            "cached": 0,
+            "reasoning": 37
+          },
+          "answer_seconds": 11.886,
+          "judge_seconds": 2.184,
+          "seconds": 14.07,
+          "cited_sessions": [],
+          "unknown_sessions": []
+        }
+      ]
+    },
+    {
+      "id": "0a995998",
+      "category": "prior_error",
+      "stratum": "multi-session",
+      "evidence_sha256": "8e2e7393d8280541b85b00285ea95fcf63c7ef2cecc13183a420c9e0a5adf6e2",
+      "evidence_sessions": 3,
+      "answers": [
+        {
+          "id": "0a995998",
+          "stratum": "multi-session",
+          "arm": "baseline",
+          "correct": null,
+          "hypothesis": "",
+          "estimated_input_tokens": 9440,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [
+              "timeout"
+            ],
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          },
+          "judge_usage": {
+            "calls": 0,
+            "errors": [],
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          },
+          "answer_seconds": 65.002,
+          "judge_seconds": null,
+          "seconds": 65.0,
+          "cited_sessions": [],
+          "unknown_sessions": []
+        },
+        {
+          "id": "0a995998",
+          "stratum": "multi-session",
+          "arm": "dated_evidence",
+          "correct": false,
+          "hypothesis": "You need to handle **two items**: the **navy blue blazer** to pick up from dry cleaning [S1], and the **new pair of Zara boots** to pick up after the February 5 exchange [S2][S3]. The old Zara boots were part of that exchange, so the history does not list a separate third item.",
+          "estimated_input_tokens": 9440,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 8424,
+            "completion": 930,
+            "total": 9354,
+            "cached": 0,
+            "reasoning": 854
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 246,
+            "completion": 72,
+            "total": 318,
+            "cached": 0,
+            "reasoning": 68
+          },
+          "answer_seconds": 23.602,
+          "judge_seconds": 3.176,
+          "seconds": 26.78,
+          "cited_sessions": [
+            1,
+            2,
+            3
+          ],
+          "unknown_sessions": []
+        }
+      ]
+    },
+    {
+      "id": "gpt4_2312f94c",
+      "category": "control",
+      "stratum": "temporal-reasoning",
+      "evidence_sha256": "ea1c276729e0776ce1757831c111c2d0425b67520e951ba104cd023f3407a116",
+      "evidence_sessions": 2,
+      "answers": [
+        {
+          "id": "gpt4_2312f94c",
+          "stratum": "temporal-reasoning",
+          "arm": "dated_evidence",
+          "correct": true,
+          "hypothesis": "You got the **Samsung Galaxy S22 first** \u2014 on February 20th, versus the Dell XPS 13 arriving on February 25th [S1][S2].",
+          "estimated_input_tokens": 6799,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 6043,
+            "completion": 116,
+            "total": 6159,
+            "cached": 0,
+            "reasoning": 76
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 289,
+            "completion": 63,
+            "total": 352,
+            "cached": 0,
+            "reasoning": 59
+          },
+          "answer_seconds": 13.741,
+          "judge_seconds": 1.792,
+          "seconds": 15.53,
+          "cited_sessions": [
+            1,
+            2
+          ],
+          "unknown_sessions": []
+        },
+        {
+          "id": "gpt4_2312f94c",
+          "stratum": "temporal-reasoning",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "You got the **Samsung Galaxy S22 first** \u2014 on **February 20th**. The **Dell XPS 13 arrived later**, on **February 25th**.",
+          "estimated_input_tokens": 6799,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 5955,
+            "completion": 105,
+            "total": 6060,
+            "cached": 0,
+            "reasoning": 66
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 288,
+            "completion": 64,
+            "total": 352,
+            "cached": 0,
+            "reasoning": 60
+          },
+          "answer_seconds": 12.936,
+          "judge_seconds": 1.65,
+          "seconds": 14.59,
+          "cited_sessions": [],
+          "unknown_sessions": []
+        }
+      ]
+    },
+    {
+      "id": "19b5f2b3_abs",
+      "category": "control",
+      "stratum": "abstention",
+      "evidence_sha256": "06cd2d689bc6801195ed2c4ae9951ff4e3fd7e51fb3777ade1f75e4779df1d87",
+      "evidence_sessions": 1,
+      "answers": [
+        {
+          "id": "19b5f2b3_abs",
+          "stratum": "abstention",
+          "arm": "baseline",
+          "correct": true,
+          "hypothesis": "The history does not say how long you were in Korea. It only mentions a two-week solo trip around Japan.",
+          "estimated_input_tokens": 3894,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3612,
+            "completion": 85,
+            "total": 3697,
+            "cached": 0,
+            "reasoning": 60
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 188,
+            "completion": 187,
+            "total": 375,
+            "cached": 0,
+            "reasoning": 183
+          },
+          "answer_seconds": 5.056,
+          "judge_seconds": 6.845,
+          "seconds": 11.9,
+          "cited_sessions": [],
+          "unknown_sessions": []
+        },
+        {
+          "id": "19b5f2b3_abs",
+          "stratum": "abstention",
+          "arm": "dated_evidence",
+          "correct": true,
+          "hypothesis": "The history does not say how long you were in Korea; it only shows you were considering visiting South Korea and the DMZ [S1].",
+          "estimated_input_tokens": 3894,
+          "answer_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 3700,
+            "completion": 118,
+            "total": 3818,
+            "cached": 0,
+            "reasoning": 87
+          },
+          "judge_usage": {
+            "calls": 1,
+            "errors": [],
+            "prompt": 194,
+            "completion": 86,
+            "total": 280,
+            "cached": 0,
+            "reasoning": 82
+          },
+          "answer_seconds": 5.04,
+          "judge_seconds": 5.113,
+          "seconds": 10.15,
+          "cited_sessions": [
+            1
+          ],
+          "unknown_sessions": []
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "pairs": 4,
+    "baseline_correct": 4,
+    "dated_evidence_correct": 4,
+    "dated_evidence_only": 0,
+    "baseline_only": 0,
+    "baseline": {
+      "attempts": 7,
+      "completed": 5,
+      "with_citations": 0,
+      "with_unknown_citations": 0,
+      "median_answer_seconds": 11.89
+    },
+    "dated_evidence": {
+      "attempts": 7,
+      "completed": 6,
+      "with_citations": 6,
+      "with_unknown_citations": 0,
+      "median_answer_seconds": 14.64
+    }
+  }
+}

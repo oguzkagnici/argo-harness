@@ -248,6 +248,26 @@ class MemoryStore:
         row = self.db.execute("SELECT * FROM memory_items WHERE id=?", (item_id,)).fetchone()
         return self._row_to_item(row) if row else None
 
+    def resolve_reference(self, reference: str) -> MemoryItem | None:
+        """Resolve an exact ID, a unique prefix, or a memory search citation."""
+        reference = reference.strip()
+        if reference.startswith("[mem:") and reference.endswith("]"):
+            reference = reference[5:-1]
+        else:
+            reference = reference.removeprefix("mem:")
+        if not reference:
+            return None
+        exact = self.get(reference)
+        if exact:
+            return exact
+        matches = self.db.execute(
+            "SELECT id FROM memory_items WHERE substr(id, 1, length(?)) = ? ORDER BY id LIMIT 2",
+            (reference, reference),
+        ).fetchall()
+        if len(matches) > 1:
+            raise ValueError(f"Memory reference {reference!r} is ambiguous. Use a longer ID prefix.")
+        return self.get(matches[0]["id"]) if matches else None
+
     def update(self, item_id: str, **fields: Any) -> None:
         allowed = {"text", "title", "importance", "confidence", "status", "tags", "evidence",
                    "superseded_by", "layer", "kind", "source", "source_ref", "hash", "embedding"}

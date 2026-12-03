@@ -8,12 +8,34 @@ from argo.llm.client import LLMClient
 from argo.memory.retrieval import chunk_text
 from argo.memory.store import MemoryStore
 from benchmarks.bfcl_pilot import FIXTURE_OUTPUT, grade, json_schema, replay_messages
+from benchmarks.longmemeval_grounding import PROMPTS, evaluate as evaluate_grounding, summarize as summarize_grounding
 from benchmarks.longmemeval_pilot import (
     Passage, dream_row, expand_neighbors, ingest, passage_context, render_history, render_session,
     rerank_timestamps, retrieve, sample_cases, select_session_ranks,
 )
 from benchmarks.longmemeval_retrieval import aggregate, coverage
 from benchmarks.longmemeval_rerank import excluded_case_ids, regrade_unscored, rerank_passages, summarize
+
+
+async def test_grounding_pair_holds_evidence_fixed_and_checks_source_labels(monkeypatch):
+    histories, prompts = [], []
+
+    async def score(_llm, _prompt, _case, arm, history, _timeout, _judge, **kwargs):
+        histories.append(history)
+        prompts.append(kwargs["system_prompt"])
+        return {"arm": arm, "correct": True, "hypothesis": "Answer [S1] [S7]" if arm == "dated_evidence" else "Answer",
+                "answer_seconds": 2}
+
+    monkeypatch.setattr("benchmarks.longmemeval_grounding.score", score)
+    args = SimpleNamespace(timeout=1, judge_model="judge", judge_max_tokens=2000)
+    case = {"question_id": "test", "question_type": "knowledge-update", "haystack_session_ids": ["private-id"],
+            "haystack_dates": ["2025-01-01"], "haystack_sessions": [[{"role": "user", "content": "A turn"}]]}
+    row = await evaluate_grounding(args, None, None, case,
+                                   {"category": "control", "order": ["dated_evidence", "baseline"]})
+    assert histories[0] == histories[1] == "[S1] Session date: 2025-01-01\nuser: A turn"
+    assert prompts == [PROMPTS["dated_evidence"], PROMPTS["baseline"]]
+    assert row["answers"][0]["unknown_sessions"] == [7]
+    assert summarize_grounding([row])["dated_evidence"]["with_citations"] == 1
 
 
 def test_cross_encoder_selection_respects_budget_and_requires_complete_ranking():

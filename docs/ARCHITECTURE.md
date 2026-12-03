@@ -170,6 +170,10 @@ score = RRF(lexical, dense) + 0.6 · cross_encoder + 0.05·importance + 0.04·re
 The recency/importance/relevance combination follows Generative Agents (Park et al., 2023), whose retrieval
 function weights all three. Access counts increase on use, giving frequently useful memories a small edge.
 
+`argo memory show` opens a saved item from its full ID, a unique ID prefix, or a `[mem:…]` citation from
+search. It displays the complete note, generation, status, recorded time, and any stored provenance or
+evidence. The command reads local SQLite data without invoking a provider or incrementing the access count.
+
 ### 4.4 Why both SQLite and markdown?
 
 SQLite is the operational store (transactions, generations, embeddings, access counts). Markdown export is the

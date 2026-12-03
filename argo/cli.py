@@ -5,6 +5,8 @@ import asyncio
 import json
 import sys
 import time
+from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -14,6 +16,7 @@ from rich.markdown import Markdown
 from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
+from rich.text import Text
 
 from .config import load_config
 from .core.agent import Agent
@@ -413,6 +416,36 @@ async def _mem_search(cfg, query: str, k: int, files: bool) -> None:
             console.print(f"[cyan]{h.citation()}[/] [dim]score={h.score:.3f} {h.layer}/{h.kind}[/]")
             console.print(h.text[:600] + ("…" if len(h.text) > 600 else ""))
         mem.close()
+
+
+@memory_app.command("show")
+def mem_show(reference: str = typer.Argument(..., help="A memory ID, unique prefix, or [mem:…] citation."),
+             workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
+    """Inspect a stored memory and its provenance."""
+    cfg = _cfg(None, None, workspace)
+    item = None
+    if cfg.memory_db.is_file():
+        with closing(MemoryStore(cfg.memory_db, workspace=str(cfg.workspace))) as mem:
+            try:
+                item = mem.resolve_reference(reference)
+            except ValueError as exc:
+                err_console.print(str(exc), markup=False)
+                raise typer.Exit(2) from exc
+    if item is None:
+        err_console.print(f"No memory found for {reference!r}.", markup=False)
+        raise typer.Exit(1)
+
+    console.print(Panel(Text(item.text), title=Text(item.title or item.id)))
+    console.print(f"{item.id} · {item.layer}/{item.kind} · {item.status} · generation {item.generation}", markup=False)
+    if item.created_at:
+        recorded = datetime.fromtimestamp(item.created_at, timezone.utc).isoformat(timespec="seconds")
+        console.print(f"Recorded  {recorded}", markup=False)
+    for label, value in (("Source", item.source), ("Source reference", item.source_ref),
+                         ("Superseded by", item.superseded_by)):
+        if value:
+            console.print(f"{label}  {value}", markup=False)
+    if item.evidence:
+        console.print(Panel(Text(item.evidence), title="Stored evidence"))
 
 
 @memory_app.command("add")
