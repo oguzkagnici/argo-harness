@@ -1195,18 +1195,32 @@ Result: no recall/format gain for +7.9% tokens — the summary prompt already re
   exactly once (`attempts=1`, error "requeued after stale claim"); a second worker then claims and finishes it
   (`done`).
 - **Concurrent recovery.** Two processes run `recover_stale` on the same stale goal; it is requeued once
-  (`times_recovered=1`, `attempts=1`), not twice — `BEGIN IMMEDIATE` plus the lease predicate in every update
-  serialises them.
+  (`times_recovered=1`, `attempts=1`). `BEGIN IMMEDIATE` serializes selection and transition.
 
 ```bash
 python benchmarks/daemon_chaos.py --self-check                       # 40 goals, 3 workers, 1 round
-python benchmarks/daemon_chaos.py --goals 300 --workers 6 --rounds 3
+python benchmarks/daemon_chaos.py --goals 300 --workers 6 --rounds 3 --restart-trials 10 --checkpoint-samples 50
 ```
 
 Result: `benchmarks/results/daemon_chaos_20261130-184739.json` (1.6 s). The process-level tests cover
 unique goal claims under contention and recovery of stale leases. The same three scenarios are pytest
 gates (`tests/test_daemon_chaos.py`). Separate outbox tests cover concurrent dispatch, expired delivery
 claims, and stable webhook IDs across a retry after receiver acceptance. See [ARCHITECTURE.md](../docs/ARCHITECTURE.md#9-always-on-mode-argodaemonpy).
+
+The checkpoint benchmark kills workers before or after a safe boundary. All ten kills after a checkpoint
+restored the saved tool response and kept one tool notification and one final result. The kill inside a
+tool batch left an interrupted goal with its original tool effect and no retry. Kill to replacement finish
+took 5.60 ms at p50 and 12.35 ms at p95. The fixture skips configured stale-lease waiting and daemon polling
+and uses zero provider calls.
+
+| Context | Checkpoint save p50 | Checkpoint save p95 |
+|---|---:|---:|
+| 4 KiB | 0.75 ms | 2.45 ms |
+| 64 KiB | 2.42 ms | 2.68 ms |
+| 256 KiB | 4.57 ms | 5.22 ms |
+
+Each size has 50 local samples covering redaction, serialization, and the SQLite write. The results file
+also includes tool fence timings. [Checkpoint and restart results](results/daemon_chaos_20261203-124042.json)
 
 ## 23. External evaluation pilots
 

@@ -260,6 +260,9 @@ def test_pause_request_survives_killed_worker_and_resume_uses_completed_turn(tmp
         assert d.queue.set_paused(gid, True)["pause_requested"] == 1
         assert d.queue.claim_next("other") is None
         assert [entry["message"] for entry in d.queue.outbox()] == ["one side effect"]
+        history = d.queue.goal_history(gid)
+        assert history["goal"]["last_tool_result"] == {"name": "notify", "ok": True}
+        assert history["goal"]["pause_waiting_for"] == "safe_boundary"
     finally:
         worker.terminate()
         worker.join(10)
@@ -282,6 +285,13 @@ def test_pause_request_survives_killed_worker_and_resume_uses_completed_turn(tmp
             replacement.join(10)
     done = d.queue.list_goals()[0]
     assert done["status"] == "done" and done["session_id"] == paused["session_id"]
+    events = d.queue.goal_history(gid)["events"]
+    assert [event["kind"] for event in events] == [
+        "finished", "checkpoint_restored", "claimed", "resumed", "paused", "pause_requested", "claimed", "queued",
+    ]
+    assert events[1]["details"]["session_id"] == paused["session_id"]
+    assert events[2]["details"]["has_checkpoint"] is True
+    assert events[4]["details"]["reason"] == "lease_expired"
     assert [entry["message"] for entry in d.queue.outbox()] == [
         "one side effect", "finished from restored history",
     ]
@@ -308,11 +318,13 @@ def test_recovery_quarantines_an_incomplete_tool_batch(tmp_path):
     assert d.queue.checkpoint(gid, d.worker_id, "sess", '{"messages":[]}') is None
     assert d.queue.checkpoint(gid, d.worker_id, "sess", None) is None
     assert d.queue.set_paused(gid, True)["pause_requested"] == 1
+    assert d.queue.goal_history(gid)["goal"]["pause_waiting_for"] == "active_tools"
     _age_goal(d.queue, gid)
     assert d.queue.recover_stale() == []
     assert d.queue.set_paused(gid, False)["status"] == "interrupted"
     assert d.queue.claim_next("replacement") is None
     assert "inspect their effects" in d.queue.list_goals()[0]["error"]
+    assert d.queue.goal_history(gid)["events"][0]["kind"] == "interrupted"
 
 
 async def test_execute_renews_lease_while_running(tmp_path, monkeypatch):
@@ -435,3 +447,45 @@ def test_goal_cli_lists_full_id_and_controls_queued_goal(tmp_path, monkeypatch):
     resumed = runner.invoke(cli.app, ["goal", "resume", gid])
     assert resumed.exit_code == 0 and "pending" in resumed.stdout
     assert d.queue.claim_next("worker")["id"] == gid
+    history = runner.invoke(cli.app, ["goal", "history", gid, "--limit", "2"])
+    assert history.exit_code == 0
+    first = json.loads(history.stdout)
+    assert [event["kind"] for event in first["events"]] == ["claimed", "resumed"]
+    older = runner.invoke(cli.app, ["goal", "history", gid, "--before", str(first["next_before"])])
+    assert [event["kind"] for event in json.loads(older.stdout)["events"]] == ["paused", "queued"]
+
+
+def test_history_links_approvals_and_omits_arguments_and_duplicate_decisions(tmp_path):
+    queue = Daemon(make_cfg(tmp_path)).queue
+    gid = queue.enqueue("review fixture")
+    args = {"value": "private argument"}
+    aid = queue.request_approval(gid, "write_file", args, "fixture")
+    followup = queue.decide(aid, True)["resumed_goal"]
+    queue.decide(aid, False)
+    assert queue.consume_grant(followup, "write_file", args)
+    assert not queue.consume_grant(followup, "write_file", args)
+    parent = queue.goal_history(gid)
+    child = queue.goal_history(followup)
+    assert [event["kind"] for event in parent["events"]] == ["approval_decided", "approval_requested", "queued"]
+    assert parent["events"][0]["details"]["followup_id"] == followup
+    assert [event["kind"] for event in child["events"]] == ["approval_consumed", "approval_linked", "queued"]
+    assert child["events"][1]["details"]["goal_id"] == gid
+    assert "private argument" not in json.dumps([parent, child])
+
+
+def test_history_preserves_goal_state_if_event_write_fails(tmp_path, monkeypatch):
+    queue = Daemon(make_cfg(tmp_path)).queue
+    gid = queue.enqueue("atomic transition")
+    # Goals written before history was introduced have a status but no recorded events.
+    with queue.db:
+        queue.db.execute("DELETE FROM goal_events WHERE goal_id=?", (gid,))
+    assert queue.goal_history(gid)["events"] == []
+
+    def fail_event(*args, **kwargs):
+        raise RuntimeError("event write failed")
+
+    monkeypatch.setattr(queue, "_goal_event", fail_event)
+    with pytest.raises(RuntimeError, match="event write failed"):
+        queue.set_paused(gid, True)
+    history = queue.goal_history(gid)
+    assert history["goal"]["status"] == "pending" and history["events"] == []

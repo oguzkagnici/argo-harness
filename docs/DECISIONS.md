@@ -1069,6 +1069,23 @@ completed both nine-step replays, each with three repairs and one matching ticke
 stopped on the first stale field and created zero tickets. The benchmark uses a local browser and no
 model calls. [Raw benchmark results](../benchmarks/results/workflow_drift_review.json)
 
+## 3az. Goal history and checkpoint costs (2026-12-03)
+
+**Reference.** Temporal records workflow execution events. AWS Step Functions exposes paginated execution
+history and lets callers omit execution payloads.
+[Temporal workflows](https://docs.temporal.io/workflows) ·
+[AWS Step Functions GetExecutionHistory](https://docs.aws.amazon.com/step-functions/latest/apireference/API_GetExecutionHistory.html)
+
+**Decision.** Store goal transitions and approval links in SQLite in the same transactions as the state
+changes. The history exposes operational metadata. Checkpoint context and tool outputs remain with the run.
+A timestamp and tool outcome on the goal identify the latest saved boundary without adding an event for
+every checkpoint.
+
+**Measured.** Ten post-checkpoint kills restored the same session and preserved a single recorded tool
+effect each. An in-flight kill remained interrupted. Median local kill-to-finish was 5.60 ms with lease
+waiting and polling skipped. Checkpoint save medians ranged from 0.75 ms at 4 KiB to 4.57 ms at 256 KiB.
+[Raw benchmark results](../benchmarks/results/daemon_chaos_20261203-124042.json)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

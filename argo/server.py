@@ -18,7 +18,7 @@ import uuid
 from pathlib import Path
 from typing import Any, AsyncIterator
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 
 from .config import ArgoConfig
@@ -623,6 +623,15 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     @app.post("/v1/goals/{goal_id}/resume")
     async def resume_goal(goal_id: str, request: Request) -> dict[str, Any]:
         return control_goal(goal_id, request, paused=False)
+
+    @app.get("/v1/goals/{goal_id}/history")
+    async def goal_history(goal_id: str, request: Request, limit: int = Query(50, ge=1, le=100),
+                           before: int | None = Query(None, ge=1)) -> dict[str, Any]:
+        authorize(request)
+        history = queue.goal_history(goal_id, limit, before)
+        if history is None:
+            raise HTTPException(404, "goal not found")
+        return history
 
     @app.get("/v1/approvals")
     async def approvals_list(request: Request) -> dict[str, Any]:

@@ -159,6 +159,7 @@ argo trigger add NAME "goal" --kind interval --seconds 3600 --read-only
 argo goals | argo outbox | argo approvals list
 argo goal pause GOAL_ID             # pause a queued goal or request a pause on a running goal
 argo goal resume GOAL_ID            # return it to the daemon queue
+argo goal history GOAL_ID           # recent approvals, retries, recovery, and last saved tool outcome
 argo doctor                         # end-to-end connectivity check
 ```
 
@@ -179,6 +180,7 @@ chunks. Native `POST /v1/agent` streams structured events. Optional `--api-key` 
 `POST /v1/goals/{goal_id}/pause` and `POST /v1/goals/{goal_id}/resume` control the daemon queue.
 Use `GET /v1/goals` to see when a running goal finishes pausing. A resumed goal keeps its session and
 completed tool results. If a worker dies while tools are active, inspect the goal's effects before retrying.
+`GET /v1/goals/{goal_id}/history` shows recent events and the last checkpointed tool outcome.
 
 ### Approvals for served runs
 

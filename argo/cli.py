@@ -927,6 +927,25 @@ def goal_resume(goal_id: str, workspace: Optional[str] = typer.Option(None, "--w
     _control_goal(goal_id, workspace, paused=False)
 
 
+@goal_app.command("history")
+def goal_history(goal_id: str, limit: int = typer.Option(50, "--limit", min=1, max=100),
+                 before: Optional[int] = typer.Option(None, "--before", min=1),
+                 workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
+    """Show recent goal events and the last checkpointed tool outcome."""
+    from .daemon import GoalQueue
+
+    cfg = _cfg(None, None, workspace)
+    queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
+    try:
+        history = queue.goal_history(goal_id, limit, before)
+    finally:
+        queue.db.close()
+    if history is None:
+        typer.echo(f"Unknown goal {goal_id}", err=True)
+        raise typer.Exit(1)
+    typer.echo(json.dumps(history, indent=2))
+
+
 @app.command("enqueue")
 def enqueue_cmd(goal: str = typer.Argument(...), priority: int = typer.Option(5, "--priority"),
                 workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:

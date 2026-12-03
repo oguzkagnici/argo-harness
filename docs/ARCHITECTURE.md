@@ -350,6 +350,13 @@ expired loses permission to start another tool batch or publish a final result. 
 tool batch or in-session background job, the goal becomes `interrupted` for operator inspection. Browser
 connections and other live tool handles belong to the worker that opened them.
 
+**Goal history.** `argo goal history GOAL_ID` and `GET /v1/goals/{goal_id}/history` show the current state
+and recorded transitions, including approval links, stale-lease retries, and successful checkpoint restores.
+History is newest first. Use `next_before` with `--before` or the `before` query parameter for earlier events.
+The history contains the last checkpointed tool name and outcome. Its session ID points to the detailed
+trace. Events and state changes commit together in SQLite. Older goals show their current state and collect
+events from their first transition after the upgrade.
+
 **Proactive research.** A trigger can be marked `--read-only`, which restricts the run to read-only tools
 (`web_search`, `fetch_url`, `read_*`, `recall`, …). This mirrors OpenAI Dots' read-only background research.
 

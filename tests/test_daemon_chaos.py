@@ -5,7 +5,7 @@ import multiprocessing as mp
 
 import pytest
 
-from benchmarks.daemon_chaos import concurrent_recovery, contention_round, sigkill_recovery
+from benchmarks.daemon_chaos import concurrent_recovery, contention_round, sigkill_during_tools, sigkill_recovery
 
 pytestmark = pytest.mark.skipif("fork" not in mp.get_all_start_methods(),
                                 reason="multi-process chaos needs fork")
@@ -22,6 +22,12 @@ def test_sigkill_then_recover_and_finish(tmp_path):
     assert result["ok"], result
     assert result["crashed_status"] == "running"
     assert result["attempts"] == 1 and result["final_status"] == "done"
+    assert result["restored_checkpoint"] and result["tool_effects"] == 1
+
+
+def test_sigkill_in_active_tool_batch_leaves_goal_interrupted(tmp_path):
+    result = sigkill_during_tools(tmp_path / "interrupted.db")
+    assert result["ok"] and result["event"] == "interrupted", result
 
 
 def test_concurrent_recovery_requeues_once(tmp_path):

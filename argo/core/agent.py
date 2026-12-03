@@ -846,6 +846,7 @@ class Agent:
         tool_calls = restored.get("tool_calls", 0)
         last_turn_usage = Usage()
         last_content = restored.get("last_content", "")
+        last_tool_result = restored.get("last_tool_result")
         no_progress_limit = max(2, int(getattr(self.cfg, "no_progress_limit", 10) or 10))
 
         def save_boundary(*, start_tools: bool = False) -> str | None:
@@ -860,7 +861,7 @@ class Agent:
                 "seen_outputs": sorted(self._seen_outputs), "empty_retries": empty_retries,
                 "coverage_nudges": coverage_nudges, "elapsed": time.time() - run_start,
                 "run_tokens": run_tokens, "run_cost": run_cost, "tool_calls": tool_calls,
-                "last_content": last_content,
+                "last_content": last_content, "last_tool_result": last_tool_result,
             }
             return checkpoint(state, active)
 
@@ -967,7 +968,9 @@ class Agent:
             tool_calls += len(assistant.tool_calls)
             results = await self._execute_tool_calls(assistant.tool_calls)
             if results:
-                self._turn_signal.last_tool = results[-1][0].name
+                last_call, last_result = results[-1]
+                last_tool_result = {"name": last_call.name, "ok": not last_result.is_error}
+                self._turn_signal.last_tool = last_call.name
                 self._turn_signal.last_tool_error = any(res.is_error for _, res in results)
                 self._turn_signal.tool_calls += len(results)
                 for tc, _res in results:

@@ -66,3 +66,11 @@ def test_goal_controls_require_auth_and_report_conflicts(tmp_path):
         assert client.post(base + "/pause", headers=headers).json()["pause_requested"] == 1
         assert client.post(base + "/resume", headers=headers).status_code == 409
         assert "checkpoint" not in client.get("/v1/goals", headers=headers).json()["goals"][0]
+        assert client.get(base + "/history").status_code == 401
+        assert client.get("/v1/goals/unknown/history", headers=headers).status_code == 404
+        assert client.get(base + "/history?limit=101", headers=headers).status_code == 422
+        page = client.get(base + "/history?limit=1", headers=headers).json()
+        assert page["goal"]["pause_waiting_for"] == "safe_boundary"
+        assert page["events"][0]["kind"] == "pause_requested"
+        older = client.get(base + f"/history?before={page['next_before']}", headers=headers).json()
+        assert older["events"][0]["kind"] == "claimed"

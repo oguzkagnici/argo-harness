@@ -47,9 +47,14 @@ CREATE TABLE IF NOT EXISTS goals (
   created_at REAL, updated_at REAL, started_at REAL, finished_at REAL,
   session_id TEXT, result TEXT, error TEXT, attempts INTEGER DEFAULT 0,
   worker_id TEXT, heartbeat_at REAL, pause_requested INTEGER NOT NULL DEFAULT 0,
-  checkpoint TEXT, tools_in_flight INTEGER NOT NULL DEFAULT 0
+  checkpoint TEXT, tools_in_flight INTEGER NOT NULL DEFAULT 0,
+  checkpoint_at REAL, last_tool_result TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_goals_status ON goals(status, priority DESC, created_at);
+CREATE TABLE IF NOT EXISTS goal_events (
+  seq INTEGER PRIMARY KEY, goal_id TEXT NOT NULL, kind TEXT NOT NULL, at REAL NOT NULL, details TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_goal_events ON goal_events(goal_id, seq);
 CREATE TABLE IF NOT EXISTS approvals (
   id TEXT PRIMARY KEY, goal_id TEXT, tool TEXT, args TEXT, reason TEXT,
   status TEXT DEFAULT 'pending', created_at REAL, decided_at REAL, decision TEXT,
@@ -106,6 +111,8 @@ class GoalQueue:
             "ALTER TABLE goals ADD COLUMN pause_requested INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE goals ADD COLUMN checkpoint TEXT",
             "ALTER TABLE goals ADD COLUMN tools_in_flight INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE goals ADD COLUMN checkpoint_at REAL",
+            "ALTER TABLE goals ADD COLUMN last_tool_result TEXT",
             "ALTER TABLE outbox ADD COLUMN attempts INTEGER DEFAULT 0",
             "ALTER TABLE outbox ADD COLUMN last_error TEXT",
             "ALTER TABLE outbox ADD COLUMN next_attempt_at REAL DEFAULT 0",
@@ -121,6 +128,12 @@ class GoalQueue:
         self.db.commit()
 
     # ---------------------------------------------------------------- goals
+    def _goal_event(self, gid: str, kind: str, **details: Any) -> None:
+        self.db.execute(
+            """INSERT INTO goal_events(goal_id,kind,at,details)
+               SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM goals WHERE id=?)""",
+            (gid, kind, time.time(), json.dumps(details), gid))
+
     def enqueue(self, goal: str, source: str = "manual", trigger_id: str | None = None,
                 priority: int = 5, dedupe_key: str | None = None) -> str | None:
         with self.db:
@@ -136,7 +149,10 @@ class GoalQueue:
                SELECT ?,?,?,?,?,'pending',?,?,? WHERE NOT EXISTS
                    (SELECT 1 FROM goals WHERE dedupe_key=? AND status IN ('pending','running','paused'))""",
             (gid, goal, source, trigger_id, priority, key, now, now, key))
-        return gid if cur.rowcount else None
+        if not cur.rowcount:
+            return None
+        self._goal_event(gid, "queued")
+        return gid
 
     def claim_next(self, worker_id: str | None = None) -> dict[str, Any] | None:
         """Atomically claim one pending goal.
@@ -157,6 +173,9 @@ class GoalQueue:
             cur = self.db.execute(
                 "UPDATE goals SET status='running', started_at=?, updated_at=?, worker_id=?, heartbeat_at=? "
                 "WHERE id=? AND status='pending'", (now, now, worker_id, now, row["id"]))
+            if cur.rowcount:
+                self._goal_event(row["id"], "claimed", attempts=row["attempts"] or 0,
+                                 has_checkpoint=row["checkpoint"] is not None)
             self.db.commit()
         except Exception:
             self.db.rollback()
@@ -185,41 +204,36 @@ class GoalQueue:
         """
         cutoff = time.time() - stale_after
         recovered: list[str] = []
-        # Select + update in one IMMEDIATE transaction, and re-assert the lease predicate in every UPDATE.
-        # Two daemons recovering concurrently therefore cannot both flip the same row: whichever updates
-        # first changes ``status``/``heartbeat_at`` so the other's conditional UPDATE matches 0 rows.
+        # Hold the write lock across selection, transition and event insertion.
         self.db.execute("BEGIN IMMEDIATE")
         try:
             rows = self.db.execute(
-                "SELECT id,attempts,pause_requested,tools_in_flight FROM goals WHERE status='running' "
+                "SELECT id,attempts,pause_requested,tools_in_flight,checkpoint IS NOT NULL AS has_checkpoint "
+                "FROM goals WHERE status='running' "
                 "AND COALESCE(heartbeat_at, updated_at) < ?", (cutoff,)).fetchall()
             for row in rows:
                 attempts = int(row["attempts"] or 0) + 1
                 if row["tools_in_flight"]:
-                    self.db.execute(
-                        """UPDATE goals SET status='interrupted', error=?, finished_at=?, updated_at=?,
-                                            worker_id=NULL, heartbeat_at=NULL, pause_requested=0
-                           WHERE id=?""",
-                        ("worker lease expired while tools were active; inspect their effects before retrying",
-                         time.time(), time.time(), row["id"]))
+                    status, kind = "interrupted", "interrupted"
+                    error = "worker lease expired while tools were active; inspect their effects before retrying"
                 elif row["pause_requested"]:
-                    self.db.execute(
-                        """UPDATE goals SET status='paused', worker_id=NULL, heartbeat_at=NULL,
-                                            pause_requested=0, error=NULL, updated_at=? WHERE id=?""",
-                        (time.time(), row["id"]))
+                    status, kind, error = "paused", "paused", None
                 elif attempts >= max_attempts:
-                    self.db.execute(
-                        "UPDATE goals SET status='failed', attempts=?, error=?, updated_at=?, checkpoint=NULL "
-                        "WHERE id=? AND status='running' AND COALESCE(heartbeat_at, updated_at) < ?",
-                        (attempts, f"stale claim after {attempts} attempts", time.time(), row["id"], cutoff))
+                    status, kind, error = "failed", "finished", f"stale claim after {attempts} attempts"
                 else:
-                    cur = self.db.execute(
-                        "UPDATE goals SET status='pending', attempts=?, updated_at=?, worker_id=NULL, heartbeat_at=NULL, "
-                        "error='requeued after stale claim' "
-                        "WHERE id=? AND status='running' AND COALESCE(heartbeat_at, updated_at) < ?",
-                        (attempts, time.time(), row["id"], cutoff))
-                    if cur.rowcount:
-                        recovered.append(row["id"])
+                    status, kind, error = "pending", "retry_scheduled", "requeued after stale claim"
+                now = time.time()
+                retry_count = attempts if status in ("pending", "failed") else row["attempts"] or 0
+                self.db.execute(
+                    """UPDATE goals SET status=?, error=?, attempts=?, updated_at=?, finished_at=?,
+                               worker_id=NULL, heartbeat_at=NULL, pause_requested=0,
+                               checkpoint=CASE WHEN ?='failed' THEN NULL ELSE checkpoint END WHERE id=?""",
+                    (status, error, retry_count, now, now if status in ("interrupted", "failed") else None,
+                     status, row["id"]))
+                self._goal_event(row["id"], kind, status=status, reason="lease_expired",
+                                 attempts=retry_count, has_checkpoint=bool(row["has_checkpoint"]))
+                if status == "pending":
+                    recovered.append(row["id"])
             self.db.commit()
         except Exception:
             self.db.rollback()
@@ -231,24 +245,31 @@ class GoalQueue:
         now = time.time()
         with self.db:
             if paused:
-                self.db.execute(
+                cur = self.db.execute(
                     """UPDATE goals SET status=CASE WHEN status='pending' THEN 'paused' ELSE status END,
                                         pause_requested=(status='running'), updated_at=?
-                       WHERE id=? AND status IN ('pending','running')""", (now, gid))
+                       WHERE id=? AND (status='pending' OR (status='running' AND pause_requested=0))""",
+                    (now, gid))
             else:
-                self.db.execute(
+                cur = self.db.execute(
                     """UPDATE goals SET status='pending', error=NULL, updated_at=?
                        WHERE id=? AND status='paused'""", (now, gid))
             row = self.db.execute(
                 "SELECT id,status,pause_requested,session_id FROM goals WHERE id=?", (gid,)).fetchone()
+            if cur.rowcount:
+                kind = ("pause_requested" if row["pause_requested"] else "paused") if paused else "resumed"
+                self._goal_event(gid, kind, status=row["status"], reason="operator")
         return dict(row) if row else None
 
     def checkpoint(self, gid: str, worker_id: str, session_id: str, payload: str | None,
-                   background_active: bool = False) -> str | None:
+                   background_active: bool = False, *, last_tool: dict[str, Any] | None = None,
+                   restored: bool = False) -> str | None:
         """Save a safe turn or fence a tool batch. A missing payload starts the batch."""
         with self.db:
             cur = self.db.execute(
                 """UPDATE goals SET checkpoint=COALESCE(:payload,checkpoint), session_id=:session,
+                       checkpoint_at=CASE WHEN :payload IS NULL THEN checkpoint_at ELSE :now END,
+                       last_tool_result=COALESCE(:tool,last_tool_result),
                        tools_in_flight=(:active OR (:payload IS NULL AND pause_requested=0)),
                        status=CASE WHEN pause_requested AND NOT :active THEN 'paused' ELSE status END,
                        worker_id=CASE WHEN pause_requested AND NOT :active THEN NULL ELSE worker_id END,
@@ -256,11 +277,27 @@ class GoalQueue:
                        pause_requested=(pause_requested AND :active), updated_at=:now
                    WHERE id=:gid AND status='running' AND worker_id=:worker""",
                 {"payload": payload, "active": background_active, "now": time.time(),
-                 "gid": gid, "worker": worker_id, "session": session_id})
+                 "gid": gid, "worker": worker_id, "session": session_id,
+                 "tool": json.dumps(last_tool) if last_tool is not None else None})
             if not cur.rowcount:
                 return "lease_lost"
             status = self.db.execute("SELECT status FROM goals WHERE id=?", (gid,)).fetchone()[0]
+            if restored:
+                self._goal_event(gid, "checkpoint_restored", session_id=session_id)
+            if status == "paused":
+                self._goal_event(gid, "paused", status=status, reason="safe_boundary")
         return "paused" if status == "paused" else None
+
+    def save_agent_checkpoint(self, gid: str, worker_id: str, session_id: str, state: dict[str, Any] | None,
+                              background_active: bool = False, *, restored: bool = False) -> str | None:
+        payload = None
+        last_tool = None
+        if state is not None:
+            messages = [asdict(msg) for msg in state["messages"]]
+            payload = json.dumps(_scrub(dict(state, messages=messages)), ensure_ascii=False)
+            last_tool = state.get("last_tool_result")
+        return self.checkpoint(gid, worker_id, session_id, payload, background_active,
+                               last_tool=last_tool, restored=restored)
 
     def finish(self, gid: str, result: str = "", error: str = "", session_id: str = "",
                status: str = "done", *, worker_id: str | None = None, channel: str | None = None) -> bool:
@@ -274,8 +311,11 @@ class GoalQueue:
                    WHERE id=? AND (? IS NULL OR (status='running' AND worker_id=?))""",
                 (status, result[:20000], error, error[:4000], session_id, time.time(), time.time(),
                  gid, worker_id, worker_id))
-            if cur.rowcount and channel and result and result != "(no final answer)":
-                if self.db.execute("SELECT status FROM goals WHERE id=?", (gid,)).fetchone()[0] != "interrupted":
+            if cur.rowcount:
+                final_status = self.db.execute("SELECT status FROM goals WHERE id=?", (gid,)).fetchone()[0]
+                self._goal_event(gid, "interrupted" if final_status == "interrupted" else "finished",
+                                 status=final_status)
+                if final_status != "interrupted" and channel and result and result != "(no final answer)":
                     self._send(gid, result, channel)
         return bool(cur.rowcount)
 
@@ -285,12 +325,40 @@ class GoalQueue:
                       started_at,finished_at,session_id,result,error,attempts,worker_id,heartbeat_at,
                       pause_requested FROM goals ORDER BY created_at DESC LIMIT ?""", (limit,)).fetchall()]
 
+    def goal_history(self, gid: str, limit: int = 50, before: int | None = None) -> dict[str, Any] | None:
+        limit = max(1, min(100, limit))
+        rows = self.db.execute(
+            """WITH recent AS (
+                   SELECT seq,kind,at,details FROM goal_events
+                   WHERE goal_id=:gid AND seq < COALESCE(:before, 9223372036854775807)
+                   ORDER BY seq DESC LIMIT :window
+               )
+               SELECT g.id,g.status,g.session_id,g.attempts,g.pause_requested,g.tools_in_flight,
+                      g.checkpoint_at,g.last_tool_result,r.seq,r.kind,r.at,r.details
+               FROM goals g LEFT JOIN recent r ON 1=1 WHERE g.id=:gid ORDER BY r.seq DESC""",
+            {"gid": gid, "before": before, "window": limit + 1}).fetchall()
+        if not rows:
+            return None
+        latest = rows[0]
+        goal = {key: latest[key] for key in ("id", "status", "session_id", "attempts", "checkpoint_at")}
+        goal["pause_requested"] = bool(latest["pause_requested"])
+        goal["pause_waiting_for"] = (
+            ("active_tools" if latest["tools_in_flight"] else "safe_boundary")
+            if latest["pause_requested"] else None
+        )
+        goal["last_tool_result"] = json.loads(latest["last_tool_result"] or "null")
+        events = [{"seq": row["seq"], "kind": row["kind"], "at": row["at"], "details": json.loads(row["details"])}
+                  for row in rows[:limit] if row["seq"] is not None]
+        return {"goal": goal, "events": events, "next_before": events[-1]["seq"] if len(rows) > limit else None}
+
     # ------------------------------------------------------------- approvals
     def request_approval(self, goal_id: str | None, tool: str, args: dict[str, Any], reason: str) -> str:
         aid = f"ap_{uuid.uuid4().hex[:10]}"
-        self.db.execute("INSERT INTO approvals(id,goal_id,tool,args,reason,created_at) VALUES(?,?,?,?,?,?)",
-                        (aid, goal_id, tool, json.dumps(args, default=str), reason, time.time()))
-        self.db.commit()
+        with self.db:
+            self.db.execute("INSERT INTO approvals(id,goal_id,tool,args,reason,created_at) VALUES(?,?,?,?,?,?)",
+                            (aid, goal_id, tool, json.dumps(args, default=str), reason, time.time()))
+            if goal_id:
+                self._goal_event(goal_id, "approval_requested", approval_id=aid, tool=tool)
         return aid
 
     def pending_approvals(self) -> list[dict[str, Any]]:
@@ -314,6 +382,8 @@ class GoalQueue:
             if not matches:
                 return False
             cur = self.db.execute("UPDATE approvals SET consumed=1 WHERE id=? AND consumed=0", (row["id"],))
+            if cur.rowcount:
+                self._goal_event(goal_id, "approval_consumed", approval_id=row["id"], tool=tool)
             return bool(cur.rowcount)
 
     def decide(self, approval_id: str, approve: bool) -> dict[str, Any]:
@@ -324,19 +394,26 @@ class GoalQueue:
         """
         resumed: str | None = None
         with self.db:
+            decided_at = time.time()
             cur = self.db.execute(
                 "UPDATE approvals SET status='decided',decision=?,decided_at=? WHERE id=? AND status='pending'",
-                ("approve" if approve else "deny", time.time(), approval_id))
-            if approve and cur.rowcount:
+                ("approve" if approve else "deny", decided_at, approval_id))
+            if cur.rowcount:
                 row = self.db.execute(
-                    """SELECT a.tool,a.args,g.goal FROM approvals a JOIN goals g ON a.goal_id=g.id
+                    """SELECT a.goal_id,a.tool,a.args,g.goal FROM approvals a JOIN goals g ON a.goal_id=g.id
                        WHERE a.id=?""", (approval_id,)).fetchone()
-                if row is not None:
+                if approve and row is not None:
                     message = (f"Resume this goal: {row['goal'] or ''}\n\n"
                                f"The operator approved a previously blocked action: {row['tool']}({row['args']}). "
                                "Perform it now if it is still appropriate, then continue the goal.")
                     resumed = self._enqueue(message, source=f"approval:{approval_id}",
                                             dedupe_key=f"approval-resume:{approval_id}")
+                    if resumed:
+                        self._goal_event(resumed, "approval_linked", approval_id=approval_id, goal_id=row["goal_id"])
+                if row is not None:
+                    self._goal_event(row["goal_id"], "approval_decided", approval_id=approval_id,
+                                     decision="approve" if approve else "deny", followup_id=resumed,
+                                     expires_at=decided_at + APPROVAL_GRANT_SECONDS if resumed else None)
         return {"id": approval_id, "approved": bool(approve), "resumed_goal": resumed}
 
     # -------------------------------------------------------------- triggers
@@ -649,13 +726,14 @@ class Daemon:
                     Message(**{**msg, "tool_calls": [ToolCall(**tc) for tc in msg["tool_calls"]]})
                     for msg in restored["messages"]
                 ]
+            report_restore = restored is not None
 
             def checkpoint(state: dict[str, Any] | None, background_active: bool) -> str | None:
-                payload = None
-                if state is not None:
-                    messages = [asdict(msg) for msg in state["messages"]]
-                    payload = json.dumps(_scrub(dict(state, messages=messages)), ensure_ascii=False)
-                return self.queue.checkpoint(gid, self.worker_id, sess.id, payload, background_active)
+                nonlocal report_restore
+                status = self.queue.save_agent_checkpoint(
+                    gid, self.worker_id, sess.id, state, background_active, restored=report_restore)
+                report_restore = False
+                return status
 
             async with agent:
                 result = await agent.run(goal["goal"], session=sess, checkpoint=checkpoint, restore=restored)
