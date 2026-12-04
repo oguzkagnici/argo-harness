@@ -19,7 +19,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Evaluate checked export with longer fixed dossiers. | Verify that saved reports preserve quotes and that rejected reports leave no artifact. | Grade supported, refuted, and incomplete evidence, including an uncited-correction diagnostic. |
 | Now | Check relevant recorded corrections before exporting a claim. | Identify conflicting sources with a quote from the reviewed excerpt. | Compare the six-case citation-only baseline with the bounded correction scan. |
 | Now | Measure correction retrieval on longer ledgers. | Separate source hits, complete passage hits, and export decisions. | A fixed 12-ledger suite compares current BM25 against an experimental identifier slot. |
-| Next | Evaluate exact identifiers as a correction retrieval signal before changing checked export. | Test reused identifiers and similar entities, then evaluate semantic retrieval for paraphrases. | Compare live false blocks under the same three-excerpt budget. |
+| Now | Measure an exact-identifier slot in live checked export. | Check aliases and reused IDs across different jurisdictions. | Compare both selectors on four cases under the same three-excerpt budget. |
+| Next | Evaluate an opt-in identifier slot for checked export. | Surface why a candidate was selected and test IDs reused within one issuer. | Extend the controls before considering a default and evaluate semantic retrieval for paraphrases. |
 
 ### Benchmark queue
 
@@ -35,8 +36,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
 
-The next implementation slice is a live comparison of the identifier slot under the same excerpt
-budget, including controls with reused identifiers.
+The next implementation slice is an opt-in identifier slot with an explanation of candidate
+selection and a larger set of ambiguous-identifier controls.
 
 ## 1. Where Argo stands
 

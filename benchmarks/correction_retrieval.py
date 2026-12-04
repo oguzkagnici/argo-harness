@@ -128,7 +128,7 @@ def source_texts(case: Scenario) -> tuple[str, ...]:
 
 def identifier_candidates(index: CorrectionIndex, claim: Claim) -> dict[str, str]:
     """Experimental arm reserving a slot for a record matching a cited identifier."""
-    baseline = index.find(claim)
+    baseline = CorrectionIndex.find(index, claim)
     cited = set(claim.citations)
     ranked = index.ranker.search(claim.text, k=len(index.passages))
     context = next((index.passages[i]["text"] for i, _ in ranked if index.passages[i]["id"] in cited), "")

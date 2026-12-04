@@ -734,6 +734,29 @@ The timed-out grant control exported successfully on retry. The five completed c
 false accepts and zero false blocks. The identifier experiment was scored offline.
 [Grant retry](results/correction_retrieval_20261204-225829.json)
 
+### 9i. Live identifier-slot comparison
+
+`benchmarks/correction_identifier.py` runs the production checked exporter under two candidate
+selectors. Both arms use the same model, claim, ledger, and three-excerpt budget. Two cases contain
+real corrections linked by a venue or site identifier. Two supported controls contain a different
+entity from another jurisdiction that reused the same identifier. The identifier arm retrieves the
+reused record in both controls so the verifier must distinguish the entities.
+
+```bash
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/correction_identifier.py \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --model deepseek-v4.1-flash
+```
+
+The result tracks missed corrections, false blocks, request failures, and returned tokens.
+The matched summary includes only cases that completed in both arms. Use `--case NAME --arm NAME`
+to rerun an individual request.
+
+Evren completed all eight requests. BM25 correctly decided 2/4 cases and exported both stale alias
+claims. The identifier slot correctly decided 4/4, blocking both stale claims with anchored quotes.
+Both arms exported both reused-ID controls. Returned tokens rose from 4,983 to 5,675 with the
+identifier slot, an increase of 13.9%. The sample includes two controls and provides an initial
+check of false-block risk. [Paired results](results/correction_identifier_20261205-003127.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

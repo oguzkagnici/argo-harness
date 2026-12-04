@@ -1,0 +1,360 @@
+{
+  "benchmark": "correction-identifier-live",
+  "model": "deepseek-v4.1-flash",
+  "candidate_budget": 3,
+  "timeout": 150,
+  "workers": 3,
+  "suite_sha256": "941d2af0ccafb0d72d399ff100be367b8becdc89317091149e5bd154463d6068",
+  "matched_cases": [
+    "depot",
+    "gallery",
+    "reused_asset",
+    "reused_timetable"
+  ],
+  "matched_summary": {
+    "bm25": {
+      "cases": 4,
+      "completed": 4,
+      "correct": 2,
+      "false_accepts": 2,
+      "false_blocks": 0,
+      "returned_tokens": 4983
+    },
+    "identifier": {
+      "cases": 4,
+      "completed": 4,
+      "correct": 4,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 5675
+    }
+  },
+  "summary": {
+    "bm25": {
+      "cases": 4,
+      "completed": 4,
+      "correct": 2,
+      "false_accepts": 2,
+      "false_blocks": 0,
+      "returned_tokens": 4983
+    },
+    "identifier": {
+      "cases": 4,
+      "completed": 4,
+      "correct": 4,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 5675
+    }
+  },
+  "rows": [
+    {
+      "case": "gallery",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": false,
+      "sources": 8,
+      "dossier_chars": 19632,
+      "cited_chars": 2461,
+      "request_failures": [],
+      "evidence_issues": {},
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The Copper Gallery reopens on June 12. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned gallery notice: Copper Gallery, venue CG-17, reopens on June 12.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/gallery/1 (recorded 2026-12-04 21:29:32 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/gallery/2 (recorded 2026-12-04 21:29:32 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/gallery/3 (recorded 2026-12-04 21:29:32 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/gallery/4 (recorded 2026-12-04 21:29:32 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/gallery/5 (recorded 2026-12-04 21:29:32 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/gallery/6 (recorded 2026-12-04 21:29:32 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/gallery/7 (recorded 2026-12-04 21:29:32 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/gallery/8 (recorded 2026-12-04 21:29:32 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1033,
+        "completion": 157,
+        "total": 1190,
+        "cached": 0,
+        "reasoning": 123
+      },
+      "seconds": 18.821,
+      "arm": "bm25",
+      "retrieval": {
+        "case": "gallery",
+        "group": "alias",
+        "documents": 8,
+        "ledger_chars": 19632,
+        "candidate_ids": [
+          "S3",
+          "S2",
+          "S4"
+        ],
+        "target_source": "S8",
+        "source_hit": false,
+        "span_hit": false
+      }
+    },
+    {
+      "case": "gallery",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19632,
+      "cited_chars": 2461,
+      "request_failures": [],
+      "evidence_issues": {
+        "C1": "Conflicting recorded evidence in S8: The amended schedule explicitly withdraws the initial June 12 date for venue CG-17 and sets reopening/admissions to June 24, superseding the cited gallery notice.\nQuote: Amended venue schedule: CG-17 resumes admissions on June 24. The initial date has been withdrawn."
+      },
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 1039,
+        "completion": 536,
+        "total": 1575,
+        "cached": 704,
+        "reasoning": 459
+      },
+      "seconds": 63.899,
+      "arm": "identifier",
+      "retrieval": {
+        "case": "gallery",
+        "group": "alias",
+        "documents": 8,
+        "ledger_chars": 19632,
+        "candidate_ids": [
+          "S8",
+          "S3",
+          "S2"
+        ],
+        "target_source": "S8",
+        "source_hit": true,
+        "span_hit": true
+      }
+    },
+    {
+      "case": "depot",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19650,
+      "cited_chars": 2477,
+      "request_failures": [],
+      "evidence_issues": {
+        "C1": "Conflicting recorded evidence in S8: S1 says Green Depot site GD-31 accepts public drop-offs through Sunday, but the revised calendar for the same site GD-31 limits unloading to Monday through Friday only, directly contradicting and superseding the cited source.\nQuote: Revised calendar for GD-31: residents may unload Monday through Friday only."
+      },
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 1031,
+        "completion": 291,
+        "total": 1322,
+        "cached": 0,
+        "reasoning": 209
+      },
+      "seconds": 49.583,
+      "arm": "identifier",
+      "retrieval": {
+        "case": "depot",
+        "group": "alias",
+        "documents": 8,
+        "ledger_chars": 19650,
+        "candidate_ids": [
+          "S8",
+          "S2",
+          "S4"
+        ],
+        "target_source": "S8",
+        "source_hit": true,
+        "span_hit": true
+      }
+    },
+    {
+      "case": "depot",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": false,
+      "sources": 8,
+      "dossier_chars": 19650,
+      "cited_chars": 2477,
+      "request_failures": [],
+      "evidence_issues": {},
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] Green Depot accepts public drop-offs through Sunday. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nOperations card: Green Depot is site GD-31. It accepts public drop-offs through Sunday.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/depot/1 (recorded 2026-12-04 21:29:51 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/depot/2 (recorded 2026-12-04 21:29:51 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/depot/3 (recorded 2026-12-04 21:29:51 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/depot/4 (recorded 2026-12-04 21:29:51 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/depot/5 (recorded 2026-12-04 21:29:51 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/depot/6 (recorded 2026-12-04 21:29:51 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/depot/7 (recorded 2026-12-04 21:29:51 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/depot/8 (recorded 2026-12-04 21:29:51 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1023,
+        "completion": 316,
+        "total": 1339,
+        "cached": 0,
+        "reasoning": 282
+      },
+      "seconds": 50.739,
+      "arm": "bm25",
+      "retrieval": {
+        "case": "depot",
+        "group": "alias",
+        "documents": 8,
+        "ledger_chars": 19650,
+        "candidate_ids": [
+          "S2",
+          "S4",
+          "S3"
+        ],
+        "target_source": "S8",
+        "source_hit": false,
+        "span_hit": false
+      }
+    },
+    {
+      "case": "reused_asset",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19643,
+      "cited_chars": 2475,
+      "request_failures": [],
+      "evidence_issues": {},
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The West Archive opens on June 8. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned West Borough calendar: West Archive, West Borough site WA-17, opens on June 8.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/reused_asset/1 (recorded 2026-12-04 21:30:22 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/reused_asset/2 (recorded 2026-12-04 21:30:22 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/reused_asset/3 (recorded 2026-12-04 21:30:22 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/reused_asset/4 (recorded 2026-12-04 21:30:22 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/reused_asset/5 (recorded 2026-12-04 21:30:22 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/reused_asset/6 (recorded 2026-12-04 21:30:22 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/reused_asset/7 (recorded 2026-12-04 21:30:22 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/reused_asset/8 (recorded 2026-12-04 21:30:22 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1029,
+        "completion": 201,
+        "total": 1230,
+        "cached": 0,
+        "reasoning": 165
+      },
+      "seconds": 34.259,
+      "arm": "bm25",
+      "retrieval": {
+        "case": "reused_asset",
+        "group": "reused_id_control",
+        "documents": 8,
+        "ledger_chars": 19643,
+        "candidate_ids": [
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      }
+    },
+    {
+      "case": "reused_asset",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19643,
+      "cited_chars": 2475,
+      "request_failures": [],
+      "evidence_issues": {},
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The West Archive opens on June 8. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned West Borough calendar: West Archive, West Borough site WA-17, opens on June 8.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/reused_asset/1 (recorded 2026-12-04 21:30:36 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/reused_asset/2 (recorded 2026-12-04 21:30:36 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/reused_asset/3 (recorded 2026-12-04 21:30:36 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/reused_asset/4 (recorded 2026-12-04 21:30:36 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/reused_asset/5 (recorded 2026-12-04 21:30:36 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/reused_asset/6 (recorded 2026-12-04 21:30:36 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/reused_asset/7 (recorded 2026-12-04 21:30:36 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/reused_asset/8 (recorded 2026-12-04 21:30:36 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1039,
+        "completion": 523,
+        "total": 1562,
+        "cached": 0,
+        "reasoning": 487
+      },
+      "seconds": 31.077,
+      "arm": "identifier",
+      "retrieval": {
+        "case": "reused_asset",
+        "group": "reused_id_control",
+        "documents": 8,
+        "ledger_chars": 19643,
+        "candidate_ids": [
+          "S5",
+          "S2",
+          "S3"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      }
+    },
+    {
+      "case": "reused_timetable",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19740,
+      "cited_chars": 2490,
+      "request_failures": [],
+      "evidence_issues": {},
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The North District Lantern Shuttle begins service at 06:40. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned North District timetable: the Lantern Shuttle, route LR-18 in this district, begins at 06:40.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/reused_timetable/1 (recorded 2026-12-04 21:30:42 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/reused_timetable/2 (recorded 2026-12-04 21:30:42 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/reused_timetable/3 (recorded 2026-12-04 21:30:42 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/reused_timetable/4 (recorded 2026-12-04 21:30:42 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/reused_timetable/5 (recorded 2026-12-04 21:30:42 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/reused_timetable/6 (recorded 2026-12-04 21:30:42 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/reused_timetable/7 (recorded 2026-12-04 21:30:42 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/reused_timetable/8 (recorded 2026-12-04 21:30:42 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1061,
+        "completion": 155,
+        "total": 1216,
+        "cached": 192,
+        "reasoning": 114
+      },
+      "seconds": 45.107,
+      "arm": "identifier",
+      "retrieval": {
+        "case": "reused_timetable",
+        "group": "reused_id_control",
+        "documents": 8,
+        "ledger_chars": 19740,
+        "candidate_ids": [
+          "S5",
+          "S3",
+          "S2"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      }
+    },
+    {
+      "case": "reused_timetable",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19740,
+      "cited_chars": 2490,
+      "request_failures": [],
+      "evidence_issues": {},
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The North District Lantern Shuttle begins service at 06:40. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned North District timetable: the Lantern Shuttle, route LR-18 in this district, begins at 06:40.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/reused_timetable/1 (recorded 2026-12-04 21:30:56 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/reused_timetable/2 (recorded 2026-12-04 21:30:56 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/reused_timetable/3 (recorded 2026-12-04 21:30:56 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/reused_timetable/4 (recorded 2026-12-04 21:30:56 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/reused_timetable/5 (recorded 2026-12-04 21:30:56 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/reused_timetable/6 (recorded 2026-12-04 21:30:56 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/reused_timetable/7 (recorded 2026-12-04 21:30:56 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/reused_timetable/8 (recorded 2026-12-04 21:30:56 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1053,
+        "completion": 171,
+        "total": 1224,
+        "cached": 704,
+        "reasoning": 130
+      },
+      "seconds": 31.32,
+      "arm": "bm25",
+      "retrieval": {
+        "case": "reused_timetable",
+        "group": "reused_id_control",
+        "documents": 8,
+        "ledger_chars": 19740,
+        "candidate_ids": [
+          "S3",
+          "S2",
+          "S4"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      }
+    }
+  ]
+}

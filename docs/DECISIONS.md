@@ -1195,6 +1195,18 @@ strategy remains a benchmark experiment pending live tests for false blocks. The
 subset, including a retry, exported two stale claims and accepted both supported controls.
 [Benchmark results](../benchmarks/README.md#9h-correction-retrieval-on-longer-ledgers)
 
+## 3bh. Live identifier-slot comparison
+
+**Decision.** Hold the model, verifier prompt, dossiers, and excerpt budget constant and swap only
+candidate selection. Use two alias corrections and two unrelated records that reuse a cited
+identifier. Score whether the verifier treats a shared identifier as sufficient to link entities.
+The identifier selector remains in the benchmark for this comparison.
+
+**Measured.** Evren improved from 2/4 to 4/4 correct decisions. The identifier arm caught both
+alias corrections and accepted both supported reused-ID controls. Both arms had zero false blocks
+in this sample. The identifier slot added 692 returned tokens across four requests.
+[Paired results](../benchmarks/results/correction_identifier_20261205-003127.json)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.
