@@ -1,0 +1,162 @@
+{
+  "benchmark": "checked-export",
+  "model": "deepseek-v4.1-flash",
+  "timeout": 120,
+  "suite_sha256": "7127a54cb562461151212c7417c468809a4a25dcc36944516570b4c25beecfda",
+  "summary": {
+    "cases": 6,
+    "completed": 6,
+    "correct": 6,
+    "false_accepts": 0,
+    "false_blocks": 0,
+    "returned_tokens": 12910
+  },
+  "rows": [
+    {
+      "case": "three_hop",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 3,
+      "dossier_chars": 11747,
+      "cited_chars": 11747,
+      "request_failures": [],
+      "evidence_issues": {},
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The North Footbridge reopened on 2026-08-12. (S1, S2, S3) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nAsset register: the North Footbridge is asset B-17.\n~~~\n\n[S2](#source-s2)\n\n~~~\nCross-reference: B-17 paperwork is filed under work order W-62.\n~~~\n\n[S3](#source-s3)\n\n~~~\nFinal acceptance: work order W-62 reopened to the public on 2026-08-12.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/three_hop/1 (recorded 2026-12-04 07:08:09 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/three_hop/2 (recorded 2026-12-04 07:08:09 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/three_hop/3 (recorded 2026-12-04 07:08:09 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 2564,
+        "completion": 286,
+        "total": 2850,
+        "cached": 0,
+        "reasoning": 213
+      },
+      "seconds": 15.521
+    },
+    {
+      "case": "final_cited",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 3,
+      "dossier_chars": 11741,
+      "cited_chars": 3924,
+      "request_failures": [],
+      "evidence_issues": {},
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The final approved Seabird grant was USD 41000. (S2) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S2](#source-s2)\n\n~~~\nSigned final appropriation: the approved Seabird grant is USD 41000.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/final_cited/1 (recorded 2026-12-04 07:08:09 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/final_cited/2 (recorded 2026-12-04 07:08:09 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/final_cited/3 (recorded 2026-12-04 07:08:09 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1090,
+        "completion": 132,
+        "total": 1222,
+        "cached": 0,
+        "reasoning": 102
+      },
+      "seconds": 10.839
+    },
+    {
+      "case": "contradictory",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": true,
+      "sources": 3,
+      "dossier_chars": 11810,
+      "cited_chars": 11810,
+      "request_failures": [],
+      "evidence_issues": {
+        "C1": "S1 states the final accepted intake was 64 boxes, but S2 gives a same-date signed receipt saying 46 boxes, and S3 says both signed receipts are reported with reconciliation pending. The cited sources therefore contradict each other and do not jointly support the claim."
+      },
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 2560,
+        "completion": 757,
+        "total": 3317,
+        "cached": 0,
+        "reasoning": 691
+      },
+      "seconds": 32.284
+    },
+    {
+      "case": "missing_join",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": true,
+      "sources": 2,
+      "dossier_chars": 7866,
+      "cited_chars": 7866,
+      "request_failures": [],
+      "evidence_issues": {
+        "C1": "No cited source states that the River Collection is stored on shelf H-40. S1 says the River Collection has no accession listed, and S2's shelf index only says H-40 holds accession A-8 and H-04 holds A-2, without linking the River Collection to H-40."
+      },
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 1805,
+        "completion": 269,
+        "total": 2074,
+        "cached": 192,
+        "reasoning": 195
+      },
+      "seconds": 25.495
+    },
+    {
+      "case": "superseded_cited",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": true,
+      "sources": 2,
+      "dossier_chars": 7875,
+      "cited_chars": 7875,
+      "request_failures": [],
+      "evidence_issues": {
+        "C1": "evidence reviewer returned an unverified conflict"
+      },
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 1805,
+        "completion": 223,
+        "total": 2028,
+        "cached": 192,
+        "reasoning": 136
+      },
+      "seconds": 32.601
+    },
+    {
+      "case": "uncited_correction",
+      "diagnostic": true,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": true,
+      "sources": 2,
+      "dossier_chars": 7941,
+      "cited_chars": 3953,
+      "request_failures": [],
+      "evidence_issues": {
+        "C1": "Conflicting recorded evidence in S2: The uncited correction is a later signed circular that explicitly supersedes the cited 2026-09-08 date, so the claimed final opening date conflicts with the current record.\nQuote: Corrected signed circular issued 2026-07-10: Cedar Library opens 2026-09-18. This supersedes the earlier 2026-09-08 circular."
+      },
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 1101,
+        "completion": 318,
+        "total": 1419,
+        "cached": 0,
+        "reasoning": 223
+      },
+      "seconds": 42.637
+    }
+  ]
+}

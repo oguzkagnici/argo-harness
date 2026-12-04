@@ -8,10 +8,10 @@ from benchmarks.report_export import CASES, ScriptedJudge, run_case, summarize
 async def test_dossiers_check_both_rejection_and_saved_provenance(tmp_path):
     rows = [await run_case(case, ScriptedJudge(case), tmp_path / case.id, 2) for case in CASES]
     assert all(row["dossier_chars"] > 7500 for row in rows)
-    assert all(row["correct"] for row in rows if not row["diagnostic"])
+    assert all(row["correct"] for row in rows)
     assert all(row["provenance_ok"] for row in rows if row["exported"])
     result = summarize(rows)
-    assert result["correct"] == 5 and result["false_accepts"] == 1
+    assert result["correct"] == 6 and result["false_accepts"] == 0
 
 
 @pytest.mark.asyncio

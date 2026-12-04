@@ -17,7 +17,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Check joint source support before exporting reports with `write_report(require_evidence=true)`. | Surface unsupported claim IDs and validated quotes by source. | Compare review with a fresh draft on model-generated findings from the same source packet. |
 | Now | Save checked Markdown reports with their quote provenance. | Link claims to quotes and source entries with the excerpt recording time. | Verify that evidence remains inspectable after the session state is cleared. |
 | Now | Evaluate checked export with longer fixed dossiers. | Verify that saved reports preserve quotes and that rejected reports leave no artifact. | Grade supported, refuted, and incomplete evidence, including an uncited-correction diagnostic. |
-| Next | Check relevant recorded corrections before exporting a claim. | Surface conflicting evidence and missing links in multi-source findings. | Compare a citation-only check with a bounded scan for relevant contradictory sources. |
+| Now | Check relevant recorded corrections before exporting a claim. | Identify conflicting sources with a quote from the reviewed excerpt. | Compare the six-case citation-only baseline with the bounded correction scan. |
+| Next | Evaluate correction retrieval over a larger variety of sources and entity aliases. | Measure missed corrections and false blocks in longer ledgers. | Freeze a larger set with irrelevant matches, paraphrases, and identifiable source revisions. |
 
 ### Benchmark queue
 
@@ -33,8 +34,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
 
-The next implementation slice is a bounded check for relevant corrections outside the claim's
-citation list.
+The next implementation slice is to measure how often correction retrieval finds relevant passages
+in longer ledgers with paraphrased or similarly named entities.
 
 ## 1. Where Argo stands
 

@@ -166,7 +166,11 @@ class ScriptedJudge:
 
     async def chat(self, messages, **kwargs):
         case = self.case
-        if case.should_export or case.diagnostic:
+        if case.diagnostic:
+            assert case.passages[1] in json.loads(messages[-1].content)["possible_corrections"]["S2"]
+            data = {"verdict": "conflict", "source_id": "S2", "quote": case.passages[1],
+                    "reason": "scripted correction"}
+        elif case.should_export:
             data = {"verdict": "supported", "quotes": {f"S{i}": case.passages[i - 1] for i in case.cited}}
         else:
             data = {"verdict": "insufficient", "reason": "scripted fixture"}
@@ -179,7 +183,7 @@ async def run(args) -> int:
         root = Path(directory)
         if args.self_check:
             rows = [await run_case(case, ScriptedJudge(case), root / case.id, args.timeout) for case in cases]
-            assert all(row["correct"] == (not row["diagnostic"]) for row in rows), rows
+            assert all(row["correct"] for row in rows), rows
             print(f"Checked export runner verified on {len(rows)} scripted dossiers.")
             return 0
         cfg = load_config({"model": args.model, "base_url": args.base_url})
@@ -206,9 +210,7 @@ async def run(args) -> int:
     file.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(stats, indent=2))
     print(f"Saved: {file.relative_to(ROOT)}")
-    return int(stats["completed"] != stats["cases"] or any(
-        row["correct"] is not True and not row["diagnostic"] for row in rows
-    ))
+    return int(stats["correct"] != stats["cases"])
 
 
 def main() -> int:

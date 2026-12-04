@@ -10,7 +10,7 @@ from ..core.types import ToolResult
 from ..research.ledger import EvidenceLedger
 from ..research.plan import CoveragePlan
 from ..research.report import ReportOutline, review_report, synthesize
-from ..research.verify import verify_ledger, verify_report_claim
+from ..research.verify import CorrectionIndex, verify_ledger, verify_report_claim
 from .base import ToolContext, ToolRegistry
 
 
@@ -136,11 +136,12 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
             return ToolResult("Move section introductions into cited ledger claims before checked export.",
                               is_error=True)
         ledger, outline = deepcopy((ledger, outline))
+        corrections = CorrectionIndex(ledger)
         sem = asyncio.Semaphore(2)
 
         async def check(claim):
             async with sem:
-                return await verify_report_claim(ledger, claim, llm)
+                return await verify_report_claim(ledger, claim, llm, corrections=corrections)
 
         # The composer also includes unplaced claims in Other findings.
         findings = await asyncio.gather(*(check(claim) for claim in ledger.claims.values()))

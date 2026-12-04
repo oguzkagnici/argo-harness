@@ -1167,6 +1167,22 @@ contradictory cited evidence. A newer uncited correction did not prevent the sta
 exporting. That case defines a regression target for checking relevant corrections.
 [Benchmark results](../benchmarks/results/report_export_20261203-231859.json)
 
+## 3bf. Bounded correction retrieval before checked export
+
+**Decision.** Reuse Argo's BM25 ranker to select up to three uncited passages from the ledger.
+Rank overlapping windows so a later correction can be selected without sending the entire document.
+Send the selected passages alongside cited evidence in the existing verifier call. For a reported
+conflict, validate the quote against the identified candidate excerpt and surface both in the issue.
+[BM25 reference](https://doi.org/10.1561/1500000019)
+
+**Verification.** The production benchmark grades the same six dossiers as the citation-only run.
+Offline tests cover a correction near the end of a long source and enforce the distinction between
+supporting citations and correction candidates.
+
+**Measured.** Evren improved from 5/6 to 6/6 decisions and flagged the previously missed correction
+with a matching quote. Neither run falsely blocked a supported report. The correction scan increased
+returned tokens from 11,316 to 12,910. [Updated results](../benchmarks/results/report_export_20261204-100924.json)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

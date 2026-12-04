@@ -142,6 +142,12 @@ cited ledger claims before checked export. Success includes a map of claim IDs a
 The check uses excerpts already recorded in the session ledger. Semantic support is model-judged and
 quote presence is checked by Argo. The ordinary `write_report` behavior remains available.
 
+Checked exports also rank overlapping ledger passages with BM25 and include at most three uncited
+excerpts per claim, up to 1,200 characters each. These excerpts can flag relevant corrections or
+unresolved contradictions. A conflict names its source and quotes the matching excerpt. Supporting
+quotes still come from the claim's citations. A correction must already be in the ledger and rank
+among the selected passages for this check to consider it.
+
 Each checked claim links to an evidence appendix. The appendix preserves the verified quote with a
 link to its source entry, including the source URL and when the excerpt was recorded in UTC.
 `export_report(path="reports/brief.md")` writes the complete checked Markdown snapshot through the normal

@@ -693,6 +693,11 @@ It exported one stale claim whose correction was recorded outside the citation l
 The run returned 11,316 tokens, with 49.09 seconds median per case.
 [Raw results](results/report_export_20261203-231859.json)
 
+With correction retrieval enabled, Evren made all six expected decisions. The stale claim was
+blocked with a verified quote from the uncited correction. Both supported reports still exported.
+The run returned 12,910 tokens versus 11,316 for the citation-only baseline, an increase of 14.1%.
+Both runs used the same fixture digest. [Correction scan results](results/report_export_20261204-100924.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

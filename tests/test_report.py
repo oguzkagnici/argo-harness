@@ -247,6 +247,47 @@ async def test_checked_export_reports_provider_errors_without_returning_markdown
     assert "provider response metadata" not in failure.content and "report_markdown" not in ctx.extra
 
 
+async def test_checked_export_blocks_an_anchored_uncited_correction(tmp_path):
+    ctx = make_ctx(tmp_path)
+    research_tools._add_source(ctx, "https://reports.example/draft", "Cedar Library opens September 8.")
+    quote = "Final correction: Cedar Library opens September 18."
+    research_tools._add_source(ctx, "https://reports.example/update", "Administrative note. " * 410 + quote)
+    research_tools._add_claim(ctx, "Cedar Library opens September 8.", ["S1"])
+    research_tools._outline(ctx, "When does Cedar Library open?", [{"title": "Date", "claim_ids": ["C1"]}])
+
+    class Judge:
+        async def chat(self, messages, **kwargs):
+            packet = json.loads(messages[-1].content)
+            assert list(packet["sources"]) == ["S1"]
+            assert quote in packet["possible_corrections"]["S2"]
+            data = {"verdict": "conflict", "source_id": "S2", "quote": quote, "reason": "Newer date"}
+            return LLMResponse(message=Message(role="assistant", content=json.dumps(data)), usage=Usage())
+
+    ctx.extra["llm"] = Judge()
+    result = await research_tools._write(ctx, require_evidence=True)
+    assert result.is_error and "S2" in result.metadata["evidence_issues"]["C1"]
+    assert quote in result.content
+    assert research_tools._export(ctx, "report.md").is_error
+    assert not (tmp_path / "report.md").exists()
+
+
+async def test_uncited_candidates_cannot_be_used_as_support_quotes():
+    from argo.research.verify import CorrectionIndex, verify_report_claim
+
+    ledger = EvidenceLedger()
+    ledger.add_source("https://reports.example/final", "Cedar Library opens September 18.")
+    for i in range(5):
+        ledger.add_source(f"https://reports.example/archive/{i}", "Cedar Library opens September 8. " * 50)
+    claim = ledger.add_claim("Cedar Library opens September 18.", ["S1"])
+    index = CorrectionIndex(ledger)
+    candidates = index.find(claim)
+    assert list(candidates) == ["S2", "S3", "S4"]
+    assert all(len(excerpt) <= 1200 for excerpt in candidates.values())
+    llm = ScriptedLLM([json.dumps({"verdict": "supported", "quotes": {"S2": "Cedar Library"}})])
+    quotes, problem = await verify_report_claim(ledger, claim, llm, corrections=index)
+    assert not quotes and "every cited source" in problem
+
+
 async def test_review_retries_on_rate_limit_then_parses():
     ledger = seeded_ledger()
     outline = ReportOutline.from_texts("q", [{"title": "A", "claim_ids": ["C1"]}])
