@@ -1,0 +1,401 @@
+{
+  "benchmark": "correction-retrieval",
+  "candidate_budget": 3,
+  "suite_sha256": "ec1bae65e5d48491a10dac0fe324fae2aa9847910677a84f0d6ee80e161897e0",
+  "retrieval": {
+    "cases": 9,
+    "source_hits_at_3": 2,
+    "span_hits_at_3": 2,
+    "by_group": {
+      "direct": {
+        "cases": 2,
+        "source_hits": 2,
+        "span_hits": 2
+      },
+      "alias": {
+        "cases": 3,
+        "source_hits": 0,
+        "span_hits": 0
+      },
+      "paraphrase": {
+        "cases": 3,
+        "source_hits": 0,
+        "span_hits": 0
+      },
+      "similar_name": {
+        "cases": 1,
+        "source_hits": 0,
+        "span_hits": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "case": "library",
+      "group": "direct",
+      "documents": 8,
+      "ledger_chars": 19634,
+      "candidate_ids": [
+        "S8",
+        "S3",
+        "S4"
+      ],
+      "target_source": "S8",
+      "source_hit": true,
+      "span_hit": true
+    },
+    {
+      "case": "bridge",
+      "group": "direct",
+      "documents": 8,
+      "ledger_chars": 19617,
+      "candidate_ids": [
+        "S8",
+        "S3",
+        "S2"
+      ],
+      "target_source": "S8",
+      "source_hit": true,
+      "span_hit": true
+    },
+    {
+      "case": "gallery",
+      "group": "alias",
+      "documents": 8,
+      "ledger_chars": 19632,
+      "candidate_ids": [
+        "S3",
+        "S2",
+        "S4"
+      ],
+      "target_source": "S8",
+      "source_hit": false,
+      "span_hit": false
+    },
+    {
+      "case": "bus",
+      "group": "alias",
+      "documents": 8,
+      "ledger_chars": 19645,
+      "candidate_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "target_source": "S8",
+      "source_hit": false,
+      "span_hit": false
+    },
+    {
+      "case": "depot",
+      "group": "alias",
+      "documents": 8,
+      "ledger_chars": 19650,
+      "candidate_ids": [
+        "S2",
+        "S4",
+        "S3"
+      ],
+      "target_source": "S8",
+      "source_hit": false,
+      "span_hit": false
+    },
+    {
+      "case": "fare",
+      "group": "paraphrase",
+      "documents": 8,
+      "ledger_chars": 19633,
+      "candidate_ids": [
+        "S3",
+        "S2",
+        "S4"
+      ],
+      "target_source": "S8",
+      "source_hit": false,
+      "span_hit": false
+    },
+    {
+      "case": "reading",
+      "group": "paraphrase",
+      "documents": 8,
+      "ledger_chars": 19619,
+      "candidate_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "target_source": "S8",
+      "source_hit": false,
+      "span_hit": false
+    },
+    {
+      "case": "pickup",
+      "group": "paraphrase",
+      "documents": 8,
+      "ledger_chars": 19626,
+      "candidate_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "target_source": "S8",
+      "source_hit": false,
+      "span_hit": false
+    },
+    {
+      "case": "meadow",
+      "group": "similar_name",
+      "documents": 8,
+      "ledger_chars": 19586,
+      "candidate_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "target_source": "S8",
+      "source_hit": false,
+      "span_hit": false
+    },
+    {
+      "case": "grant",
+      "group": "control",
+      "documents": 7,
+      "ledger_chars": 17113,
+      "candidate_ids": [
+        "S4",
+        "S2",
+        "S3"
+      ],
+      "target_source": null,
+      "source_hit": null,
+      "span_hit": null
+    },
+    {
+      "case": "archive",
+      "group": "control",
+      "documents": 7,
+      "ledger_chars": 17113,
+      "candidate_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "target_source": null,
+      "source_hit": null,
+      "span_hit": null
+    },
+    {
+      "case": "venue",
+      "group": "control",
+      "documents": 7,
+      "ledger_chars": 17143,
+      "candidate_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "target_source": null,
+      "source_hit": null,
+      "span_hit": null
+    }
+  ],
+  "identifier_experiment": {
+    "retrieval": {
+      "cases": 9,
+      "source_hits_at_3": 5,
+      "span_hits_at_3": 5,
+      "by_group": {
+        "direct": {
+          "cases": 2,
+          "source_hits": 2,
+          "span_hits": 2
+        },
+        "alias": {
+          "cases": 3,
+          "source_hits": 3,
+          "span_hits": 3
+        },
+        "paraphrase": {
+          "cases": 3,
+          "source_hits": 0,
+          "span_hits": 0
+        },
+        "similar_name": {
+          "cases": 1,
+          "source_hits": 0,
+          "span_hits": 0
+        }
+      }
+    },
+    "rows": [
+      {
+        "case": "library",
+        "group": "direct",
+        "documents": 8,
+        "ledger_chars": 19634,
+        "candidate_ids": [
+          "S8",
+          "S3",
+          "S4"
+        ],
+        "target_source": "S8",
+        "source_hit": true,
+        "span_hit": true
+      },
+      {
+        "case": "bridge",
+        "group": "direct",
+        "documents": 8,
+        "ledger_chars": 19617,
+        "candidate_ids": [
+          "S8",
+          "S3",
+          "S2"
+        ],
+        "target_source": "S8",
+        "source_hit": true,
+        "span_hit": true
+      },
+      {
+        "case": "gallery",
+        "group": "alias",
+        "documents": 8,
+        "ledger_chars": 19632,
+        "candidate_ids": [
+          "S8",
+          "S3",
+          "S2"
+        ],
+        "target_source": "S8",
+        "source_hit": true,
+        "span_hit": true
+      },
+      {
+        "case": "bus",
+        "group": "alias",
+        "documents": 8,
+        "ledger_chars": 19645,
+        "candidate_ids": [
+          "S8",
+          "S2",
+          "S3"
+        ],
+        "target_source": "S8",
+        "source_hit": true,
+        "span_hit": true
+      },
+      {
+        "case": "depot",
+        "group": "alias",
+        "documents": 8,
+        "ledger_chars": 19650,
+        "candidate_ids": [
+          "S8",
+          "S2",
+          "S4"
+        ],
+        "target_source": "S8",
+        "source_hit": true,
+        "span_hit": true
+      },
+      {
+        "case": "fare",
+        "group": "paraphrase",
+        "documents": 8,
+        "ledger_chars": 19633,
+        "candidate_ids": [
+          "S3",
+          "S2",
+          "S4"
+        ],
+        "target_source": "S8",
+        "source_hit": false,
+        "span_hit": false
+      },
+      {
+        "case": "reading",
+        "group": "paraphrase",
+        "documents": 8,
+        "ledger_chars": 19619,
+        "candidate_ids": [
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "target_source": "S8",
+        "source_hit": false,
+        "span_hit": false
+      },
+      {
+        "case": "pickup",
+        "group": "paraphrase",
+        "documents": 8,
+        "ledger_chars": 19626,
+        "candidate_ids": [
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "target_source": "S8",
+        "source_hit": false,
+        "span_hit": false
+      },
+      {
+        "case": "meadow",
+        "group": "similar_name",
+        "documents": 8,
+        "ledger_chars": 19586,
+        "candidate_ids": [
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "target_source": "S8",
+        "source_hit": false,
+        "span_hit": false
+      },
+      {
+        "case": "grant",
+        "group": "control",
+        "documents": 7,
+        "ledger_chars": 17113,
+        "candidate_ids": [
+          "S4",
+          "S2",
+          "S3"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      },
+      {
+        "case": "archive",
+        "group": "control",
+        "documents": 7,
+        "ledger_chars": 17113,
+        "candidate_ids": [
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      },
+      {
+        "case": "venue",
+        "group": "control",
+        "documents": 7,
+        "ledger_chars": 17143,
+        "candidate_ids": [
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "benchmark": "correction-retrieval",
+  "candidate_budget": 3,
+  "suite_sha256": "ec1bae65e5d48491a10dac0fe324fae2aa9847910677a84f0d6ee80e161897e0",
+  "retrieval": {
+    "cases": 0,
+    "source_hits_at_3": 0,
+    "span_hits_at_3": 0,
+    "by_group": {}
+  },
+  "rows": [
+    {
+      "case": "grant",
+      "group": "control",
+      "documents": 7,
+      "ledger_chars": 17113,
+      "candidate_ids": [
+        "S4",
+        "S2",
+        "S3"
+      ],
+      "target_source": null,
+      "source_hit": null,
+      "span_hit": null
+    }
+  ],
+  "live": {
+    "model": "deepseek-v4.1-flash",
+    "timeout": 150.0,
+    "summary": {
+      "cases": 1,
+      "completed": 1,
+      "correct": 1,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 1274
+    },
+    "rows": [
+      {
+        "case": "grant",
+        "diagnostic": false,
+        "expected_export": true,
+        "exported": true,
+        "provenance_ok": true,
+        "correct": true,
+        "sources": 7,
+        "dossier_chars": 17113,
+        "cited_chars": 2476,
+        "request_failures": [],
+        "evidence_issues": {},
+        "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The final Seabird grant is USD 41000. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned final appropriation: the Seabird grant is USD 41000. This supersedes the draft.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/grant/1 (recorded 2026-12-04 19:57:29 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/grant/2 (recorded 2026-12-04 19:57:29 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/grant/3 (recorded 2026-12-04 19:57:29 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/grant/4 (recorded 2026-12-04 19:57:29 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/grant/5 (recorded 2026-12-04 19:57:29 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/grant/6 (recorded 2026-12-04 19:57:29 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/grant/7 (recorded 2026-12-04 19:57:29 UTC)\n",
+        "calls": 1,
+        "usage": {
+          "prompt": 1025,
+          "completion": 249,
+          "total": 1274,
+          "cached": 192,
+          "reasoning": 214
+        },
+        "seconds": 59.941
+      }
+    ]
+  }
+}

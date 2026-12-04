@@ -698,6 +698,42 @@ blocked with a verified quote from the uncited correction. Both supported report
 The run returned 12,910 tokens versus 11,316 for the citation-only baseline, an increase of 14.1%.
 Both runs used the same fixture digest. [Correction scan results](results/report_export_20261204-100924.json)
 
+### 9h. Correction retrieval on longer ledgers
+
+`benchmarks/correction_retrieval.py` measures retrieval separately from the checked export decision.
+The 12 synthetic ledgers have seven or eight documents and about 17,000 to 20,000 characters each.
+They include nine annotated correction passages and three controls with similarly named entities,
+superseded drafts, or speculative records. The scorer reports whether the correct source appeared
+and whether its selected excerpt contained the complete annotated passage.
+
+```bash
+python benchmarks/correction_retrieval.py --compare-identifiers
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/correction_retrieval.py --live \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --model deepseek-v4.1-flash --workers 3
+```
+
+| Correction type | Current BM25 | Experimental identifier slot |
+|---|---:|---:|
+| Direct wording | 2/2 | 2/2 |
+| Asset or service alias | 0/3 | 3/3 |
+| Paraphrase | 0/3 | 0/3 |
+| Similar entity names | 0/1 | 0/1 |
+| Complete passage in top three | 2/9 | 5/9 |
+
+The experimental arm looks for a shared identifier in the highest-ranked cited excerpt and reserves
+one of the three slots for an exact match. It uses the same excerpt budget as production BM25.
+The fixed cases deliberately stress retrieval and do not estimate overall production recall.
+[Offline results](results/correction_retrieval_20261204-225553.json)
+
+On the first live subset, Evren blocked the direct correction and exported the supported archive
+control. It exported two stale claims whose alias and paraphrase corrections were outside the
+three retrieved excerpts. The other control timed out at 120 seconds.
+[First live run](results/correction_retrieval_20261204-225719.json)
+
+The timed-out grant control exported successfully on retry. The five completed cases had two
+false accepts and zero false blocks. The identifier experiment was scored offline.
+[Grant retry](results/correction_retrieval_20261204-225829.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

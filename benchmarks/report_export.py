@@ -97,12 +97,13 @@ class MeteredLLM:
         return response
 
 
-async def run_case(case: Case, client, workspace: Path, timeout: float) -> dict:
+async def run_case(case: Case, client, workspace: Path, timeout: float,
+                   *, source_texts: tuple[str, ...] | None = None) -> dict:
     meter = MeteredLLM(client)
     ctx = ToolContext(ArgoConfig(workspace=workspace, spool_dir=workspace / "spool"), extra={"llm": meter})
     registry = ToolRegistry(ctx)
     register(registry)
-    sources = dossier(case)
+    sources = dossier(case) if source_texts is None else source_texts
     for sid, content in enumerate(sources, 1):
         await registry.execute("add_source", {"url": f"https://audit.example/{case.id}/{sid}", "content": content})
     claim = await registry.execute("add_claim", {"text": case.claim, "source_ids": [f"S{i}" for i in case.cited]})

@@ -1183,6 +1183,18 @@ supporting citations and correction candidates.
 with a matching quote. Neither run falsely blocked a supported report. The correction scan increased
 returned tokens from 11,316 to 12,910. [Updated results](../benchmarks/results/report_export_20261204-100924.json)
 
+## 3bg. Correction retrieval by wording and identifier
+
+**Decision.** Score source recall and complete excerpt recall separately from the model's export
+decision. The offline identifier arm tests whether an exact identifier in the cited passage can
+link the claim to an uncited correction using the existing three-excerpt budget.
+
+**Measured.** Current BM25 found 2/9 correction passages. An identifier slot found all three
+alias cases and raised recall to 5/9. Both arms missed the paraphrase cases. The identifier
+strategy remains a benchmark experiment pending live tests for false blocks. The live BM25
+subset, including a retry, exported two stale claims and accepted both supported controls.
+[Benchmark results](../benchmarks/README.md#9h-correction-retrieval-on-longer-ledgers)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.
