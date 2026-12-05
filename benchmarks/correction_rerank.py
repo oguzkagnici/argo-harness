@@ -14,19 +14,18 @@ sys.path.insert(0, str(ROOT))
 from argo.config import load_config  # noqa: E402
 from argo.llm.client import LLMClient, LLMError  # noqa: E402
 from argo.research.ledger import EvidenceLedger  # noqa: E402
-from argo.research.verify import CorrectionIndex  # noqa: E402
+from argo.research.verify import CORRECTION_INSTRUCTION, CorrectionIndex, correction_query  # noqa: E402
 from benchmarks.correction_retrieval import CASES, retrieval_summary, source_texts  # noqa: E402
 from benchmarks.correction_semantic import top_sources  # noqa: E402
 from benchmarks.report_export import RESULTS  # noqa: E402
 
 
 def queries(claim, cited_excerpt):
-    instruction = "Find a revised or contradictory record for the same entity, quantity, and time period."
     return {
         "claim": claim,
-        "instruction": f"{instruction} Claim: {claim}",
+        "instruction": f"{CORRECTION_INSTRUCTION} Claim: {claim}",
         "context": f"Claim: {claim}\nCited context: {cited_excerpt}",
-        "correction": f"{instruction} Claim: {claim}\nCited context: {cited_excerpt}",
+        "correction": correction_query(claim, cited_excerpt),
     }
 
 

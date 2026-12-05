@@ -57,6 +57,13 @@ them. Treat an explicit revision to an earlier record for the same entity and sc
 If identity remains ambiguous, disregard that candidate and continue checking the cited evidence.
 """
 
+CORRECTION_INSTRUCTION = "Find a revised or contradictory record for the same entity, quantity, and time period."
+RERANK_PASSAGE_LIMIT = 24
+
+
+def correction_query(claim: str, cited_excerpt: str) -> str:
+    return f"{CORRECTION_INSTRUCTION} Claim: {claim}\nCited context: {cited_excerpt}"
+
 
 class CorrectionIndex:
     """Retrieve up to three uncited passages."""
@@ -71,6 +78,40 @@ class CorrectionIndex:
 
     def find(self, claim: Claim) -> dict[str, str]:
         return {sid: text for sid, (text, _) in self.select(claim).items()}
+
+    def rerank_inputs(self, claim: Claim) -> tuple[str, list[dict[str, str]]]:
+        cited = set(claim.citations)
+        ranked = self.ranker.search(claim.text, k=len(self.passages))
+        context = next((self.passages[i]["text"] for i, _ in ranked if self.passages[i]["id"] in cited), "")[-450:]
+        uncited = [passage for passage in self.passages if passage["id"] not in cited]
+        query = correction_query(claim.text, context)
+        if len(uncited) <= RERANK_PASSAGE_LIMIT:
+            return query, uncited
+
+        diverse = {}
+        for i, _ in self.ranker.search(f"{claim.text} {context}", k=len(self.passages)):
+            passage = self.passages[i]
+            if passage["id"] not in cited:
+                diverse.setdefault(passage["id"], passage)
+        for passage in uncited:
+            diverse.setdefault(passage["id"], passage)
+        return query, list(diverse.values())[:RERANK_PASSAGE_LIMIT]
+
+    async def select_reranked(self, claim: Claim, llm: Any) -> dict[str, tuple[str, str]]:
+        query, pool = self.rerank_inputs(claim)
+        if not pool:
+            return {}
+        async with asyncio.timeout(30):
+            ranked = await llm.rerank(query, [passage["text"] for passage in pool], top_n=len(pool))
+        if (len(ranked) != len(pool) or {i for i, _ in ranked} != set(range(len(pool)))):
+            raise ValueError("Reranker did not return a complete passage ranking")
+        selected = {}
+        for i, _ in ranked:
+            passage = pool[i]
+            selected.setdefault(passage["id"], (passage["text"], "Correction-focused rerank"))
+            if len(selected) == 3:
+                break
+        return selected
 
     def select(self, claim: Claim, *, use_identifiers: bool = False) -> dict[str, tuple[str, str]]:
         cited = set(claim.citations)

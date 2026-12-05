@@ -160,6 +160,12 @@ identity is ambiguous, the verifier continues with the cited evidence.
 In the same-issuer rerun, both supported controls exported and the real correction blocked export
 with an anchored quote. [Verified rerun](../benchmarks/results/correction_identifier_20261205-215253.json)
 
+Use `write_report(require_evidence=true, correction_retrieval="rerank")` to query the configured
+cross-encoder for corrective evidence with cited context. It considers at most 24 uncited
+passages per claim. Larger ledgers use a shortlist that prioritizes distinct sources. Up to
+three excerpts go to the verifier. Reranker errors, timeouts, or incomplete rankings block
+the export and surface a per-claim issue.
+
 Each checked claim links to an evidence appendix. The appendix preserves the verified quote with a
 link to its source entry, including the source URL and when the excerpt was recorded in UTC.
 `export_report(path="reports/brief.md")` writes the complete checked Markdown snapshot through the normal

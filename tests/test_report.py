@@ -288,6 +288,35 @@ async def test_uncited_candidates_cannot_be_used_as_support_quotes():
     assert not quotes and "every cited source" in problem
 
 
+async def test_checked_report_can_rerank_for_a_paraphrased_correction(tmp_path):
+    ctx = make_ctx(tmp_path)
+    original = "The East Museum charges visitors nothing to enter."
+    research_tools._add_source(ctx, "https://reports.example/original", original)
+    research_tools._add_source(ctx, "https://reports.example/other", "The East Museum annex closes early.")
+    quote = "East Museum final board resolution: general admission costs USD 6."
+    research_tools._add_source(ctx, "https://reports.example/revision", quote)
+    research_tools._add_claim(ctx, "Visitors enter the East Museum for free.", ["S1"])
+    research_tools._outline(ctx, "What is the current admission fee?", [{"title": "Fee", "claim_ids": ["C1"]}])
+
+    class Provider:
+        async def rerank(self, query, documents, *, top_n):
+            assert original in query and "revised or contradictory" in query
+            assert documents == ["The East Museum annex closes early.", quote] and top_n == 2
+            return [(1, 0.9), (0, 0.6)]
+
+        async def chat(self, messages, **kwargs):
+            packet = json.loads(messages[-1].content)
+            assert list(packet["possible_corrections"]) == ["S3", "S2"]
+            response = {"verdict": "conflict", "source_id": "S3", "quote": quote}
+            return LLMResponse(message=Message(role="assistant", content=json.dumps(response)), usage=Usage())
+
+    ctx.extra["llm"] = Provider()
+    result = await research_tools._write(ctx, require_evidence=True, correction_retrieval="rerank")
+    assert result.is_error and quote in result.content
+    assert result.metadata["correction_candidates"]["C1"]["S3"] == "Correction-focused rerank"
+    assert research_tools._export(ctx, "report.md").is_error
+
+
 async def test_review_retries_on_rate_limit_then_parses():
     ledger = seeded_ledger()
     outline = ReportOutline.from_texts("q", [{"title": "A", "claim_ids": ["C1"]}])

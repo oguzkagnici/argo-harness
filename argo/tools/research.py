@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from ..core.types import ToolResult
+from ..llm.client import LLMError
 from ..research.ledger import EvidenceLedger
 from ..research.plan import CoveragePlan
 from ..research.report import ReportOutline, review_report, synthesize
@@ -126,8 +127,8 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
     ledger = _ledger(ctx)
     evidence = {}
     ctx.extra.pop("checked_report", None)
-    if correction_retrieval not in ("bm25", "identifier"):
-        return ToolResult("correction_retrieval must be bm25 or identifier.", is_error=True)
+    if correction_retrieval not in ("bm25", "identifier", "rerank"):
+        return ToolResult("correction_retrieval must be bm25, identifier, or rerank.", is_error=True)
     if require_evidence:
         ctx.extra.pop("report_markdown", None)
         llm = ctx.extra.get("llm")
@@ -140,15 +141,19 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
                               is_error=True)
         ledger, outline = deepcopy((ledger, outline))
         corrections = CorrectionIndex(ledger)
-        selections = {cid: corrections.select(claim, use_identifiers=correction_retrieval == "identifier")
-                      for cid, claim in ledger.claims.items()}
-        reasons = {cid: {sid: reason for sid, (_, reason) in selection.items()}
-                   for cid, selection in selections.items()}
+        reasons = {}
         sem = asyncio.Semaphore(2)
 
         async def check(claim):
             async with sem:
-                selected = selections[claim.id]
+                if correction_retrieval == "rerank":
+                    try:
+                        selected = await corrections.select_reranked(claim, llm)
+                    except (LLMError, TimeoutError, ValueError):
+                        return {}, "Correction reranking did not complete. Retry or choose another retrieval mode."
+                else:
+                    selected = corrections.select(claim, use_identifiers=correction_retrieval == "identifier")
+                reasons[claim.id] = {sid: reason for sid, (_, reason) in selected.items()}
                 candidates = {sid: text for sid, (text, _) in selected.items()}
                 identifier_sources = [sid for sid, (_, reason) in selected.items()
                                       if reason.startswith("Exact cited identifier ")]
@@ -275,7 +280,8 @@ def register(reg: ToolRegistry) -> None:
             "recorded claim. Set require_evidence to check all claims against their cited excerpts before export.",
             {"type": "object", "properties": {"title": {"type": "string"},
                                               "require_evidence": {"type": "boolean", "default": False},
-                                              "correction_retrieval": {"type": "string", "enum": ["bm25", "identifier"],
+                                              "correction_retrieval": {"type": "string",
+                                                                       "enum": ["bm25", "identifier", "rerank"],
                                                                        "default": "bm25"}}},
             _write, read_only=True, parallel_safe=False, timeout=600, category="research")
     reg.add("export_report",
