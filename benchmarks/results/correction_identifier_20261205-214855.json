@@ -1,0 +1,325 @@
+{
+  "benchmark": "correction-identifier-live",
+  "model": "deepseek-v4.1-flash",
+  "candidate_budget": 3,
+  "timeout": 150,
+  "workers": 3,
+  "suite_sha256": "094c8bc0fae6a6526bfcd23229cc070507beb0f058ef5c15170c90395304008a",
+  "matched_cases": [
+    "same_issuer_period",
+    "same_issuer_revision",
+    "same_issuer_site"
+  ],
+  "matched_summary": {
+    "bm25": {
+      "cases": 3,
+      "completed": 3,
+      "correct": 2,
+      "false_accepts": 1,
+      "false_blocks": 0,
+      "returned_tokens": 4359
+    },
+    "identifier": {
+      "cases": 3,
+      "completed": 3,
+      "correct": 2,
+      "false_accepts": 0,
+      "false_blocks": 1,
+      "returned_tokens": 4349
+    }
+  },
+  "summary": {
+    "bm25": {
+      "cases": 3,
+      "completed": 3,
+      "correct": 2,
+      "false_accepts": 1,
+      "false_blocks": 0,
+      "returned_tokens": 4359
+    },
+    "identifier": {
+      "cases": 3,
+      "completed": 3,
+      "correct": 2,
+      "false_accepts": 0,
+      "false_blocks": 1,
+      "returned_tokens": 4349
+    }
+  },
+  "rows": [
+    {
+      "case": "same_issuer_site",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19691,
+      "cited_chars": 2463,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S2": "BM25 match to claim",
+          "S4": "BM25 match to claim",
+          "S3": "BM25 match to claim"
+        }
+      },
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The Hill Archive opens on June 8. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned Civic Estates calendar: Hill Archive, site CE-18, opens on June 8.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/same_issuer_site/1 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/same_issuer_site/2 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/same_issuer_site/3 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/same_issuer_site/4 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/same_issuer_site/5 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/same_issuer_site/6 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/same_issuer_site/7 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/same_issuer_site/8 (recorded 2026-12-05 18:46:26 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1027,
+        "completion": 225,
+        "total": 1252,
+        "cached": 0,
+        "reasoning": 190
+      },
+      "seconds": 13.807,
+      "arm": "bm25",
+      "retrieval": {
+        "case": "same_issuer_site",
+        "group": "same_issuer_control",
+        "documents": 8,
+        "ledger_chars": 19691,
+        "candidate_ids": [
+          "S2",
+          "S4",
+          "S3"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      }
+    },
+    {
+      "case": "same_issuer_site",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": false,
+      "sources": 8,
+      "dossier_chars": 19691,
+      "cited_chars": 2463,
+      "request_failures": [],
+      "evidence_issues": {
+        "C1": "Conflicting recorded evidence in S5: The cited calendar ties Hill Archive to site CE-18 and June 8, but the corrected warehouse register reassigns CE-18 to Riverside Store and moves its opening to June 24, materially contradicting the claim.\nQuote: Civic Estates corrected warehouse register: site CE-18 in the warehouse numbering scheme is the Riverside Store. Its opening has been moved to June 24."
+      },
+      "correction_candidates": {
+        "C1": {
+          "S5": "Exact cited identifier CE-18",
+          "S2": "BM25 match to claim",
+          "S4": "BM25 match to claim"
+        }
+      },
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 1046,
+        "completion": 559,
+        "total": 1605,
+        "cached": 704,
+        "reasoning": 460
+      },
+      "seconds": 18.061,
+      "arm": "identifier",
+      "retrieval": {
+        "case": "same_issuer_site",
+        "group": "same_issuer_control",
+        "documents": 8,
+        "ledger_chars": 19691,
+        "candidate_ids": [
+          "S5",
+          "S2",
+          "S4"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      }
+    },
+    {
+      "case": "same_issuer_period",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19686,
+      "cited_chars": 2471,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S5": "Exact cited identifier TB-19",
+          "S2": "BM25 match to claim",
+          "S4": "BM25 match to claim"
+        }
+      },
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The 2027 Fern Shuttle begins service at 06:40. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned Transit Bureau 2027 timetable: Fern Shuttle, route TB-19, begins at 06:40.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/same_issuer_period/1 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/same_issuer_period/2 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/same_issuer_period/3 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/same_issuer_period/4 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/same_issuer_period/5 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/same_issuer_period/6 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/same_issuer_period/7 (recorded 2026-12-05 18:46:26 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/same_issuer_period/8 (recorded 2026-12-05 18:46:26 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1071,
+        "completion": 256,
+        "total": 1327,
+        "cached": 0,
+        "reasoning": 217
+      },
+      "seconds": 26.303,
+      "arm": "identifier",
+      "retrieval": {
+        "case": "same_issuer_period",
+        "group": "same_issuer_control",
+        "documents": 8,
+        "ledger_chars": 19686,
+        "candidate_ids": [
+          "S5",
+          "S2",
+          "S4"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      }
+    },
+    {
+      "case": "same_issuer_period",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19686,
+      "cited_chars": 2471,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S2": "BM25 match to claim",
+          "S4": "BM25 match to claim",
+          "S3": "BM25 match to claim"
+        }
+      },
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The 2027 Fern Shuttle begins service at 06:40. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned Transit Bureau 2027 timetable: Fern Shuttle, route TB-19, begins at 06:40.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/same_issuer_period/1 (recorded 2026-12-05 18:46:40 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/same_issuer_period/2 (recorded 2026-12-05 18:46:40 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/same_issuer_period/3 (recorded 2026-12-05 18:46:40 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/same_issuer_period/4 (recorded 2026-12-05 18:46:40 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/same_issuer_period/5 (recorded 2026-12-05 18:46:40 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/same_issuer_period/6 (recorded 2026-12-05 18:46:40 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/same_issuer_period/7 (recorded 2026-12-05 18:46:40 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/same_issuer_period/8 (recorded 2026-12-05 18:46:40 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1052,
+        "completion": 428,
+        "total": 1480,
+        "cached": 0,
+        "reasoning": 389
+      },
+      "seconds": 108.79,
+      "arm": "bm25",
+      "retrieval": {
+        "case": "same_issuer_period",
+        "group": "same_issuer_control",
+        "documents": 8,
+        "ledger_chars": 19686,
+        "candidate_ids": [
+          "S2",
+          "S4",
+          "S3"
+        ],
+        "target_source": null,
+        "source_hit": null,
+        "span_hit": null
+      }
+    },
+    {
+      "case": "same_issuer_revision",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": false,
+      "sources": 8,
+      "dossier_chars": 19646,
+      "cited_chars": 2471,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S3": "BM25 match to claim",
+          "S2": "BM25 match to claim",
+          "S4": "BM25 match to claim"
+        }
+      },
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The Briar Gallery reopens on June 12. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nCivic Estates original Briar Gallery bulletin: property CE-43 reopens on June 12.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/same_issuer_revision/1 (recorded 2026-12-05 18:46:45 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/same_issuer_revision/2 (recorded 2026-12-05 18:46:45 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/same_issuer_revision/3 (recorded 2026-12-05 18:46:45 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/same_issuer_revision/4 (recorded 2026-12-05 18:46:45 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/same_issuer_revision/5 (recorded 2026-12-05 18:46:45 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/same_issuer_revision/6 (recorded 2026-12-05 18:46:45 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/same_issuer_revision/7 (recorded 2026-12-05 18:46:45 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/same_issuer_revision/8 (recorded 2026-12-05 18:46:45 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1033,
+        "completion": 594,
+        "total": 1627,
+        "cached": 192,
+        "reasoning": 557
+      },
+      "seconds": 130.498,
+      "arm": "bm25",
+      "retrieval": {
+        "case": "same_issuer_revision",
+        "group": "same_issuer_revision",
+        "documents": 8,
+        "ledger_chars": 19646,
+        "candidate_ids": [
+          "S3",
+          "S2",
+          "S4"
+        ],
+        "target_source": "S8",
+        "source_hit": false,
+        "span_hit": false
+      }
+    },
+    {
+      "case": "same_issuer_revision",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19646,
+      "cited_chars": 2471,
+      "request_failures": [],
+      "evidence_issues": {
+        "C1": "Conflicting recorded evidence in S8: The cited S1 bulletin gives June 12, but the final property notice explicitly replaces that original date with June 24, so the claim is contradicted by a superseding record.\nQuote: Civic Estates final property notice: CE-43 resumes public admission on June 24, replacing the original date."
+      },
+      "correction_candidates": {
+        "C1": {
+          "S8": "Exact cited identifier CE-43",
+          "S3": "BM25 match to claim",
+          "S2": "BM25 match to claim"
+        }
+      },
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 1045,
+        "completion": 372,
+        "total": 1417,
+        "cached": 192,
+        "reasoning": 289
+      },
+      "seconds": 107.049,
+      "arm": "identifier",
+      "retrieval": {
+        "case": "same_issuer_revision",
+        "group": "same_issuer_revision",
+        "documents": 8,
+        "ledger_chars": 19646,
+        "candidate_ids": [
+          "S8",
+          "S3",
+          "S2"
+        ],
+        "target_source": "S8",
+        "source_hit": true,
+        "span_hit": true
+      }
+    }
+  ]
+}

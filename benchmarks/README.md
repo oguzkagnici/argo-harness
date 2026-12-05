@@ -757,6 +757,11 @@ Both arms exported both reused-ID controls. Returned tokens rose from 4,983 to 5
 identifier slot, an increase of 13.9%. The sample includes two controls and provides an initial
 check of false-block risk. [Paired results](results/correction_identifier_20261205-003127.json)
 
+The same-issuer follow-up added two supported controls and one stale claim. Both arms scored 2/3.
+The identifier slot found the real correction and falsely blocked the control whose identifier
+was reused in another numbering scheme. Both arms accepted the control that reused an ID across
+years. [Same-issuer results](results/correction_identifier_20261205-214855.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:
