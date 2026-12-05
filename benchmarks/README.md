@@ -788,6 +788,11 @@ candidate passages. The combined query is a retrieval pilot. Next experiments sh
 the contribution of cited context and check live false blocks.
 [Reranking results](results/correction_rerank_20261205-214926.json)
 
+The four-arm ablation held the candidate passages fixed. The claim alone and the claim with
+cited context each found 0/4 complete correction passages. The correction instruction alone
+found 2/4. Combining the instruction and cited context found 4/4.
+[Four-arm results](results/correction_rerank_20261205-223215.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

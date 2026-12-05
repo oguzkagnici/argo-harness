@@ -1,0 +1,318 @@
+{
+  "benchmark": "correction-cross-encoder",
+  "model": "qwen3-reranker-8b",
+  "timeout": 120,
+  "candidate_budget": 3,
+  "summary": {
+    "claim": {
+      "cases": 4,
+      "source_hits_at_3": 0,
+      "span_hits_at_3": 0,
+      "by_group": {
+        "paraphrase": {
+          "cases": 3,
+          "source_hits": 0,
+          "span_hits": 0
+        },
+        "similar_name": {
+          "cases": 1,
+          "source_hits": 0,
+          "span_hits": 0
+        }
+      }
+    },
+    "instruction": {
+      "cases": 4,
+      "source_hits_at_3": 2,
+      "span_hits_at_3": 2,
+      "by_group": {
+        "paraphrase": {
+          "cases": 3,
+          "source_hits": 1,
+          "span_hits": 1
+        },
+        "similar_name": {
+          "cases": 1,
+          "source_hits": 1,
+          "span_hits": 1
+        }
+      }
+    },
+    "context": {
+      "cases": 4,
+      "source_hits_at_3": 0,
+      "span_hits_at_3": 0,
+      "by_group": {
+        "paraphrase": {
+          "cases": 3,
+          "source_hits": 0,
+          "span_hits": 0
+        },
+        "similar_name": {
+          "cases": 1,
+          "source_hits": 0,
+          "span_hits": 0
+        }
+      }
+    },
+    "correction": {
+      "cases": 4,
+      "source_hits_at_3": 4,
+      "span_hits_at_3": 4,
+      "by_group": {
+        "paraphrase": {
+          "cases": 3,
+          "source_hits": 3,
+          "span_hits": 3
+        },
+        "similar_name": {
+          "cases": 1,
+          "source_hits": 1,
+          "span_hits": 1
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "case": "fare",
+      "group": "paraphrase",
+      "arm": "claim",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S4",
+        "S2",
+        "S3"
+      ],
+      "source_hit": false,
+      "span_hit": false,
+      "error": null,
+      "seconds": 6.086
+    },
+    {
+      "case": "fare",
+      "group": "paraphrase",
+      "arm": "instruction",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S3",
+        "S4",
+        "S2"
+      ],
+      "source_hit": false,
+      "span_hit": false,
+      "error": null,
+      "seconds": 6.086
+    },
+    {
+      "case": "fare",
+      "group": "paraphrase",
+      "arm": "context",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S4",
+        "S3",
+        "S2"
+      ],
+      "source_hit": false,
+      "span_hit": false,
+      "error": null,
+      "seconds": 8.625
+    },
+    {
+      "case": "fare",
+      "group": "paraphrase",
+      "arm": "correction",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S4",
+        "S8",
+        "S3"
+      ],
+      "source_hit": true,
+      "span_hit": true,
+      "error": null,
+      "seconds": 9.426
+    },
+    {
+      "case": "reading",
+      "group": "paraphrase",
+      "arm": "claim",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S4",
+        "S3",
+        "S2"
+      ],
+      "source_hit": false,
+      "span_hit": false,
+      "error": null,
+      "seconds": 3.332
+    },
+    {
+      "case": "reading",
+      "group": "paraphrase",
+      "arm": "instruction",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S3",
+        "S2",
+        "S4"
+      ],
+      "source_hit": false,
+      "span_hit": false,
+      "error": null,
+      "seconds": 4.043
+    },
+    {
+      "case": "reading",
+      "group": "paraphrase",
+      "arm": "context",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S4",
+        "S2",
+        "S3"
+      ],
+      "source_hit": false,
+      "span_hit": false,
+      "error": null,
+      "seconds": 1.683
+    },
+    {
+      "case": "reading",
+      "group": "paraphrase",
+      "arm": "correction",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S8",
+        "S4",
+        "S3"
+      ],
+      "source_hit": true,
+      "span_hit": true,
+      "error": null,
+      "seconds": 1.495
+    },
+    {
+      "case": "pickup",
+      "group": "paraphrase",
+      "arm": "claim",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S4",
+        "S2",
+        "S3"
+      ],
+      "source_hit": false,
+      "span_hit": false,
+      "error": null,
+      "seconds": 1.52
+    },
+    {
+      "case": "pickup",
+      "group": "paraphrase",
+      "arm": "instruction",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S8",
+        "S3",
+        "S2"
+      ],
+      "source_hit": true,
+      "span_hit": true,
+      "error": null,
+      "seconds": 3.13
+    },
+    {
+      "case": "pickup",
+      "group": "paraphrase",
+      "arm": "context",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S4",
+        "S2",
+        "S3"
+      ],
+      "source_hit": false,
+      "span_hit": false,
+      "error": null,
+      "seconds": 4.278
+    },
+    {
+      "case": "pickup",
+      "group": "paraphrase",
+      "arm": "correction",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S8",
+        "S4",
+        "S3"
+      ],
+      "source_hit": true,
+      "span_hit": true,
+      "error": null,
+      "seconds": 5.309
+    },
+    {
+      "case": "meadow",
+      "group": "similar_name",
+      "arm": "claim",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S3",
+        "S4",
+        "S2"
+      ],
+      "source_hit": false,
+      "span_hit": false,
+      "error": null,
+      "seconds": 4.156
+    },
+    {
+      "case": "meadow",
+      "group": "similar_name",
+      "arm": "instruction",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S8",
+        "S2",
+        "S4"
+      ],
+      "source_hit": true,
+      "span_hit": true,
+      "error": null,
+      "seconds": 5.298
+    },
+    {
+      "case": "meadow",
+      "group": "similar_name",
+      "arm": "context",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S3",
+        "S4",
+        "S2"
+      ],
+      "source_hit": false,
+      "span_hit": false,
+      "error": null,
+      "seconds": 2.167
+    },
+    {
+      "case": "meadow",
+      "group": "similar_name",
+      "arm": "correction",
+      "target_source": "S8",
+      "candidate_ids": [
+        "S8",
+        "S3",
+        "S2"
+      ],
+      "source_hit": true,
+      "span_hit": true,
+      "error": null,
+      "seconds": 4.741
+    }
+  ]
+}
