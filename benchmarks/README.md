@@ -762,6 +762,18 @@ The identifier slot found the real correction and falsely blocked the control wh
 was reused in another numbering scheme. Both arms accepted the control that reused an ID across
 years. [Same-issuer results](results/correction_identifier_20261205-214855.json)
 
+### 9j. Dense and hybrid correction retrieval
+
+```bash
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/correction_semantic.py \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --embedding-model qwen3-embedding-8b
+```
+
+On the 12-ledger suite, BM25, dense retrieval, rank fusion, and a reserved dense slot each
+found the complete correction in 2/9 cases under the three-source budget. The identifier
+slot found 5/9. None found the three paraphrased corrections. Evren embedded 62 distinct
+inputs in the benchmark. [Semantic retrieval results](results/correction_semantic_20261205-214730.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

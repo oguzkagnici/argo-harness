@@ -1,0 +1,885 @@
+{
+  "unique_embedding_inputs": 62,
+  "dimension": 4096,
+  "arms": {
+    "bm25": {
+      "summary": {
+        "cases": 9,
+        "source_hits_at_3": 2,
+        "span_hits_at_3": 2,
+        "by_group": {
+          "direct": {
+            "cases": 2,
+            "source_hits": 2,
+            "span_hits": 2
+          },
+          "alias": {
+            "cases": 3,
+            "source_hits": 0,
+            "span_hits": 0
+          },
+          "paraphrase": {
+            "cases": 3,
+            "source_hits": 0,
+            "span_hits": 0
+          },
+          "similar_name": {
+            "cases": 1,
+            "source_hits": 0,
+            "span_hits": 0
+          }
+        }
+      },
+      "rows": [
+        {
+          "case": "library",
+          "group": "direct",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S8",
+            "S3",
+            "S4"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "bridge",
+          "group": "direct",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S8",
+            "S3",
+            "S2"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "gallery",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S2",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "bus",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "depot",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S4",
+            "S3"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "fare",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S2",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "reading",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "pickup",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "meadow",
+          "group": "similar_name",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "grant",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S4",
+            "S2",
+            "S3"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        },
+        {
+          "case": "archive",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        },
+        {
+          "case": "venue",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        }
+      ]
+    },
+    "identifier": {
+      "summary": {
+        "cases": 9,
+        "source_hits_at_3": 5,
+        "span_hits_at_3": 5,
+        "by_group": {
+          "direct": {
+            "cases": 2,
+            "source_hits": 2,
+            "span_hits": 2
+          },
+          "alias": {
+            "cases": 3,
+            "source_hits": 3,
+            "span_hits": 3
+          },
+          "paraphrase": {
+            "cases": 3,
+            "source_hits": 0,
+            "span_hits": 0
+          },
+          "similar_name": {
+            "cases": 1,
+            "source_hits": 0,
+            "span_hits": 0
+          }
+        }
+      },
+      "rows": [
+        {
+          "case": "library",
+          "group": "direct",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S8",
+            "S3",
+            "S4"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "bridge",
+          "group": "direct",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S8",
+            "S3",
+            "S2"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "gallery",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S8",
+            "S3",
+            "S2"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "bus",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S8",
+            "S2",
+            "S3"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "depot",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S8",
+            "S2",
+            "S4"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "fare",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S2",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "reading",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "pickup",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "meadow",
+          "group": "similar_name",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "grant",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S4",
+            "S2",
+            "S3"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        },
+        {
+          "case": "archive",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        },
+        {
+          "case": "venue",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        }
+      ]
+    },
+    "dense": {
+      "summary": {
+        "cases": 9,
+        "source_hits_at_3": 2,
+        "span_hits_at_3": 2,
+        "by_group": {
+          "direct": {
+            "cases": 2,
+            "source_hits": 2,
+            "span_hits": 2
+          },
+          "alias": {
+            "cases": 3,
+            "source_hits": 0,
+            "span_hits": 0
+          },
+          "paraphrase": {
+            "cases": 3,
+            "source_hits": 0,
+            "span_hits": 0
+          },
+          "similar_name": {
+            "cases": 1,
+            "source_hits": 0,
+            "span_hits": 0
+          }
+        }
+      },
+      "rows": [
+        {
+          "case": "library",
+          "group": "direct",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S8",
+            "S4"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "bridge",
+          "group": "direct",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S2",
+            "S8"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "gallery",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S4",
+            "S3",
+            "S2"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "bus",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S2",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "depot",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "fare",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S4",
+            "S2",
+            "S3"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "reading",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S4",
+            "S3"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "pickup",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S4",
+            "S2"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "meadow",
+          "group": "similar_name",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S2",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "grant",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S4",
+            "S3",
+            "S2"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        },
+        {
+          "case": "archive",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S2",
+            "S4",
+            "S3"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        },
+        {
+          "case": "venue",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        }
+      ]
+    },
+    "hybrid": {
+      "summary": {
+        "cases": 9,
+        "source_hits_at_3": 2,
+        "span_hits_at_3": 2,
+        "by_group": {
+          "direct": {
+            "cases": 2,
+            "source_hits": 2,
+            "span_hits": 2
+          },
+          "alias": {
+            "cases": 3,
+            "source_hits": 0,
+            "span_hits": 0
+          },
+          "paraphrase": {
+            "cases": 3,
+            "source_hits": 0,
+            "span_hits": 0
+          },
+          "similar_name": {
+            "cases": 1,
+            "source_hits": 0,
+            "span_hits": 0
+          }
+        }
+      },
+      "rows": [
+        {
+          "case": "library",
+          "group": "direct",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S8",
+            "S3",
+            "S4"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "bridge",
+          "group": "direct",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S8",
+            "S2"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "gallery",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S4",
+            "S2"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "bus",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "depot",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S4",
+            "S3"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "fare",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S4",
+            "S2"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "reading",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "pickup",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S2",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "meadow",
+          "group": "similar_name",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "grant",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S4",
+            "S2",
+            "S3"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        },
+        {
+          "case": "archive",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        },
+        {
+          "case": "venue",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        }
+      ]
+    },
+    "semantic_slot": {
+      "summary": {
+        "cases": 9,
+        "source_hits_at_3": 2,
+        "span_hits_at_3": 2,
+        "by_group": {
+          "direct": {
+            "cases": 2,
+            "source_hits": 2,
+            "span_hits": 2
+          },
+          "alias": {
+            "cases": 3,
+            "source_hits": 0,
+            "span_hits": 0
+          },
+          "paraphrase": {
+            "cases": 3,
+            "source_hits": 0,
+            "span_hits": 0
+          },
+          "similar_name": {
+            "cases": 1,
+            "source_hits": 0,
+            "span_hits": 0
+          }
+        }
+      },
+      "rows": [
+        {
+          "case": "library",
+          "group": "direct",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S8",
+            "S4"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "bridge",
+          "group": "direct",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S8",
+            "S2"
+          ],
+          "source_hit": true,
+          "span_hit": true
+        },
+        {
+          "case": "gallery",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S4",
+            "S3",
+            "S2"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "bus",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S2",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "depot",
+          "group": "alias",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S4",
+            "S3"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "fare",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S4",
+            "S3",
+            "S2"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "reading",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "pickup",
+          "group": "paraphrase",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S2",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "meadow",
+          "group": "similar_name",
+          "target_source": "S8",
+          "candidate_ids": [
+            "S3",
+            "S2",
+            "S4"
+          ],
+          "source_hit": false,
+          "span_hit": false
+        },
+        {
+          "case": "grant",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S4",
+            "S2",
+            "S3"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        },
+        {
+          "case": "archive",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        },
+        {
+          "case": "venue",
+          "group": "control",
+          "target_source": null,
+          "candidate_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "source_hit": null,
+          "span_hit": null
+        }
+      ]
+    }
+  },
+  "benchmark": "correction-semantic",
+  "embedding_model": "qwen3-embedding-8b",
+  "candidate_budget": 3,
+  "seconds": 10.831
+}
