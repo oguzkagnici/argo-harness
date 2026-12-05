@@ -20,7 +20,9 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Check relevant recorded corrections before exporting a claim. | Identify conflicting sources with a quote from the reviewed excerpt. | Compare the six-case citation-only baseline with the bounded correction scan. |
 | Now | Measure correction retrieval on longer ledgers. | Separate source hits, complete passage hits, and export decisions. | A fixed 12-ledger suite compares current BM25 against an experimental identifier slot. |
 | Now | Measure an exact-identifier slot in live checked export. | Check aliases and reused IDs across different jurisdictions. | Compare both selectors on four cases under the same three-excerpt budget. |
-| Next | Evaluate an opt-in identifier slot for checked export. | Surface why a candidate was selected and test IDs reused within one issuer. | Extend the controls before considering a default and evaluate semantic retrieval for paraphrases. |
+| Now | Offer identifier retrieval as an opt-in for checked export. | Explain candidate selection and check identifier scheme and effective period. | Test reused IDs within one issuer, including a false block and its follow-up. |
+| Now | Measure dense retrieval, fusion, and correction-focused reranking. | Separate retrieval gains from export decisions. | Benchmark under the same three-excerpt budget and record complete passage hits. |
+| Next | Evaluate correction-focused reranking through checked export. | Measure false blocks and ranker latency on supported claims with close distractors. | Compare the task instruction and cited context separately on a larger test set. |
 
 ### Benchmark queue
 
@@ -36,8 +38,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
 
-The next implementation slice is an opt-in identifier slot with an explanation of candidate
-selection and a larger set of ambiguous-identifier controls.
+The next implementation slice is a live checked-export comparison of correction-focused reranking,
+with supported controls and a separate test for the effect of cited context.
 
 ## 1. Where Argo stands
 

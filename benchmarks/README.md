@@ -774,6 +774,20 @@ found the complete correction in 2/9 cases under the three-source budget. The id
 slot found 5/9. None found the three paraphrased corrections. Evren embedded 62 distinct
 inputs in the benchmark. [Semantic retrieval results](results/correction_semantic_20261205-214730.json)
 
+### 9k. Correction-focused reranking
+
+```bash
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/correction_rerank.py \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --rerank-model qwen3-reranker-8b
+```
+
+On the three paraphrase cases and one similar-name case, reranking with the claim text found
+0/4 complete correction passages. A query that asked for corrective evidence and supplied
+cited context found 4/4 under the same three-source budget. Both query arms used the same
+candidate passages. The combined query is a retrieval pilot. Next experiments should isolate
+the contribution of cited context and check live false blocks.
+[Reranking results](results/correction_rerank_20261205-214926.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

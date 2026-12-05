@@ -1207,6 +1207,19 @@ alias corrections and accepted both supported reused-ID controls. Both arms had 
 in this sample. The identifier slot added 692 returned tokens across four requests.
 [Paired results](../benchmarks/results/correction_identifier_20261205-003127.json)
 
+## 3bi. Identifier scope and correction-focused reranking
+
+**Identifier scope.** Opt-in selection reports which sources matched identifiers. A same-issuer
+fixture exposed a false block between distinct numbering schemes. Asking the verifier to establish
+entity, scheme, and period corrected the false block on retry and preserved the real correction.
+[Scoped identifier results](../benchmarks/results/correction_identifier_20261205-215253.json)
+
+**Reranker pilot.** Dense retrieval and fusion yielded no lift on the frozen suite. Querying the
+cross-encoder for corrective evidence with cited context recovered all four missed passages in the
+targeted subset. This measures retrieval. Live export decisions and the contributions of query
+instruction and cited context need separate comparisons.
+[Reranking results](../benchmarks/results/correction_rerank_20261205-214926.json)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.
