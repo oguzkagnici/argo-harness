@@ -769,9 +769,11 @@ class Agent:
         except Exception:
             pass
         skill_index = skills.skill_index(self.tool_ctx) if self.tool_ctx else ""
+        available_tools = ({schema["function"]["name"] for schema in self.registry.schemas()}
+                           if self.registry is not None else self.allow_tools)
         system = build_system_prompt(self.cfg, memory_block=memory_block, skill_index=skill_index,
                                      plan=self.session.plan if self.session else None,
-                                     recalled=recalled, depth=self.depth)
+                                     recalled=recalled, depth=self.depth, available_tools=available_tools)
         return [Message(role="system", content=system)]
 
     # ------------------------------------------------------------------ run
@@ -1057,6 +1059,8 @@ class Agent:
             prompt_tokens=self.last_usage.prompt_tokens - start_usage.prompt_tokens,
             completion_tokens=self.last_usage.completion_tokens - start_usage.completion_tokens,
             total_tokens=self.last_usage.total_tokens - start_usage.total_tokens,
+            cached_tokens=self.last_usage.cached_tokens - start_usage.cached_tokens,
+            reasoning_tokens=self.last_usage.reasoning_tokens - start_usage.reasoning_tokens,
         )
         if final_text:
             self.session.record("final", content=final_text)

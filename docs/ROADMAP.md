@@ -24,7 +24,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Measure dense retrieval, fusion, and correction-focused reranking. | Separate retrieval gains from export decisions. | Benchmark under the same three-excerpt budget and record complete passage hits. |
 | Now | Offer bounded correction-focused reranking as an opt-in checked-export mode. | Report incomplete ranking and provider errors separately from evidence decisions. | Compare instruction and context, run paired Evren exports, and test capped pools on larger ledgers. |
 | Now | Deduplicate repeated excerpts before reranking corrections. | Distinguish shortlist omissions from reranker misses. | A frozen six-dossier set compares full, source-diverse, exact-duplicate, and near-duplicate pools. |
-| Next | Improve multi-turn tool calling and continuation reliability. | Separate first-call accuracy, correct continuations, and timeouts. | Expand the fixed BFCL v4 comparison with a matched direct-provider arm. |
+| Now | Exercise multi-turn tool calling and continuation against a matched direct provider. | Scope prompt guidance to active tool schemas and include cached and reasoning tokens in run usage. | BFCL v4 trace pilot records first calls, continuations, and provider timeouts. |
+| Next | Evaluate long-context policy at several transcript lengths. | Separate summary failures and provider delays from recall and token costs. | Repeat paired full-history and compaction runs in both orders. |
 
 ### Benchmark queue
 
@@ -40,8 +41,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
 
-The next implementation slice expands the matched multi-turn BFCL v4 pilot. The research track
-still needs live checked export on crowded ledgers with supported controls.
+The next implementation slice repeats paired context runs at several transcript lengths. BFCL
+still needs more completed pairs to estimate live multi-turn parity.
 
 ## 1. Where Argo stands
 

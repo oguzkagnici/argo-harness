@@ -1557,6 +1557,38 @@ had already begun. The Argo-prefix arm also produced a new call batch in one fol
 sample is too small to establish a general latency advantage.
 [Parallel replay record](results/bfcl_parallel_replay_20261202.json)
 
+### BFCL multi-turn trace pilot
+
+`benchmarks/bfcl_multi_turn.py` loads three conversations from the same pinned BFCL v4 revision
+including two stateful follow-ups and one missing-parameter case. Both arms use identical local
+tool fixtures and a limited set of upstream schemas. The benchmark scores the first assistant
+batch, the ordered call trace for each user turn, provider timeouts, and turns never reached.
+An empty reference calls for a text response with no tool call. This pilot grades traces on
+selected tools. It uses local fixture state and a strict reference trace rather than the full BFCL scorer.
+
+```bash
+python benchmarks/bfcl_multi_turn.py /tmp/gorilla-bfcl --self-check
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/bfcl_multi_turn.py /tmp/gorilla-bfcl \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --model deepseek-v4.1-flash
+```
+
+The initial streamed run had two direct timeouts and three Argo timeouts. The direct arm
+completed all three turns of the missing-parameter case. Argo made an unregistered tool call
+on its second turn there. The registry rejected it. The benchmark preserves the tool name
+and omits unregistered arguments. On the three user turns where both arms returned a
+complete assistant response, direct matched 2/3 reference traces and Argo matched 1/3.
+[Streamed results](results/bfcl_multi_turn_20261205.json)
+
+In a separate non-streamed retry for the stock-to-math case, both arms matched the initial
+call and added a call outside the reference trace. Argo matched the second turn. The direct
+provider returned HTTP 429 on that turn.
+[Non-streamed stock-to-math retry](results/bfcl_multi_turn_nonstream_20261205.json)
+
+With the registry-scoped prompt, a non-streamed Argo rerun matched all three turns of the
+missing-parameter case, including the expected no-call clarification. This rerun changed
+the prompt and transport together.
+[Registry-scoped rerun](results/bfcl_multi_turn_registry_20261205.json)
+
 ### LongMemEval-S
 
 The default smoke sample draws one knowledge-update question and one abstention question using seed 7.

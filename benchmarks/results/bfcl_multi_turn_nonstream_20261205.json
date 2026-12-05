@@ -1,0 +1,204 @@
+{
+  "benchmark": "bfcl-v4-multi-turn-trace",
+  "dataset_revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "model": "deepseek-v4.1-flash",
+  "timeout_per_user_turn_s": 150.0,
+  "stream": false,
+  "summary": {
+    "direct": {
+      "cases": 1,
+      "attempted_user_turns": 2,
+      "unreached_user_turns": 0,
+      "first_call_correct": 1,
+      "first_calls_observed": 1,
+      "followup_traces_correct": 0,
+      "followup_traces_observed": 0,
+      "timeouts": 0,
+      "timeouts_before_first_response": 0,
+      "timeouts_after_first_response": 0,
+      "completed_correct_turns": 0
+    },
+    "argo": {
+      "cases": 1,
+      "attempted_user_turns": 2,
+      "unreached_user_turns": 0,
+      "first_call_correct": 2,
+      "first_calls_observed": 2,
+      "followup_traces_correct": 1,
+      "followup_traces_observed": 1,
+      "timeouts": 0,
+      "timeouts_before_first_response": 0,
+      "timeouts_after_first_response": 0,
+      "completed_correct_turns": 1
+    }
+  },
+  "matched_observed_turns": {
+    "observed_pairs": 1,
+    "followup_pairs": 0,
+    "correct_first_calls": {
+      "direct": 1,
+      "argo": 1
+    },
+    "correct_traces": {
+      "direct": 0,
+      "argo": 0
+    }
+  },
+  "rows": [
+    {
+      "case": "multi_turn_base_144",
+      "arm": "direct",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": false,
+          "assistant_steps": 3,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            },
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            }
+          ],
+          "seconds": 139.082,
+          "usage": {
+            "prompt": 1763,
+            "completion": 672,
+            "total": 2435,
+            "cached": 1216,
+            "reasoning": 375
+          }
+        },
+        {
+          "turn": 2,
+          "status": "http_429",
+          "first_call_correct": null,
+          "call_trace_correct": null,
+          "assistant_steps": 0,
+          "calls": [],
+          "expected_calls": [
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "seconds": 113.846,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_144",
+      "arm": "argo",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": false,
+          "assistant_steps": 3,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            },
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            }
+          ],
+          "seconds": 119.79,
+          "usage": {
+            "prompt": 4985,
+            "completion": 682,
+            "total": 5667,
+            "cached": 4096,
+            "reasoning": 341
+          }
+        },
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "seconds": 107.107,
+          "usage": {
+            "prompt": 4129,
+            "completion": 516,
+            "total": 4645,
+            "cached": 3648,
+            "reasoning": 158
+          }
+        }
+      ]
+    }
+  ],
+  "prompt": "original"
+}

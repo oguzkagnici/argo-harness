@@ -1,0 +1,144 @@
+{
+  "benchmark": "bfcl-v4-multi-turn-trace",
+  "dataset_revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "model": "deepseek-v4.1-flash",
+  "timeout_per_user_turn_s": 115.0,
+  "stream": false,
+  "summary": {
+    "direct": {
+      "cases": 0,
+      "attempted_user_turns": 0,
+      "unreached_user_turns": 0,
+      "first_call_correct": 0,
+      "first_calls_observed": 0,
+      "followup_traces_correct": 0,
+      "followup_traces_observed": 0,
+      "timeouts": 0,
+      "timeouts_before_first_response": 0,
+      "timeouts_after_first_response": 0,
+      "completed_correct_turns": 0
+    },
+    "argo": {
+      "cases": 1,
+      "attempted_user_turns": 3,
+      "unreached_user_turns": 0,
+      "first_call_correct": 3,
+      "first_calls_observed": 3,
+      "followup_traces_correct": 2,
+      "followup_traces_observed": 2,
+      "timeouts": 0,
+      "timeouts_before_first_response": 0,
+      "timeouts_after_first_response": 0,
+      "completed_correct_turns": 3
+    }
+  },
+  "matched_observed_turns": {
+    "observed_pairs": 0,
+    "followup_pairs": 0,
+    "correct_first_calls": {
+      "direct": 0,
+      "argo": 0
+    },
+    "correct_traces": {
+      "direct": 0,
+      "argo": 0
+    }
+  },
+  "rows": [
+    {
+      "case": "multi_turn_miss_param_182",
+      "arm": "argo",
+      "user_turns": 3,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_flight_cost",
+              "arguments": {
+                "travel_from": "ORD",
+                "travel_to": "SVP",
+                "travel_date": "2026-07-14",
+                "travel_class": "business"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_flight_cost",
+              "arguments": {
+                "travel_from": "ORD",
+                "travel_to": "SVP",
+                "travel_date": "2026-07-14",
+                "travel_class": "business"
+              }
+            }
+          ],
+          "seconds": 50.397,
+          "usage": {
+            "prompt": 2169,
+            "completion": 340,
+            "total": 2509,
+            "cached": 960,
+            "reasoning": 84
+          }
+        },
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 1,
+          "calls": [],
+          "expected_calls": [],
+          "seconds": 9.1,
+          "usage": {
+            "prompt": 1346,
+            "completion": 186,
+            "total": 1532,
+            "cached": 1088,
+            "reasoning": 106
+          }
+        },
+        {
+          "turn": 3,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "set_budget_limit",
+              "arguments": {
+                "access_token": "[fixture token]",
+                "budget_limit": 20000
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "set_budget_limit",
+              "arguments": {
+                "access_token": "[fixture token]",
+                "budget_limit": 20000.0
+              }
+            }
+          ],
+          "seconds": 86.86,
+          "usage": {
+            "prompt": 2961,
+            "completion": 201,
+            "total": 3162,
+            "cached": 2752,
+            "reasoning": 14
+          }
+        }
+      ]
+    }
+  ],
+  "prompt": "active schemas"
+}

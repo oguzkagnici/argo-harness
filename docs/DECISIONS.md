@@ -1247,6 +1247,23 @@ The full pool scored 4/6. Both deduplicated pools scored 6/6 in both runs. Ship 
 deduplication for the opt-in reranker. These fixtures deliberately stress duplicate text.
 [Production shortlist rerun](../benchmarks/results/correction_crowding_20261205-234552.json)
 
+## 3bl. BFCL multi-turn trace pilot
+
+**Decision.** Replay three pinned BFCL v4 conversations with the same stateful fixtures and
+tool schemas in both arms. Grade reference tool calls and clarification turns separately
+from provider timeouts and unreached turns. [BFCL v4](https://gorilla.cs.berkeley.edu/leaderboard.html)
+
+**Finding.** The streamed run exposed a request for a shell tool outside the fixture registry.
+The registry rejected the request. The agent now uses a restricted prompt when its active
+schemas omit tools described in the general-purpose prompt. Per-run usage includes cached and
+reasoning tokens.
+[Streamed results](../benchmarks/results/bfcl_multi_turn_20261205.json)
+
+After the change, a non-streamed rerun matched the missing-parameter trace on all three
+turns. Both prompt and transport changed. More matched completed cases are needed to estimate
+parity and separate the effects of those changes.
+[Registry-scoped rerun](../benchmarks/results/bfcl_multi_turn_registry_20261205.json)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

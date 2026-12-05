@@ -1,0 +1,369 @@
+{
+  "benchmark": "bfcl-v4-multi-turn-trace",
+  "dataset_revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "model": "deepseek-v4.1-flash",
+  "timeout_per_user_turn_s": 65,
+  "summary": {
+    "direct": {
+      "cases": 3,
+      "attempted_user_turns": 5,
+      "unreached_user_turns": 2,
+      "first_call_correct": 3,
+      "first_calls_observed": 4,
+      "followup_traces_correct": 2,
+      "followup_traces_observed": 2,
+      "timeouts": 2,
+      "timeouts_before_first_response": 1,
+      "timeouts_after_first_response": 1,
+      "completed_correct_turns": 3
+    },
+    "argo": {
+      "cases": 3,
+      "attempted_user_turns": 4,
+      "unreached_user_turns": 3,
+      "first_call_correct": 1,
+      "first_calls_observed": 3,
+      "followup_traces_correct": 0,
+      "followup_traces_observed": 1,
+      "timeouts": 3,
+      "timeouts_before_first_response": 1,
+      "timeouts_after_first_response": 2,
+      "completed_correct_turns": 1
+    }
+  },
+  "rows": [
+    {
+      "case": "multi_turn_base_139",
+      "arm": "direct",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "ZETA"
+              }
+            },
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "ZETA"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "ZETA"
+              }
+            }
+          ],
+          "seconds": 65.001,
+          "usage": {
+            "prompt": 1167,
+            "completion": 253,
+            "total": 1420,
+            "cached": 512,
+            "reasoning": 140
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_139",
+      "arm": "argo",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 1,
+          "calls": [
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "ZETA"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "ZETA"
+              }
+            }
+          ],
+          "seconds": 65.001,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_144",
+      "arm": "argo",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": null,
+          "call_trace_correct": null,
+          "assistant_steps": 0,
+          "calls": [],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            }
+          ],
+          "seconds": 65.001,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_144",
+      "arm": "direct",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": null,
+          "call_trace_correct": null,
+          "assistant_steps": 0,
+          "calls": [],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            }
+          ],
+          "seconds": 65.002,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_miss_param_182",
+      "arm": "direct",
+      "user_turns": 3,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_flight_cost",
+              "arguments": {
+                "travel_from": "ORD",
+                "travel_to": "SVP",
+                "travel_date": "2026-07-14",
+                "travel_class": "business"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_flight_cost",
+              "arguments": {
+                "travel_from": "ORD",
+                "travel_to": "SVP",
+                "travel_date": "2026-07-14",
+                "travel_class": "business"
+              }
+            }
+          ],
+          "seconds": 59.68,
+          "usage": {
+            "prompt": 1395,
+            "completion": 341,
+            "total": 1736,
+            "cached": 576,
+            "reasoning": 56
+          }
+        },
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 1,
+          "calls": [],
+          "expected_calls": [],
+          "seconds": 47.487,
+          "usage": {
+            "prompt": 988,
+            "completion": 109,
+            "total": 1097,
+            "cached": 704,
+            "reasoning": 35
+          }
+        },
+        {
+          "turn": 3,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "set_budget_limit",
+              "arguments": {
+                "access_token": "[fixture token]",
+                "budget_limit": 20000
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "set_budget_limit",
+              "arguments": {
+                "access_token": "[fixture token]",
+                "budget_limit": 20000.0
+              }
+            }
+          ],
+          "seconds": 21.288,
+          "usage": {
+            "prompt": 2233,
+            "completion": 176,
+            "total": 2409,
+            "cached": 1984,
+            "reasoning": 14
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_miss_param_182",
+      "arm": "argo",
+      "user_turns": 3,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_flight_cost",
+              "arguments": {
+                "travel_from": "ORD",
+                "travel_to": "SVP",
+                "travel_date": "2026-07-14",
+                "travel_class": "business"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_flight_cost",
+              "arguments": {
+                "travel_from": "ORD",
+                "travel_to": "SVP",
+                "travel_date": "2026-07-14",
+                "travel_class": "business"
+              }
+            }
+          ],
+          "seconds": 62.998,
+          "usage": {
+            "prompt": 3543,
+            "completion": 377,
+            "total": 3920,
+            "cached": 0,
+            "reasoning": 0
+          }
+        },
+        {
+          "turn": 2,
+          "status": "timeout",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "bash",
+              "arguments": null
+            },
+            {
+              "name": "bash",
+              "arguments": null
+            },
+            {
+              "name": "set_budget_limit",
+              "arguments": {
+                "access_token": "[fixture token]",
+                "budget_limit": 20000
+              }
+            }
+          ],
+          "expected_calls": [],
+          "seconds": 65.002,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    }
+  ],
+  "stream": true,
+  "prompt": "original",
+  "matched_observed_turns": {
+    "observed_pairs": 3,
+    "followup_pairs": 1,
+    "correct_first_calls": {
+      "direct": 2,
+      "argo": 1
+    },
+    "correct_traces": {
+      "direct": 2,
+      "argo": 1
+    }
+  }
+}
