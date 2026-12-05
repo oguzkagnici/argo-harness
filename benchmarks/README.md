@@ -800,6 +800,11 @@ verifier and exporter. On the first sweep, BM25 accepted both stale claims. Rera
 the fare claim and exported both supported controls. The reading verifier request timed out.
 [Live export results](results/correction_rerank_export_20261205-223527.json)
 
+The reading verifier completed on retry and blocked the second stale claim. Across the four
+completed pairs, decisions improved from 2/4 to 4/4 with zero false blocks. The completed
+verifier calls returned 4,990 tokens for BM25 and 5,125 for reranking. The reranker itself is
+a separate request. [Reading retry](results/correction_rerank_export_20261205-223845.json)
+
 ### 9m. Reranker passage budget
 
 ```bash
@@ -811,7 +816,27 @@ Adding 24 distracting sources to each of three ledgers produced 45 uncited passa
 The full pool and source-diverse shortlists of 12 and 24 passages each recovered 2/3 complete
 corrections in the final three slots. All three pools included the missed fare passage, so the
 remaining miss occurred during reranking. Median request times were 1.43 seconds, 1.97 seconds,
-and 1.45 seconds respectively. [Budget results](results/correction_rerank_budget_20261205-223342.json)
+and 1.47 seconds respectively. [Budget results](results/correction_rerank_budget_20261205-223342.json)
+
+### 9n. Production rerank smoke check
+
+```bash
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/correction_rerank_export.py --production \
+  --arm rerank --case pickup --case grant --workers 2 --timeout 160 \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --model deepseek-v4.1-flash
+```
+
+The production mode reranked 18 passages for the supported grant and exported it. The pickup
+request ranked 21 passages and then encountered an operational verifier failure.
+[Production smoke results](results/correction_rerank_export_20261205-224145.json)
+
+The pickup retry encountered the same verifier failure and is excluded from decision accuracy.
+[Pickup retry](results/correction_rerank_export_20261205-224409.json)
+
+A separate production-mode fare check timed out at 100 seconds. The two stale production
+smoke fixtures therefore have no completed live verifier decision. The false-accept results
+in §9l come from the paired experiment.
+[Fare smoke attempt](results/correction_rerank_export_20261205-224618.json)
 
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 

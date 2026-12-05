@@ -24,11 +24,12 @@ from benchmarks.correction_retrieval import CASES, source_texts  # noqa: E402
 from benchmarks.report_export import RESULTS, Case, run_case, summarize  # noqa: E402
 
 SCENARIOS = tuple(case for case in CASES if case.id in {"fare", "reading", "grant", "archive"})
+SMOKE_SCENARIOS = tuple(case for case in CASES if case in SCENARIOS or case.id == "pickup")
 ARMS = ("bm25", "rerank")
 SELECTED = ContextVar("candidate_override", default=None)
 
 
-async def compare(cfg, cases, arms, timeout, workers):
+async def compare(cfg, cases, arms, timeout, workers, *, production=False):
     gate = asyncio.Semaphore(workers)
     original = CorrectionIndex.select
 
@@ -43,7 +44,7 @@ async def compare(cfg, cases, arms, timeout, workers):
             async def one(case, arm):
                 async with gate:
                     retrieval = None
-                    if arm == "rerank":
+                    if arm == "rerank" and not production:
                         retrieval, = await rank_case(llm, case, timeout, asyncio.Semaphore(1),
                                                      arms=("correction",), include_passages=True)
                         passages = retrieval.pop("passages")
@@ -58,7 +59,8 @@ async def compare(cfg, cases, arms, timeout, workers):
                     try:
                         row = await run_case(Case(case.id, case.claim, (), (1,), case.correction is None),
                                              llm, Path(directory) / case.id / arm, timeout,
-                                             source_texts=source_texts(case))
+                                             source_texts=source_texts(case),
+                                             correction_retrieval=arm if production else "bm25")
                     finally:
                         SELECTED.reset(token)
                 print(f"{case.id}/{arm}: exported={row['exported']} correct={row['correct']} "
@@ -72,8 +74,10 @@ async def compare(cfg, cases, arms, timeout, workers):
     matched = [case.id for case in cases if all((case.id, arm) in completed for arm in ARMS)]
     return {"benchmark": "correction-rerank-export", "model": cfg.provider.model,
             "rerank_model": cfg.models.rerank_model, "timeout": timeout, "candidate_budget": 3,
+            "production": production,
             "suite_sha256": hashlib.sha256(json.dumps(
-                [(asdict(case), source_texts(case)) for case in SCENARIOS], sort_keys=True).encode()).hexdigest(),
+                [(asdict(case), source_texts(case)) for case in (SMOKE_SCENARIOS if production else SCENARIOS)],
+                sort_keys=True).encode()).hexdigest(),
             "matched_cases": matched, "summary": {arm: summarize([row for row in rows if row["arm"] == arm])
                                                   for arm in ARMS},
             "matched_summary": {arm: summarize([row for row in rows if row["arm"] == arm and row["case"] in matched])
@@ -87,17 +91,21 @@ def main():
     cli.add_argument("--rerank-model")
     cli.add_argument("--timeout", type=float, default=150)
     cli.add_argument("--workers", type=int, default=4)
-    cli.add_argument("--case", choices=[case.id for case in SCENARIOS], action="append")
+    cli.add_argument("--case", choices=[case.id for case in SMOKE_SCENARIOS], action="append")
     cli.add_argument("--arm", choices=ARMS, action="append")
+    cli.add_argument("--production", action="store_true", help="Use the production rerank mode.")
     args = cli.parse_args()
     if args.timeout <= 0 or args.workers < 1:
         cli.error("timeout and workers must be positive")
     cfg = load_config({"base_url": args.base_url, "model": args.model})
     if args.rerank_model:
         cfg.models.rerank_model = args.rerank_model
-    cases = [case for case in SCENARIOS if not args.case or case.id in args.case]
+    if not args.production and args.case and "pickup" in args.case:
+        cli.error("the pickup smoke fixture requires --production")
+    cases = [case for case in (SMOKE_SCENARIOS if args.production else SCENARIOS)
+             if not args.case or case.id in args.case]
     arms = tuple(dict.fromkeys(args.arm)) if args.arm else ARMS
-    result = asyncio.run(compare(cfg, cases, arms, args.timeout, args.workers))
+    result = asyncio.run(compare(cfg, cases, arms, args.timeout, args.workers, production=args.production))
     RESULTS.mkdir(parents=True, exist_ok=True)
     path = RESULTS / f"correction_rerank_export_{time.strftime('%Y%m%d-%H%M%S')}.json"
     path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

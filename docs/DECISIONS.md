@@ -1220,6 +1220,22 @@ targeted subset. This measures retrieval. Live export decisions and the contribu
 instruction and cited context need separate comparisons.
 [Reranking results](../benchmarks/results/correction_rerank_20261205-214926.json)
 
+## 3bj. Bounded correction-focused reranking
+
+**Reference.** Cross-encoder reranking scores the query and passage jointly. The ablation
+found that both the correction instruction and cited context contributed on the fixed test
+set. [Query ablation](../benchmarks/results/correction_rerank_20261205-223215.json)
+[Qwen3 reranker model card](https://huggingface.co/Qwen/Qwen3-Reranker-8B)
+
+**Decision.** Add an opt-in rerank mode with up to 24 uncited passages and a source-diverse
+shortlist for larger ledgers. Pass at most three excerpts to the verifier. An incomplete
+ranking blocks export with a retrieval error.
+
+**Measured.** The paired live export comparison reached 4/4 after one retry, up from 2/4
+with BM25. In the larger-ledger benchmark, the full pool and both shortlists recovered 2/3
+corrections. [Live comparison](../benchmarks/README.md#9l-reranking-through-checked-export) ·
+[Passage budget](../benchmarks/README.md#9m-reranker-passage-budget)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

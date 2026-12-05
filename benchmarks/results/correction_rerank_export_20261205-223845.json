@@ -1,0 +1,95 @@
+{
+  "benchmark": "correction-rerank-export",
+  "model": "deepseek-v4.1-flash",
+  "rerank_model": "qwen3-reranker-8b",
+  "timeout": 180.0,
+  "candidate_budget": 3,
+  "suite_sha256": "2aabc94947d5375ad5f08ec9cfdfbf9bda0546d0988565fe9ea4abf1c8d129a3",
+  "matched_cases": [],
+  "summary": {
+    "bm25": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    },
+    "rerank": {
+      "cases": 1,
+      "completed": 1,
+      "correct": 1,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 1465
+    }
+  },
+  "matched_summary": {
+    "bm25": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    },
+    "rerank": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    }
+  },
+  "rows": [
+    {
+      "case": "reading",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19619,
+      "cited_chars": 2473,
+      "request_failures": [],
+      "evidence_issues": {
+        "C1": "Conflicting recorded evidence in S8: S1 identifies the Oak Reading Room as the upper floor facility and says current hours extend to midnight, but S8 gives signed revised hours for that same facility locking at 21:00, materially contradicting the claim.\nQuote: Signed revised hours for the upper floor facility: doors lock at 21:00."
+      },
+      "correction_candidates": {
+        "C1": {
+          "S8": "Correction-focused rerank",
+          "S4": "Correction-focused rerank",
+          "S3": "Correction-focused rerank"
+        }
+      },
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 1025,
+        "completion": 440,
+        "total": 1465,
+        "cached": 1024,
+        "reasoning": 358
+      },
+      "seconds": 124.229,
+      "arm": "rerank",
+      "retrieval": {
+        "case": "reading",
+        "group": "paraphrase",
+        "arm": "correction",
+        "target_source": "S8",
+        "candidate_ids": [
+          "S8",
+          "S4",
+          "S3"
+        ],
+        "source_hit": true,
+        "span_hit": true,
+        "error": null,
+        "seconds": 6.54
+      }
+    }
+  ]
+}

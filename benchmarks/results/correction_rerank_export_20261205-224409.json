@@ -1,0 +1,90 @@
+{
+  "benchmark": "correction-rerank-export",
+  "model": "deepseek-v4.1-flash",
+  "rerank_model": "qwen3-reranker-8b",
+  "timeout": 180.0,
+  "candidate_budget": 3,
+  "production": true,
+  "suite_sha256": "a912f36c39188f914042d6b543c90c81205c235e6e61e4b661b3f131b335c064",
+  "matched_cases": [],
+  "summary": {
+    "bm25": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    },
+    "rerank": {
+      "cases": 1,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    }
+  },
+  "matched_summary": {
+    "bm25": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    },
+    "rerank": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    }
+  },
+  "rows": [
+    {
+      "case": "pickup",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": null,
+      "sources": 8,
+      "dossier_chars": 19626,
+      "cited_chars": 2466,
+      "request_failures": [
+        "LLMError"
+      ],
+      "evidence_issues": {
+        "C1": "evidence review request failed"
+      },
+      "correction_candidates": {
+        "C1": {
+          "S8": "Correction-focused rerank",
+          "S4": "Correction-focused rerank",
+          "S3": "Correction-focused rerank"
+        }
+      },
+      "rerank_requests": [
+        {
+          "passages": 21,
+          "seconds": 0.596
+        }
+      ],
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 126.252,
+      "arm": "rerank",
+      "retrieval": null
+    }
+  ]
+}

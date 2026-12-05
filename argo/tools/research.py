@@ -142,6 +142,7 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
         ledger, outline = deepcopy((ledger, outline))
         corrections = CorrectionIndex(ledger)
         reasons = {}
+        retrieval_errors = {}
         sem = asyncio.Semaphore(2)
 
         async def check(claim):
@@ -149,7 +150,8 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
                 if correction_retrieval == "rerank":
                     try:
                         selected = await corrections.select_reranked(claim, llm)
-                    except (LLMError, TimeoutError, ValueError):
+                    except (LLMError, TimeoutError, ValueError) as exc:
+                        retrieval_errors[claim.id] = type(exc).__name__
                         return {}, "Correction reranking did not complete. Retry or choose another retrieval mode."
                 else:
                     selected = corrections.select(claim, use_identifiers=correction_retrieval == "identifier")
@@ -166,7 +168,8 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
         if issues:
             return ToolResult("Evidence review blocked report export.\n" +
                               "\n".join(f"- {cid}: {issue}" for cid, issue in issues.items()),
-                              is_error=True, metadata={"evidence_issues": issues, "correction_candidates": reasons})
+                              is_error=True, metadata={"evidence_issues": issues, "correction_candidates": reasons,
+                                                       "correction_retrieval_errors": retrieval_errors})
         for claim, (quotes, _) in zip(ledger.claims.values(), findings, strict=True):
             claim.checked, claim.verdict = True, "supported"
             evidence[claim.id] = quotes

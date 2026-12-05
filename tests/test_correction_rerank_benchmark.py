@@ -25,3 +25,18 @@ async def test_cross_encoder_compares_queries_with_same_passages_and_budget():
     assert ordinary["error"] is None and not ordinary["span_hit"]
     assert corrected["error"] is None and corrected["span_hit"]
     assert len(corrected["candidate_ids"]) <= 3
+
+
+def test_production_pool_diversifies_sources_when_the_passage_budget_is_exceeded():
+    from argo.research.ledger import EvidenceLedger
+    from argo.research.verify import CorrectionIndex, RERANK_PASSAGE_LIMIT
+
+    ledger = EvidenceLedger()
+    ledger.add_source("https://reports.example/original", "The museum currently admits guests at no charge.")
+    for i in range(30):
+        ledger.add_source(f"https://reports.example/{i}", "Museum annual report has surplus. " * 80)
+    claim = ledger.add_claim("Museum admission is free.", ["S1"])
+    query, pool = CorrectionIndex(ledger).rerank_inputs(claim)
+    assert len(pool) == RERANK_PASSAGE_LIMIT == len({p["id"] for p in pool})
+    assert all(p["id"] != "S1" for p in pool)
+    assert "admits guests at no charge" in query

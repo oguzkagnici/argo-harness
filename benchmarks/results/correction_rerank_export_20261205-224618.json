@@ -1,0 +1,83 @@
+{
+  "benchmark": "correction-rerank-export",
+  "model": "deepseek-v4.1-flash",
+  "rerank_model": "qwen3-reranker-8b",
+  "timeout": 100.0,
+  "candidate_budget": 3,
+  "production": true,
+  "suite_sha256": "a912f36c39188f914042d6b543c90c81205c235e6e61e4b661b3f131b335c064",
+  "matched_cases": [],
+  "summary": {
+    "bm25": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    },
+    "rerank": {
+      "cases": 1,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    }
+  },
+  "matched_summary": {
+    "bm25": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    },
+    "rerank": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    }
+  },
+  "rows": [
+    {
+      "case": "fare",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": null,
+      "sources": 8,
+      "dossier_chars": 19633,
+      "cited_chars": 2469,
+      "request_failures": [
+        "TimeoutError"
+      ],
+      "evidence_issues": {},
+      "request_failure_statuses": [],
+      "correction_candidates": {},
+      "rerank_requests": [
+        {
+          "passages": 21,
+          "seconds": 6.236
+        }
+      ],
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 100.024,
+      "arm": "rerank",
+      "retrieval": null
+    }
+  ]
+}

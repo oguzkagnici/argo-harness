@@ -85,6 +85,8 @@ class MeteredLLM:
         self.usage = Usage()
         self.calls = 0
         self.failures = []
+        self.failure_statuses = []
+        self.rerank_requests = []
 
     async def chat(self, *args, **kwargs):
         self.calls += 1
@@ -92,9 +94,23 @@ class MeteredLLM:
             response = await self.client.chat(*args, **kwargs)
         except (LLMError, TimeoutError) as exc:
             self.failures.append(type(exc).__name__)
+            if isinstance(exc, LLMError) and exc.status is not None:
+                self.failure_statuses.append(exc.status)
             raise
         self.usage.add(response.usage)
         return response
+
+    async def rerank(self, query, documents, **kwargs):
+        started = time.monotonic()
+        try:
+            return await self.client.rerank(query, documents, **kwargs)
+        except LLMError as exc:
+            self.failures.append(type(exc).__name__)
+            if exc.status is not None:
+                self.failure_statuses.append(exc.status)
+            raise
+        finally:
+            self.rerank_requests.append({"passages": len(documents), "seconds": round(time.monotonic() - started, 3)})
 
 
 async def run_case(case: Case, client, workspace: Path, timeout: float,
@@ -134,6 +150,8 @@ async def run_case(case: Case, client, workspace: Path, timeout: float,
     did_export = bool(exported and not exported.is_error and path.exists())
     issues = checked.metadata.get("evidence_issues", {}) if checked else {}
     if checked is not None and not meter.failures:
+        meter.failures.extend(checked.metadata.get("correction_retrieval_errors", {}).values())
+    if checked is not None and not meter.failures:
         clean_block = checked.is_error and "C1" in issues and exported.is_error and not path.exists()
         clean_export = not checked.is_error and did_export and provenance_ok
         if not (clean_block or clean_export):
@@ -145,7 +163,9 @@ async def run_case(case: Case, client, workspace: Path, timeout: float,
         "sources": len(sources), "dossier_chars": sum(map(len, sources)),
         "cited_chars": sum(len(sources[i - 1]) for i in case.cited),
         "request_failures": meter.failures, "evidence_issues": issues,
+        "request_failure_statuses": meter.failure_statuses,
         "correction_candidates": checked.metadata.get("correction_candidates", {}) if checked else {},
+        "rerank_requests": meter.rerank_requests,
         "markdown": text or None, "calls": meter.calls, "usage": meter.usage.as_dict(),
         "seconds": round(time.monotonic() - started, 3),
     }

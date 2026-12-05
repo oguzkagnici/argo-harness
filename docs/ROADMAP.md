@@ -22,7 +22,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Measure an exact-identifier slot in live checked export. | Check aliases and reused IDs across different jurisdictions. | Compare both selectors on four cases under the same three-excerpt budget. |
 | Now | Offer identifier retrieval as an opt-in for checked export. | Explain candidate selection and check identifier scheme and effective period. | Test reused IDs within one issuer, including a false block and its follow-up. |
 | Now | Measure dense retrieval, fusion, and correction-focused reranking. | Separate retrieval gains from export decisions. | Benchmark under the same three-excerpt budget and record complete passage hits. |
-| Next | Evaluate correction-focused reranking through checked export. | Measure false blocks and ranker latency on supported claims with close distractors. | Compare the task instruction and cited context separately on a larger test set. |
+| Now | Offer bounded correction-focused reranking as an opt-in checked-export mode. | Report incomplete ranking and provider errors separately from evidence decisions. | Compare instruction and context, run paired Evren exports, and test capped pools on larger ledgers. |
+| Next | Improve correction retrieval on ledgers where similar records crowd out a relevant passage. | Measure shortlist omissions separately from reranker misses. | Add held-out dossiers and compare more diverse candidate pools before considering a default. |
 
 ### Benchmark queue
 
@@ -38,8 +39,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
 
-The next implementation slice is a live checked-export comparison of correction-focused reranking,
-with supported controls and a separate test for the effect of cited context.
+The next implementation slice is a held-out benchmark for crowded ledgers. It will measure
+whether a more diverse shortlist recovers corrections that the current cross-encoder misses.
 
 ## 1. Where Argo stands
 

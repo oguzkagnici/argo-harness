@@ -1,0 +1,128 @@
+{
+  "benchmark": "correction-rerank-export",
+  "model": "deepseek-v4.1-flash",
+  "rerank_model": "qwen3-reranker-8b",
+  "timeout": 160.0,
+  "candidate_budget": 3,
+  "production": true,
+  "suite_sha256": "a912f36c39188f914042d6b543c90c81205c235e6e61e4b661b3f131b335c064",
+  "matched_cases": [],
+  "summary": {
+    "bm25": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    },
+    "rerank": {
+      "cases": 2,
+      "completed": 1,
+      "correct": 1,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 1204
+    }
+  },
+  "matched_summary": {
+    "bm25": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    },
+    "rerank": {
+      "cases": 0,
+      "completed": 0,
+      "correct": 0,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 0
+    }
+  },
+  "rows": [
+    {
+      "case": "pickup",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": null,
+      "sources": 8,
+      "dossier_chars": 19626,
+      "cited_chars": 2466,
+      "request_failures": [
+        "LLMError"
+      ],
+      "evidence_issues": {
+        "C1": "evidence review request failed"
+      },
+      "correction_candidates": {
+        "C1": {
+          "S8": "Correction-focused rerank",
+          "S4": "Correction-focused rerank",
+          "S3": "Correction-focused rerank"
+        }
+      },
+      "rerank_requests": [
+        {
+          "passages": 21,
+          "seconds": 6.061
+        }
+      ],
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 139.009,
+      "arm": "rerank",
+      "retrieval": null
+    },
+    {
+      "case": "grant",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 7,
+      "dossier_chars": 17113,
+      "cited_chars": 2476,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S2": "Correction-focused rerank",
+          "S4": "Correction-focused rerank",
+          "S3": "Correction-focused rerank"
+        }
+      },
+      "rerank_requests": [
+        {
+          "passages": 18,
+          "seconds": 6.451
+        }
+      ],
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The final Seabird grant is USD 41000. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned final appropriation: the Seabird grant is USD 41000. This supersedes the draft.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/grant/1 (recorded 2026-12-05 19:39:26 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/grant/2 (recorded 2026-12-05 19:39:26 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/grant/3 (recorded 2026-12-05 19:39:26 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/grant/4 (recorded 2026-12-05 19:39:26 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/grant/5 (recorded 2026-12-05 19:39:26 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/grant/6 (recorded 2026-12-05 19:39:26 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/grant/7 (recorded 2026-12-05 19:39:26 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1025,
+        "completion": 179,
+        "total": 1204,
+        "cached": 1024,
+        "reasoning": 144
+      },
+      "seconds": 31.694,
+      "arm": "rerank",
+      "retrieval": null
+    }
+  ]
+}
