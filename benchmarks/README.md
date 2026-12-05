@@ -793,6 +793,13 @@ cited context each found 0/4 complete correction passages. The correction instru
 found 2/4. Combining the instruction and cited context found 4/4.
 [Four-arm results](results/correction_rerank_20261205-223215.json)
 
+### 9l. Reranking through checked export
+
+`benchmarks/correction_rerank_export.py` swaps candidate selection while using the production
+verifier and exporter. On the first sweep, BM25 accepted both stale claims. Reranking blocked
+the fare claim and exported both supported controls. The reading verifier request timed out.
+[Live export results](results/correction_rerank_export_20261205-223527.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

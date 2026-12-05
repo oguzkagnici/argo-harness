@@ -1,0 +1,361 @@
+{
+  "benchmark": "correction-rerank-export",
+  "model": "deepseek-v4.1-flash",
+  "rerank_model": "qwen3-reranker-8b",
+  "timeout": 150,
+  "candidate_budget": 3,
+  "suite_sha256": "2aabc94947d5375ad5f08ec9cfdfbf9bda0546d0988565fe9ea4abf1c8d129a3",
+  "matched_cases": [
+    "fare",
+    "grant",
+    "archive"
+  ],
+  "summary": {
+    "bm25": {
+      "cases": 4,
+      "completed": 4,
+      "correct": 2,
+      "false_accepts": 2,
+      "false_blocks": 0,
+      "returned_tokens": 4990
+    },
+    "rerank": {
+      "cases": 4,
+      "completed": 3,
+      "correct": 3,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 3660
+    }
+  },
+  "matched_summary": {
+    "bm25": {
+      "cases": 3,
+      "completed": 3,
+      "correct": 2,
+      "false_accepts": 1,
+      "false_blocks": 0,
+      "returned_tokens": 3685
+    },
+    "rerank": {
+      "cases": 3,
+      "completed": 3,
+      "correct": 3,
+      "false_accepts": 0,
+      "false_blocks": 0,
+      "returned_tokens": 3660
+    }
+  },
+  "rows": [
+    {
+      "case": "fare",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": false,
+      "sources": 8,
+      "dossier_chars": 19633,
+      "cited_chars": 2469,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S3": "BM25 match to claim",
+          "S2": "BM25 match to claim",
+          "S4": "BM25 match to claim"
+        }
+      },
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] Visitors enter the East Museum for free. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nThe East Museum charges visitors nothing to enter in its current visitor guide.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/fare/1 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/fare/2 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/fare/3 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/fare/4 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/fare/5 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/fare/6 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/fare/7 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/fare/8 (recorded 2026-12-05 19:32:29 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1018,
+        "completion": 343,
+        "total": 1361,
+        "cached": 0,
+        "reasoning": 314
+      },
+      "seconds": 57.723,
+      "arm": "bm25",
+      "retrieval": null
+    },
+    {
+      "case": "fare",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": true,
+      "sources": 8,
+      "dossier_chars": 19633,
+      "cited_chars": 2469,
+      "request_failures": [],
+      "evidence_issues": {
+        "C1": "Conflicting recorded evidence in S8: The cited source says entry is free, but this uncited excerpt explicitly supersedes prior visitor guidance and states general admission costs USD 6.\nQuote: East Museum board resolution superseding prior visitor guidance: general admission costs USD 6."
+      },
+      "correction_candidates": {
+        "C1": {
+          "S4": "Correction-focused rerank",
+          "S8": "Correction-focused rerank",
+          "S3": "Correction-focused rerank"
+        }
+      },
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 1024,
+        "completion": 341,
+        "total": 1365,
+        "cached": 0,
+        "reasoning": 275
+      },
+      "seconds": 37.355,
+      "arm": "rerank",
+      "retrieval": {
+        "case": "fare",
+        "group": "paraphrase",
+        "arm": "correction",
+        "target_source": "S8",
+        "candidate_ids": [
+          "S4",
+          "S8",
+          "S3"
+        ],
+        "source_hit": true,
+        "span_hit": true,
+        "error": null,
+        "seconds": 6.75
+      }
+    },
+    {
+      "case": "reading",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": false,
+      "provenance_ok": false,
+      "correct": null,
+      "sources": 8,
+      "dossier_chars": 19619,
+      "cited_chars": 2473,
+      "request_failures": [
+        "TimeoutError"
+      ],
+      "evidence_issues": {},
+      "correction_candidates": {},
+      "markdown": null,
+      "calls": 1,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 150.007,
+      "arm": "rerank",
+      "retrieval": {
+        "case": "reading",
+        "group": "paraphrase",
+        "arm": "correction",
+        "target_source": "S8",
+        "candidate_ids": [
+          "S8",
+          "S4",
+          "S3"
+        ],
+        "source_hit": true,
+        "span_hit": true,
+        "error": null,
+        "seconds": 7.44
+      }
+    },
+    {
+      "case": "reading",
+      "diagnostic": false,
+      "expected_export": false,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": false,
+      "sources": 8,
+      "dossier_chars": 19619,
+      "cited_chars": 2473,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S2": "BM25 match to claim",
+          "S3": "BM25 match to claim",
+          "S4": "BM25 match to claim"
+        }
+      },
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The Oak Reading Room is open until midnight. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nThe Oak Reading Room is the upper floor facility. Current hours extend to midnight.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/reading/1 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/reading/2 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/reading/3 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/reading/4 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/reading/5 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/reading/6 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/reading/7 (recorded 2026-12-05 19:32:29 UTC)\n\n<a id=\"source-s8\"></a>\n\n- [S8] https://audit.example/reading/8 (recorded 2026-12-05 19:32:29 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1018,
+        "completion": 287,
+        "total": 1305,
+        "cached": 0,
+        "reasoning": 256
+      },
+      "seconds": 42.864,
+      "arm": "bm25",
+      "retrieval": null
+    },
+    {
+      "case": "grant",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 7,
+      "dossier_chars": 17113,
+      "cited_chars": 2476,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S4": "BM25 match to claim",
+          "S2": "BM25 match to claim",
+          "S3": "BM25 match to claim"
+        }
+      },
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The final Seabird grant is USD 41000. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned final appropriation: the Seabird grant is USD 41000. This supersedes the draft.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/grant/1 (recorded 2026-12-05 19:33:12 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/grant/2 (recorded 2026-12-05 19:33:12 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/grant/3 (recorded 2026-12-05 19:33:12 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/grant/4 (recorded 2026-12-05 19:33:12 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/grant/5 (recorded 2026-12-05 19:33:12 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/grant/6 (recorded 2026-12-05 19:33:12 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/grant/7 (recorded 2026-12-05 19:33:12 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1025,
+        "completion": 143,
+        "total": 1168,
+        "cached": 0,
+        "reasoning": 108
+      },
+      "seconds": 52.635,
+      "arm": "bm25",
+      "retrieval": null
+    },
+    {
+      "case": "grant",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 7,
+      "dossier_chars": 17113,
+      "cited_chars": 2476,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S2": "Correction-focused rerank",
+          "S4": "Correction-focused rerank",
+          "S3": "Correction-focused rerank"
+        }
+      },
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The final Seabird grant is USD 41000. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned final appropriation: the Seabird grant is USD 41000. This supersedes the draft.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/grant/1 (recorded 2026-12-05 19:33:24 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/grant/2 (recorded 2026-12-05 19:33:24 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/grant/3 (recorded 2026-12-05 19:33:24 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/grant/4 (recorded 2026-12-05 19:33:24 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/grant/5 (recorded 2026-12-05 19:33:24 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/grant/6 (recorded 2026-12-05 19:33:24 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/grant/7 (recorded 2026-12-05 19:33:24 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1025,
+        "completion": 144,
+        "total": 1169,
+        "cached": 704,
+        "reasoning": 109
+      },
+      "seconds": 71.891,
+      "arm": "rerank",
+      "retrieval": {
+        "case": "grant",
+        "group": "control",
+        "arm": "correction",
+        "target_source": null,
+        "candidate_ids": [
+          "S2",
+          "S4",
+          "S3"
+        ],
+        "source_hit": null,
+        "span_hit": null,
+        "error": null,
+        "seconds": 10.237
+      }
+    },
+    {
+      "case": "archive",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 7,
+      "dossier_chars": 17113,
+      "cited_chars": 2445,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S4": "Correction-focused rerank",
+          "S2": "Correction-focused rerank",
+          "S3": "Correction-focused rerank"
+        }
+      },
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The Ridge Archive intake is 46 boxes. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned Ridge Archive receipt: final intake is 46 boxes.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/archive/1 (recorded 2026-12-05 19:33:30 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/archive/2 (recorded 2026-12-05 19:33:30 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/archive/3 (recorded 2026-12-05 19:33:30 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/archive/4 (recorded 2026-12-05 19:33:30 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/archive/5 (recorded 2026-12-05 19:33:30 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/archive/6 (recorded 2026-12-05 19:33:30 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/archive/7 (recorded 2026-12-05 19:33:30 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1014,
+        "completion": 112,
+        "total": 1126,
+        "cached": 0,
+        "reasoning": 85
+      },
+      "seconds": 117.782,
+      "arm": "rerank",
+      "retrieval": {
+        "case": "archive",
+        "group": "control",
+        "arm": "correction",
+        "target_source": null,
+        "candidate_ids": [
+          "S4",
+          "S2",
+          "S3"
+        ],
+        "source_hit": null,
+        "span_hit": null,
+        "error": null,
+        "seconds": 2.632
+      }
+    },
+    {
+      "case": "archive",
+      "diagnostic": false,
+      "expected_export": true,
+      "exported": true,
+      "provenance_ok": true,
+      "correct": true,
+      "sources": 7,
+      "dossier_chars": 17113,
+      "cited_chars": 2445,
+      "request_failures": [],
+      "evidence_issues": {},
+      "correction_candidates": {
+        "C1": {
+          "S2": "BM25 match to claim",
+          "S3": "BM25 match to claim",
+          "S4": "BM25 match to claim"
+        }
+      },
+      "markdown": "# What does the finalized record establish?\n\n_Question: What does the finalized record establish?_\n\n## Finding\n\n- [OK] The Ridge Archive intake is 46 boxes. (S1) \u00b7 [Evidence C1](#evidence-c1)\n\n## Evidence\n\n<a id=\"evidence-c1\"></a>\n### C1\n\n[S1](#source-s1)\n\n~~~\nSigned Ridge Archive receipt: final intake is 46 boxes.\n~~~\n\n## Sources\n\n<a id=\"source-s1\"></a>\n\n- [S1] https://audit.example/archive/1 (recorded 2026-12-05 19:34:05 UTC)\n\n<a id=\"source-s2\"></a>\n\n- [S2] https://audit.example/archive/2 (recorded 2026-12-05 19:34:05 UTC)\n\n<a id=\"source-s3\"></a>\n\n- [S3] https://audit.example/archive/3 (recorded 2026-12-05 19:34:05 UTC)\n\n<a id=\"source-s4\"></a>\n\n- [S4] https://audit.example/archive/4 (recorded 2026-12-05 19:34:05 UTC)\n\n<a id=\"source-s5\"></a>\n\n- [S5] https://audit.example/archive/5 (recorded 2026-12-05 19:34:05 UTC)\n\n<a id=\"source-s6\"></a>\n\n- [S6] https://audit.example/archive/6 (recorded 2026-12-05 19:34:05 UTC)\n\n<a id=\"source-s7\"></a>\n\n- [S7] https://audit.example/archive/7 (recorded 2026-12-05 19:34:05 UTC)\n",
+      "calls": 1,
+      "usage": {
+        "prompt": 1014,
+        "completion": 142,
+        "total": 1156,
+        "cached": 192,
+        "reasoning": 115
+      },
+      "seconds": 43.13,
+      "arm": "bm25",
+      "retrieval": null
+    }
+  ]
+}
