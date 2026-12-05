@@ -98,7 +98,7 @@ class MeteredLLM:
 
 
 async def run_case(case: Case, client, workspace: Path, timeout: float,
-                   *, source_texts: tuple[str, ...] | None = None) -> dict:
+                   *, source_texts: tuple[str, ...] | None = None, correction_retrieval: str = "bm25") -> dict:
     meter = MeteredLLM(client)
     ctx = ToolContext(ArgoConfig(workspace=workspace, spool_dir=workspace / "spool"), extra={"llm": meter})
     registry = ToolRegistry(ctx)
@@ -119,7 +119,8 @@ async def run_case(case: Case, client, workspace: Path, timeout: float,
     started = time.monotonic()
     try:
         async with asyncio.timeout(timeout):
-            checked = await registry.execute("write_report", {"require_evidence": True})
+            checked = await registry.execute("write_report", {"require_evidence": True,
+                                                              "correction_retrieval": correction_retrieval})
             exported = await registry.execute("export_report", {"path": str(path)})
     except TimeoutError:
         meter.failures.append("TimeoutError")
@@ -144,6 +145,7 @@ async def run_case(case: Case, client, workspace: Path, timeout: float,
         "sources": len(sources), "dossier_chars": sum(map(len, sources)),
         "cited_chars": sum(len(sources[i - 1]) for i in case.cited),
         "request_failures": meter.failures, "evidence_issues": issues,
+        "correction_candidates": checked.metadata.get("correction_candidates", {}) if checked else {},
         "markdown": text or None, "calls": meter.calls, "usage": meter.usage.as_dict(),
         "seconds": round(time.monotonic() - started, 3),
     }

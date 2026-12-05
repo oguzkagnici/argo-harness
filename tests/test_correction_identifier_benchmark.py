@@ -10,7 +10,7 @@ from benchmarks import correction_identifier as bench
 
 @pytest.mark.asyncio
 async def test_live_comparison_changes_only_candidate_selection(tmp_path, monkeypatch):
-    gallery, _, reused_asset, reused_timetable = bench.SCENARIOS
+    gallery, _, reused_asset, reused_timetable = bench.SCENARIOS[:4]
     cases = (gallery, reused_asset, reused_timetable)
     packets = {case.id: [] for case in cases}
 
@@ -46,3 +46,4 @@ async def test_live_comparison_changes_only_candidate_selection(tmp_path, monkey
     for control in (reused_asset, reused_timetable):
         assert sum("S5" in packet for packet in packets[control.id]) == 1
     assert result["matched_summary"]["identifier"]["false_blocks"] == 0
+    assert result["rows"][1]["correction_candidates"]["C1"]["S8"] == "Exact cited identifier CG-17"

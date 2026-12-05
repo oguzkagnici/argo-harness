@@ -118,13 +118,16 @@ def _outline(ctx: ToolContext, question: str, sections: list) -> ToolResult:
                       metadata={"sections": len(outline.sections)})
 
 
-async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = False) -> ToolResult:
+async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = False,
+                 correction_retrieval: str = "bm25") -> ToolResult:
     outline = ctx.extra.get("report_outline")
     if not isinstance(outline, ReportOutline):
         return ToolResult("No report outline; call outline_report first.", is_error=True)
     ledger = _ledger(ctx)
     evidence = {}
     ctx.extra.pop("checked_report", None)
+    if correction_retrieval not in ("bm25", "identifier"):
+        return ToolResult("correction_retrieval must be bm25 or identifier.", is_error=True)
     if require_evidence:
         ctx.extra.pop("report_markdown", None)
         llm = ctx.extra.get("llm")
@@ -137,11 +140,16 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
                               is_error=True)
         ledger, outline = deepcopy((ledger, outline))
         corrections = CorrectionIndex(ledger)
+        selections = {cid: corrections.select(claim, use_identifiers=correction_retrieval == "identifier")
+                      for cid, claim in ledger.claims.items()}
+        reasons = {cid: {sid: reason for sid, (_, reason) in selection.items()}
+                   for cid, selection in selections.items()}
         sem = asyncio.Semaphore(2)
 
         async def check(claim):
             async with sem:
-                return await verify_report_claim(ledger, claim, llm, corrections=corrections)
+                candidates = {sid: text for sid, (text, _) in selections[claim.id].items()}
+                return await verify_report_claim(ledger, claim, llm, candidates=candidates)
 
         # The composer also includes unplaced claims in Other findings.
         findings = await asyncio.gather(*(check(claim) for claim in ledger.claims.values()))
@@ -149,7 +157,7 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
         if issues:
             return ToolResult("Evidence review blocked report export.\n" +
                               "\n".join(f"- {cid}: {issue}" for cid, issue in issues.items()),
-                              is_error=True, metadata={"evidence_issues": issues})
+                              is_error=True, metadata={"evidence_issues": issues, "correction_candidates": reasons})
         for claim, (quotes, _) in zip(ledger.claims.values(), findings, strict=True):
             claim.checked, claim.verdict = True, "supported"
             evidence[claim.id] = quotes
@@ -160,6 +168,7 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
     ctx.extra["report_markdown"] = markdown
     if require_evidence:
         stats["evidence_quotes"] = evidence
+        stats["correction_candidates"] = reasons
         ctx.extra["checked_report"] = markdown
     ctx.emit("research_report_written", sections=stats["sections"], claims_placed=stats["claims_placed"])
     return ToolResult(markdown, metadata=stats)
@@ -261,7 +270,9 @@ def register(reg: ToolRegistry) -> None:
             "Compose the markdown report from the saved outline and the evidence ledger. Every bullet is a "
             "recorded claim. Set require_evidence to check all claims against their cited excerpts before export.",
             {"type": "object", "properties": {"title": {"type": "string"},
-                                              "require_evidence": {"type": "boolean", "default": False}}},
+                                              "require_evidence": {"type": "boolean", "default": False},
+                                              "correction_retrieval": {"type": "string", "enum": ["bm25", "identifier"],
+                                                                       "default": "bm25"}}},
             _write, read_only=True, parallel_safe=False, timeout=600, category="research")
     reg.add("export_report",
             "Save the last checked report as Markdown, including the verified quotes and source references. "

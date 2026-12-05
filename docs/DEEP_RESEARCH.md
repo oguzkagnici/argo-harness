@@ -148,6 +148,12 @@ unresolved contradictions. A conflict names its source and quotes the matching e
 quotes still come from the claim's citations. A correction must already be in the ledger and rank
 among the selected passages for this check to consider it.
 
+Opt into exact identifier matching with
+`write_report(require_evidence=true, correction_retrieval="identifier")`. This can reserve one
+of the three slots for an uncited record sharing an identifier from the best-matching cited excerpt.
+The `correction_candidates` metadata names each candidate and its selection reason. The verifier
+still compares the entities and time periods described in the excerpts.
+
 Each checked claim links to an evidence appendix. The appendix preserves the verified quote with a
 link to its source entry, including the source URL and when the excerpt was recorded in UTC.
 `export_report(path="reports/brief.md")` writes the complete checked Markdown snapshot through the normal

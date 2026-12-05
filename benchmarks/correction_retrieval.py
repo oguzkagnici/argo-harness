@@ -5,7 +5,6 @@ import argparse
 import asyncio
 import hashlib
 import json
-import re
 import sys
 import tempfile
 import time
@@ -108,7 +107,6 @@ CASES = (
 )
 
 LIVE_CASES = ("library", "gallery", "fare", "grant", "archive")
-IDENTIFIER = re.compile(r"\b[A-Z]{1,8}-[0-9]+\b")
 
 
 def source_texts(case: Scenario) -> tuple[str, ...]:
@@ -128,21 +126,7 @@ def source_texts(case: Scenario) -> tuple[str, ...]:
 
 def identifier_candidates(index: CorrectionIndex, claim: Claim) -> dict[str, str]:
     """Experimental arm reserving a slot for a record matching a cited identifier."""
-    baseline = CorrectionIndex.find(index, claim)
-    cited = set(claim.citations)
-    ranked = index.ranker.search(claim.text, k=len(index.passages))
-    context = next((index.passages[i]["text"] for i, _ in ranked if index.passages[i]["id"] in cited), "")
-    identifiers = set(IDENTIFIER.findall(context))
-    if not identifiers:
-        return baseline
-    ranked_by_id = index.ranker.search(" ".join(sorted(identifiers)), k=len(index.passages))
-    for i, _ in ranked_by_id:
-        passage = index.passages[i]
-        sid, text = passage["id"], passage["text"]
-        if sid not in cited and identifiers.intersection(IDENTIFIER.findall(text)):
-            baseline.pop(sid, None)
-            return {sid: text, **dict(list(baseline.items())[:2])}
-    return baseline
+    return {sid: text for sid, (text, _) in index.select(claim, use_identifiers=True).items()}
 
 
 def retrieve(case: Scenario, *, identifier_slot: bool = False) -> dict:
