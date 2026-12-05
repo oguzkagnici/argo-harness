@@ -1,0 +1,375 @@
+{
+  "benchmark": "correction-crowding",
+  "model": "qwen3-reranker-8b",
+  "fixture_sha256": "f2dc57c05d30a2d204ca8629e644a5cf646a299c9e9f9c0cb56c759d6c4abbe2",
+  "candidate_budget": 3,
+  "production_pool_limit": 24,
+  "summary": {
+    "full": {
+      "hit": 4,
+      "reranker_miss": 2,
+      "shortlist_miss": 0,
+      "operational_failure": 0,
+      "median_seconds": 4.523
+    },
+    "production": {
+      "hit": 1,
+      "reranker_miss": 1,
+      "shortlist_miss": 4,
+      "operational_failure": 0,
+      "median_seconds": 4.081
+    },
+    "exact_unique": {
+      "hit": 6,
+      "reranker_miss": 0,
+      "shortlist_miss": 0,
+      "operational_failure": 0,
+      "median_seconds": 4.586
+    },
+    "near_unique": {
+      "hit": 6,
+      "reranker_miss": 0,
+      "shortlist_miss": 0,
+      "operational_failure": 0,
+      "median_seconds": 3.774
+    }
+  },
+  "rows": [
+    {
+      "case": "aquarium",
+      "arm": "full",
+      "outcome": "reranker_miss",
+      "pool_size": 31,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S2",
+        "S4",
+        "S6"
+      ],
+      "error": null,
+      "seconds": 6.197
+    },
+    {
+      "case": "aquarium",
+      "arm": "production",
+      "outcome": "shortlist_miss",
+      "pool_size": 24,
+      "target_in_pool": false,
+      "candidate_ids": [
+        "S2",
+        "S4",
+        "S6"
+      ],
+      "error": null,
+      "seconds": 6.655
+    },
+    {
+      "case": "aquarium",
+      "arm": "exact_unique",
+      "outcome": "hit",
+      "pool_size": 5,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S2",
+        "S3",
+        "S32"
+      ],
+      "error": null,
+      "seconds": 9.237
+    },
+    {
+      "case": "aquarium",
+      "arm": "near_unique",
+      "outcome": "hit",
+      "pool_size": 4,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S2",
+        "S32",
+        "S31"
+      ],
+      "error": null,
+      "seconds": 9.079
+    },
+    {
+      "case": "ferry",
+      "arm": "full",
+      "outcome": "hit",
+      "pool_size": 31,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S4",
+        "S5"
+      ],
+      "error": null,
+      "seconds": 6.157
+    },
+    {
+      "case": "ferry",
+      "arm": "production",
+      "outcome": "shortlist_miss",
+      "pool_size": 24,
+      "target_in_pool": false,
+      "candidate_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "error": null,
+      "seconds": 5.116
+    },
+    {
+      "case": "ferry",
+      "arm": "exact_unique",
+      "outcome": "hit",
+      "pool_size": 4,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S2",
+        "S30"
+      ],
+      "error": null,
+      "seconds": 4.941
+    },
+    {
+      "case": "ferry",
+      "arm": "near_unique",
+      "outcome": "hit",
+      "pool_size": 4,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S2",
+        "S30"
+      ],
+      "error": null,
+      "seconds": 6.793
+    },
+    {
+      "case": "arts",
+      "arm": "full",
+      "outcome": "hit",
+      "pool_size": 31,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S3",
+        "S5"
+      ],
+      "error": null,
+      "seconds": 5.797
+    },
+    {
+      "case": "arts",
+      "arm": "production",
+      "outcome": "shortlist_miss",
+      "pool_size": 24,
+      "target_in_pool": false,
+      "candidate_ids": [
+        "S2",
+        "S4",
+        "S6"
+      ],
+      "error": null,
+      "seconds": 6.769
+    },
+    {
+      "case": "arts",
+      "arm": "exact_unique",
+      "outcome": "hit",
+      "pool_size": 5,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S3",
+        "S2"
+      ],
+      "error": null,
+      "seconds": 6.308
+    },
+    {
+      "case": "arts",
+      "arm": "near_unique",
+      "outcome": "hit",
+      "pool_size": 4,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S2",
+        "S31"
+      ],
+      "error": null,
+      "seconds": 6.082
+    },
+    {
+      "case": "bridge",
+      "arm": "full",
+      "outcome": "reranker_miss",
+      "pool_size": 31,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "error": null,
+      "seconds": 3.249
+    },
+    {
+      "case": "bridge",
+      "arm": "production",
+      "outcome": "reranker_miss",
+      "pool_size": 24,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "error": null,
+      "seconds": 2.332
+    },
+    {
+      "case": "bridge",
+      "arm": "exact_unique",
+      "outcome": "hit",
+      "pool_size": 4,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S2",
+        "S32",
+        "S31"
+      ],
+      "error": null,
+      "seconds": 1.585
+    },
+    {
+      "case": "bridge",
+      "arm": "near_unique",
+      "outcome": "hit",
+      "pool_size": 4,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S2",
+        "S32",
+        "S31"
+      ],
+      "error": null,
+      "seconds": 1.467
+    },
+    {
+      "case": "archive",
+      "arm": "full",
+      "outcome": "hit",
+      "pool_size": 31,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S5",
+        "S7"
+      ],
+      "error": null,
+      "seconds": 1.328
+    },
+    {
+      "case": "archive",
+      "arm": "production",
+      "outcome": "hit",
+      "pool_size": 24,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S3",
+        "S5"
+      ],
+      "error": null,
+      "seconds": 0.993
+    },
+    {
+      "case": "archive",
+      "arm": "exact_unique",
+      "outcome": "hit",
+      "pool_size": 5,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S3",
+        "S2"
+      ],
+      "error": null,
+      "seconds": 4.231
+    },
+    {
+      "case": "archive",
+      "arm": "near_unique",
+      "outcome": "hit",
+      "pool_size": 5,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S3",
+        "S2"
+      ],
+      "error": null,
+      "seconds": 0.976
+    },
+    {
+      "case": "sports",
+      "arm": "full",
+      "outcome": "hit",
+      "pool_size": 31,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S2",
+        "S3"
+      ],
+      "error": null,
+      "seconds": 2.591
+    },
+    {
+      "case": "sports",
+      "arm": "production",
+      "outcome": "shortlist_miss",
+      "pool_size": 24,
+      "target_in_pool": false,
+      "candidate_ids": [
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "error": null,
+      "seconds": 3.046
+    },
+    {
+      "case": "sports",
+      "arm": "exact_unique",
+      "outcome": "hit",
+      "pool_size": 4,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S2",
+        "S30"
+      ],
+      "error": null,
+      "seconds": 3.145
+    },
+    {
+      "case": "sports",
+      "arm": "near_unique",
+      "outcome": "hit",
+      "pool_size": 4,
+      "target_in_pool": true,
+      "candidate_ids": [
+        "S32",
+        "S2",
+        "S30"
+      ],
+      "error": null,
+      "seconds": 1.402
+    }
+  ]
+}

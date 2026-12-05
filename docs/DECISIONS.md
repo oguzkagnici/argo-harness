@@ -1236,6 +1236,17 @@ with BM25. In the larger-ledger benchmark, the full pool and both shortlists rec
 corrections. [Live comparison](../benchmarks/README.md#9l-reranking-through-checked-export) ·
 [Passage budget](../benchmarks/README.md#9m-reranker-passage-budget)
 
+## 3bk. Verbatim copies crowd out correction passages
+
+**Decision.** Add a frozen six-dossier benchmark that distinguishes shortlist omissions from
+reranker misses. Compare the source-diverse shortlist, full pool, verbatim deduplication, and
+near-duplicate filtering under the same final three-excerpt budget.
+
+**Measured.** The source-diverse shortlist scored 1/6, with four omissions and one reranker loss.
+The full pool scored 4/6. Both deduplicated pools scored 6/6 in both runs. Ship verbatim
+deduplication for the opt-in reranker. These fixtures deliberately stress duplicate text.
+[Production shortlist rerun](../benchmarks/results/correction_crowding_20261205-234552.json)
+
 ## 4. Deliberately not done (yet)
 
 Kept current — items are removed when they land.

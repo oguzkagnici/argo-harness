@@ -838,6 +838,30 @@ smoke fixtures therefore have no completed live verifier decision. The false-acc
 in §9l come from the paired experiment.
 [Fare smoke attempt](results/correction_rerank_export_20261205-224618.json)
 
+### 9o. Corrections in crowded ledgers
+
+```bash
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/correction_crowding.py \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --rerank-model qwen3-reranker-8b
+```
+
+Six new synthetic dossiers each contain 28 republished or lightly edited distractors. Their
+annotated corrections are frozen with the fixture digest. The benchmark distinguishes a passage
+missing from the shortlist, a passage ranked outside the final three, and a request failure.
+
+| Candidate pool | Passages sent per case | Complete corrections | Shortlist misses | Reranker misses |
+|---|---:|---:|---:|---:|
+| Full | 31 | 4/6 | 0 | 2 |
+| Source-diverse | 24 | 1/6 | 4 | 1 |
+| Exact deduplication | 4–5 | 6/6 | 0 | 0 |
+| Near-duplicate filtering | 4–5 | 6/6 | 0 | 0 |
+
+The opt-in reranker now removes verbatim copies before applying the shortlist cap. This is a
+retrieval benchmark on synthetic duplicate-heavy ledgers. Decisions and false blocks require
+separate live checked-export tests.
+[Initial run](results/correction_crowding_20261205-234355.json) ·
+[Production shortlist rerun](results/correction_crowding_20261205-234552.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:

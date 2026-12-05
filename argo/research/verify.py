@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+from collections.abc import Iterable
 from typing import Any
 
 from ..core.types import Message
@@ -65,6 +66,16 @@ def correction_query(claim: str, cited_excerpt: str) -> str:
     return f"{CORRECTION_INSTRUCTION} Claim: {claim}\nCited context: {cited_excerpt}"
 
 
+def _unique_passages(passages: Iterable[dict[str, str]]) -> list[dict[str, str]]:
+    """Keep the earliest occurrence of each verbatim excerpt in ranked order."""
+    distinct = {}
+    for passage in passages:
+        distinct.setdefault(passage["text"], passage)
+        if len(distinct) == RERANK_PASSAGE_LIMIT:
+            break
+    return list(distinct.values())
+
+
 class CorrectionIndex:
     """Retrieve up to three uncited passages."""
 
@@ -86,7 +97,7 @@ class CorrectionIndex:
         uncited = [passage for passage in self.passages if passage["id"] not in cited]
         query = correction_query(claim.text, context)
         if len(uncited) <= RERANK_PASSAGE_LIMIT:
-            return query, uncited
+            return query, _unique_passages(uncited)
 
         diverse = {}
         for i, _ in self.ranker.search(f"{claim.text} {context}", k=len(self.passages)):
@@ -95,7 +106,7 @@ class CorrectionIndex:
                 diverse.setdefault(passage["id"], passage)
         for passage in uncited:
             diverse.setdefault(passage["id"], passage)
-        return query, list(diverse.values())[:RERANK_PASSAGE_LIMIT]
+        return query, _unique_passages(diverse.values())
 
     async def select_reranked(self, claim: Claim, llm: Any) -> dict[str, tuple[str, str]]:
         query, pool = self.rerank_inputs(claim)

@@ -34,7 +34,7 @@ def test_production_pool_diversifies_sources_when_the_passage_budget_is_exceeded
     ledger = EvidenceLedger()
     ledger.add_source("https://reports.example/original", "The museum currently admits guests at no charge.")
     for i in range(30):
-        ledger.add_source(f"https://reports.example/{i}", "Museum annual report has surplus. " * 80)
+        ledger.add_source(f"https://reports.example/{i}", f"Museum annual report {i} has surplus. " * 80)
     claim = ledger.add_claim("Museum admission is free.", ["S1"])
     query, pool = CorrectionIndex(ledger).rerank_inputs(claim)
     assert len(pool) == RERANK_PASSAGE_LIMIT == len({p["id"] for p in pool})

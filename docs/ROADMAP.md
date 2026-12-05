@@ -23,7 +23,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Offer identifier retrieval as an opt-in for checked export. | Explain candidate selection and check identifier scheme and effective period. | Test reused IDs within one issuer, including a false block and its follow-up. |
 | Now | Measure dense retrieval, fusion, and correction-focused reranking. | Separate retrieval gains from export decisions. | Benchmark under the same three-excerpt budget and record complete passage hits. |
 | Now | Offer bounded correction-focused reranking as an opt-in checked-export mode. | Report incomplete ranking and provider errors separately from evidence decisions. | Compare instruction and context, run paired Evren exports, and test capped pools on larger ledgers. |
-| Next | Improve correction retrieval on ledgers where similar records crowd out a relevant passage. | Measure shortlist omissions separately from reranker misses. | Add held-out dossiers and compare more diverse candidate pools before considering a default. |
+| Now | Deduplicate repeated excerpts before reranking corrections. | Distinguish shortlist omissions from reranker misses. | A frozen six-dossier set compares full, source-diverse, exact-duplicate, and near-duplicate pools. |
+| Next | Improve multi-turn tool calling and continuation reliability. | Separate first-call accuracy, correct continuations, and timeouts. | Expand the fixed BFCL v4 comparison with a matched direct-provider arm. |
 
 ### Benchmark queue
 
@@ -39,8 +40,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
 
-The next implementation slice is a held-out benchmark for crowded ledgers. It will measure
-whether a more diverse shortlist recovers corrections that the current cross-encoder misses.
+The next implementation slice expands the matched multi-turn BFCL v4 pilot. The research track
+still needs live checked export on crowded ledgers with supported controls.
 
 ## 1. Where Argo stands
 

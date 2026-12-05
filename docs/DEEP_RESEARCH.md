@@ -166,6 +166,10 @@ passages per claim. Larger ledgers use a shortlist that prioritizes distinct sou
 three excerpts go to the verifier. Reranker errors, timeouts, or incomplete rankings block
 the export and surface a per-claim issue.
 
+Before the passage cap, the shortlist keeps one copy of each verbatim excerpt. This leaves room
+for corrections when several sources republish the same notice. The surviving excerpt keeps
+the source ID of the first passage in shortlist order.
+
 Each checked claim links to an evidence appendix. The appendix preserves the verified quote with a
 link to its source entry, including the source URL and when the excerpt was recorded in UTC.
 `export_report(path="reports/brief.md")` writes the complete checked Markdown snapshot through the normal
