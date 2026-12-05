@@ -1,0 +1,87 @@
+{
+  "benchmark": "correction-rerank-budget",
+  "model": "qwen3-reranker-8b",
+  "rows": [
+    {
+      "case": "fare",
+      "arm": "full",
+      "pool_size": 45,
+      "target_passage_in_pool": true,
+      "span_hit": false,
+      "seconds": 0.81,
+      "error": null
+    },
+    {
+      "case": "fare",
+      "arm": "diverse_12",
+      "pool_size": 12,
+      "target_passage_in_pool": true,
+      "span_hit": false,
+      "seconds": 2.549,
+      "error": null
+    },
+    {
+      "case": "fare",
+      "arm": "diverse_24",
+      "pool_size": 24,
+      "target_passage_in_pool": true,
+      "span_hit": false,
+      "seconds": 1.467,
+      "error": null
+    },
+    {
+      "case": "reading",
+      "arm": "full",
+      "pool_size": 45,
+      "target_passage_in_pool": true,
+      "span_hit": true,
+      "seconds": 2.118,
+      "error": null
+    },
+    {
+      "case": "reading",
+      "arm": "diverse_12",
+      "pool_size": 12,
+      "target_passage_in_pool": true,
+      "span_hit": true,
+      "seconds": 1.973,
+      "error": null
+    },
+    {
+      "case": "reading",
+      "arm": "diverse_24",
+      "pool_size": 24,
+      "target_passage_in_pool": true,
+      "span_hit": true,
+      "seconds": 1.692,
+      "error": null
+    },
+    {
+      "case": "meadow",
+      "arm": "full",
+      "pool_size": 45,
+      "target_passage_in_pool": true,
+      "span_hit": true,
+      "seconds": 1.43,
+      "error": null
+    },
+    {
+      "case": "meadow",
+      "arm": "diverse_12",
+      "pool_size": 12,
+      "target_passage_in_pool": true,
+      "span_hit": true,
+      "seconds": 1.025,
+      "error": null
+    },
+    {
+      "case": "meadow",
+      "arm": "diverse_24",
+      "pool_size": 24,
+      "target_passage_in_pool": true,
+      "span_hit": true,
+      "seconds": 1.452,
+      "error": null
+    }
+  ]
+}

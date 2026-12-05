@@ -800,6 +800,19 @@ verifier and exporter. On the first sweep, BM25 accepted both stale claims. Rera
 the fare claim and exported both supported controls. The reading verifier request timed out.
 [Live export results](results/correction_rerank_export_20261205-223527.json)
 
+### 9m. Reranker passage budget
+
+```bash
+ARGO_API_KEY="$LLM_API_KEY" python benchmarks/correction_rerank_budget.py \
+  --base-url https://evren-llmapi.ssyz.org.tr/v1 --rerank-model qwen3-reranker-8b
+```
+
+Adding 24 distracting sources to each of three ledgers produced 45 uncited passages per case.
+The full pool and source-diverse shortlists of 12 and 24 passages each recovered 2/3 complete
+corrections in the final three slots. All three pools included the missed fare passage, so the
+remaining miss occurred during reranking. Median request times were 1.43 seconds, 1.97 seconds,
+and 1.45 seconds respectively. [Budget results](results/correction_rerank_budget_20261205-223342.json)
+
 ## 11. Document QA (DOCX / PPTX / XLSX / PDF)
 
 Ten questions with exact answers over generated documents, answered by a fresh agent in two modes:
