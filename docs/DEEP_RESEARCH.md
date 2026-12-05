@@ -154,6 +154,12 @@ of the three slots for an uncited record sharing an identifier from the best-mat
 The `correction_candidates` metadata names each candidate and its selection reason. The verifier
 still compares the entities and time periods described in the excerpts.
 
+For candidates selected by identifier, the verifier also checks the numbering scheme and effective
+period. The same issuer may reuse an identifier for a different entity or registry. When the
+identity is ambiguous, the verifier continues with the cited evidence.
+In the same-issuer rerun, both supported controls exported and the real correction blocked export
+with an anchored quote. [Verified rerun](../benchmarks/results/correction_identifier_20261205-215253.json)
+
 Each checked claim links to an evidence appendix. The appendix preserves the verified quote with a
 link to its source entry, including the source URL and when the excerpt was recorded in UTC.
 `export_report(path="reports/brief.md")` writes the complete checked Markdown snapshot through the normal

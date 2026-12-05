@@ -148,8 +148,12 @@ async def _write(ctx: ToolContext, title: str = "", require_evidence: bool = Fal
 
         async def check(claim):
             async with sem:
-                candidates = {sid: text for sid, (text, _) in selections[claim.id].items()}
-                return await verify_report_claim(ledger, claim, llm, candidates=candidates)
+                selected = selections[claim.id]
+                candidates = {sid: text for sid, (text, _) in selected.items()}
+                identifier_sources = [sid for sid, (_, reason) in selected.items()
+                                      if reason.startswith("Exact cited identifier ")]
+                return await verify_report_claim(ledger, claim, llm, candidates=candidates,
+                                                 identifier_sources=identifier_sources)
 
         # The composer also includes unplaced claims in Other findings.
         findings = await asyncio.gather(*(check(claim) for claim in ledger.claims.values()))

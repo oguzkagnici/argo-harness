@@ -30,6 +30,12 @@ async def test_live_comparison_changes_only_candidate_selection(tmp_path, monkey
             supplied = packet["possible_corrections"]
             packets[case.id].append(supplied)
             assert len(supplied) <= 3 and "S1" not in supplied
+            expected_identifier = "S8" if case.correction else "S5"
+            if expected_identifier in supplied:
+                assert packet["identifier_sources"] == [expected_identifier]
+                assert "same identifier scheme" in messages[0].content
+            else:
+                assert "identifier_sources" not in packet
             if case.correction and case.correction in supplied.get("S8", ""):
                 result = {"verdict": "conflict", "source_id": "S8", "quote": case.correction}
             else:

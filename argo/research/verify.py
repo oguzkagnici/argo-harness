@@ -47,6 +47,16 @@ Return JSON only. For support, use {"verdict":"supported","quotes":{"S1":"verbat
 Include a verbatim quote from every cited source in the quotes object. Use cited sources only for support.
 For insufficient or contradictory cited evidence, return {"verdict":"insufficient","reason":"brief explanation"}."""
 
+IDENTIFIER_CONTEXT = """
+The identifier_sources field marks passages selected by an exact identifier match.
+Before reporting a conflict in one of these passages, establish that both records describe the same
+entity in the same identifier scheme and applicable time period. The identifier alone does not
+establish identity, even when the issuer is the same. A different named entity, asset register,
+numbering scheme, or effective period is independent evidence unless the records explicitly connect
+them. Treat an explicit revision to an earlier record for the same entity and scheme as a correction.
+If identity remains ambiguous, disregard that candidate and continue checking the cited evidence.
+"""
+
 
 class CorrectionIndex:
     """Retrieve up to three uncited passages."""
@@ -165,7 +175,8 @@ def _as_messages(prompt: str) -> list[Any]:
 async def verify_report_claim(ledger: EvidenceLedger, claim: Claim, llm: Any,
                               max_evidence: int = 6000, *,
                               corrections: CorrectionIndex | None = None,
-                              candidates: dict[str, str] | None = None) -> tuple[dict[str, str], str]:
+                              candidates: dict[str, str] | None = None,
+                              identifier_sources: list[str] | None = None) -> tuple[dict[str, str], str]:
     """Return a validated joint evidence chain or an issue for this claim."""
     if not claim.citations:
         return {}, "claim has no citation"
@@ -174,11 +185,15 @@ async def verify_report_claim(ledger: EvidenceLedger, claim: Claim, llm: Any,
     excerpts = {sid: ledger.sources[sid].text[:max_evidence] for sid in claim.citations}
     if candidates is None:
         candidates = corrections.find(claim) if corrections is not None else {}
-    packet = json.dumps({"claim": claim.text, "sources": excerpts, "possible_corrections": candidates},
-                        ensure_ascii=False)
+    packet = {"claim": claim.text, "sources": excerpts, "possible_corrections": candidates}
+    prompt = JOINT_PROMPT
+    if identifier_sources:
+        packet["identifier_sources"] = identifier_sources
+        prompt += IDENTIFIER_CONTEXT
     try:
-        reply = await llm.chat([Message(role="system", content=JOINT_PROMPT),
-                                Message(role="user", content=packet)], temperature=0.0, max_tokens=1024)
+        reply = await llm.chat([Message(role="system", content=prompt),
+                                Message(role="user", content=json.dumps(packet, ensure_ascii=False))],
+                               temperature=0.0, max_tokens=1024)
     except (LLMError, TimeoutError):
         return {}, "evidence review request failed"
     match = _JSON_RE.search(reply.message.content or "")
