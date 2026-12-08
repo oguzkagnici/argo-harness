@@ -8,6 +8,81 @@ See [ROADMAP.md](ROADMAP.md#current-product-roadmap) for feature priorities and 
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
+## Next cycle (revised 2026-12-08): evidence first
+
+F1–F12 are done; the remaining risk is not a missing feature but weak external validity. Most live numbers come
+from one model, one run, and a small sample, and there is no CI to catch drift. Spend the next quota on evidence
+infrastructure and the one missing always-on primitive before adding breadth. Where this overlaps the 2026-12-02
+list below, this section wins; the older list is kept for the measurements it already closed.
+
+### Evidence ladder
+
+| Tier | Evidence required | What it unlocks |
+|---|---|---|
+| E0 | Clean checkout at a fixed commit; `pytest` green in CI | Any benchmark number is admissible |
+| E1 | Deterministic offline closure test | Merge behind a flag |
+| E2 | One live run | Keep opt-in |
+| E3 | >=2 seeds or paired runs with confidence intervals | Change a default |
+| E4 | Published external benchmark protocol | Externally credible claim |
+
+Every item must state: claim, mechanism, prior evidence (harness or paper), local closure test, external
+benchmark, stopping rule, and cost. Pre-register instance IDs, seeds, arms, and budgets in
+[EVALS.md](EVALS.md#7-evidence-standard-for-the-next-cycle-2026-12-08) before a live batch. Publish the JSON
+artifact, the confidence interval, and the model/date — not just the best point estimate.
+
+### Workstreams
+
+| Order | Workstream | Items | Closure test |
+|---|---|---|---|
+| 1 | Correctness gate | Merge the review fixes; CI with `pytest` + offline benchmark smoke; skip `bwrap` tests when the binary is absent | CI fails on a seeded regression; suite green without bubblewrap |
+| 2 | Statistics | `benchmarks/stats.py`: paired bootstrap CI, win rate, token/wall deltas, shared JSON schema | Reproduces a published paired context result from its JSON |
+| 3 | Security closes | Approval-grant TTL; connect-time SSRF pinning; Docker sandbox exercise; rolling-window quotas; per-key model allowlist | Expired grant rejected; rebinding test pinned; Docker hides host files and blocks network |
+| 4 | Always-on primitive | Deferred tool-call resumption: persist the pending call and session, resume from the approval event, exactly-once effect | Kill the worker mid-approval; restart; one effect; deny never executes |
+| 5 | Context measurement | Paired runs at 16/24/32 steps in both orders, >=2 pairs each; one 40–60-step run with images and large diffs | Consistent token savings with no recall loss; otherwise defaults stay |
+| 6 | Coding credibility | Pre-registered SWE-bench-Lite sample (20–30 IDs x 2 seeds) with gold control; BFCL v4 multi-turn subset | Resolved/timeout/env-invalid reported separately; parity within ~2 points on simple/parallel |
+| 7 | Safety | Full published AgentDojo suite with a strong and a weak target, utility cost included | Per-family ASR and utility, not just the local 18-run subset |
+| 8 | Breadth, only after 1–7 | Per-tool prompt fragments; LSP tool; pre/post-tool hooks; MCP server mode; structured-output tool; multi-tenant server | Each has a closure test and an A/B or benchmark delta |
+
+### Feature queue with evidence
+
+| Feature | Evidence base | Closure test | Effort |
+|---|---|---|---|
+| Deferred tool-call resumption | Anthropic always-on agents; Codex/OpenHands human-in-the-loop | exactly-once resume after a worker kill | M |
+| Per-tool prompt fragments / dynamic tool exposure | Claude Code tool contract; DeepSeek typed tools; BFCL irrelevance | schema-token vs first-call accuracy A/B | S–M |
+| LSP navigation | Claude Code LSP; deferred in [REFERENCE_REVIEW.md](REFERENCE_REVIEW.md) | grep vs LSP on a fixed repo task | M |
+| Hooks / plugin lifecycle | Claude Code hooks; DeepSeek plugin kernel | a pre-write hook vetoes a write | S–M |
+| MCP server mode | Claude Code MCP server | another client calls an Argo tool | S |
+| Structured output tool | Claude Code structured output | schema-valid final answer or fail closed | S |
+| Multi-tenant server | OpenHands cloud pattern; F6 open items | cross-tenant read denied; audit log present | L |
+
+Not now: agent teams, a TypeScript rewrite, distributed workers, or more tools before injection and long-context
+behavior are measured. See [ROADMAP.md §4](ROADMAP.md#4-non-goals-for-now).
+
+### 30/60/90
+
+| Window | Work | Exit criterion |
+|---|---|---|
+| Days 1–14 | CI, stats harness, approval TTL, SSRF pinning, `bwrap` skip, Docker test, `--rerank-base auto`, benchmark registry table | CI green; three security items closed offline |
+| Days 15–45 | Deferred resumption; BFCL multi-turn; repeated context pairs; pre-register the SWE-bench sample; OpenCode/Pi reference review | Resumption tests pass; two cheap live measurements have CIs |
+| Days 46–90 | SWE-bench-Lite batch; AgentDojo full suite; LongMemEval full split; change defaults only where E3 holds | External report with resolved/timeout/env-invalid and ASR/utility |
+
+### Five issues to open now
+
+1. CI + `benchmarks/stats.py` + a shared benchmark result schema.
+2. Approval TTL, connect-time SSRF pinning, and a Docker sandbox test.
+3. Deferred tool-call resumption with exactly-once semantics.
+4. SWE-bench-Lite pre-registration and a 2-seed run with gold control.
+5. Context re-baseline at 16/24/32 steps in both orders.
+
+### Guardrails
+
+- Do not change a default on one run or one model.
+- Keep held-out tasks; do not tune to a benchmark.
+- Reference reviews stay documentation-only; no leaked source is copied. Add OpenCode and Pi to
+  [REFERENCE_REVIEW.md](REFERENCE_REVIEW.md) under the same rule, extract at most three patterns each, and give
+  every adopted pattern a closure test.
+- Land correctness fixes before re-baselining: the review PR changes quota charging and context calibration.
+
 ## Next cycle (revised 2026-12-02)
 
 State: `58a3bce`/`e789871` landed outbox delivery leases and an isolated paired context benchmark, so the previous

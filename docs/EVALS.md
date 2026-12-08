@@ -192,11 +192,54 @@ Tool calling was verified separately: the model returned a valid `tool_calls` pa
 9. **Safety:** AgentDojo with adaptive attacks across models; measure utility cost and violation rate.
 10. **Context:** a live 40–60-step agent task comparing 0.75/0.90 thresholds, ledger on/off, and one forced reset.
 
-## 7. Decision log
+## 7. Evidence standard for the next cycle (2026-12-08)
+
+A claim is admissible only at the tier its evidence supports. This is the rule behind the 2026-12-08 plan in
+[NEXT.md](NEXT.md#next-cycle-revised-2026-12-08-evidence-first).
+
+| Tier | Evidence | Unlocks |
+|---|---|---|
+| E0 | Clean checkout at a fixed commit; `pytest` green in CI | Any benchmark number is admissible |
+| E1 | Deterministic offline closure test | Merge behind a flag |
+| E2 | One live run | Keep opt-in |
+| E3 | >=2 seeds or paired runs with confidence intervals | Change a default |
+| E4 | Published external benchmark protocol | Externally credible claim |
+
+### Pre-registration block
+
+Copy this into the issue or PR before the first live run and do not edit it afterwards:
+
+```text
+claim:
+mechanism:
+prior evidence:
+arms:
+instance IDs / sample:
+seeds:
+budgets (tokens, wall, USD):
+stopping rule:
+primary metric:
+secondary metrics:
+artifacts:
+```
+
+### Cadence
+
+| Cadence | Benchmarks | Gate |
+|---|---|---|
+| Every PR (offline) | `pytest`; retrieval lexical/offline, synthetic context, memory store, repair `--self-check` | E0/E1 |
+| Weekly (cheap live) | BFCL multi-turn, paired context, local repair/injection | E2/E3 |
+| Pre-registered batch | SWE-bench-Lite, AgentDojo full, LongMemEval full, full-corpus rerank, WebArena/OSWorld, DeepResearch Bench | E3/E4 |
+
+Planned tooling: `benchmarks/stats.py` for paired bootstrap confidence intervals, win rate, and token/wall
+deltas over the existing JSON records, with one shared result schema. Until it exists, each benchmark's
+`--repeats` summary is the only variance estimate.
+
+## 8. Decision log
 
 [`docs/DECISIONS.md`](DECISIONS.md) records every major choice, its evidence base, and its measured effect.
 
-## 8. Reproduce
+## 9. Reproduce
 
 ```bash
 pytest -q

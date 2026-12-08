@@ -99,3 +99,11 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 - Repair-loop seed variance measured: baseline 0.83 ± 0.24 vs review 1.00 ± 0.00, but review completion 2/6 and no
   ledger review call landed — wall-clock quota, not reviewer quality, decides these runs.
 - Statistical rigor: multiple seeds / confidence intervals; weaker target model for injection.
+
+## Next cycle (2026-12-08)
+
+The next cycle is evidence-first; it is specified in [NEXT.md](NEXT.md#next-cycle-revised-2026-12-08-evidence-first).
+Documented gaps at this snapshot: no CI, approval grants have no TTL, SSRF is validate-then-connect (not pinned),
+Docker sandbox mode is unexercised, quotas are fixed rather than rolling, and most live numbers are
+single-model/single-run. The correctness fixes on `review-fixes` (context calibration, quota tool-call charging,
+memory index scoping) should land before any re-baseline.

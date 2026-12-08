@@ -26,6 +26,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Deduplicate repeated excerpts before reranking corrections. | Distinguish shortlist omissions from reranker misses. | A frozen six-dossier set compares full, source-diverse, exact-duplicate, and near-duplicate pools. |
 | Now | Exercise multi-turn tool calling and continuation against a matched direct provider. | Scope prompt guidance to active tool schemas and include cached and reasoning tokens in run usage. | BFCL v4 trace pilot records first calls, continuations, and provider timeouts. |
 | Next | Evaluate long-context policy at several transcript lengths. | Separate summary failures and provider delays from recall and token costs. | Repeat paired full-history and compaction runs in both orders. |
+| Next | Evidence infrastructure: CI, paired statistics, pre-registered batches. | Benchmark registry, result schema, `bwrap`-optional suite. | Two published pairs reproduce with CIs; a seeded regression fails CI. |
+| Next | Deferred tool-call resumption and per-tool prompt fragments. | Approval-grant TTL, SSRF pinning, Docker sandbox, rolling quotas. | Exactly-once resume after a worker kill; schema-token A/B on BFCL. |
 
 ### Benchmark queue
 
@@ -40,9 +42,30 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
   review on the same tasks and use gold patches to validate suspected environment failures.
 - **Computer use.** Move from local shaped tasks to a small fixed set of WebArena and OSWorld tasks.
   Grade terminal state, recovery, and approval behavior.
+- **Safety.** Run the full published AgentDojo suite with a strong and a weak target model, and report
+  utility cost alongside per-family ASR. The local subset is at ceiling; the external suite is the
+  remaining evidence.
+- **Retrieval.** Finish full-corpus rerank on SciFact and NFCorpus, then add a small MTEB retrieval or
+  BRIGHT subset. Keep the rerank-base ablation paired so depth recall is separable from ordering.
+- **End-to-end.** Add τ-bench for tool-agent-user turns and a fixed GAIA subset. These cover
+  interaction and multi-step tool use that BFCL and SWE-bench do not.
+- **Always-on.** There is no external benchmark, so define SLOs: trigger→goal latency, exactly-once
+  execution, recovery time, and cost per goal; track them in the chaos run.
 
-The next implementation slice repeats paired context runs at several transcript lengths. BFCL
-still needs more completed pairs to estimate live multi-turn parity.
+## Evidence-first plan (2026-12-08)
+
+The next cycle is specified in [NEXT.md](NEXT.md#next-cycle-revised-2026-12-08-evidence-first) and supersedes
+the 2026-12-02 next-cycle list where the two overlap. The order is:
+
+1. CI, paired statistics, and pre-registration (E0–E3).
+2. Security closes: approval TTL, connect-time SSRF pinning, Docker sandbox, rolling quotas.
+3. Deferred tool-call resumption, the missing always-on primitive.
+4. SWE-bench-Lite 20–30 IDs x 2 seeds, BFCL multi-turn, repeated context pairs.
+5. AgentDojo full suite, LongMemEval full split, full-corpus rerank.
+6. Breadth only after 1–5: per-tool prompt fragments, LSP, hooks, MCP server, multi-tenant.
+
+Defaults change only at E3: >=2 seeds or paired runs with confidence intervals. Single-run results stay
+opt-in and are labeled as pilots.
 
 ## 1. Where Argo stands
 
