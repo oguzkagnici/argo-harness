@@ -199,6 +199,7 @@ class ContextManager:
         self.reserve_output = cfg.models.max_output_tokens
         self.tool_tokens = 0
         self._last_usage: int | None = None
+        self._last_usage_messages: int | None = None
         self._last_activity = time.time()
         self._compact_failures = 0
         self._compact_disabled = False
@@ -225,16 +226,25 @@ class ContextManager:
         return max(1024, min(by_fraction, by_reserve))
 
     def tokens(self, messages: Sequence[Message]) -> int:
-        est = estimate_messages(messages) + self.tool_tokens
-        # calibrate: provider-reported prompt tokens are authoritative when available
-        if self._last_usage and estimate_messages(messages) > 0:
-            return self._last_usage
-        return est
+        # Calibrate against the provider's count for the last prompt, then add the messages appended
+        # since that call (assistant turn + tool results). Returning the raw prompt count alone
+        # under-reports by a full turn, so compaction fires late and can overflow the window.
+        if self._last_usage is not None:
+            if self._last_usage_messages is None:
+                return self._last_usage
+            appended = messages[min(self._last_usage_messages, len(messages)):]
+            return self._last_usage + estimate_messages(appended)
+        return estimate_messages(messages) + self.tool_tokens
 
     def observe_usage(self, prompt_tokens: int, message_count: int) -> None:
         if prompt_tokens:
             self._last_usage = prompt_tokens
+            self._last_usage_messages = max(0, int(message_count))
             self.stats.peak_tokens = max(self.stats.peak_tokens, prompt_tokens)
+
+    def _reset_usage(self) -> None:
+        self._last_usage = None
+        self._last_usage_messages = None
 
     def _emit(self, kind: str, **data: Any) -> None:
         if self.events:
@@ -271,7 +281,7 @@ class ContextManager:
                 changed += 1
         if changed:
             self.cache_evictions += changed
-            self._last_usage = None
+            self._reset_usage()
             self._emit("context_cache_eviction", cleared=changed, gap_minutes=round(gap / 60, 1))
         return changed
 
@@ -392,7 +402,7 @@ class ContextManager:
         block_text += "\n</compacted_context>"
         block = Message(role="system", content=block_text)
         new_messages = sys_msgs[:1] + [block] + sys_msgs[1:] + tail
-        self._last_usage = None
+        self._reset_usage()
         self.stats.compactions += 1
         self.stats.history.append({"type": "compaction", "summarized_messages": len(head),
                                    "summary_chars": len(summary), "ts": time.time()})
@@ -449,7 +459,7 @@ class ContextManager:
             return messages
         # 1) reclaim space cheaply
         self.microcompact(messages)
-        self._last_usage = None
+        self._reset_usage()
         tokens = estimate_messages(messages) + self.tool_tokens
         if tokens < threshold:
             self._last_activity = time.time()
@@ -481,7 +491,7 @@ class ContextManager:
                     self._emit("context_compact_ineffective", after=self._compact_after, threshold=threshold)
             else:
                 self._ineffective_compactions = 0
-        self._last_usage = None
+        self._reset_usage()
         tokens = estimate_messages(messages) + self.tool_tokens
         # 3) Reset is a last resort: only when the prompt is still above the hard budget after compaction.
         # The live 12k run reset whenever the prompt crossed reset_threshold — including turns where compaction
@@ -490,7 +500,7 @@ class ContextManager:
             _handoff, tail = await self.make_handoff(messages, state_summary)
             system = [m for m in messages if m.role == "system"][:1]
             messages = system + tail
-            self._last_usage = None
+            self._reset_usage()
         self._last_activity = time.time()
         return messages
 

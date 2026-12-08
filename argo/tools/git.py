@@ -97,7 +97,7 @@ async def _show(ctx: ToolContext, rev: str = "HEAD", stat: bool = False) -> Tool
         return ToolResult(f"{ctx.workspace} is not a git repository.", is_error=True)
     if not _safe_ref(rev):
         return ToolResult("invalid revision", is_error=True)
-    args = ["show", rev] + (["--stat", "--oneline"] if stat else ["--no-patch", "--stat", "--oneline"])
+    args = ["show", rev, "--oneline"] + (["--stat"] if stat else [])
     code, out = await _git(root, *args)
     if code != 0:
         return ToolResult(out or f"cannot show {rev}", is_error=True)
@@ -164,7 +164,7 @@ def register(reg: ToolRegistry) -> None:
     reg.add("git_log", "Recent commits as 'sha date subject' (most recent first).",
             params({"limit": {"type": "integer", "default": 10}, "path": {"type": "string", "default": ""}}),
             _log, read_only=True, category="git")
-    reg.add("git_show", "Show one commit (default HEAD) with file stats.",
+    reg.add("git_show", "Show one commit (default HEAD): file stats by default, or the full patch with stat=false.",
             params({"rev": {"type": "string", "default": "HEAD"},
                     "stat": {"type": "boolean", "default": True}}), _show,
             read_only=True, category="git", max_output=30_000)

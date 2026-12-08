@@ -988,7 +988,10 @@ def outbox_cmd(workspace: Optional[str] = typer.Option(None, "--workspace"),
         return
     for m in q.outbox(status="pending", limit=100):
         console.print(Panel(m["message"], title=f"{m['channel']} · {m['id']}"))
-        q.mark_sent(m["id"])
+        if str(m["channel"]).lower() == "user":
+            q.mark_sent(m["id"])
+        else:
+            console.print("[dim]pending delivery; run with --deliver[/]")
 
 
 approvals_app = typer.Typer(help="Review actions the always-on agent blocked.")

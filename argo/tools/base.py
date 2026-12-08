@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from ..core.events import EventBus
+from ..core.security import redact_text
 from ..core.types import ToolResult
 
 Handler = Callable[..., Any]
@@ -188,16 +189,16 @@ class ToolRegistry:
         return result
 
 
-_SECRET = re.compile(r"(sk-[A-Za-z0-9_-]{6})[A-Za-z0-9_-]+")
+_SECRET_KEY = re.compile(r"(?:key|token|secret|password|credential)", re.I)
 
 
 def _redact(obj: Any, depth: int = 0) -> Any:
     if depth > 4:
         return "..."
     if isinstance(obj, str):
-        return _SECRET.sub(r"\1***", obj[:400])
+        return redact_text(obj[:400])
     if isinstance(obj, dict):
-        return {k: ("***" if "key" in k.lower() or "token" in k.lower() or "secret" in k.lower() else _redact(v, depth + 1))
+        return {k: ("***" if _SECRET_KEY.search(k) else _redact(v, depth + 1))
                 for k, v in obj.items()}
     if isinstance(obj, list):
         return [_redact(v, depth + 1) for v in obj[:20]]

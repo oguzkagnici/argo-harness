@@ -157,6 +157,19 @@ def test_compaction_threshold_fraction_binds_on_large_windows():
     assert cm.compaction_threshold() == int(992_000 * 0.75)
 
 
+def test_tokens_include_messages_appended_after_last_provider_call():
+    """Provider prompt tokens are authoritative for the prompt that was sent, not for what came after."""
+    cm = ContextManager(BigWindowCfg(), llm=FakeLLM())
+    msgs = [Message(role="system", content="sys"), Message(role="user", content="do it")]
+    cm.observe_usage(1_000, len(msgs))
+    assert cm.tokens(msgs) == 1_000
+
+    msgs.append(Message(role="assistant", content="calling read_file"))
+    msgs.append(Message(role="tool", name="read_file", content="x" * 40_000))
+    # 40k chars of tool output is ~10k tokens and must not be hidden by the stale prompt count.
+    assert cm.tokens(msgs) > 10_000
+
+
 @pytest.mark.asyncio
 async def test_compaction_circuit_breaker_stops_retrying():
     cfg = BigWindowCfg()

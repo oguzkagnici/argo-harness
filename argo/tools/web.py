@@ -176,21 +176,33 @@ async def _web_search(ctx: ToolContext, query: str, max_results: int = 8,
     n = max(1, min(int(max_results), 20))
     errors = []
     chain = [provider]
-    for fb in (["duckduckgo", "bing"] if provider == "duckduckgo" else ["duckduckgo", "bing"]):
-        if fb not in chain:
-            chain.append(fb)
+    for fallback in ("duckduckgo", "bing"):
+        if fallback not in chain:
+            chain.append(fallback)
     for attempt in chain:
         try:
-            if attempt == "tavily" and ctx.cfg.search.tavily_api_key:
+            if attempt == "tavily":
+                if not ctx.cfg.search.tavily_api_key:
+                    errors.append("tavily: no api key configured")
+                    continue
                 results = await _tavily(query, n, ctx.cfg.search.tavily_api_key)
-            elif attempt == "brave" and ctx.cfg.search.brave_api_key:
+            elif attempt == "brave":
+                if not ctx.cfg.search.brave_api_key:
+                    errors.append("brave: no api key configured")
+                    continue
                 results = await _brave(query, n, ctx.cfg.search.brave_api_key)
-            elif attempt == "searxng" and ctx.cfg.search.searxng_url:
+            elif attempt == "searxng":
+                if not ctx.cfg.search.searxng_url:
+                    errors.append("searxng: no url configured")
+                    continue
                 results = await _searxng(query, n, ctx.cfg.search.searxng_url)
             elif attempt == "bing":
                 results = await _bing(query, n)
-            else:
+            elif attempt == "duckduckgo":
                 results = await _ddg(query, n)
+            else:
+                errors.append(f"{attempt}: unknown provider")
+                continue
             results = [r for r in results if r.get("url")]
             if results:
                 lines = [f"Search results for: {query}  (provider: {attempt})"]
