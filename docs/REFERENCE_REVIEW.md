@@ -89,3 +89,46 @@ implemented and tested in Argo:
 
 Argo now implements all four (`argo/config.py`, `argo/core/context.py`) with unit tests and the
 `benchmarks/context_bench.py` ablation. We did not copy code, prompts, or file structure.
+
+## 8. Follow-up: memory, dreaming, and harness structure (2026-12-08)
+
+This review re-reads the repository's published documentation (`README.md`, `docs/architecture.md`,
+`docs/subsystems.md`, `docs/tools.md`, `docs/commands.md`) against the two Anthropic sources in
+[RESEARCH.md §11](RESEARCH.md#11-2026-12-08-update-memory-depth-and-harness-structure). No source code was
+read or copied. The docs describe implementation, not measured effect; they are architecture evidence.
+
+### What the docs now show
+
+| Capability | Repository docs | Argo today | Decision |
+|---|---|---|---|
+| Memory hierarchy | `src/memdir/`, project/user `CLAUDE.md`, `extractMemories`, `teamMemorySync`, `/memory` | SQLite layers + generations + markdown export | Keep; add `MEMORY.md` index injection |
+| Dreaming | `DreamTask`, `autoDream`, `SessionMemory` | `memory/dream.py` + daemon cadence | Keep; add stale-note correction test |
+| Compaction | `compact/`, `/compact`, `/context` | `core/context.py` micro/compact/reset | Keep |
+| Skills | 16 bundled skills incl. `remember`, `skillify`, `verify` | `skills/` + `read_skill` | Keep; add only measured skills |
+| Tool contract | per-tool `prompt()`, `isConcurrencySafe`, `checkPermissions` | description/read_only/parallel_safe + policy | Add per-tool prompt fragments |
+| Task system | background tasks, `DreamTask`, teammates | `start_background` + daemon queue | Keep; teams deferred |
+| MCP server | `src/entrypoints/mcp.ts` | client only | Add after evidence work |
+| LSP | `services/lsp/`, `LSPTool` | none | Add after evidence work |
+| Structured output | `SyntheticOutputTool` | none | Add after evidence work |
+| Dynamic tools | `ToolSearchTool` | none | Consider with per-tool fragments |
+| Resource signals | not described | absent | Add now |
+| Problem report | not described | absent | Add now |
+
+### What to borrow
+
+1. **`MEMORY.md` as an index.** The memory post says Claude Code loads only the first 200 lines / 25 KB; the
+   repo docs show `src/memdir/` plus `extractMemories`/`SessionMemory`. Argo already exports `MEMORY.md`; make
+   it the injected index and fetch full notes on demand.
+2. **Per-tool prompt contributions.** The repo's tool contract has `prompt(options)`. Argo's `Tool` has only a
+   description; add an optional `prompt` fragment and A/B schema tokens vs tool-selection accuracy on BFCL.
+3. **Dream task lifecycle.** `DreamTask`/`autoDream` confirm dreaming as a background job with its own status.
+   Argo's daemon cadence is close; add a visible report/lease if multi-worker dreaming is enabled.
+4. **MCP server mode and LSP** are real gaps, but they are breadth; keep them behind the evidence work.
+5. **Do not borrow** the coordinator/teams, voice, IDE bridge, or the monolithic query engine. They are out of
+   scope or contradicted by the "get out of the way" evidence.
+
+### Caveat
+
+The repository is leaked proprietary source. This review uses only its published docs and the two Anthropic
+posts; no code, prompts, or file structure were copied. Its docs contain no measured effect, so every adoption
+above still needs an Argo closure test.

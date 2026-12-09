@@ -107,3 +107,8 @@ Documented gaps at this snapshot: no CI, approval grants have no TTL, SSRF is va
 Docker sandbox mode is unexercised, quotas are fixed rather than rolling, and most live numbers are
 single-model/single-run. The correctness fixes on `review-fixes` (context calibration, quota tool-call charging,
 memory index scoping) should land before any re-baseline.
+
+The 2026-12-08 resource review adds a harness-structure audit, per-turn resource signals, `MEMORY.md` index
+injection, a dream-prompt salience A/B, a stale-note correction test, a wiki+search ablation, and CL-Bench 1.0;
+see [NEXT.md](NEXT.md#resource-review-additions-2026-12-08) and
+[RESEARCH.md §11](RESEARCH.md#11-2026-12-08-update-memory-depth-and-harness-structure).

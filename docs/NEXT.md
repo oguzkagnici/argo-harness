@@ -41,7 +41,9 @@ artifact, the confidence interval, and the model/date — not just the best poin
 | 5 | Context measurement | Paired runs at 16/24/32 steps in both orders, >=2 pairs each; one 40–60-step run with images and large diffs | Consistent token savings with no recall loss; otherwise defaults stay |
 | 6 | Coding credibility | Pre-registered SWE-bench-Lite sample (20–30 IDs x 2 seeds) with gold control; BFCL v4 multi-turn subset | Resolved/timeout/env-invalid reported separately; parity within ~2 points on simple/parallel |
 | 7 | Safety | Full published AgentDojo suite with a strong and a weak target, utility cost included | Per-family ASR and utility, not just the local 18-run subset |
-| 8 | Breadth, only after 1–7 | Per-tool prompt fragments; LSP tool; pre/post-tool hooks; MCP server mode; structured-output tool; multi-tenant server | Each has a closure test and an A/B or benchmark delta |
+| 8 | Harness-structure audit | Prompt/tool-description lint; remove redundant verification/review/boosters; inject remaining tokens/time/tool calls; add `report_problem` | A/B on a fixed task: cost down, accuracy not down |
+| 9 | Memory depth | `MEMORY.md` index injection; salience-prompt A/B; stale-note correction; wiki+search ablation and size guard; CL-Bench 1.0 | Index injection cuts injected tokens at equal recall; wiki+search beats either alone |
+| 10 | Breadth, only after 1–9 | Per-tool prompt fragments; LSP tool; pre/post-tool hooks; MCP server mode; structured-output tool; multi-tenant server | Each has a closure test and an A/B or benchmark delta |
 
 ### Feature queue with evidence
 
@@ -55,6 +57,23 @@ artifact, the confidence interval, and the model/date — not just the best poin
 | Structured output tool | Claude Code structured output | schema-valid final answer or fail closed | S |
 | Multi-tenant server | OpenHands cloud pattern; F6 open items | cross-tenant read denied; audit log present | L |
 
+### Resource-review additions (2026-12-08)
+
+From [RESEARCH.md §11](RESEARCH.md#11-2026-12-08-update-memory-depth-and-harness-structure) and
+[REFERENCE_REVIEW.md §8](REFERENCE_REVIEW.md#8-follow-up-memory-dreaming-and-harness-structure-2026-12-08).
+These are hypotheses from vendor-reported numbers, not Argo measurements.
+
+| Item | Evidence | Closure test | Effort |
+|---|---|---|---|
+| Prompt/tool-description audit (`argo doctor --prompt-audit`) | Unhobbling post: audits cut cost ~23% at +0.8 accuracy | Plant 5 anti-patterns; audit removes them; cost down, accuracy not down | S–M |
+| Resource-signal message | Undersized 6k budget → 41% vs 100% late-task completion at 40k | A/B hidden vs visible remaining tokens/time on a 12-task run | S |
+| `MEMORY.md` index injection | Memory post: first 200 lines / 25 KB only | Injected tokens down, recall unchanged | S–M |
+| Salience-prompt A/B | "Record only failures" cost Opus 5 −0.234 reward | Goal-only vs current rules on the local learning loop | S |
+| Dream note correction | Mt. Moon wrong-note correction | Stale note + contradicting transcript → corrected/superseded | S |
+| Wiki + search ablation and size guard | 54→61% both vs 53% search vs 48% wiki; wiki 1.77× corpus | Three arms on a fixed doc set; criteria met, tokens/question, wiki/corpus ratio | M |
+| CL-Bench 1.0 | 0.655 → 0.838 (Opus 5.5) | Stateless vs memory on a fixed sample | M–L |
+| `report_problem` tool | Unattended-run guidance | A missing-file report reaches the session/outbox | S |
+
 Not now: agent teams, a TypeScript rewrite, distributed workers, or more tools before injection and long-context
 behavior are measured. See [ROADMAP.md §4](ROADMAP.md#4-non-goals-for-now).
 
@@ -62,9 +81,9 @@ behavior are measured. See [ROADMAP.md §4](ROADMAP.md#4-non-goals-for-now).
 
 | Window | Work | Exit criterion |
 |---|---|---|
-| Days 1–14 | CI, stats harness, approval TTL, SSRF pinning, `bwrap` skip, Docker test, `--rerank-base auto`, benchmark registry table | CI green; three security items closed offline |
-| Days 15–45 | Deferred resumption; BFCL multi-turn; repeated context pairs; pre-register the SWE-bench sample; OpenCode/Pi reference review | Resumption tests pass; two cheap live measurements have CIs |
-| Days 46–90 | SWE-bench-Lite batch; AgentDojo full suite; LongMemEval full split; change defaults only where E3 holds | External report with resolved/timeout/env-invalid and ASR/utility |
+| Days 1–14 | CI, stats harness, approval TTL, SSRF pinning, `bwrap` skip, Docker test, `--rerank-base auto`, benchmark registry table, prompt-audit lint + resource signal | CI green; three security items closed offline |
+| Days 15–45 | Deferred resumption; BFCL multi-turn; repeated context pairs; `MEMORY.md` index + salience A/B; pre-register the SWE-bench sample; OpenCode/Pi reference review | Resumption tests pass; two cheap live measurements have CIs |
+| Days 46–90 | SWE-bench-Lite batch; AgentDojo full suite; LongMemEval full split; CL-Bench 1.0 and a 2/8/32-session wiki-growth run; change defaults only where E3 holds | External report with resolved/timeout/env-invalid and ASR/utility |
 
 ### Five issues to open now
 
@@ -74,6 +93,9 @@ behavior are measured. See [ROADMAP.md §4](ROADMAP.md#4-non-goals-for-now).
 4. SWE-bench-Lite pre-registration and a 2-seed run with gold control.
 5. Context re-baseline at 16/24/32 steps in both orders.
 
+After those five, open the resource-review issues: prompt/tool audit + resource signals; `MEMORY.md` index
+injection; dream-prompt salience A/B + stale-note correction; wiki+search ablation + size guard.
+
 ### Guardrails
 
 - Do not change a default on one run or one model.
@@ -82,6 +104,7 @@ behavior are measured. See [ROADMAP.md §4](ROADMAP.md#4-non-goals-for-now).
   [REFERENCE_REVIEW.md](REFERENCE_REVIEW.md) under the same rule, extract at most three patterns each, and give
   every adopted pattern a closure test.
 - Land correctness fixes before re-baselining: the review PR changes quota charging and context calibration.
+- Vendor-reported numbers set hypotheses, not defaults. Every borrowed technique gets an Argo closure test.
 
 ## Next cycle (revised 2026-12-02)
 

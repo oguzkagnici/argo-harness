@@ -228,12 +228,30 @@ artifacts:
 | Cadence | Benchmarks | Gate |
 |---|---|---|
 | Every PR (offline) | `pytest`; retrieval lexical/offline, synthetic context, memory store, repair `--self-check` | E0/E1 |
-| Weekly (cheap live) | BFCL multi-turn, paired context, local repair/injection | E2/E3 |
-| Pre-registered batch | SWE-bench-Lite, AgentDojo full, LongMemEval full, full-corpus rerank, WebArena/OSWorld, DeepResearch Bench | E3/E4 |
+| Weekly (cheap live) | BFCL multi-turn, paired context, harness-audit A/B, local repair/injection | E2/E3 |
+| Pre-registered batch | SWE-bench-Lite, AgentDojo full, LongMemEval full, CL-Bench 1.0, full-corpus rerank, WebArena/OSWorld, DeepResearch Bench | E3/E4 |
 
 Planned tooling: `benchmarks/stats.py` for paired bootstrap confidence intervals, win rate, and token/wall
 deltas over the existing JSON records, with one shared result schema. Until it exists, each benchmark's
 `--repeats` summary is the only variance estimate.
+
+### 7.1 Resource-review experiments (2026-12-08)
+
+From [RESEARCH.md §11](RESEARCH.md#11-2026-12-08-update-memory-depth-and-harness-structure). Vendor numbers are
+hypotheses; each row needs its own Argo measurement.
+
+| Experiment | Arms | Primary metric | Gate |
+|---|---|---|---|
+| Harness audit | current prompt vs audited prompt/tool descriptions | cost per task, accuracy | cost down, accuracy not down |
+| Resource signal | hidden vs visible remaining tokens/time/tool calls | late-task completion, tokens | no early wrap-up; no cost blow-up |
+| Memory index | full-note injection vs `MEMORY.md` header + on-demand recall | injected tokens, recall, adherence | tokens down, recall unchanged |
+| Salience prompt | current rules vs goal-only guidance | memory gain on the local learning loop | at least no regression; prefer goal-only |
+| Dream correction | stale note + contradicting transcript | corrected/superseded, no false correction | stale note fixed; supported notes kept |
+| Wiki + search | search-only vs wiki-only vs both | criteria met, tokens/question, wiki/corpus ratio | both > either alone; ratio bounded |
+| CL-Bench 1.0 | stateless vs memory | mean reward | memory gain replicates the direction |
+
+Harness audit and memory index run offline; the resource-signal and salience arms need a cheap live run. None
+needs an external benchmark.
 
 ## 8. Decision log
 
