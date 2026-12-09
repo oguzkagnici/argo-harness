@@ -111,4 +111,8 @@ memory index scoping) should land before any re-baseline.
 The 2026-12-08 resource review adds a harness-structure audit, per-turn resource signals, `MEMORY.md` index
 injection, a dream-prompt salience A/B, a stale-note correction test, a wiki+search ablation, and CL-Bench 1.0;
 see [NEXT.md](NEXT.md#resource-review-additions-2026-12-08) and
-[RESEARCH.md §11](RESEARCH.md#11-2026-12-08-update-memory-depth-and-harness-structure).
+[RESEARCH.md §11](RESEARCH.md#11-2026-12-08-update-memory-depth-and-harness-structure). A source-level
+cross-check of OpenCode, DeepSeek Harness, Pi, Hermes, and OpenClaw adds a retention contract, overflow recovery,
+background compaction precompute, `/context` attribution, epistemic-stance summaries, unified prompt/tool
+assembly, and an LSP contract; see
+[REFERENCE_REVIEW.md §9](REFERENCE_REVIEW.md#9-source-level-cross-check-opencode-deepseek-harness-pi-hermes-openclaw-2026-12-08).

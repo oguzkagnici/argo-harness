@@ -334,6 +334,14 @@ measure cost and accuracy before/after.
 
 Do not adopt: mandatory review/delegation, think tools, boosters, or a large fixed prompt.
 
+### 11.4 Source-level cross-check (2026-12-08)
+
+Five open-source harnesses were read at source level: OpenCode, DeepSeek Harness, Pi, Hermes, and OpenClaw. The
+concrete patterns worth testing are DeepSeek's output-retention library and overflow recovery, OpenCode's
+background compaction precompute and context-usage breakdown, Hermes's explicit unverified-hypotheses section,
+DeepSeek's unified prompt/tool assembly, and its four-operation LSP seam. Details and Argo status are in
+[REFERENCE_REVIEW.md §9](REFERENCE_REVIEW.md#9-source-level-cross-check-opencode-deepseek-harness-pi-hermes-openclaw-2026-12-08).
+
 ---
 
 ## 12. Sources
@@ -380,3 +388,10 @@ Do not adopt: mandatory review/delegation, think tools, boosters, or a large fix
 29. Anthropic / claude.dev, *Unhobbling agent harnesses*, 2026. https://claude.dev/blog/unhobbling-agent-harnesses/
 30. Continual Learning Bench, *CL-Bench 1.0*. https://continual-learning-bench.com/news/cl-bench-1-0/
 31. Harvey, *LAB benchmark*. https://github.com/harveyai/harvey-labs
+
+**Open-source harnesses (source review)**
+32. OpenCode. https://github.com/anomalyco/opencode
+33. DeepSeek Harness. https://github.com/deepseek-ai/deepseek-harness
+34. Pi. https://github.com/badlogic/pi-mono
+35. Hermes Agent. https://github.com/NousResearch/hermes-agent
+36. OpenClaw. https://github.com/openclaw/openclaw

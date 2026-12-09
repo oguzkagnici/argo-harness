@@ -30,6 +30,9 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Next | Deferred tool-call resumption and per-tool prompt fragments. | Approval-grant TTL, SSRF pinning, Docker sandbox, rolling quotas. | Exactly-once resume after a worker kill; schema-token A/B on BFCL. |
 | Next | Harness-structure audit and resource signals. | Prompt/tool-description lint; remaining tokens/time shown per turn; `report_problem`. | A/B: cost down at equal accuracy on a fixed task. |
 | Next | Memory depth: index injection, salience A/B, wiki+search ablation. | `MEMORY.md` header, stale-note correction, wiki size guard. | CL-Bench 1.0 and a 2/8/32-session wiki-growth run. |
+| Next | Context retention and overflow recovery. | Item/text retainers, exact omission, prune-before-summarize, one generation-proof retry. | Forced overflow recovers; no duplicate effects. |
+| Next | Compaction precompute, `/context`, epistemic stance. | 60k lead, 30k cache margin, per-section usage, unverified section. | Lower latency; attribution matches; hypotheses survive. |
+| Next | Unified prompt/tool assembly and LSP seam. | `PromptAssembly { sections, tools }`; four LSP operations. | Tool filtering is one rewrite; LSP beats grep on ambiguous symbols. |
 
 ### Benchmark queue
 
@@ -57,6 +60,10 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
   a `MEMORY.md` index; measure wiki-only vs search-only vs both and cap wiki/corpus size.
 - **Harness structure.** Plant five anti-patterns in a fixed task, run a prompt/tool-description audit, and
   compare cost and accuracy before/after; show remaining tokens/time per turn.
+- **Retention and overflow.** Compare the current head/tail truncation with item-aware retention and a
+  prune-before-summarize recovery; force a context-window error and verify one retry with no duplicate effects.
+- **Compaction precompute and context usage.** Compare inline compaction with a 60k-lead background summary;
+  check `/context` attribution against a hand-counted transcript.
 
 ## Evidence-first plan (2026-12-08)
 
@@ -68,7 +75,8 @@ the 2026-12-02 next-cycle list where the two overlap. The order is:
 3. Deferred tool-call resumption, the missing always-on primitive.
 4. SWE-bench-Lite 20–30 IDs x 2 seeds, BFCL multi-turn, repeated context pairs.
 5. AgentDojo full suite, LongMemEval full split, full-corpus rerank.
-6. Harness audit + resource signals; `MEMORY.md` index injection; CL-Bench 1.0 and wiki growth.
+6. Harness audit + resource signals; `MEMORY.md` index injection; retention/overflow; compaction precompute +
+   `/context`; CL-Bench 1.0 and wiki growth.
 7. Breadth only after 1–6: per-tool prompt fragments, LSP, hooks, MCP server, multi-tenant.
 
 Defaults change only at E3: >=2 seeds or paired runs with confidence intervals. Single-run results stay

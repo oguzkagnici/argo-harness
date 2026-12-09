@@ -228,8 +228,8 @@ artifacts:
 | Cadence | Benchmarks | Gate |
 |---|---|---|
 | Every PR (offline) | `pytest`; retrieval lexical/offline, synthetic context, memory store, repair `--self-check` | E0/E1 |
-| Weekly (cheap live) | BFCL multi-turn, paired context, harness-audit A/B, local repair/injection | E2/E3 |
-| Pre-registered batch | SWE-bench-Lite, AgentDojo full, LongMemEval full, CL-Bench 1.0, full-corpus rerank, WebArena/OSWorld, DeepResearch Bench | E3/E4 |
+| Weekly (cheap live) | BFCL multi-turn, paired context, harness-audit A/B, retention/overflow, local repair/injection | E2/E3 |
+| Pre-registered batch | SWE-bench-Lite, AgentDojo full, LongMemEval full, CL-Bench 1.0, full-corpus rerank, WebArena/OSWorld, DeepResearch Bench, LSP task set | E3/E4 |
 
 Planned tooling: `benchmarks/stats.py` for paired bootstrap confidence intervals, win rate, and token/wall
 deltas over the existing JSON records, with one shared result schema. Until it exists, each benchmark's
@@ -249,9 +249,16 @@ hypotheses; each row needs its own Argo measurement.
 | Dream correction | stale note + contradicting transcript | corrected/superseded, no false correction | stale note fixed; supported notes kept |
 | Wiki + search | search-only vs wiki-only vs both | criteria met, tokens/question, wiki/corpus ratio | both > either alone; ratio bounded |
 | CL-Bench 1.0 | stateless vs memory | mean reward | memory gain replicates the direction |
+| Retention contract | current `truncate_output` vs item/text retention | exact omissions, recall, tokens | no lost identifiers; item counts exact |
+| Overflow recovery | no recovery vs prune+summarize+retry | recovered runs, duplicate effects, cost | one retry max; no duplicate tool effects |
+| Background precompute | off vs 60k lead / 30k cache margin | compaction latency, cache hit, cost | lower latency; no stale swap |
+| Context usage breakdown | session totals vs per-section attribution | attribution error on a fixed transcript | within 5% of a hand count |
+| Epistemic stance | one-line "unverified" vs dedicated section | hypothesis retention after compaction | more hypotheses kept; no false facts |
+| Unified assembly | separate vs `PromptAssembly` | schema tokens, tool-selection accuracy | fewer tokens or better selection |
+| LSP | grep vs LSP | task success, tool calls, latency | better on ambiguous symbol tasks |
 
-Harness audit and memory index run offline; the resource-signal and salience arms need a cheap live run. None
-needs an external benchmark.
+Harness audit, memory index, retention, context-usage, and epistemic-stance arms run offline; the resource-signal,
+overflow, precompute, and salience arms need a cheap scripted live run. None needs an external benchmark.
 
 ## 8. Decision log
 

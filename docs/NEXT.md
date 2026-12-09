@@ -73,6 +73,14 @@ These are hypotheses from vendor-reported numbers, not Argo measurements.
 | Wiki + search ablation and size guard | 54→61% both vs 53% search vs 48% wiki; wiki 1.77× corpus | Three arms on a fixed doc set; criteria met, tokens/question, wiki/corpus ratio | M |
 | CL-Bench 1.0 | 0.655 → 0.838 (Opus 5.5) | Stateless vs memory on a fixed sample | M–L |
 | `report_problem` tool | Unattended-run guidance | A missing-file report reaches the session/outbox | S |
+| Retention contract | DeepSeek: item/text retainers, exact omission, UTF-8-safe | Item tools report exact omitted counts; shell/fetch keep head-tail | S–M |
+| Overflow recovery | DeepSeek: prune first, summarize, retry once on generation change | Forced overflow recovers once; no duplicate effects | M |
+| Background compaction precompute | OpenCode: 60k lead, 30k cache margin, 40% tail, 2-failure cap | Lower compaction latency; no stale summary swapped in | M |
+| Context usage breakdown (`/context`) | OpenCode: per-section/tool/message attribution | Attribution matches a hand-counted transcript | S–M |
+| Epistemic stance in summaries | Hermes: dedicated unverified section with basis | Hypotheses survive compaction; no false facts | S |
+| Unified prompt/tool assembly | DeepSeek: `PromptAssembly { sections, tools }` | Tool filtering and plan mode are one rewrite | M |
+| LSP contract | DeepSeek: 4 read-only ops, provider seam | grep vs LSP on a fixed repo task | M |
+| Subagent checkpoint | OpenCode: child sessions + status in compaction metadata | Next agent sees running/idle children | S |
 
 Not now: agent teams, a TypeScript rewrite, distributed workers, or more tools before injection and long-context
 behavior are measured. See [ROADMAP.md §4](ROADMAP.md#4-non-goals-for-now).
@@ -82,8 +90,8 @@ behavior are measured. See [ROADMAP.md §4](ROADMAP.md#4-non-goals-for-now).
 | Window | Work | Exit criterion |
 |---|---|---|
 | Days 1–14 | CI, stats harness, approval TTL, SSRF pinning, `bwrap` skip, Docker test, `--rerank-base auto`, benchmark registry table, prompt-audit lint + resource signal | CI green; three security items closed offline |
-| Days 15–45 | Deferred resumption; BFCL multi-turn; repeated context pairs; `MEMORY.md` index + salience A/B; pre-register the SWE-bench sample; OpenCode/Pi reference review | Resumption tests pass; two cheap live measurements have CIs |
-| Days 46–90 | SWE-bench-Lite batch; AgentDojo full suite; LongMemEval full split; CL-Bench 1.0 and a 2/8/32-session wiki-growth run; change defaults only where E3 holds | External report with resolved/timeout/env-invalid and ASR/utility |
+| Days 15–45 | Deferred resumption; BFCL multi-turn; repeated context pairs; `MEMORY.md` index + salience A/B; retention contract + overflow recovery + epistemic stance A/B; pre-register the SWE-bench sample; OpenCode/Pi reference review | Resumption tests pass; two cheap live measurements have CIs |
+| Days 46–90 | SWE-bench-Lite batch; AgentDojo full suite; LongMemEval full split; background compaction precompute + `/context`; CL-Bench 1.0 and a 2/8/32-session wiki-growth run; change defaults only where E3 holds | External report with resolved/timeout/env-invalid and ASR/utility |
 
 ### Five issues to open now
 
@@ -94,15 +102,15 @@ behavior are measured. See [ROADMAP.md §4](ROADMAP.md#4-non-goals-for-now).
 5. Context re-baseline at 16/24/32 steps in both orders.
 
 After those five, open the resource-review issues: prompt/tool audit + resource signals; `MEMORY.md` index
-injection; dream-prompt salience A/B + stale-note correction; wiki+search ablation + size guard.
+injection; dream-prompt salience A/B + stale-note correction; wiki+search ablation + size guard; retention
+contract + overflow recovery; background compaction precompute + `/context`; epistemic stance in summaries.
 
 ### Guardrails
 
 - Do not change a default on one run or one model.
 - Keep held-out tasks; do not tune to a benchmark.
-- Reference reviews stay documentation-only; no leaked source is copied. Add OpenCode and Pi to
-  [REFERENCE_REVIEW.md](REFERENCE_REVIEW.md) under the same rule, extract at most three patterns each, and give
-  every adopted pattern a closure test.
+- Leaked/proprietary trees stay documentation-only; no leaked source is copied. Open-source repos may be read
+  at source level, with a license review before any reuse. Give every adopted pattern a closure test.
 - Land correctness fixes before re-baselining: the review PR changes quota charging and context calibration.
 - Vendor-reported numbers set hypotheses, not defaults. Every borrowed technique gets an Argo closure test.
 

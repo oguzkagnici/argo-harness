@@ -4,7 +4,8 @@ Reference: `https://github.com/codeaashu/claude-code` (repository claims to cont
 ~1,900 files / 512k lines of TypeScript, Bun + React/Ink). **This is unverified leaked proprietary code.** We
 read only the repository's documentation (`README.md`, `docs/architecture.md`, `docs/tools.md`,
 `docs/subsystems.md`) to extract architectural patterns. No code was copied, and Argo remains an independent
-Python implementation.
+Python implementation. This docs-only rule is specific to the leaked tree; open-source harnesses are reviewed
+at source level in §9.
 
 ## 1. What the reference describes
 
@@ -132,3 +133,49 @@ read or copied. The docs describe implementation, not measured effect; they are 
 The repository is leaked proprietary source. This review uses only its published docs and the two Anthropic
 posts; no code, prompts, or file structure were copied. Its docs contain no measured effect, so every adoption
 above still needs an Argo closure test.
+
+## 9. Source-level cross-check: OpenCode, DeepSeek Harness, Pi, Hermes, OpenClaw (2026-12-08)
+
+The docs-only rule above applies to the leaked Claude Code tree. These five repositories are open source, so
+this pass reads source. No code is copied; each row is a design pattern with an Argo closure test.
+
+| Repository | Source-level mechanism | Argo today | Decision |
+|---|---|---|---|
+| OpenCode (`anomalyco/opencode`) | `session/compaction.ts`: 15% reserve (min 16k), background summary starts 60k before the ceiling, 30k cache margin, 40% verbatim tail, max 2 failed precomputes; `context-usage.ts` attributes tokens by section/tool/message; `compaction-subagents.ts` snapshots child sessions into the checkpoint; `runner/prompt/system.txt` is short and injects `${OPENCODE_TOOL_GUIDANCE}` | `context.py` has 0.75 threshold, 13k reserve, fact ledger, microcompaction, failure cap; no background precompute, no per-section usage view, no subagent checkpoint | Add precompute, `/context` attribution, and a subagent checkpoint |
+| DeepSeek Harness (`deepseek-ai/deepseek-harness`) | `dsh-output-retention`: `ItemRetainer` (head items) and `TextRetainer` (head/tail/headTail bytes) with exact omission metadata and UTF-8-safe cuts; compaction pressure 0.8, retained 0.16, prune-before-summarize, `maxOverflowRetries=1` gated by a surface generation change; `PromptAssembly { sections, tools }`; LSP seam with four model operations | `truncate_output` does 60/30 head-tail plus spool, no item counts or exact omission; no overflow retry; prompt and tool schemas assembled separately; no LSP | Add retention contract, overflow recovery, unified assembly, LSP |
+| Pi (`badlogic/pi-mono`) | Minimal harness; skills advertise name/description/path only; extensions can customize compaction, block/modify tool calls, register tools/MCP servers, and load tools dynamically; explicitly skips sub-agents and plan mode | Skills index already name/description; no extension lifecycle; Argo has subagents and a plan tool | Keep the minimal default; add hooks/plugin lifecycle only after measurement |
+| Hermes (`NousResearch/hermes-agent`) | Compaction summary has a dedicated `## Unverified / Working Hypotheses` section with basis (arXiv:2608.06953); memory providers get a pre-compress checkpoint; large hook output spills to files; modular context compressor | Summary prompt has a one-line "mark uncertain items as unverified"; memory has no pre-compress hook; tool output spills, hook output does not | Add the unverified section and a pre-compress memory hook; test both |
+| OpenClaw (`openclaw/openclaw`) | Compaction reserve is capped at 25% of the window so at least 75% stays for the prompt; LSP/MCP bundles and skill registry | Argo reserve is 13k flat; no LSP/MCP server | Add the ratio cap as a guard; LSP/MCP stay in breadth |
+
+### What to borrow
+
+1. **Retention contract.** Replace ad-hoc `truncate_output` in `glob`/`grep`/web sources with item-aware retention
+   that reports exact omissions; keep the text head/tail retainer for shell and fetch.
+2. **Overflow recovery.** On a provider context-window error, prune tool results first, then summarize the
+   maximal safe head; retry once only when the model-visible surface generation changed.
+3. **Background compaction precompute.** Start a summary 60k before the ceiling, keep a 30k cache margin, cap
+   failures at 2, and swap in a summary with a 40% verbatim tail.
+4. **Context usage breakdown.** Attribute tokens by prompt section, tool schema, message, and tool result;
+   expose it as `/context` and in `argo metrics`.
+5. **Epistemic stance in summaries.** A dedicated unverified-hypotheses section with basis, A/B against the
+   current one-line rule.
+6. **Unified prompt/tool assembly.** Build prompt sections and tool schemas from one assembly so tool filtering,
+   plan mode, and progressive disclosure are one rewrite.
+7. **LSP contract.** Four read-only operations (`goToDefinition`, `findReferences`, `goToImplementation`,
+   `hover`), a provider seam, and prompt guidance that prefers search/read unless matches are ambiguous.
+8. **Subagent checkpoint.** Include direct child sessions and their status in the compaction metadata so the
+   next agent knows what is still running.
+
+### What validates current choices
+
+Pi's minimal harness and explicit omission of sub-agents/plan mode support keeping Argo's defaults small.
+Argo's skill index already matches Pi's progressive disclosure. Argo's 0.75 threshold, 13k reserve, fact
+ledger, microcompaction, and failure cap are in the same range as OpenCode/DeepSeek; the gap is the
+background/precompute and overflow path, not the base policy. Argo has no boosters and keeps review opt-in,
+which the unhobbling post supports.
+
+### Caveat
+
+Source was read for architecture only; no code, prompts, or file structure were copied. The repositories have
+different licenses; any future reuse needs a license review. These are design choices, not measured effects on
+Argo.

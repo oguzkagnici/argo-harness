@@ -12,7 +12,7 @@ stopping rules are in [../docs/NEXT.md](../docs/NEXT.md#next-cycle-revised-2026-
 | Cadence | Benchmarks | Unlocks |
 |---|---|---|
 | Every PR (offline) | `pytest`; lexical retrieval, synthetic context, memory store, repair `--self-check` | E0/E1 |
-| Weekly (cheap live) | BFCL multi-turn, paired context, harness-audit A/B, local repair/injection | E2/E3 |
+| Weekly (cheap live) | BFCL multi-turn, paired context, harness-audit A/B, retention/overflow, local repair/injection | E2/E3 |
 | Pre-registered batch | SWE-bench-Lite, AgentDojo full, LongMemEval full, CL-Bench 1.0, full-corpus rerank, WebArena/OSWorld, DeepResearch Bench | E3/E4 |
 
 Single-run results below stay labeled as pilots until a repeated run with confidence intervals exists.
