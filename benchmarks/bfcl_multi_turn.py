@@ -25,9 +25,14 @@ from argo.tools.base import ToolRegistry  # noqa: E402
 from benchmarks.bfcl_pilot import REVISION, json_schema, read_jsonl  # noqa: E402
 
 CASES = {
+    "multi_turn_base_104": ("trading_bot", ("get_stock_info", "get_watchlist", "add_to_watchlist")),
+    "multi_turn_base_113": ("trading_bot", ("add_to_watchlist", "get_watchlist", "get_stock_info")),
     "multi_turn_base_139": ("trading_bot", ("add_to_watchlist", "get_watchlist", "get_stock_info")),
     "multi_turn_base_144": ("trading_bot", ("get_stock_info", "get_watchlist", "mean")),
+    "multi_turn_miss_param_133": ("trading_bot", ("add_to_watchlist", "get_watchlist", "get_stock_info")),
     "multi_turn_miss_param_182": ("travel_booking", ("get_flight_cost", "set_budget_limit")),
+    "multi_turn_miss_param_144": ("trading_bot", ("get_stock_info", "get_watchlist", "mean")),
+    "multi_turn_long_context_139": ("trading_bot", ("add_to_watchlist", "get_watchlist", "get_stock_info")),
 }
 MAX_ITERATIONS = 3
 ARMS = ("direct", "argo")

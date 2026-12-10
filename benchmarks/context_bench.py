@@ -180,10 +180,10 @@ async def main_async(args) -> int:
            "fact_ledger": not args.no_ledger,
            "transcript_tokens": tokens, "probes": probes, "rows": rows,
            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    path = RESULTS / f"context_{time.strftime('%Y%m%d-%H%M%S')}.json"
+    path = args.result or RESULTS / f"context_{time.strftime('%Y%m%d-%H%M%S')}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"\nSaved: {path.relative_to(ROOT)}")
+    print(f"\nSaved: {path}")
     return 0
 
 
@@ -199,6 +199,7 @@ def main() -> int:
     ap.add_argument("--timeout", type=float, default=180, help="overall deadline per model call in seconds")
     ap.add_argument("--stream", action="store_true", help="use the provider's streaming transport")
     ap.add_argument("--wire-api", choices=("chat", "responses"))
+    ap.add_argument("--result", type=Path, help="Write this run to an explicit JSON path")
     args = ap.parse_args()
     args.policies = [name.strip() for name in args.policies.split(",")]
     if any(name not in POLICIES for name in args.policies):
