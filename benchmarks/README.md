@@ -605,6 +605,16 @@ recall, but the full-history request returned HTTP 429, leaving no clean 24-step
 The matrix has one transcript seed and two clean comparisons.
 [Retry JSON](results/context_matrix_20261210_24_retry.json)
 
+#### 24-step rerun in both orders
+
+The 2026-12-11 rerun used the same window, output budget, tail, and seed with a 105-second
+per-request deadline. Both policy orders completed with 7/7 recall in both arms.
+With full history first, compaction used 8,720 vs 9,604 tokens (−9.2%) and took 63.1 vs
+26.6 seconds. With compaction first, it used 9,120 vs 9,604 tokens (−5.0%) and took
+66.6 vs 26.0 seconds. Both orders share one transcript seed.
+[Full first JSON](results/context_matrix_20261211_24_seed7_full.json) ·
+[Compaction first JSON](results/context_matrix_20261211_24_seed7_compact.json)
+
 ## 9. Memory ablations (why the learning loop works)
 
 ```bash
