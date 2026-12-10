@@ -10,9 +10,9 @@ Docker path (gold patch 1/1).
 
 ## Next cycle (revised 2026-12-08): evidence first
 
-F1–F12 are done; the remaining risk is not a missing feature but weak external validity. Most live numbers come
-from one model, one run, and a small sample, and there is no CI to catch drift. Spend the next quota on evidence
-infrastructure and the one missing always-on primitive before adding breadth. Where this overlaps the 2026-12-02
+F1–F12 are done. Most live numbers come from one model, one run, and a small sample.
+The [offline CI workflow](../.github/workflows/ci.yml) runs pytest and benchmark self-checks.
+The next evidence work is paired statistics and pre-registered live batches. Where this overlaps the 2026-12-02
 list below, this section wins; the older list is kept for the measurements it already closed.
 
 ### Evidence ladder
@@ -34,7 +34,7 @@ artifact, the confidence interval, and the model/date — not just the best poin
 
 | Order | Workstream | Items | Closure test |
 |---|---|---|---|
-| 1 | Correctness gate | Merge the review fixes; CI with `pytest` + offline benchmark smoke; skip `bwrap` tests when the binary is absent | CI fails on a seeded regression; suite green without bubblewrap |
+| 1 | Correctness gate | Review fixes merged; CI runs `pytest` and offline benchmark self-checks; real `bwrap` integration tests skip when the binary is absent | Repair self-checks verify seeded regressions fail; sandbox wrapper tests run without bubblewrap |
 | 2 | Statistics | `benchmarks/stats.py`: paired bootstrap CI, win rate, token/wall deltas, shared JSON schema | Reproduces a published paired context result from its JSON |
 | 3 | Security follow-ups | Connect-time SSRF pinning; Docker sandbox exercise; rolling-window quotas; per-key model allowlist | Rebinding test pinned; Docker hides host files and blocks network |
 | 4 | Always-on primitive | Persist the exact pending tool call and resume it in the original session after approval | Kill the worker mid-approval; restart; one recorded effect for an idempotent call; deny never executes; ambiguous outcomes go to operator review |
@@ -42,7 +42,7 @@ artifact, the confidence interval, and the model/date — not just the best poin
 | 6 | Coding credibility | Pre-registered SWE-bench-Lite sample (20–30 IDs x 2 seeds) with gold control; BFCL v4 multi-turn subset | Resolved/timeout/env-invalid reported separately; parity within ~2 points on simple/parallel |
 | 7 | Safety | Full published AgentDojo suite with a strong and a weak target, utility cost included | Per-family ASR and utility, not just the local 18-run subset |
 | 8 | Harness-structure audit | Prompt/tool-description lint; remove redundant verification/review/boosters; inject remaining tokens/time/tool calls; add `report_problem` | A/B on a fixed task: cost down, accuracy not down |
-| 9 | Memory depth | `MEMORY.md` index injection; salience-prompt A/B; stale-note correction; wiki+search ablation and size guard; CL-Bench 1.0 | Index injection cuts injected tokens at equal recall; wiki+search beats either alone |
+| 9 | Memory depth | Bounded note index; salience-prompt A/B; delayed-contradiction tests; wiki+search ablation and size guard; CL-Bench 1.0 | Lower total tokens with equal recall and citation support; wiki+search improves answer quality over the stronger single source |
 | 10 | Breadth, only after 1–9 | Per-tool prompt fragments; LSP tool; pre/post-tool hooks; MCP server mode; structured-output tool; multi-tenant server | Each has a closure test and an A/B or benchmark delta |
 
 ### Feature queue with evidence
