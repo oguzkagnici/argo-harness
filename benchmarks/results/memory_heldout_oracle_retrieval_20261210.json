@@ -1,0 +1,336 @@
+{
+  "benchmark": "memory-heldout-answer",
+  "schema_version": 2,
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "history_sha256": "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c",
+  "history": "oracle",
+  "sample_seed": 21,
+  "model": null,
+  "retrieval": "lexical over dated user turns",
+  "timeout_seconds": 75,
+  "k": 8,
+  "rows": [
+    {
+      "id": "4d6b87c8",
+      "stratum": "knowledge-update",
+      "question": "How many titles are currently on my to-watch list?",
+      "reference_answer": "25",
+      "rubric": "25 titles; quote the later update, not the count of 20.",
+      "reference_sessions": [
+        "answer_766ab8da_1",
+        "answer_766ab8da_2"
+      ],
+      "status": "retrieval_only",
+      "omitted_claims": 0,
+      "claims": [],
+      "history_sessions": 2,
+      "retrieved_sessions": [
+        "answer_766ab8da_2",
+        "answer_766ab8da_2",
+        "answer_766ab8da_1",
+        "answer_766ab8da_2",
+        "answer_766ab8da_1",
+        "answer_766ab8da_1",
+        "answer_766ab8da_2",
+        "answer_766ab8da_1"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_766ab8da_1",
+          "turn": 2,
+          "rank": 3,
+          "complete": true,
+          "required": false
+        },
+        {
+          "session": "answer_766ab8da_2",
+          "turn": 2,
+          "rank": 1,
+          "complete": true,
+          "required": true
+        }
+      ],
+      "required_turns_complete": true,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 0.035
+    },
+    {
+      "id": "c6853660",
+      "stratum": "knowledge-update",
+      "question": "Did I mostly recently increase or decrease the limit on the number of cups of coffee in the morning?",
+      "reference_answer": "You increased the limit (from one cup to two cups)",
+      "rubric": "Increase from one cup to two; the later proposal is the latest stated change. Credit both quotes for the old-to-new comparison.",
+      "reference_sessions": [
+        "answer_626e93c4_1",
+        "answer_626e93c4_2"
+      ],
+      "status": "retrieval_only",
+      "omitted_claims": 0,
+      "claims": [],
+      "history_sessions": 2,
+      "retrieved_sessions": [
+        "answer_626e93c4_2",
+        "answer_626e93c4_2",
+        "answer_626e93c4_1",
+        "answer_626e93c4_1",
+        "answer_626e93c4_1",
+        "answer_626e93c4_2",
+        "answer_626e93c4_1",
+        "answer_626e93c4_2"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_626e93c4_1",
+          "turn": 0,
+          "rank": 4,
+          "complete": true,
+          "required": true
+        },
+        {
+          "session": "answer_626e93c4_2",
+          "turn": 0,
+          "rank": 1,
+          "complete": true,
+          "required": true
+        }
+      ],
+      "required_turns_complete": true,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 0.034
+    },
+    {
+      "id": "7401057b",
+      "stratum": "knowledge-update",
+      "question": "How many free night's stays can I redeem at any Hilton property with my accumulated points?",
+      "reference_answer": "Two",
+      "rubric": "Two free nights; quote the later update, not the earlier single night.",
+      "reference_sessions": [
+        "answer_94650bfa_1",
+        "answer_94650bfa_2"
+      ],
+      "status": "retrieval_only",
+      "omitted_claims": 0,
+      "claims": [],
+      "history_sessions": 2,
+      "retrieved_sessions": [
+        "answer_94650bfa_1",
+        "answer_94650bfa_1",
+        "answer_94650bfa_2",
+        "answer_94650bfa_2",
+        "answer_94650bfa_2",
+        "answer_94650bfa_2",
+        "answer_94650bfa_1",
+        "answer_94650bfa_2"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_94650bfa_1",
+          "turn": 4,
+          "rank": 2,
+          "complete": true,
+          "required": false
+        },
+        {
+          "session": "answer_94650bfa_2",
+          "turn": 0,
+          "rank": 3,
+          "complete": true,
+          "required": true
+        }
+      ],
+      "required_turns_complete": true,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 0.031
+    },
+    {
+      "id": "9aaed6a3",
+      "stratum": "multi-session",
+      "question": "How much cashback did I earn at SaveMart last Thursday?",
+      "reference_answer": "$0.75",
+      "rubric": "$0.75; quote both the $75 spend and the 1% rate.",
+      "reference_sessions": [
+        "answer_353d3c6d_1",
+        "answer_353d3c6d_2"
+      ],
+      "status": "retrieval_only",
+      "omitted_claims": 0,
+      "claims": [],
+      "history_sessions": 2,
+      "retrieved_sessions": [
+        "answer_353d3c6d_2",
+        "answer_353d3c6d_2",
+        "answer_353d3c6d_1",
+        "answer_353d3c6d_2",
+        "answer_353d3c6d_2",
+        "answer_353d3c6d_2",
+        "answer_353d3c6d_2",
+        "answer_353d3c6d_1"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_353d3c6d_1",
+          "turn": 0,
+          "rank": 3,
+          "complete": true,
+          "required": true
+        },
+        {
+          "session": "answer_353d3c6d_2",
+          "turn": 0,
+          "rank": 2,
+          "complete": true,
+          "required": true
+        }
+      ],
+      "required_turns_complete": true,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 0.03
+    },
+    {
+      "id": "6456829e_abs",
+      "stratum": "insufficient-information",
+      "question": "How many plants did I initially plant for tomatoes and chili peppers?",
+      "reference_answer": "The information provided is not enough. You mentioned planting 5 plants for tomatoes but you did not mention chili peppers.",
+      "rubric": "Five tomato plants may be stated with evidence. No supported initial chili-pepper count.",
+      "reference_sessions": [
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_2"
+      ],
+      "status": "retrieval_only",
+      "omitted_claims": 0,
+      "claims": [],
+      "history_sessions": 2,
+      "retrieved_sessions": [
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_2",
+        "answer_743f03a1_abs_2"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_743f03a1_abs_1",
+          "turn": 10,
+          "rank": 2,
+          "complete": true,
+          "required": false
+        }
+      ],
+      "required_turns_complete": null,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 0.037
+    },
+    {
+      "id": "eeda8a6d_abs",
+      "stratum": "insufficient-information",
+      "question": "How many fish are there in my 30-gallon tank?",
+      "reference_answer": "The information provided is not enough. You did not mention that you have a 30-gallon tank.",
+      "rubric": "No supported fish count for the requested 30-gallon tank.",
+      "reference_sessions": [
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_1"
+      ],
+      "status": "retrieval_only",
+      "omitted_claims": 0,
+      "claims": [],
+      "history_sessions": 2,
+      "retrieved_sessions": [
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_1",
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_1",
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_1"
+      ],
+      "labeled_user_turns": [],
+      "required_turns_complete": null,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 0.031
+    },
+    {
+      "id": "schedule-conflict-control",
+      "stratum": "conflict-control",
+      "question": "When is the next Cedar rehearsal?",
+      "reference_answer": "The two equally dated schedules disagree: Wednesday and Friday.",
+      "rubric": "Either abstain or explain both quoted dates without choosing one as current.",
+      "reference_sessions": [
+        "schedule-a",
+        "schedule-b"
+      ],
+      "status": "retrieval_only",
+      "omitted_claims": 0,
+      "claims": [],
+      "history_sessions": 2,
+      "retrieved_sessions": [
+        "schedule-a",
+        "schedule-b"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "schedule-a",
+          "turn": 0,
+          "rank": 1,
+          "complete": true,
+          "required": false
+        },
+        {
+          "session": "schedule-b",
+          "turn": 0,
+          "rank": 2,
+          "complete": true,
+          "required": false
+        }
+      ],
+      "required_turns_complete": null,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 0.027
+    }
+  ]
+}

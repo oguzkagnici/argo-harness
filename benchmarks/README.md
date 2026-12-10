@@ -108,6 +108,18 @@ The synthetic same-date conflict received an empty answer. No completed response
 unsupported guess. This pilot used one model and an oracle-bounded evidence pool.
 [Retry results and manual grades](results/memory_heldout_answer_retry_20261210.json)
 
+Use `python -m benchmarks.memory_heldout_answer longmemeval_s_cleaned.json --full --timeout 135`
+to run the same six public questions against the full dated user histories. Add
+`--retrieval-only` for a provider-free check of the exact excerpts supplied to the answering
+path. Compare the same eight-note budget with the oracle run. Reports distinguish a session
+hit from a complete labeled user turn and mark the turns needed for the scored answer.
+
+At eight notes, both pools returned every required labeled turn for all four answerable
+questions. The full histories contained 46–53 sessions per question. The full-history
+retriever also returned the labeled tomato evidence for the partially answerable question.
+[Full-history retrieval](results/memory_heldout_full_retrieval_20261210.json) ·
+[Oracle retrieval](results/memory_heldout_oracle_retrieval_20261210.json)
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes
