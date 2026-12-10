@@ -1303,3 +1303,25 @@ python benchmarks/provider_parity.py
 python benchmarks/injection.py --modes off,on
 python benchmarks/context_bench.py --policies full,microcompact,autocompact_75,autocompact_95,reset
 ```
+
+## Durable daemon approval resumption (2026-12-10)
+
+A daemon tool batch is checkpointed before any of its calls run when a direct tool needs
+operator approval. The same transaction saves the pending approval and its outbox notification.
+An operator decision makes the original goal runnable. The replacement worker reconstructs the
+original assistant tool calls, checks the batch digest, and applies the decision to the matching
+call. A denial or expired grant yields a tool error in the same session. The worker fences
+execution and consumes fresh grants in one database transaction.
+
+A worker lost before the execution fence can be replaced safely. If the worker is lost after
+the fence and before the next checkpoint, the goal is interrupted for operator review.
+External tools can commit side effects independently of SQLite, so the daemon does not
+automatically re-execute that batch. Existing approval follow-up goals still use their original
+grant path. Tools nested inside another tool handler continue to use that handler's approval path.
+If a pending batch has other arguments redacted in its checkpoint, restoration halts before execution
+when it cannot reconstruct the original arguments.
+
+The killed-worker tests use a durable local fixture as the external effect. They cover a
+worker killed after persisting the request, one killed before the execution fence, and one
+killed after the effect. They also verify that denial and expired approval leave the fixture untouched.
+[LangGraph durable execution](https://docs.langchain.com/oss/python/langgraph/durable-execution)

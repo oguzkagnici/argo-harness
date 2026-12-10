@@ -39,6 +39,7 @@ from .types import Message, ToolCall, ToolResult, Usage
 DeltaHandler = Callable[[StreamDelta], Awaitable[None] | None]
 ApprovalFn = Callable[[Any, dict[str, Any], str], Awaitable[bool] | bool]
 CheckpointFn = Callable[[dict[str, Any] | None, bool], str | None]
+PrepareToolsFn = Callable[[str, dict[str, Any], bool, ToolRegistry], Awaitable[dict[int, bool] | str]]
 
 PROGRESS_TOOLS = {"write_file", "edit_file", "apply_patch", "create_document", "make_dir", "delete_path",
                   "remember", "forget", "save_workflow", "run_workflow", "index_workspace", "update_plan",
@@ -781,7 +782,7 @@ class Agent:
     # ------------------------------------------------------------------ run
     async def run(self, task: str, session: Session | None = None,
                   continue_conversation: bool = False, stream: bool | None = None,
-                  *, checkpoint: CheckpointFn | None = None,
+                  *, checkpoint: CheckpointFn | None = None, prepare_tools: PrepareToolsFn | None = None,
                   restore: dict[str, Any] | None = None) -> RunResult:
         await self._ensure_clients()
         assert self.memory is not None
@@ -855,12 +856,12 @@ class Agent:
         last_tool_result = restored.get("last_tool_result")
         no_progress_limit = max(2, int(getattr(self.cfg, "no_progress_limit", 10) or 10))
 
-        def save_boundary(*, start_tools: bool = False) -> str | None:
-            if checkpoint is None:
-                return None
+        def background_active() -> bool:
             background = self.tool_ctx.extra.get("background")
-            active = background is not None and any(j.status == "running" for j in background.jobs.values())
-            state = None if start_tools else {
+            return background is not None and any(j.status == "running" for j in background.jobs.values())
+
+        def snapshot() -> dict[str, Any]:
+            return {
                 "messages": self.messages, "files": self.session.files_touched, "iterations": iterations,
                 "wrote": self._wrote, "no_progress": self._no_progress, "nudges": self._nudges,
                 "sig_counts": self._sig_counts, "seen_reads": sorted(self._seen_reads),
@@ -869,7 +870,10 @@ class Agent:
                 "run_tokens": run_tokens, "run_cost": run_cost, "tool_calls": tool_calls,
                 "last_content": last_content, "last_tool_result": last_tool_result,
             }
-            return checkpoint(state, active)
+        def save_boundary(*, start_tools: bool = False) -> str | None:
+            if checkpoint is None:
+                return None
+            return checkpoint(None if start_tools else snapshot(), background_active())
 
         def over_limit() -> str | None:
             if self.run_limits["max_wall"] and (time.time() - run_start) > self.run_limits["max_wall"]:
@@ -882,97 +886,114 @@ class Agent:
                 return "run cost budget"
             return None
 
-        while iterations < self.max_iterations:
-            if stopped := save_boundary():
-                stop_reason = stopped
-                break
-            if restore is not None and self._no_progress >= no_progress_limit:
-                stop_reason = "no_progress"
-                self.events.emit("loop_stop", reason="no_progress")
-                break
-            iterations += 1
-            self.iterations += 1
-            try:
-                self.budget.check()
-            except BudgetExceeded:
-                stop_reason = "budget"
-                break
-            hit = over_limit()
-            if hit:
-                stop_reason = "budget"
-                final_text = f"(stopped: {hit} reached) " + (last_content[:2000] or "")
-                self.events.emit("run_budget", reason=hit, tokens=run_tokens, tool_calls=tool_calls,
-                                 cost_usd=round(run_cost, 6))
-                break
+        batch_id = restored.get("tool_batch_id")
+        while batch_id or iterations < self.max_iterations:
+            if batch_id:
+                assistant = self.messages[-1]
+            else:
+                if stopped := save_boundary():
+                    stop_reason = stopped
+                    break
+                if restore is not None and self._no_progress >= no_progress_limit:
+                    stop_reason = "no_progress"
+                    self.events.emit("loop_stop", reason="no_progress")
+                    break
+                iterations += 1
+                self.iterations += 1
+                try:
+                    self.budget.check()
+                except BudgetExceeded:
+                    stop_reason = "budget"
+                    break
+                hit = over_limit()
+                if hit:
+                    stop_reason = "budget"
+                    final_text = f"(stopped: {hit} reached) " + (last_content[:2000] or "")
+                    self.events.emit("run_budget", reason=hit, tokens=run_tokens, tool_calls=tool_calls,
+                                     cost_usd=round(run_cost, 6))
+                    break
 
-            self.messages = await self.ctxmgr.manage(self.messages, state_summary=self._state_summary())
-            self._turn_signal.turn = iterations
-            self._turn_signal.wrote = self._wrote
-            self._turn_signal.task_writes = self._task_writes
-            cap = self.run_limits["max_cost_usd"]
-            if cap and self.router._usable_cheap:
-                remaining = cap - run_cost
-                est_strong = self.budget.cost(last_turn_usage, self.router.strong)
-                est_cheap = self.budget.cost(last_turn_usage, self.router.cheap)
-                self._turn_signal.force_cheap = (remaining > 0 and est_strong > remaining
-                                                 and est_cheap <= remaining)
-            routed_model = self.router.choose(self._turn_signal)
-            extra_kwargs = {"model": routed_model} if routed_model else {}
-            if routed_model:
-                self.events.emit("model_route", model=routed_model, reason=self.router.reason(self._turn_signal))
-            try:
-                if use_stream:
-                    resp = await self.llm.collect_stream(self.messages, schemas, on_delta=self.on_delta,
-                                                         **extra_kwargs)
-                else:
-                    resp = await self.llm.chat(self.messages, schemas, **extra_kwargs)
-            except LLMError as exc:
-                stop_reason = "error"
-                final_text = f"LLM error: {exc}"
-                self.events.emit("error", message=str(exc)[:500])
-                break
+                self.messages = await self.ctxmgr.manage(self.messages, state_summary=self._state_summary())
+                self._turn_signal.turn = iterations
+                self._turn_signal.wrote = self._wrote
+                self._turn_signal.task_writes = self._task_writes
+                cap = self.run_limits["max_cost_usd"]
+                if cap and self.router._usable_cheap:
+                    remaining = cap - run_cost
+                    est_strong = self.budget.cost(last_turn_usage, self.router.strong)
+                    est_cheap = self.budget.cost(last_turn_usage, self.router.cheap)
+                    self._turn_signal.force_cheap = (remaining > 0 and est_strong > remaining
+                                                     and est_cheap <= remaining)
+                routed_model = self.router.choose(self._turn_signal)
+                extra_kwargs = {"model": routed_model} if routed_model else {}
+                if routed_model:
+                    self.events.emit("model_route", model=routed_model, reason=self.router.reason(self._turn_signal))
+                try:
+                    if use_stream:
+                        resp = await self.llm.collect_stream(self.messages, schemas, on_delta=self.on_delta,
+                                                             **extra_kwargs)
+                    else:
+                        resp = await self.llm.chat(self.messages, schemas, **extra_kwargs)
+                except LLMError as exc:
+                    stop_reason = "error"
+                    final_text = f"LLM error: {exc}"
+                    self.events.emit("error", message=str(exc)[:500])
+                    break
 
-            self.last_usage.add(resp.usage)
-            self.budget.add(resp.usage, model=resp.model)
-            run_tokens += resp.usage.total_tokens
-            run_cost += self.budget.cost(resp.usage, resp.model)
-            last_turn_usage = resp.usage
-            self.session.add_usage(resp.usage)
-            if self.ctxmgr:
-                self.ctxmgr.observe_usage(resp.usage.prompt_tokens, len(self.messages))
-            self.events.emit("usage", **resp.usage.as_dict(), model=resp.model)
+                self.last_usage.add(resp.usage)
+                self.budget.add(resp.usage, model=resp.model)
+                run_tokens += resp.usage.total_tokens
+                run_cost += self.budget.cost(resp.usage, resp.model)
+                last_turn_usage = resp.usage
+                self.session.add_usage(resp.usage)
+                if self.ctxmgr:
+                    self.ctxmgr.observe_usage(resp.usage.prompt_tokens, len(self.messages))
+                self.events.emit("usage", **resp.usage.as_dict(), model=resp.model)
 
-            assistant = resp.message
-            if assistant.content:
-                last_content = assistant.content
-            self.messages.append(assistant)
-            self.session.log_message(assistant)
-            self.events.emit("assistant", content=assistant.content or "",
-                             reasoning=assistant.reasoning or "",
-                             tool_calls=[{"name": t.name, "arguments": t.arguments} for t in assistant.tool_calls])
+                assistant = resp.message
+                if assistant.content:
+                    last_content = assistant.content
+                self.messages.append(assistant)
+                self.session.log_message(assistant)
+                self.events.emit("assistant", content=assistant.content or "",
+                                 reasoning=assistant.reasoning or "",
+                                 tool_calls=[{"name": t.name, "arguments": t.arguments} for t in assistant.tool_calls])
 
-            if not assistant.tool_calls:
-                gate = self._coverage_reminder()
-                if gate and coverage_nudges < 2:
-                    coverage_nudges += 1
-                    self.session.record("coverage_gate", uncovered=gate.splitlines()[-1])
-                    self.events.emit("coverage_gate", attempt=coverage_nudges)
-                    self.messages.append(Message(role="user", content=gate))
-                    continue
-                final_text = (assistant.content or "").strip()
-                if not final_text and resp.finish_reason == "length" and empty_retries < 2:
-                    empty_retries += 1
-                    self.messages.append(Message(role="user", content=(
-                        "Your previous response was cut off before any content. Continue from exactly where you "
-                        "left off. Do not restart the task.")))
-                    continue
-                break
+                if not assistant.tool_calls:
+                    gate = self._coverage_reminder()
+                    if gate and coverage_nudges < 2:
+                        coverage_nudges += 1
+                        self.session.record("coverage_gate", uncovered=gate.splitlines()[-1])
+                        self.events.emit("coverage_gate", attempt=coverage_nudges)
+                        self.messages.append(Message(role="user", content=gate))
+                        continue
+                    final_text = (assistant.content or "").strip()
+                    if not final_text and resp.finish_reason == "length" and empty_retries < 2:
+                        empty_retries += 1
+                        self.messages.append(Message(role="user", content=(
+                            "Your previous response was cut off before any content. Continue from exactly where you "
+                            "left off. Do not restart the task.")))
+                        continue
+                    break
 
+            approval_decisions = None
+            if prepare_tools is not None:
+                batch_id = batch_id or uuid.uuid4().hex
+                assert self.registry is not None
+                prepared = await prepare_tools(batch_id, snapshot(), background_active(), self.registry)
+                if isinstance(prepared, str):
+                    stop_reason = prepared
+                    break
+                approval_decisions = prepared
             if stopped := save_boundary(start_tools=True):
                 stop_reason = stopped
                 break
+            batch_id = None
             tool_calls += len(assistant.tool_calls)
-            results = await self._execute_tool_calls(assistant.tool_calls)
+            if approval_decisions:
+                results = await self._execute_tool_calls(assistant.tool_calls, approval_decisions)
+            else:
+                results = await self._execute_tool_calls(assistant.tool_calls)
             if results:
                 last_call, last_result = results[-1]
                 last_tool_result = {"name": last_call.name, "ok": not last_result.is_error}
@@ -1052,7 +1073,8 @@ class Agent:
             except Exception:
                 final_text = "(stopped at step limit; no summary available)"
 
-        review_meta = None if stop_reason in ("paused", "lease_lost") else await self._maybe_auto_review()
+        suspended = stop_reason in ("paused", "lease_lost", "awaiting_approval", "interrupted")
+        review_meta = None if suspended else await self._maybe_auto_review()
         if review_meta is not None:
             final_text = (final_text + "\n\n---\nAUTO-REVIEW (risk=%d, %s):\n%s" %
                           (review_meta["score"], ", ".join(review_meta["reasons"]),
@@ -1114,7 +1136,8 @@ class Agent:
                 "\nFetch sources for the remaining sub-questions, record them with add_source, then call "
                 "mark_covered. Answer only after every sub-question is covered.")
 
-    async def _execute_tool_calls(self, calls: list[ToolCall]) -> list[tuple[ToolCall, ToolResult]]:
+    async def _execute_tool_calls(self, calls: list[ToolCall],
+                                  decisions: dict[int, bool] | None = None) -> list[tuple[ToolCall, ToolResult]]:
         assert self.registry is not None
         blocked: dict[int, ToolResult] = {}
         todo: list[tuple[int, ToolCall]] = []
@@ -1138,11 +1161,13 @@ class Agent:
 
         executed: list[tuple[int, ToolCall, ToolResult]] = []
         if parallel:
-            results = await asyncio.gather(*(self.registry.execute(tc.name, tc.arguments) for _, tc in todo))
+            results = await asyncio.gather(*(self.registry.execute(
+                tc.name, tc.arguments, approval_decision=(decisions or {}).get(i)) for i, tc in todo))
             executed = [(i, tc, res) for (i, tc), res in zip(todo, results)]
         else:
             for i, tc in todo:
-                executed.append((i, tc, await self.registry.execute(tc.name, tc.arguments)))
+                executed.append((i, tc, await self.registry.execute(
+                    tc.name, tc.arguments, approval_decision=(decisions or {}).get(i))))
 
         out: list[tuple[ToolCall, ToolResult]] = []
         by_index = {i: res for i, _tc, res in executed}

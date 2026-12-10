@@ -121,7 +121,8 @@ class ToolRegistry:
     def describe(self) -> str:
         return "\n".join(f"- {n}: {t.description.splitlines()[0]}" for n, t in self.tools.items())
 
-    async def execute(self, name: str, arguments: dict[str, Any] | str) -> ToolResult:
+    async def execute(self, name: str, arguments: dict[str, Any] | str, *,
+                      preview: bool = False, approval_decision: bool | None = None) -> ToolResult:
         tool = self.tools.get(name)
         if tool is not None and self.allow is not None and name not in self.allow:
             return ToolResult(f"Tool '{name}' is not permitted in this context.", is_error=True)
@@ -132,6 +133,8 @@ class ToolRegistry:
                 arguments = json.loads(arguments or "{}")
             except json.JSONDecodeError as exc:
                 return ToolResult(f"Invalid JSON arguments for {name}: {exc}", is_error=True)
+        if not isinstance(arguments, dict):
+            return ToolResult(f"Tool arguments for {name} must be an object.", is_error=True)
         policy = getattr(self.ctx.cfg, "policy", None)
         shell_policy = str(getattr(policy, "shell", "auto") or "auto").lower()
         network_policy = str(getattr(policy, "network", "auto") or "auto").lower()
@@ -152,16 +155,21 @@ class ToolRegistry:
             return ToolResult(
                 f"Tool call '{name}' requires approval (policy.{tool.category}=ask) but no approval "
                 "mechanism is configured in this context; refusing to run it.", is_error=True)
+        if approval_decision is False:
+            return ToolResult(f"Tool call '{name}' was denied by policy.", is_error=True)
         if needs_approval and self.ctx.approvals is not None:
             covered = "covered by approved plan" if self.ctx.extra.get("plan_approved") else "mutating tool"
             try:
-                approved = self.ctx.approvals(tool, arguments, covered)
+                approved = (self.ctx.approvals(tool, arguments, covered) if approval_decision is None
+                            else approval_decision)
                 if inspect.isawaitable(approved):
                     approved = await approved
             except Exception:
                 approved = False
             if not approved:
                 return ToolResult(f"Tool call '{name}' was denied by policy.", is_error=True)
+        if preview:
+            return ToolResult("")
 
         started = time.monotonic()
         self.ctx.emit("tool_start", name=name, args=_redact(arguments), tool_call_id=None)

@@ -58,7 +58,7 @@ CREATE INDEX IF NOT EXISTS idx_goal_events ON goal_events(goal_id, seq);
 CREATE TABLE IF NOT EXISTS approvals (
   id TEXT PRIMARY KEY, goal_id TEXT, tool TEXT, args TEXT, reason TEXT,
   status TEXT DEFAULT 'pending', created_at REAL, decided_at REAL, decision TEXT,
-  consumed INTEGER DEFAULT 0
+  consumed INTEGER DEFAULT 0, batch_id TEXT, call_index INTEGER
 );
 CREATE TABLE IF NOT EXISTS daemon_state (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS outbox (
@@ -97,6 +97,16 @@ def danger_check(tool: str, args: dict[str, Any]) -> str | None:
     return None
 
 
+def _tool_batch_digest(calls: list[ToolCall]) -> str:
+    payload = json.dumps([(call.id, call.name, call.arguments) for call in calls])
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _checkpoint_payload(state: dict[str, Any]) -> str:
+    return json.dumps(_scrub(dict(state, messages=[asdict(msg) for msg in state["messages"]])),
+                      ensure_ascii=False)
+
+
 class GoalQueue:
     def __init__(self, path: Path):
         self.path = path
@@ -119,6 +129,8 @@ class GoalQueue:
             "ALTER TABLE outbox ADD COLUMN lease_token TEXT",
             "ALTER TABLE outbox ADD COLUMN lease_until REAL",
             "ALTER TABLE approvals ADD COLUMN consumed INTEGER DEFAULT 0",
+            "ALTER TABLE approvals ADD COLUMN batch_id TEXT",
+            "ALTER TABLE approvals ADD COLUMN call_index INTEGER",
         ):
             try:  # migrate pre-existing databases
                 self.db.execute(ddl)
@@ -263,7 +275,7 @@ class GoalQueue:
 
     def checkpoint(self, gid: str, worker_id: str, session_id: str, payload: str | None,
                    background_active: bool = False, *, last_tool: dict[str, Any] | None = None,
-                   restored: bool = False) -> str | None:
+                   restored: bool = False, approval_batch: tuple[str, dict[int, bool]] | None = None) -> str | None:
         """Save a safe turn or fence a tool batch. A missing payload starts the batch."""
         with self.db:
             cur = self.db.execute(
@@ -286,18 +298,28 @@ class GoalQueue:
                 self._goal_event(gid, "checkpoint_restored", session_id=session_id)
             if status == "paused":
                 self._goal_event(gid, "paused", status=status, reason="safe_boundary")
+            if approval_batch is not None and payload is None and status == "running":
+                batch_id, decisions = approval_batch
+                approvals = {row["call_index"]: row for row in self.batch_approvals(gid, batch_id)}
+                for index, granted in decisions.items():
+                    approval = approvals.get(index)
+                    decisions[index] = granted and approval is not None and self.approval_valid(approval)
+                    if decisions[index]:
+                        self.db.execute("UPDATE approvals SET consumed=1 WHERE id=?", (approval["id"],))
+                        self._goal_event(gid, "approval_consumed", approval_id=approval["id"],
+                                         tool=approval["tool"])
         return "paused" if status == "paused" else None
 
     def save_agent_checkpoint(self, gid: str, worker_id: str, session_id: str, state: dict[str, Any] | None,
-                              background_active: bool = False, *, restored: bool = False) -> str | None:
+                              background_active: bool = False, *, restored: bool = False,
+                              approval_batch: tuple[str, dict[int, bool]] | None = None) -> str | None:
         payload = None
         last_tool = None
         if state is not None:
-            messages = [asdict(msg) for msg in state["messages"]]
-            payload = json.dumps(_scrub(dict(state, messages=messages)), ensure_ascii=False)
+            payload = _checkpoint_payload(state)
             last_tool = state.get("last_tool_result")
         return self.checkpoint(gid, worker_id, session_id, payload, background_active,
-                               last_tool=last_tool, restored=restored)
+                               last_tool=last_tool, restored=restored, approval_batch=approval_batch)
 
     def finish(self, gid: str, result: str = "", error: str = "", session_id: str = "",
                status: str = "done", *, worker_id: str | None = None, channel: str | None = None) -> bool:
@@ -352,6 +374,39 @@ class GoalQueue:
         return {"goal": goal, "events": events, "next_before": events[-1]["seq"] if len(rows) > limit else None}
 
     # ------------------------------------------------------------- approvals
+    def batch_approvals(self, gid: str, batch_id: str) -> list[sqlite3.Row]:
+        return self.db.execute(
+            "SELECT * FROM approvals WHERE goal_id=? AND batch_id=? ORDER BY call_index",
+            (gid, batch_id)).fetchall()
+
+    @staticmethod
+    def approval_valid(approval: sqlite3.Row) -> bool:
+        return (approval["status"] == "decided" and approval["decision"] == "approve" and not approval["consumed"]
+                and approval["decided_at"] > time.time() - APPROVAL_GRANT_SECONDS)
+
+    def defer_tool(self, gid: str, worker_id: str, session_id: str, state: dict[str, Any],
+                   batch_id: str, index: int, reason: str, channel: str) -> str:
+        calls = state["messages"][-1].tool_calls
+        call = calls[index]
+        payload = _checkpoint_payload(dict(state, tool_batch_id=batch_id, tool_batch_digest=_tool_batch_digest(calls)))
+        aid = f"ap_{uuid.uuid4().hex[:10]}"
+        now = time.time()
+        with self.db:
+            cur = self.db.execute(
+                """UPDATE goals SET status='awaiting_approval', checkpoint=?, checkpoint_at=?, session_id=?,
+                       worker_id=NULL, heartbeat_at=NULL, pause_requested=0, tools_in_flight=0, updated_at=?
+                   WHERE id=? AND status='running' AND worker_id=?""",
+                (payload, now, session_id, now, gid, worker_id))
+            if not cur.rowcount:
+                return "lease_lost"
+            self.db.execute(
+                """INSERT INTO approvals(id,goal_id,tool,args,reason,created_at,batch_id,call_index)
+                   VALUES(?,?,?,?,?,?,?,?)""",
+                (aid, gid, call.name, call.arguments, reason, now, batch_id, index))
+            self._goal_event(gid, "approval_requested", approval_id=aid, tool=call.name)
+            self._send(gid, f"Approval needed ({aid}): `{call.name}` was paused: {reason}", channel)
+        return "awaiting_approval"
+
     def request_approval(self, goal_id: str | None, tool: str, args: dict[str, Any], reason: str) -> str:
         aid = f"ap_{uuid.uuid4().hex[:10]}"
         with self.db:
@@ -400,9 +455,15 @@ class GoalQueue:
                 ("approve" if approve else "deny", decided_at, approval_id))
             if cur.rowcount:
                 row = self.db.execute(
-                    """SELECT a.goal_id,a.tool,a.args,g.goal FROM approvals a JOIN goals g ON a.goal_id=g.id
+                    """SELECT a.goal_id,a.tool,a.args,a.batch_id,g.goal FROM approvals a JOIN goals g ON a.goal_id=g.id
                        WHERE a.id=?""", (approval_id,)).fetchone()
-                if approve and row is not None:
+                if row is not None and row["batch_id"] is not None:
+                    transition = self.db.execute(
+                        """UPDATE goals SET status='pending',updated_at=? WHERE id=? AND status='awaiting_approval'""",
+                        (decided_at, row["goal_id"]))
+                    if transition.rowcount:
+                        resumed = row["goal_id"]
+                elif approve and row is not None:
                     message = (f"Resume this goal: {row['goal'] or ''}\n\n"
                                f"The operator approved a previously blocked action: {row['tool']}({row['args']}). "
                                "Perform it now if it is still appropriate, then continue the goal.")
@@ -413,7 +474,7 @@ class GoalQueue:
                 if row is not None:
                     self._goal_event(row["goal_id"], "approval_decided", approval_id=approval_id,
                                      decision="approve" if approve else "deny", followup_id=resumed,
-                                     expires_at=decided_at + APPROVAL_GRANT_SECONDS if resumed else None)
+                                     expires_at=decided_at + APPROVAL_GRANT_SECONDS if approve and resumed else None)
         return {"id": approval_id, "approved": bool(approve), "resumed_goal": resumed}
 
     # -------------------------------------------------------------- triggers
@@ -684,9 +745,17 @@ class Daemon:
         self.queue.set_state("last_dream", str(time.time()))
         self.queue.set_state("dream_seen_transcripts", str(self._transcript_count()))
 
+    def _approval_reason(self, tool, args: dict[str, Any]) -> str | None:
+        reason = danger_check(tool.name, args)
+        category = getattr(tool, "category", "")
+        if reason is None and category in {"shell", "network"}:
+            if str(getattr(self.cfg.policy, category)).lower() == "ask":
+                reason = f"{category} policy requires operator approval"
+        return reason
+
     def _approvals(self, goal_id: str):
         def approve(tool, args, reason):
-            danger = danger_check(tool.name, args)
+            danger = self._approval_reason(tool, args)
             if danger:
                 if self.queue.consume_grant(goal_id, tool.name, args):
                     console.print(f"[green]approved once[/] {tool.name}: matched operator grant")
@@ -726,18 +795,59 @@ class Daemon:
                     Message(**{**msg, "tool_calls": [ToolCall(**tc) for tc in msg["tool_calls"]]})
                     for msg in restored["messages"]
                 ]
+                if batch_id := restored.get("tool_batch_id"):
+                    calls = restored["messages"][-1].tool_calls
+                    for row in self.queue.batch_approvals(gid, batch_id):
+                        call = calls[row["call_index"]]
+                        if call.name != row["tool"]:
+                            raise ValueError("Approval does not match the saved tool")
+                        call.arguments = row["args"]
+                    if _tool_batch_digest(calls) != restored["tool_batch_digest"]:
+                        raise ValueError("Saved tool arguments changed; review the pending batch before retrying")
             report_restore = restored is not None
+            prepared_batch = None
 
             def checkpoint(state: dict[str, Any] | None, background_active: bool) -> str | None:
-                nonlocal report_restore
+                nonlocal report_restore, prepared_batch
                 status = self.queue.save_agent_checkpoint(
-                    gid, self.worker_id, sess.id, state, background_active, restored=report_restore)
+                    gid, self.worker_id, sess.id, state, background_active, restored=report_restore,
+                    approval_batch=prepared_batch if state is None else None)
+                prepared_batch = None
                 report_restore = False
                 return status
 
+            async def prepare_tools(batch_id, state, background_active, registry):
+                nonlocal prepared_batch
+                approvals = {row["call_index"]: row for row in self.queue.batch_approvals(gid, batch_id)}
+                decisions = {}
+                for index, call in enumerate(state["messages"][-1].tool_calls):
+                    if index in approvals:
+                        approval = approvals[index]
+                        decisions[index] = self.queue.approval_valid(approval)
+                        continue
+                    tool = registry.tools.get(call.name)
+                    danger = self._approval_reason(tool, call.args()) if tool else None
+                    if not danger:
+                        continue
+                    policy = await registry.execute(call.name, call.arguments, preview=True, approval_decision=True)
+                    if policy.is_error:
+                        continue
+                    if background_active:
+                        # A background tool may already have effects. Preserve the execution fence.
+                        checkpoint(state, True)
+                        return "interrupted"
+                    channel = self.outbox_channel if self.outbox_channel != "user" else "approval"
+                    return self.queue.defer_tool(gid, self.worker_id, sess.id, state, batch_id, index,
+                                                 danger, channel)
+                prepared_batch = (batch_id, decisions) if decisions else None
+                return decisions
+
             async with agent:
-                result = await agent.run(goal["goal"], session=sess, checkpoint=checkpoint, restore=restored)
-            if result.stop_reason in ("paused", "lease_lost"):
+                # Existing approval follow-up goals retain their original single-use grants.
+                prepare = None if goal["source"].startswith("approval:") else prepare_tools
+                result = await agent.run(goal["goal"], session=sess, checkpoint=checkpoint, restore=restored,
+                                         prepare_tools=prepare)
+            if result.stop_reason in ("paused", "lease_lost", "awaiting_approval"):
                 console.print(f"[yellow]{result.stop_reason}[/] {gid}")
                 return
             if not self.queue.finish(gid, result=result.output, session_id=result.session_id,

@@ -489,3 +489,139 @@ def test_history_preserves_goal_state_if_event_write_fails(tmp_path, monkeypatch
         queue.set_paused(gid, True)
     history = queue.goal_history(gid)
     assert history["goal"]["status"] == "pending" and history["events"] == []
+
+
+def _approval_worker(workspace, phase, ready=None):
+    """The fake shell tool writes an external fixture; it never invokes a shell."""
+    import os
+
+    from argo.core.types import ToolResult
+
+    class ScriptedLLM:
+        async def embed(self, texts):
+            return [[0.0] for _ in texts]
+
+        async def chat(self, messages, tools=None, **kwargs):
+            observed = [msg for msg in messages if msg.role == "tool"]
+            if not observed:
+                assert phase == "park"
+                return LLMResponse(message=Message(role="assistant", tool_calls=[
+                    ToolCall("notification", "notify", '{"message":"before the effect"}'),
+                    ToolCall("exact-call", "bash", '{"command":"sudo fixture-append"}'),
+                ]), usage=Usage())
+            assert [msg.tool_call_id for msg in observed] == ["notification", "exact-call"]
+            assert ("denied by policy" in observed[-1].content) == (phase == "denied")
+            return LLMResponse(message=Message(role="assistant", content="finished"), usage=Usage())
+
+    class ApprovalAgent(Agent):
+        def _build_registry(self):
+            registry = super()._build_registry()
+
+            async def fixture(_context, command):
+                assert command == "sudo fixture-append"
+                with (workspace / "external-effect").open("a") as handle:
+                    handle.write(command + "\n")
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                if phase == "after_effect":
+                    ready.set()
+                    await asyncio.Future()
+                return ToolResult("external effect completed")
+
+            registry.add("bash", "Fake local test fixture.", {"type": "object"}, fixture, category="shell")
+            return registry
+
+    daemon_mod.Agent = lambda cfg, **kwargs: ApprovalAgent(cfg, llm=ScriptedLLM(), **kwargs)
+    d = Daemon(make_cfg(workspace))
+    if ready is not None and phase == "park":
+        original = d.queue.defer_tool
+
+        def after_persist(*args, **kwargs):
+            result = original(*args, **kwargs)
+            ready.set()
+            import time
+            time.sleep(60)
+            return result
+
+        d.queue.defer_tool = after_persist
+    if phase == "before_effect":
+        original_checkpoint = d.queue.save_agent_checkpoint
+
+        def before_fence(gid, worker_id, session_id, state, background_active, **kwargs):
+            if state is None:
+                ready.set()
+                import time
+                time.sleep(60)
+            return original_checkpoint(gid, worker_id, session_id, state, background_active, **kwargs)
+
+        d.queue.save_agent_checkpoint = before_fence
+    asyncio.run(d._execute(d.queue.claim_next(d.worker_id)))
+
+
+def _kill_at_approval_boundary(ctx, workspace, phase):
+    ready = ctx.Event()
+    worker = ctx.Process(target=_approval_worker, args=(workspace, phase, ready))
+    worker.start()
+    try:
+        assert ready.wait(15), f"worker never reached {phase}"
+    finally:
+        worker.kill()
+        worker.join(10)
+    assert worker.exitcode is not None and worker.exitcode < 0
+
+
+@pytest.mark.parametrize("resolution", ["approve", "deny", "expired", "crash_after_effect"])
+def test_durable_approval_restores_exact_call_and_fences_external_effect(tmp_path, resolution):
+    d = Daemon(make_cfg(tmp_path))
+    gid = d.queue.enqueue("send the notification and do the approved action")
+    ctx = multiprocessing.get_context("spawn")
+    _kill_at_approval_boundary(ctx, tmp_path, "park")
+
+    waiting = d.queue.list_goals()[0]
+    assert waiting["status"] == "awaiting_approval" and waiting["session_id"]
+    approval, = d.queue.pending_approvals()
+    assert approval["goal_id"] == gid and json.loads(approval["args"]) == {"command": "sudo fixture-append"}
+    assert not (tmp_path / "external-effect").exists()
+    assert d.queue.claim_next("other") is None and not d.queue.recover_stale()
+    assert len(d.queue.outbox()) == 1
+
+    assert d.queue.decide(approval["id"], resolution != "deny")["resumed_goal"] == gid
+    assert d.queue.decide(approval["id"], True)["resumed_goal"] is None
+    if resolution == "expired":
+        with d.queue.db:
+            d.queue.db.execute("UPDATE approvals SET decided_at=decided_at-? WHERE id=?",
+                               (daemon_mod.APPROVAL_GRANT_SECONDS + 1, approval["id"]))
+
+    if resolution == "approve":
+        _kill_at_approval_boundary(ctx, tmp_path, "before_effect")
+        assert not (tmp_path / "external-effect").exists()
+        _age_goal(d.queue, gid)
+        assert d.queue.recover_stale() == [gid]
+
+    if resolution == "crash_after_effect":
+        _kill_at_approval_boundary(ctx, tmp_path, "after_effect")
+        _age_goal(d.queue, gid)
+        assert not d.queue.recover_stale()
+        assert d.queue.list_goals()[0]["status"] == "interrupted"
+        assert d.queue.claim_next("replacement") is None
+    else:
+        phase = "denied" if resolution in {"deny", "expired"} else "resumed"
+        worker = ctx.Process(target=_approval_worker, args=(tmp_path, phase))
+        worker.start()
+        try:
+            worker.join(15)
+            assert worker.exitcode == 0
+        finally:
+            if worker.is_alive():
+                worker.kill()
+                worker.join(10)
+        done, = d.queue.list_goals()
+        assert done["status"] == "done" and done["session_id"] == waiting["session_id"]
+        assert done["result"] == "finished"
+
+    effect = tmp_path / "external-effect"
+    if resolution in {"deny", "expired"}:
+        assert not effect.exists()
+    else:
+        assert effect.read_text().splitlines() == ["sudo fixture-append"]
+    assert [x["message"] for x in d.queue.outbox()].count("before the effect") == 1
