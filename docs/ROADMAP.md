@@ -10,6 +10,7 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 |---|---|---|---|
 | Now | Opt-in cited memory answers in the CLI. `argo memory answer` links each displayed claim to its saved notes. | Inspect a citation with `argo memory show`. Check quote presence against the excerpts shown to the model and report dropped claims. | Offline CLI and citation checks, an Evren smoke test, and the fixed-evidence LongMemEval diagnostic. |
 | Now | Pause and resume daemon goals from the CLI and API. A replacement worker restores the session and completed tool results. | Single-use, goal-scoped approval grants expire after one hour. Goals with uncertain tool effects are marked interrupted. | A killed-worker regression verifies context recovery and one recorded tool effect. Queue tests cover expired grants and uncertain tool batches. |
+| Now | Resume a daemon tool batch in the original session after a direct call needs approval. | Persist the exact tool arguments and apply the decision at the execution fence. | Worker-kill tests cover the approval wait and both sides of the execution fence. |
 | Now | Preview workflow parameters and possible side effects, then inspect step results in JSON. | Report failed expectations, repaired selectors, and steps left after a stop. | The local browser drift benchmark checks two parameter sets, server-side ticket fields, exact submit counts, and the terminal page. |
 | Now | Inspect a per-goal history of approvals, retries, and checkpoint recovery from the CLI and API. | Show why a goal is still pausing and its last checkpointed tool outcome. | Measure local restart time and checkpoint overhead, and verify tool effects and final results across repeated restarts. |
 | Now | Measure evidence-backed report synthesis on fixed source packets. | Keep the rubric verdict consistent with its pass flag. | Score exact answers, complete evidence chains, citation precision, abstention, token use, and latency. |
@@ -27,7 +28,7 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Exercise multi-turn tool calling and continuation against a matched direct provider. | Scope prompt guidance to active tool schemas and include cached and reasoning tokens in run usage. | BFCL v4 trace pilot records first calls, continuations, and provider timeouts. |
 | Next | Evaluate long-context policy at several transcript lengths. | Separate summary failures and provider delays from recall and token costs. | Repeat paired full-history and compaction runs in both orders. |
 | Next | Evidence infrastructure: CI, paired statistics, pre-registered batches. | Benchmark registry, result schema, `bwrap`-optional suite. | Two published pairs reproduce with CIs; a seeded regression fails CI. |
-| Next | Resume the exact approved tool call in its original session and evaluate per-tool prompt fragments. | SSRF pinning, Docker sandbox, rolling quotas. | Restart tests cover idempotent calls and uncertain effects; BFCL compares schema tokens and call accuracy. |
+| Next | Evaluate per-tool prompt fragments. | SSRF pinning, Docker sandbox, rolling quotas. | BFCL compares schema tokens and call accuracy. |
 | Next | Harness-structure audit and resource signals. | Prompt/tool-description lint; remaining tokens/time shown per turn; `report_problem`. | A/B: cost down at equal accuracy on a fixed task. |
 | Next | Memory depth: index injection, salience A/B, wiki+search ablation. | `MEMORY.md` header, stale-note correction, wiki size guard. | CL-Bench 1.0 and a 2/8/32-session wiki-growth run. |
 | Next | Context retention and overflow recovery. | Item/text retainers, exact omission, prune-before-summarize, one generation-proof retry. | Forced overflow recovers; no duplicate effects. |
@@ -72,7 +73,7 @@ the 2026-12-02 next-cycle list where the two overlap. The order is:
 
 1. CI, paired statistics, and pre-registration (E0–E3).
 2. Security follow-ups: connect-time SSRF pinning, Docker sandbox, rolling quotas.
-3. Deferred tool-call resumption in the original session after approval.
+3. Daemon approval resumption shipped with worker-kill and external-effect tests.
 4. SWE-bench-Lite 20–30 IDs x 2 seeds, BFCL multi-turn, repeated context pairs.
 5. AgentDojo full suite, LongMemEval full split, full-corpus rerank.
 6. Harness audit + resource signals; `MEMORY.md` index injection; retention/overflow; compaction precompute +

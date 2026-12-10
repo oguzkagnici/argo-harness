@@ -586,6 +586,25 @@ arm. The reverse order produced a fallback, so it cannot confirm the compaction 
 totals exclude the timed-out requests. Keep the current context defaults pending repeated clean comparisons.
 [Full first](results/context_20261202-184657.json) · [Autocompact first](results/context_20261202-185221.json)
 
+### 8c. 16-, 24-, and 32-step context matrix
+
+On 2026-12-10, Evren DeepSeek V4.1 Flash ran both policy orders at all three lengths,
+using seed 7, a 9,000-token configured window, 1,500 output tokens, a 2,000-token recent
+tail, and a 120-second per-request deadline. The full-history arm sends the whole transcript.
+The deltas include summary and answer tokens. Only pairs with every request completed enter
+the token comparison.
+
+| Steps | Full history first | Autocompact first |
+|---:|---|---|
+| 16 | Both 6/6 recall. Compaction used 7,514 vs 6,445 tokens (+16.6%) and 73.5 vs 30.6 s. [JSON](results/context_matrix_20261210_16_full.json) | Both 6/6 recall. Compaction summary timed out. [JSON](results/context_matrix_20261210_16_compact.json) |
+| 24 | Full-history probe timed out. Compaction recovered all seven facts after a rate-limit error. [JSON](results/context_matrix_20261210_24_full.json) | Both 7/7 recall. Compaction fell back to a handoff reset after provider timeouts. [JSON](results/context_matrix_20261210_24_compact.json) |
+| 32 | Both 8/8 recall. Compaction used 9,375 vs 12,763 tokens (−26.5%) and 99.0 vs 59.5 s. [JSON](results/context_matrix_20261210_32_full.json) | Both 8/8 recall. Compaction fell back to a handoff reset after provider timeouts. [JSON](results/context_matrix_20261210_32_compact.json) |
+
+The 24-step full-first retry used a 150-second deadline. Compaction completed with 7/7
+recall, but the full-history request returned HTTP 429, leaving no clean 24-step pair.
+The matrix has one transcript seed and two clean comparisons.
+[Retry JSON](results/context_matrix_20261210_24_retry.json)
+
 ## 9. Memory ablations (why the learning loop works)
 
 ```bash
