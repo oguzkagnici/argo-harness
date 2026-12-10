@@ -157,6 +157,19 @@ def test_compaction_threshold_fraction_binds_on_large_windows():
     assert cm.compaction_threshold() == int(992_000 * 0.75)
 
 
+def test_tokens_include_messages_appended_after_last_provider_call():
+    """Provider prompt tokens are authoritative for the prompt that was sent, not for what came after."""
+    cm = ContextManager(BigWindowCfg(), llm=FakeLLM())
+    msgs = [Message(role="system", content="sys"), Message(role="user", content="do it")]
+    cm.observe_usage(1_000, len(msgs))
+    assert cm.tokens(msgs) == 1_000
+
+    msgs.append(Message(role="assistant", content="calling read_file"))
+    msgs.append(Message(role="tool", name="read_file", content="x" * 40_000))
+    # 40k chars of tool output is ~10k tokens and must not be hidden by the stale prompt count.
+    assert cm.tokens(msgs) > 10_000
+
+
 @pytest.mark.asyncio
 async def test_compaction_circuit_breaker_stops_retrying():
     cfg = BigWindowCfg()
@@ -355,6 +368,34 @@ async def test_over_budget_forces_compaction_inside_hysteresis():
     out = await cm.manage(msgs)
     assert cm.stats.compactions == 1 and llm.calls == 1
     assert out is not msgs
+
+
+@pytest.mark.parametrize("old_tool_size", [50, 2_500])
+async def test_manage_preserves_provider_calibration_through_microcompaction(tmp_path, old_tool_size):
+    cfg = churn_cfg()
+    cfg.spool_dir = tmp_path
+    cfg.keep_recent_tokens = 500
+    cfg.compact_min_growth_tokens = 10_000_000
+    cm = ContextManager(cfg, llm=CountingLLM())
+    msgs = [
+        Message(role="system", content="sys"),
+        Message(role="user", content="Inspect the files"),
+        Message(role="assistant", tool_calls=[ToolCall(id="old", name="read_file")]),
+        Message(role="tool", tool_call_id="old", content="x" * old_tool_size),
+    ]
+    for _ in range(4):
+        msgs.extend([Message(role="user", content="Continue"), Message(role="assistant", content="OK")])
+    cm.observe_usage(cm.budget() - 20, len(msgs))
+    msgs.extend([
+        Message(role="assistant", tool_calls=[ToolCall(id="latest", name="read_file")]),
+        Message(role="tool", tool_call_id="latest", content="y" * 2_500),
+    ])
+
+    out = await cm.manage(msgs)
+
+    assert cm.stats.microcompactions == int(old_tool_size > 1_400)
+    assert cm.stats.compactions == 1
+    assert out[-2:] == msgs[-2:]
 
 
 def test_ledger_captures_all_benchmark_checkpoint_ids():

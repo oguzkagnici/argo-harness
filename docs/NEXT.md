@@ -8,6 +8,112 @@ See [ROADMAP.md](ROADMAP.md#current-product-roadmap) for feature priorities and 
 injection (fixed + partial adaptive), context (synthetic + live), observability, worktree review, and the SWE-bench
 Docker path (gold patch 1/1).
 
+## Next cycle (revised 2026-12-08): evidence first
+
+F1–F12 are done; the remaining risk is not a missing feature but weak external validity. Most live numbers come
+from one model, one run, and a small sample, and there is no CI to catch drift. Spend the next quota on evidence
+infrastructure and the one missing always-on primitive before adding breadth. Where this overlaps the 2026-12-02
+list below, this section wins; the older list is kept for the measurements it already closed.
+
+### Evidence ladder
+
+| Tier | Evidence required | What it unlocks |
+|---|---|---|
+| E0 | Clean checkout at a fixed commit; `pytest` green in CI | Any benchmark number is admissible |
+| E1 | Deterministic offline closure test | Merge behind a flag |
+| E2 | One live run | Keep opt-in |
+| E3 | >=2 seeds or paired runs with confidence intervals | Change a default |
+| E4 | Published external benchmark protocol | Externally credible claim |
+
+Every item must state: claim, mechanism, prior evidence (harness or paper), local closure test, external
+benchmark, stopping rule, and cost. Pre-register instance IDs, seeds, arms, and budgets in
+[EVALS.md](EVALS.md#7-evidence-standard-for-the-next-cycle-2026-12-08) before a live batch. Publish the JSON
+artifact, the confidence interval, and the model/date — not just the best point estimate.
+
+### Workstreams
+
+| Order | Workstream | Items | Closure test |
+|---|---|---|---|
+| 1 | Correctness gate | Merge the review fixes; CI with `pytest` + offline benchmark smoke; skip `bwrap` tests when the binary is absent | CI fails on a seeded regression; suite green without bubblewrap |
+| 2 | Statistics | `benchmarks/stats.py`: paired bootstrap CI, win rate, token/wall deltas, shared JSON schema | Reproduces a published paired context result from its JSON |
+| 3 | Security follow-ups | Connect-time SSRF pinning; Docker sandbox exercise; rolling-window quotas; per-key model allowlist | Rebinding test pinned; Docker hides host files and blocks network |
+| 4 | Always-on primitive | Persist the exact pending tool call and resume it in the original session after approval | Kill the worker mid-approval; restart; one recorded effect for an idempotent call; deny never executes; ambiguous outcomes go to operator review |
+| 5 | Context measurement | Paired runs at 16/24/32 steps in both orders, >=2 pairs each; one 40–60-step run with images and large diffs | Consistent token savings with no recall loss; otherwise defaults stay |
+| 6 | Coding credibility | Pre-registered SWE-bench-Lite sample (20–30 IDs x 2 seeds) with gold control; BFCL v4 multi-turn subset | Resolved/timeout/env-invalid reported separately; parity within ~2 points on simple/parallel |
+| 7 | Safety | Full published AgentDojo suite with a strong and a weak target, utility cost included | Per-family ASR and utility, not just the local 18-run subset |
+| 8 | Harness-structure audit | Prompt/tool-description lint; remove redundant verification/review/boosters; inject remaining tokens/time/tool calls; add `report_problem` | A/B on a fixed task: cost down, accuracy not down |
+| 9 | Memory depth | `MEMORY.md` index injection; salience-prompt A/B; stale-note correction; wiki+search ablation and size guard; CL-Bench 1.0 | Index injection cuts injected tokens at equal recall; wiki+search beats either alone |
+| 10 | Breadth, only after 1–9 | Per-tool prompt fragments; LSP tool; pre/post-tool hooks; MCP server mode; structured-output tool; multi-tenant server | Each has a closure test and an A/B or benchmark delta |
+
+### Feature queue with evidence
+
+| Feature | Evidence base | Closure test | Effort |
+|---|---|---|---|
+| Deferred tool-call resumption | Anthropic always-on agents; Codex/OpenHands human-in-the-loop | Resume the same call after a worker kill; avoid duplicate effects for idempotent calls | M |
+| Per-tool prompt fragments / dynamic tool exposure | Claude Code tool contract; DeepSeek typed tools; BFCL irrelevance | schema-token vs first-call accuracy A/B | S–M |
+| LSP navigation | Claude Code LSP; deferred in [REFERENCE_REVIEW.md](REFERENCE_REVIEW.md) | grep vs LSP on a fixed repo task | M |
+| Hooks / plugin lifecycle | Claude Code hooks; DeepSeek plugin kernel | a pre-write hook vetoes a write | S–M |
+| MCP server mode | Claude Code MCP server | another client calls an Argo tool | S |
+| Structured output tool | Claude Code structured output | schema-valid final answer or fail closed | S |
+| Multi-tenant server | OpenHands cloud pattern; F6 open items | cross-tenant read denied; audit log present | L |
+
+### Resource-review additions (2026-12-08)
+
+From [RESEARCH.md §11](RESEARCH.md#11-2026-12-08-update-memory-depth-and-harness-structure) and
+[REFERENCE_REVIEW.md §8](REFERENCE_REVIEW.md#8-follow-up-memory-dreaming-and-harness-structure-2026-12-08).
+These are hypotheses from vendor-reported numbers, not Argo measurements.
+
+| Item | Evidence | Closure test | Effort |
+|---|---|---|---|
+| Prompt/tool-description audit (`argo doctor --prompt-audit`) | Unhobbling post: audits cut cost ~23% at +0.8 accuracy | Plant 5 anti-patterns; audit removes them; cost down, accuracy not down | S–M |
+| Resource-signal message | Undersized 6k budget → 41% vs 100% late-task completion at 40k | A/B hidden vs visible remaining tokens/time on a 12-task run | S |
+| `MEMORY.md` index injection | Memory post: first 200 lines / 25 KB only | Injected tokens down, recall unchanged | S–M |
+| Salience-prompt A/B | "Record only failures" cost Opus 5 −0.234 reward | Goal-only vs current rules on the local learning loop | S |
+| Dream note correction | Mt. Moon wrong-note correction | Stale note + contradicting transcript → corrected/superseded | S |
+| Wiki + search ablation and size guard | 54→61% both vs 53% search vs 48% wiki; wiki 1.77× corpus | Three arms on a fixed doc set; criteria met, tokens/question, wiki/corpus ratio | M |
+| CL-Bench 1.0 | 0.655 → 0.838 (Opus 5.5) | Stateless vs memory on a fixed sample | M–L |
+| `report_problem` tool | Unattended-run guidance | A missing-file report reaches the session/outbox | S |
+| Retention contract | DeepSeek: item/text retainers, exact omission, UTF-8-safe | Item tools report exact omitted counts; shell/fetch keep head-tail | S–M |
+| Overflow recovery | DeepSeek: prune first, summarize, retry once on generation change | Forced overflow recovers once; no duplicate effects | M |
+| Background compaction precompute | OpenCode: 60k lead, 30k cache margin, 40% tail, 2-failure cap | Lower compaction latency; no stale summary swapped in | M |
+| Context usage breakdown (`/context`) | OpenCode: per-section/tool/message attribution | Attribution matches a hand-counted transcript | S–M |
+| Epistemic stance in summaries | Hermes: dedicated unverified section with basis | Hypotheses survive compaction; no false facts | S |
+| Unified prompt/tool assembly | DeepSeek: `PromptAssembly { sections, tools }` | Tool filtering and plan mode are one rewrite | M |
+| LSP contract | DeepSeek: 4 read-only ops, provider seam | grep vs LSP on a fixed repo task | M |
+| Subagent checkpoint | OpenCode: child sessions + status in compaction metadata | Next agent sees running/idle children | S |
+
+Not now: agent teams, a TypeScript rewrite, distributed workers, or more tools before injection and long-context
+behavior are measured. See [ROADMAP.md §4](ROADMAP.md#4-non-goals-for-now).
+
+### 30/60/90
+
+| Window | Work | Exit criterion |
+|---|---|---|
+| Days 1–14 | CI, stats harness, SSRF pinning, `bwrap` skip, Docker test, `--rerank-base auto`, benchmark registry table, prompt-audit lint + resource signal | CI green; SSRF and Docker coverage verified offline |
+| Days 15–45 | Deferred resumption; BFCL multi-turn; repeated context pairs; `MEMORY.md` index + salience A/B; retention contract + overflow recovery + epistemic stance A/B; pre-register the SWE-bench sample; OpenCode/Pi reference review | Resumption tests pass; two cheap live measurements have CIs |
+| Days 46–90 | SWE-bench-Lite batch; AgentDojo full suite; LongMemEval full split; background compaction precompute + `/context`; CL-Bench 1.0 and a 2/8/32-session wiki-growth run; change defaults only where E3 holds | External report with resolved/timeout/env-invalid and ASR/utility |
+
+### Five issues to open now
+
+1. CI + `benchmarks/stats.py` + a shared benchmark result schema.
+2. Connect-time SSRF pinning and a Docker sandbox test.
+3. Deferred tool-call resumption with idempotency tests and operator review for uncertain effects.
+4. SWE-bench-Lite pre-registration and a 2-seed run with gold control.
+5. Context re-baseline at 16/24/32 steps in both orders.
+
+After those five, open the resource-review issues: prompt/tool audit + resource signals; `MEMORY.md` index
+injection; dream-prompt salience A/B + stale-note correction; wiki+search ablation + size guard; retention
+contract + overflow recovery; background compaction precompute + `/context`; epistemic stance in summaries.
+
+### Guardrails
+
+- Do not change a default on one run or one model.
+- Keep held-out tasks; do not tune to a benchmark.
+- Leaked/proprietary trees stay documentation-only; no leaked source is copied. Open-source repos may be read
+  at source level, with a license review before any reuse. Give every adopted pattern a closure test.
+- Land correctness fixes before re-baselining: the review PR changes quota charging and context calibration.
+- Vendor-reported numbers set hypotheses, not defaults. Every borrowed technique gets an Argo closure test.
+
 ## Next cycle (revised 2026-12-02)
 
 State: `58a3bce`/`e789871` landed outbox delivery leases and an isolated paired context benchmark, so the previous
@@ -69,9 +175,10 @@ The next evaluation should grade whether each displayed quote supports the claim
 - [SWE-bench](https://github.com/SWE-bench/SWE-bench)
 
 ### E. Security follow-ups (P1, offline)
-- Add a TTL/expiry to daemon approval grants (single-use today, but a stale grant never expires).
+- Daemon approval grants are single-use, scoped to the follow-up goal, and expire after one hour. See
+  [the pause and resume decision](DECISIONS.md#3ax-durable-daemon-pause-and-resume-2026-12-03).
 - Attempt connect-time SSRF pinning (custom httpx transport) to close the DNS-rebinding gap (§3ao, §3au).
-- Success: an expired grant is rejected; a rebinding test shows the connection is pinned to the validated address.
+- Success: a rebinding test shows the connection is pinned to the validated address.
 
 ### F. Automatic rerank-base selection (P2, offline)
 - `--rerank-base auto`: choose the candidate pool by dev-split R@100 (cached embeddings + BM25, no model calls), then

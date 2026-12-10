@@ -200,6 +200,25 @@ async def test_policy_ask_routes_readonly_network_through_approvals(tmp_path):
     assert seen == ["fetch_url"]
 
 
+def test_event_previews_redact_more_than_sk_keys():
+    from argo.tools.base import _redact
+
+    payload = {"command": "git clone https://ghp_" + "a" * 36 + "@github.com/x/y",
+               "GITHUB_TOKEN": "value"}
+    redacted = _redact(payload)
+    assert "ghp_" not in redacted["command"]
+    assert redacted["GITHUB_TOKEN"] == "***"
+
+
+def test_event_previews_redact_before_truncating(monkeypatch):
+    from argo.tools.base import _redact
+
+    token = "fixture-credential-with-no-provider-prefix"
+    monkeypatch.setenv("FIXTURE_API_KEY", token)
+    prefix = "x" * 390
+    assert _redact(prefix + token + "y" * 20) == prefix + "***" + "y" * 7
+
+
 def test_read_policy_can_confine_reads(tmp_path):
     cfg = make_cfg(tmp_path)
     ctx = ToolContext(cfg=cfg)

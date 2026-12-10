@@ -59,6 +59,10 @@ async def test_status_diff_log_show_and_branches(repo):
 
     show = await reg.execute("git_show", {"rev": "HEAD"})
     assert not show.is_error and "initial commit" in show.content
+    assert "app.py" in show.content and "diff --git" not in show.content
+
+    show_patch = await reg.execute("git_show", {"rev": "HEAD", "stat": False})
+    assert not show_patch.is_error and "+x = 1" in show_patch.content
 
     branches = await reg.execute("git_branches", {})
     assert not branches.is_error and "HEAD:" in branches.content

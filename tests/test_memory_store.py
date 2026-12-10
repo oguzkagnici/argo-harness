@@ -81,3 +81,37 @@ async def test_index_is_workspace_scoped_and_reconciles_deletions(tmp_path):
     ws2 = store.db.execute("SELECT COUNT(*) FROM chunks WHERE workspace=?", (str(w2.resolve()),)).fetchone()[0]
     assert ws1 == 0 and ws2 >= 1
     store.close()
+
+
+@pytest.mark.asyncio
+async def test_subdirectory_index_keeps_sibling_chunks_and_unique_refs(tmp_path):
+    """Indexing ./docs must not delete ./code or collide on same-named files."""
+    ws = tmp_path / "ws"
+    (ws / "docs").mkdir(parents=True)
+    (ws / "code").mkdir()
+    (ws / "docs" / "README.md").write_text("alpha documentation", encoding="utf-8")
+    (ws / "code" / "README.md").write_text("beta source", encoding="utf-8")
+    store = MemoryStore(tmp_path / "m.sqlite", workspace=str(ws.resolve()))
+
+    await store.index_workspace(ws)
+    await store.index_workspace(ws / "docs")
+
+    refs = {r["ref"] for r in store.db.execute("SELECT ref FROM chunks").fetchall()}
+    assert refs == {"docs/README.md", "code/README.md"}
+    store.close()
+
+
+@pytest.mark.asyncio
+async def test_max_files_truncation_never_deletes_existing_chunks(tmp_path):
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    (ws / "a.txt").write_text("alpha", encoding="utf-8")
+    (ws / "b.txt").write_text("beta", encoding="utf-8")
+    store = MemoryStore(tmp_path / "m.sqlite", workspace=str(ws.resolve()))
+
+    await store.index_workspace(ws)
+    result = await store.index_workspace(ws, max_files=1)
+
+    assert result["truncated"] is True
+    assert store.db.execute("SELECT COUNT(*) FROM chunks").fetchone()[0] == 2
+    store.close()

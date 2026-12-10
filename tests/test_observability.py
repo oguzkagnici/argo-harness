@@ -59,6 +59,20 @@ def test_summarize_ignores_empty_files(tmp_path):
     assert summarize([tmp_path / "empty.jsonl"])["sessions"] == 0
 
 
+def test_tokens_per_run_resets_between_runs(tmp_path):
+    events = [
+        {"ts": 1.0, "type": "run_start", "task": "a"},
+        {"ts": 2.0, "type": "usage", "prompt_tokens": 1_000, "completion_tokens": 100, "total_tokens": 1_100},
+        {"ts": 3.0, "type": "run_end", "stop_reason": "final", "iterations": 1},
+        {"ts": 4.0, "type": "run_start", "task": "b"},
+        {"ts": 5.0, "type": "usage", "prompt_tokens": 2_000, "completion_tokens": 100, "total_tokens": 2_100},
+        {"ts": 6.0, "type": "run_end", "stop_reason": "final", "iterations": 1},
+    ]
+    stats = summarize([write_session(tmp_path / "multi.jsonl", events)])
+    assert stats["runs"] == 2
+    assert stats["tokens_per_run"] == {"mean": 1_600.0, "max": 2_100.0}
+
+
 def test_render_trace_orders_and_formats():
     lines = render_trace(EVENTS)
     assert lines[0].startswith("   0.00s  run_start")

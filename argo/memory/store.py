@@ -92,6 +92,14 @@ def _hash(text: str) -> str:
     return hashlib.sha1(text.strip().lower().encode("utf-8", "replace")).hexdigest()
 
 
+def _within(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+        return True
+    except ValueError:
+        return False
+
+
 class MemoryStore:
     def __init__(self, path: str | Path, embed: EmbedFn | None = None, rerank: RerankFn | None = None,
                  model: str = "default", rrf_k: int = 60, rrf_weights: tuple[float, float] = (0.8, 1.2),
@@ -386,7 +394,10 @@ class MemoryStore:
         ws = self.workspace if workspace is None else workspace
         chunks = chunk_text(text)
         vecs = await self._embed([c.text for c in chunks]) if self.embed else [None] * len(chunks)
-        self.db.execute("DELETE FROM chunks WHERE ref=? AND workspace=?", (ref, ws))
+        # Clear by path as well as ref so a file keeps exactly one chunk set when its ref changes
+        # (e.g. a subdirectory index becomes workspace-relative).
+        self.db.execute("DELETE FROM chunks WHERE (ref=? OR path=?) AND workspace=?",
+                        (ref, str(path), ws))
         now = time.time()
         for c, v in zip(chunks, vecs):
             h = _hash(f"{ws}:{ref}:{c.start_line}:{c.text}")
@@ -398,19 +409,29 @@ class MemoryStore:
         return len(chunks)
 
     async def index_workspace(self, root: Path, max_bytes: int = 300_000,
-                              exts: set[str] | None = None) -> dict[str, int]:
+                              exts: set[str] | None = None,
+                              max_files: int = 0) -> dict[str, Any]:
         exts = exts or {".md", ".txt", ".py", ".js", ".ts", ".tsx", ".jsx", ".json", ".toml",
                         ".yaml", ".yml", ".html", ".css", ".sql", ".sh", ".rs", ".go", ".java",
                         ".c", ".h", ".cpp", ".ipynb", ".csv"}
         skip = {".git", "node_modules", "__pycache__", ".venv", ".argo", "dist", "build", ".next"}
-        ws = self.workspace or str(root.resolve())
+        root = Path(root).resolve()
+        ws = self.workspace or str(root)
+        ws_path = Path(ws).resolve()
+        # Refs are relative to the workspace when the root is inside it, so indexing two subdirectories
+        # with same-named files (docs/README.md, code/README.md) cannot overwrite each other.
+        base = ws_path if _within(root, ws_path) else root
         files = indexed = chunks = 0
+        truncated = False
         seen: set[str] = set()
         for p in root.rglob("*"):
             if not p.is_file() or p.suffix.lower() not in exts:
                 continue
             if any(part in skip for part in p.parts):
                 continue
+            if max_files and indexed >= max_files:
+                truncated = True
+                break
             try:
                 if p.stat().st_size > max_bytes:
                     continue
@@ -420,21 +441,23 @@ class MemoryStore:
                 text = raw.decode("utf-8", "replace")
             except OSError:
                 continue
-            ref = str(p.relative_to(root))
-            seen.add(ref)
+            ref = str(p.relative_to(base))
+            seen.add(str(p.resolve()))
             files += 1
             chunks += await self.index_file(p, text, ref=ref, workspace=ws)
             indexed += 1
-        # Reconcile deletions: chunks from files that no longer exist (or are no longer indexable) in this
-        # workspace would otherwise keep surfacing as authoritative context.
-        if seen:
-            placeholders = ",".join("?" * len(seen))
-            self.db.execute(f"DELETE FROM chunks WHERE workspace=? AND ref NOT IN ({placeholders})",
-                            (ws, *sorted(seen)))
-        else:
-            self.db.execute("DELETE FROM chunks WHERE workspace=?", (ws,))
+        # Reconcile deletions only for files under this root, and only after a complete pass. A partial
+        # index (max_files) or a subdirectory scan must never delete chunks that belong to other roots.
+        if not truncated:
+            stale = []
+            for row in self.db.execute("SELECT id, path FROM chunks WHERE workspace=?", (ws,)).fetchall():
+                stored = Path(row["path"]).resolve()
+                if _within(stored, root) and str(stored) not in seen:
+                    stale.append(row["id"])
+            for chunk_id in stale:
+                self.db.execute("DELETE FROM chunks WHERE id=?", (chunk_id,))
         self.db.commit()
-        return {"files": indexed, "chunks": chunks}
+        return {"files": indexed, "chunks": chunks, "truncated": truncated}
 
     def indexed_files(self) -> list[dict[str, Any]]:
         rows = self.db.execute("SELECT ref, COUNT(*) n, MAX(updated_at) t FROM chunks GROUP BY ref ORDER BY t DESC").fetchall()

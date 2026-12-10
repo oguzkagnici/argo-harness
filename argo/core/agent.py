@@ -67,6 +67,7 @@ class RunResult:
     files: list[str] = field(default_factory=list)
     compactions: int = 0
     resets: int = 0
+    tool_calls: int = 0
 
     def brief(self) -> str:
         cached = f", {self.usage.cached_tokens:,} cached" if self.usage.cached_tokens else ""
@@ -807,11 +808,13 @@ class Agent:
 
         restored = restore or {}
         if restore is not None:
+            self.ctxmgr.reset_usage()
             self.messages = restored["messages"]
             self.session.files_touched = restored["files"]
             self.session.record("run_resume")
         else:
             if not self.messages or not continue_conversation:
+                self.ctxmgr.reset_usage()
                 self.messages = await self._build_context(task)
             user_msg = Message(role="user", content=task)
             self.messages.append(user_msg)
@@ -1073,6 +1076,7 @@ class Agent:
             plan=self.session.plan, files=list(self.session.files_touched),
             compactions=self.ctxmgr.stats.compactions if self.ctxmgr else 0,
             resets=self.ctxmgr.stats.resets if self.ctxmgr else 0,
+            tool_calls=tool_calls,
         )
 
     # ---------------------------------------------------------- tool execution

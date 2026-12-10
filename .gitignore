@@ -10,3 +10,5 @@ dist/
 build/
 benchmarks/data/
 note.txt
+# local credentials — never commit
+github_key.txt

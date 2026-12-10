@@ -149,18 +149,32 @@ def _apply_patch(ctx: ToolContext, patch: str, strip: int = 0) -> ToolResult:
         fh.write(patch if patch.endswith("\n") else patch + "\n")
         diff_path = fh.name
     try:
-        attempts = [
+        real_attempts = [
             ["git", "apply", "--whitespace=nowarn", f"-p{strip}", diff_path],
             ["patch", "--batch", "--forward", "--reject-file=-", f"-p{strip}", "-i", diff_path],
-            ["patch", "--batch", "--forward", "--reject-file=-", "--dry-run", f"-p{strip}", "-i", diff_path],
         ]
         last = ""
-        for cmd in attempts:
+        for cmd in real_attempts:
             try:
                 proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=30)
             except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
                 last = str(exc)
                 continue
+            last = (proc.stdout or "") + (proc.stderr or "")
+            if proc.returncode == 0:
+                return ToolResult(f"Patch applied to {root}:\n{last.strip()[:1000]}", metadata={"path": str(root)})
+        # Both appliers failed. A dry run tells us whether the patch is merely mis-stripped, but it must
+        # never be reported as applied: nothing was written. Retry the real patch if the dry run is clean.
+        dry = ["patch", "--batch", "--forward", "--reject-file=-", "--dry-run", f"-p{strip}", "-i", diff_path]
+        try:
+            checked = subprocess.run(dry, cwd=root, capture_output=True, text=True, timeout=30)
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            checked = None
+        if checked is not None and checked.returncode == 0:
+            try:
+                proc = subprocess.run(real_attempts[1], cwd=root, capture_output=True, text=True, timeout=30)
+            except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+                return ToolResult(f"Patch dry run passed but applying it failed: {exc}", is_error=True)
             last = (proc.stdout or "") + (proc.stderr or "")
             if proc.returncode == 0:
                 return ToolResult(f"Patch applied to {root}:\n{last.strip()[:1000]}", metadata={"path": str(root)})

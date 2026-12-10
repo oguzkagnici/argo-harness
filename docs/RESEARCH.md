@@ -261,6 +261,10 @@ more inspectable than replaying free-form code or raw mouse coordinates.
 
 ## 10. Open questions / roadmap
 
+Status as of 2026-12-08: item 2 (MCP client) and item 7 (sandbox) are done; item 5 has a local CL-Bench-style
+loop but no external run; item 6 has per-key quotas but not per-user workspaces or audit logs. See §11 for the
+current queue and the two new Anthropic sources.
+
 1. **Deferred tool-call resumption** (save session mid-call, resume from approval event) — the missing always-on primitive.
 2. **MCP client** (stdio/SSE) for the broader tool ecosystem.
 3. **Prefix-cache instrumentation** per provider; measure hit rate and cost, not just claim alignment.
@@ -275,7 +279,72 @@ more inspectable than replaying free-form code or raw mouse coordinates.
 
 ---
 
-## 11. Sources
+## 11. 2026-12-08 update: memory depth and harness structure
+
+Two Anthropic sources sharpen the plan. Treat their numbers as vendor-reported hypotheses, not Argo
+measurements: they set the experiment and the stopping rule, not a default.
+
+### 11.1 The components of agent memory (2026-11-06)
+
+The post formalizes the hierarchy Argo already implements — transcripts → notes → representations (wikis) →
+injected context — and adds measured guidance:
+
+| Finding | Reported number | Argo today | Action |
+|---|---|---|---|
+| Memory beats no memory on CL-Bench 1.0 | Opus 5.5 0.655 → 0.838; Opus 4.7 0.383 → 0.700; Sonnet 4.6 0.330 → 0.364 | Local `memory_loop.py`, no external CL-Bench | Add CL-Bench 1.0 as the external memory benchmark |
+| Salience is the hard part | 413 files / 978k chars → 1 badge vs 10 files / 43k chars → 4 badges | Dream prompt asks for durable knowledge and warns about size | A/B a goal-only prompt against the current rule list |
+| Prescriptive salience rules can hurt | "record only failures" cost Opus 5 −0.234 and Opus 4.7 −0.150 reward | Dream prompt has several fixed rules | Keep rules as a variant, not an assumption |
+| Older models need a read/test nudge | Sonnet 4.6 nearly doubled with "read memory, then test theories" | No read-before-answer nudge | Opt-in nudge for weak models only |
+| Dreaming corrects wrong notes | Wrong PokéCenter note corrected from the transcript; reached Cerulean at step 1,935 | Grounding + supersede exist, no explicit correction test | Add a stale-note-correction regression |
+| Wiki + search beats either alone | 54% → 61% with both; search 53%; wiki 48%; ~20k tokens/question saved | Wiki extraction and `recall`/search exist, no ablation | Measure wiki-only vs search-only vs both |
+| Wikis can become a Borges map | 10 docs / 115 KB → 68 pages / 203 KB (1.77× corpus) | No size guard | Add a wiki/corpus ratio and prune above a threshold |
+| Injected memory must stay an index | Claude Code loads the first 200 lines / 25 KB of MEMORY.md | `inject_block` inlines note text; `export_markdown` writes MEMORY.md | Inject the index, load full notes on demand |
+
+### 11.2 Unhobbling agent harnesses (reviewed 2026-12-08)
+
+The post catalogs structure that helped earlier models but now adds cost without quality. Measured effects and
+the Argo equivalent:
+
+| Anti-pattern | Reported effect | Argo today | Action |
+|---|---|---|---|
+| Verification ritual ("double-check") | +23% cost, no gain | `BASE` says verify outputs and "at most one check" | Rewrite as completion criteria; A/B on repair/doc tasks |
+| Reviewer on every step | +89% cost, no accuracy gain | `review_work` is opt-in/adaptive; +35% tokens on easy fixes | Keep opt-in, never mandatory |
+| Reasoning scaffolds / think tools | Obsolete with interleaved thinking | None | Do not add |
+| Fixed process guidance | Claude Code removed >80% of its system prompt with no measured loss | `BASE` mandates `update_plan` first and one in-progress step | Make plan-first advisory; A/B a shorter prompt |
+| Narrow tools | Can ceiling capable models | Many narrow file tools plus `bash` | Keep both; A/B narrow vs shell |
+| Mandatory delegation | +55% cost | Delegation is suggested, not required | Keep optional; add "when delegation pays" guidance |
+| Undersized token budget | 41% vs 100% late-task completion (6k vs 40k) | Hard caps exist; the model sees no countdown | Inject remaining tokens/time/tool calls; keep hard caps |
+| No sense of time | Models misjudge elapsed vs limit | Wall cap enforced, not shown | Add elapsed/remaining to the signal |
+| Boosters (IMPORTANT/MUST/CRITICAL) | +11% cost | None in `prompts.py` | Keep clean; add a lint |
+| No problem-report path | Missed harness failures | No `report_problem` tool | Add a read-only tool that writes a structured issue |
+
+The post's audit commands cut cost ~23% and raised accuracy ~0.8 points on a planted benchmark. The Argo
+experiment is the same shape: plant anti-patterns in a fixed task, run a prompt/tool-description audit, and
+measure cost and accuracy before/after.
+
+### 11.3 What to adopt, in order
+
+1. Harness audit + resource signals (offline/cheap, highest value).
+2. `MEMORY.md` index injection.
+3. Dream-prompt salience A/B and a stale-note-correction test.
+4. Wiki + search ablation and a wiki/corpus size guard.
+5. CL-Bench 1.0 as the external memory benchmark.
+6. `report_problem` for unattended runs.
+7. Per-tool prompt fragments, LSP, MCP server, structured output, and teams stay in the existing breadth queue.
+
+Do not adopt: mandatory review/delegation, think tools, boosters, or a large fixed prompt.
+
+### 11.4 Source-level cross-check (2026-12-08)
+
+Five open-source harnesses were read at source level: OpenCode, DeepSeek Harness, Pi, Hermes, and OpenClaw. The
+concrete patterns worth testing are DeepSeek's output-retention library and overflow recovery, OpenCode's
+background compaction precompute and context-usage breakdown, Hermes's explicit unverified-hypotheses section,
+DeepSeek's unified prompt/tool assembly, and its four-operation LSP seam. Details and Argo status are in
+[REFERENCE_REVIEW.md §9](REFERENCE_REVIEW.md#9-source-level-cross-check-opencode-deepseek-harness-pi-hermes-openclaw-2026-12-08).
+
+---
+
+## 12. Sources
 
 **Anthropic / Claude**
 1. Anthropic, *The components of agent memory*, Nov 6 2026. https://www.anthropic.com/research/components-of-agent-memory
@@ -314,3 +383,15 @@ more inspectable than replaying free-form code or raw mouse coordinates.
 26. Lin et al., *Sleep-time Compute: Beyond Inference Scaling at Test-time*, arXiv:2504.13171.
 27. Cormack, Clarke, Buettcher, *Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods*, SIGIR 2009.
 28. Robertson & Zaragoza, *The Probabilistic Relevance Framework: BM25 and Beyond*, 2009.
+
+**Harness structure, memory benchmarks**
+29. Anthropic / claude.dev, *Unhobbling agent harnesses*, 2026. https://claude.dev/blog/unhobbling-agent-harnesses/
+30. Continual Learning Bench, *CL-Bench 1.0*. https://continual-learning-bench.com/news/cl-bench-1-0/
+31. Harvey, *LAB benchmark*. https://github.com/harveyai/harvey-labs
+
+**Open-source harnesses (source review)**
+32. OpenCode. https://github.com/anomalyco/opencode
+33. DeepSeek Harness. https://github.com/deepseek-ai/deepseek-harness
+34. Pi. https://github.com/badlogic/pi-mono
+35. Hermes Agent. https://github.com/NousResearch/hermes-agent
+36. OpenClaw. https://github.com/openclaw/openclaw

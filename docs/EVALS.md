@@ -192,11 +192,79 @@ Tool calling was verified separately: the model returned a valid `tool_calls` pa
 9. **Safety:** AgentDojo with adaptive attacks across models; measure utility cost and violation rate.
 10. **Context:** a live 40–60-step agent task comparing 0.75/0.90 thresholds, ledger on/off, and one forced reset.
 
-## 7. Decision log
+## 7. Evidence standard for the next cycle (2026-12-08)
+
+A claim is admissible only at the tier its evidence supports. This is the rule behind the 2026-12-08 plan in
+[NEXT.md](NEXT.md#next-cycle-revised-2026-12-08-evidence-first).
+
+| Tier | Evidence | Unlocks |
+|---|---|---|
+| E0 | Clean checkout at a fixed commit; `pytest` green in CI | Any benchmark number is admissible |
+| E1 | Deterministic offline closure test | Merge behind a flag |
+| E2 | One live run | Keep opt-in |
+| E3 | >=2 seeds or paired runs with confidence intervals | Change a default |
+| E4 | Published external benchmark protocol | Externally credible claim |
+
+### Pre-registration block
+
+Copy this into the issue or PR before the first live run and do not edit it afterwards:
+
+```text
+claim:
+mechanism:
+prior evidence:
+arms:
+instance IDs / sample:
+seeds:
+budgets (tokens, wall, USD):
+stopping rule:
+primary metric:
+secondary metrics:
+artifacts:
+```
+
+### Cadence
+
+| Cadence | Benchmarks | Gate |
+|---|---|---|
+| Every PR (offline) | `pytest`; retrieval lexical/offline, synthetic context, memory store, repair `--self-check` | E0/E1 |
+| Weekly (cheap live) | BFCL multi-turn, paired context, harness-audit A/B, retention/overflow, local repair/injection | E2/E3 |
+| Pre-registered batch | SWE-bench-Lite, AgentDojo full, LongMemEval full, CL-Bench 1.0, full-corpus rerank, WebArena/OSWorld, DeepResearch Bench, LSP task set | E3/E4 |
+
+Planned tooling: `benchmarks/stats.py` for paired bootstrap confidence intervals, win rate, and token/wall
+deltas over the existing JSON records, with one shared result schema. Until it exists, each benchmark's
+`--repeats` summary is the only variance estimate.
+
+### 7.1 Resource-review experiments (2026-12-08)
+
+From [RESEARCH.md §11](RESEARCH.md#11-2026-12-08-update-memory-depth-and-harness-structure). Vendor numbers are
+hypotheses; each row needs its own Argo measurement.
+
+| Experiment | Arms | Primary metric | Gate |
+|---|---|---|---|
+| Harness audit | current prompt vs audited prompt/tool descriptions | cost per task, accuracy | cost down, accuracy not down |
+| Resource signal | hidden vs visible remaining tokens/time/tool calls | late-task completion, tokens | no early wrap-up; no cost blow-up |
+| Memory index | full-note injection vs `MEMORY.md` header + on-demand recall | injected tokens, recall, adherence | tokens down, recall unchanged |
+| Salience prompt | current rules vs goal-only guidance | memory gain on the local learning loop | at least no regression; prefer goal-only |
+| Dream correction | stale note + contradicting transcript | corrected/superseded, no false correction | stale note fixed; supported notes kept |
+| Wiki + search | search-only vs wiki-only vs both | criteria met, tokens/question, wiki/corpus ratio | both > either alone; ratio bounded |
+| CL-Bench 1.0 | stateless vs memory | mean reward | memory gain replicates the direction |
+| Retention contract | current `truncate_output` vs item/text retention | exact omissions, recall, tokens | no lost identifiers; item counts exact |
+| Overflow recovery | no recovery vs prune+summarize+retry | recovered runs, duplicate effects, cost | one retry max; no duplicate tool effects |
+| Background precompute | off vs 60k lead / 30k cache margin | compaction latency, cache hit, cost | lower latency; no stale swap |
+| Context usage breakdown | session totals vs per-section attribution | attribution error on a fixed transcript | within 5% of a hand count |
+| Epistemic stance | one-line "unverified" vs dedicated section | hypothesis retention after compaction | more hypotheses kept; no false facts |
+| Unified assembly | separate vs `PromptAssembly` | schema tokens, tool-selection accuracy | fewer tokens or better selection |
+| LSP | grep vs LSP | task success, tool calls, latency | better on ambiguous symbol tasks |
+
+Harness audit, memory index, retention, context-usage, and epistemic-stance arms run offline; the resource-signal,
+overflow, precompute, and salience arms need a cheap scripted live run. None needs an external benchmark.
+
+## 8. Decision log
 
 [`docs/DECISIONS.md`](DECISIONS.md) records every major choice, its evidence base, and its measured effect.
 
-## 8. Reproduce
+## 9. Reproduce
 
 ```bash
 pytest -q

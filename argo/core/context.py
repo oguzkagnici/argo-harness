@@ -21,7 +21,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any, Sequence
 
-from .tokens import estimate_message, estimate_messages
+from .tokens import estimate_message, estimate_messages, estimate_tokens
 from .types import Message, ToolCall
 
 SUMMARY_PROMPT = """You are compacting the conversation history of an autonomous agent so it can keep working.
@@ -199,6 +199,7 @@ class ContextManager:
         self.reserve_output = cfg.models.max_output_tokens
         self.tool_tokens = 0
         self._last_usage: int | None = None
+        self._last_usage_messages: int | None = None
         self._last_activity = time.time()
         self._compact_failures = 0
         self._compact_disabled = False
@@ -225,16 +226,33 @@ class ContextManager:
         return max(1024, min(by_fraction, by_reserve))
 
     def tokens(self, messages: Sequence[Message]) -> int:
-        est = estimate_messages(messages) + self.tool_tokens
-        # calibrate: provider-reported prompt tokens are authoritative when available
-        if self._last_usage and estimate_messages(messages) > 0:
-            return self._last_usage
-        return est
+        # Calibrate against the provider's count for the last prompt, then add the messages appended
+        # since that call (assistant turn + tool results). Returning the raw prompt count alone
+        # under-reports by a full turn, so compaction fires late and can overflow the window.
+        if (self._last_usage is not None and self._last_usage_messages is not None
+                and self._last_usage_messages <= len(messages)):
+            appended = messages[self._last_usage_messages:]
+            return self._last_usage + estimate_messages(appended)
+        return estimate_messages(messages) + self.tool_tokens
 
     def observe_usage(self, prompt_tokens: int, message_count: int) -> None:
         if prompt_tokens:
             self._last_usage = prompt_tokens
+            self._last_usage_messages = max(0, int(message_count))
             self.stats.peak_tokens = max(self.stats.peak_tokens, prompt_tokens)
+
+    def reset_usage(self) -> None:
+        self._last_usage = None
+        self._last_usage_messages = None
+
+    def _replace_tool_content(self, message: Message, index: int, content: str) -> None:
+        # Estimate only the change to content already counted by the provider.
+        # Appended results are estimated from their current content in tokens().
+        if (self._last_usage is not None and self._last_usage_messages is not None
+                and index < self._last_usage_messages):
+            savings = estimate_tokens(message.content) - estimate_tokens(content)
+            self._last_usage = max(0, self._last_usage - savings)
+        message.content = content
 
     def _emit(self, kind: str, **data: Any) -> None:
         if self.events:
@@ -267,11 +285,10 @@ class ContextManager:
         for i in stale:
             msg = messages[i]
             if msg.content and msg.content != "[Old tool result content cleared]":
-                msg.content = "[Old tool result content cleared]"
+                self._replace_tool_content(msg, i, "[Old tool result content cleared]")
                 changed += 1
         if changed:
             self.cache_evictions += changed
-            self._last_usage = None
             self._emit("context_cache_eviction", cleared=changed, gap_minutes=round(gap / 60, 1))
         return changed
 
@@ -280,13 +297,14 @@ class ContextManager:
         if keep_recent is None:
             keep_recent = 8
         changed = 0
-        for msg in messages[:-keep_recent]:
+        for index, msg in enumerate(messages[:-keep_recent]):
             if msg.role == "tool" and msg.content and len(msg.content) > limit:
                 spilled = len(msg.content) - limit
                 path = self._spill(msg.content, "tool")
-                msg.content = (msg.content[: int(limit * 0.7)] +
-                               f"\n\n[... {spilled:,} chars elided during compaction; full output: {path} ...]\n\n" +
-                               msg.content[-int(limit * 0.2):])
+                content = (msg.content[: int(limit * 0.7)] +
+                           f"\n\n[... {spilled:,} chars elided during compaction; full output: {path} ...]\n\n" +
+                           msg.content[-int(limit * 0.2):])
+                self._replace_tool_content(msg, index, content)
                 self.stats.truncated_chars += spilled
                 changed += 1
             elif msg.role == "assistant" and msg.reasoning and len(msg.reasoning) > 4000:
@@ -392,7 +410,7 @@ class ContextManager:
         block_text += "\n</compacted_context>"
         block = Message(role="system", content=block_text)
         new_messages = sys_msgs[:1] + [block] + sys_msgs[1:] + tail
-        self._last_usage = None
+        self.reset_usage()
         self.stats.compactions += 1
         self.stats.history.append({"type": "compaction", "summarized_messages": len(head),
                                    "summary_chars": len(summary), "ts": time.time()})
@@ -449,8 +467,7 @@ class ContextManager:
             return messages
         # 1) reclaim space cheaply
         self.microcompact(messages)
-        self._last_usage = None
-        tokens = estimate_messages(messages) + self.tool_tokens
+        tokens = self.tokens(messages)
         if tokens < threshold:
             self._last_activity = time.time()
             return messages
@@ -461,7 +478,7 @@ class ContextManager:
         before = messages
         self._compact_insufficient = False
         messages = await self.compact(messages)
-        if messages is before and over_budget and not self._compact_insufficient:
+        if messages is before and tokens >= limit and not self._compact_insufficient:
             # still full and nothing summarized: shrink the retained tail before giving up
             messages = await self.compact(before, keep_recent_tokens=max(600, int(self.cfg.keep_recent_tokens // 2)))
         if messages is before:
@@ -481,8 +498,7 @@ class ContextManager:
                     self._emit("context_compact_ineffective", after=self._compact_after, threshold=threshold)
             else:
                 self._ineffective_compactions = 0
-        self._last_usage = None
-        tokens = estimate_messages(messages) + self.tool_tokens
+        tokens = self.tokens(messages)
         # 3) Reset is a last resort: only when the prompt is still above the hard budget after compaction.
         # The live 12k run reset whenever the prompt crossed reset_threshold — including turns where compaction
         # was deliberately deferred by hysteresis — and that discarded recall.
@@ -490,7 +506,7 @@ class ContextManager:
             _handoff, tail = await self.make_handoff(messages, state_summary)
             system = [m for m in messages if m.role == "system"][:1]
             messages = system + tail
-            self._last_usage = None
+            self.reset_usage()
         self._last_activity = time.time()
         return messages
 

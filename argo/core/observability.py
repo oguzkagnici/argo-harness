@@ -87,6 +87,7 @@ def summarize(paths: Iterable[str | Path], model_prices: dict | None = None,
             elif etype == "run_end":
                 stops[str(ev.get("stop_reason"))] += 1
                 runs.append(run_tokens)
+                run_tokens = 0.0
                 saw_run_end = True
         if not saw_run_end:
             runs.append(run_tokens)

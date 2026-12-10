@@ -608,11 +608,9 @@ def _write_xlsx(spec: dict[str, Any], path: Path) -> None:
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
     for sh in sheets:
         ws = wb.create_sheet(str(sh.get("name", "Sheet"))[:31])
-        rows = sh.get("rows") or []
+        rows = [list(r.values()) if isinstance(r, dict) else r for r in (sh.get("rows") or [])]
         header = sh.get("header", True)
         for ri, row in enumerate(rows, 1):
-            if isinstance(row, dict):
-                row = list(row.values())
             for ci, value in enumerate(row, 1):
                 cell = ws.cell(row=ri, column=ci)
                 cell.value = value
@@ -620,18 +618,19 @@ def _write_xlsx(spec: dict[str, Any], path: Path) -> None:
                 cell.alignment = Alignment(vertical="top", wrap_text=True)
                 if ri == 1 and header:
                     cell.fill = header_fill; cell.font = header_font
+        cols = max((len(r) for r in rows), default=0)
         widths = sh.get("widths")
         if not widths:
             widths = []
-            for ci in range(1, max((len(r) for r in rows if isinstance(r, (list, tuple))), default=1) + 1):
-                longest = max((len(str(r[ci - 1])) for r in rows if isinstance(r, (list, tuple)) and len(r) >= ci), default=8)
+            for ci in range(1, cols + 1):
+                longest = max((len(str(r[ci - 1])) for r in rows if len(r) >= ci), default=8)
                 widths.append(min(max(10, longest + 2), 60))
         for ci, w in enumerate(widths, 1):
             ws.column_dimensions[get_column_letter(ci)].width = w
         if header and rows:
             ws.freeze_panes = "A2"
-        if sh.get("autofilter", True) and rows:
-            ws.auto_filter.ref = f"A1:{get_column_letter(max(len(r) for r in rows if isinstance(r,(list,tuple))))}{len(rows)}"
+        if sh.get("autofilter", True) and rows and cols:
+            ws.auto_filter.ref = f"A1:{get_column_letter(cols)}{len(rows)}"
     wb.save(str(path))
 
 
@@ -702,8 +701,6 @@ def _read_document(ctx: ToolContext, path: str, max_chars: int = 30_000) -> Tool
         reader = PdfReader(str(p))
         text = "\n\n".join((pg.extract_text() or "") for pg in reader.pages[:100])
     elif suffix in (".md", ".txt", ".html", ".csv", ".json"):
-        text = p.read_text(encoding="utf-8", errors="replace")
-    elif suffix == ".csv":
         text = p.read_text(encoding="utf-8", errors="replace")
     else:
         return ToolResult(f"Unsupported document type {suffix}", is_error=True)

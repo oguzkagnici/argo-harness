@@ -93,8 +93,9 @@ async def _index_workspace(ctx: ToolContext, path: str = ".", max_files: int = 4
     if ctx.memory is None:
         return ToolResult("Memory is not enabled.", is_error=True)
     root = ctx.resolve(path)
-    result = await ctx.memory.index_workspace(root)
-    return ToolResult(f"Indexed {result['files']} files into {result['chunks']} chunks under {root}.",
+    result = await ctx.memory.index_workspace(root, max_files=max(0, int(max_files)))
+    note = " (limit reached; remaining files were not indexed)" if result.get("truncated") else ""
+    return ToolResult(f"Indexed {result['files']} files into {result['chunks']} chunks under {root}{note}.",
                       metadata=result)
 
 

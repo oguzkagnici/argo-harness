@@ -99,3 +99,19 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 - Repair-loop seed variance measured: baseline 0.83 ± 0.24 vs review 1.00 ± 0.00, but review completion 2/6 and no
   ledger review call landed — wall-clock quota, not reviewer quality, decides these runs.
 - Statistical rigor: multiple seeds / confidence intervals; weaker target model for injection.
+
+## Next cycle (2026-12-08)
+
+The next cycle is evidence-first; it is specified in [NEXT.md](NEXT.md#next-cycle-revised-2026-12-08-evidence-first).
+Argo still needs CI, connect-time SSRF pinning, Docker sandbox coverage, rolling quotas, and benchmarks
+that repeat across multiple models and runs. Daemon approval grants already expire after one hour.
+Re-baseline context and tool use with the updated context calibration, quota charging, and index scoping.
+
+The 2026-12-08 resource review adds a harness-structure audit, per-turn resource signals, `MEMORY.md` index
+injection, a dream-prompt salience A/B, a stale-note correction test, a wiki+search ablation, and CL-Bench 1.0;
+see [NEXT.md](NEXT.md#resource-review-additions-2026-12-08) and
+[RESEARCH.md §11](RESEARCH.md#11-2026-12-08-update-memory-depth-and-harness-structure). A source-level
+cross-check of OpenCode, DeepSeek Harness, Pi, Hermes, and OpenClaw adds a retention contract, overflow recovery,
+background compaction precompute, `/context` attribution, epistemic-stance summaries, unified prompt/tool
+assembly, and an LSP contract; see
+[REFERENCE_REVIEW.md §9](REFERENCE_REVIEW.md#9-source-level-cross-check-opencode-deepseek-harness-pi-hermes-openclaw-2026-12-08).

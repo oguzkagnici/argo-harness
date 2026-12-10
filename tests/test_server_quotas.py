@@ -107,6 +107,18 @@ async def test_usage_persists_across_restarts(tmp_path, stub_agent):
         assert (await client.post("/v1/agent", json={"task": "x"}, headers=auth(A))).status_code == 429
 
 
+@pytest.mark.asyncio
+async def test_tool_call_budget_is_charged_per_run(tmp_path, stub_agent):
+    stub_agent.tool_calls = 5
+    app = make_app(tmp_path, {A: KeyLimit(max_tool_calls=5)})
+    async with client_for(app) as client:
+        assert (await client.post("/v1/agent", json={"task": "x"}, headers=auth(A))).status_code == 200
+        blocked = await client.post("/v1/agent", json={"task": "x"}, headers=auth(A))
+        assert blocked.status_code == 429 and blocked.headers["x-ratelimit-kind"] == "tool_calls"
+        snap = (await client.get("/v1/quota", headers=auth(A))).json()
+        assert snap["tool_calls"] == 5
+
+
 def test_keys_file_parsing_and_unlimited_snapshot(tmp_path):
     f = tmp_path / "keys.txt"
     f.write_text("# comment\nk1\nk2,1000,5\nk3,,7,9\n")
