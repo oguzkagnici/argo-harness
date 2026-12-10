@@ -1,0 +1,387 @@
+{
+  "benchmark": "bfcl-v4-multi-turn-trace",
+  "dataset_revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "model": "deepseek-v4.1-flash",
+  "timeout_per_user_turn_s": 105.0,
+  "stream": true,
+  "workers": 3,
+  "summary": {
+    "direct": {
+      "cases": 3,
+      "attempted_user_turns": 6,
+      "unreached_user_turns": 1,
+      "first_call_correct": 5,
+      "first_calls_observed": 6,
+      "followup_traces_correct": 2,
+      "followup_traces_observed": 3,
+      "timeouts": 2,
+      "timeouts_before_first_response": 0,
+      "timeouts_after_first_response": 2,
+      "completed_correct_turns": 3
+    },
+    "argo": {
+      "cases": 3,
+      "attempted_user_turns": 4,
+      "unreached_user_turns": 3,
+      "first_call_correct": 1,
+      "first_calls_observed": 2,
+      "followup_traces_correct": 0,
+      "followup_traces_observed": 0,
+      "timeouts": 3,
+      "timeouts_before_first_response": 2,
+      "timeouts_after_first_response": 1,
+      "completed_correct_turns": 1
+    }
+  },
+  "matched_observed_turns": {
+    "observed_pairs": 2,
+    "followup_pairs": 0,
+    "completed_pairs": 1,
+    "completed_followup_pairs": 0,
+    "correct_first_calls": {
+      "direct": 2,
+      "argo": 1
+    },
+    "correct_traces": {
+      "direct": 2,
+      "argo": 1
+    },
+    "correct_followup_traces": {
+      "direct": 0,
+      "argo": 0
+    }
+  },
+  "rows": [
+    {
+      "case": "multi_turn_base_100",
+      "arm": "direct",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            }
+          ],
+          "seconds": 92.584,
+          "usage": {
+            "prompt": 1034,
+            "completion": 245,
+            "total": 1279,
+            "cached": 640,
+            "reasoning": 26
+          }
+        },
+        {
+          "turn": 2,
+          "status": "timeout",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 1,
+          "calls": [
+            {
+              "name": "fund_account",
+              "arguments": {
+                "amount": 2203.4
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "fund_account",
+              "arguments": {
+                "amount": 2203.4
+              }
+            }
+          ],
+          "seconds": 105.001,
+          "usage": {
+            "prompt": 813,
+            "completion": 253,
+            "total": 1066,
+            "cached": 704,
+            "reasoning": 123
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_100",
+      "arm": "argo",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            }
+          ],
+          "seconds": 85.014,
+          "usage": {
+            "prompt": 1801,
+            "completion": 280,
+            "total": 2081,
+            "cached": 1088,
+            "reasoning": 24
+          }
+        },
+        {
+          "turn": 2,
+          "status": "timeout",
+          "first_call_correct": null,
+          "call_trace_correct": null,
+          "assistant_steps": 0,
+          "calls": [],
+          "expected_calls": [
+            {
+              "name": "fund_account",
+              "arguments": {
+                "amount": 2203.4
+              }
+            }
+          ],
+          "seconds": 105.003,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_104",
+      "arm": "argo",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": null,
+          "call_trace_correct": null,
+          "assistant_steps": 0,
+          "calls": [],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QUAS"
+              }
+            }
+          ],
+          "seconds": 105.002,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_104",
+      "arm": "direct",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 1,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "Quasar Ltd."
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QUAS"
+              }
+            }
+          ],
+          "seconds": 105.001,
+          "usage": {
+            "prompt": 578,
+            "completion": 146,
+            "total": 724,
+            "cached": 576,
+            "reasoning": 90
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_miss_param_133",
+      "arm": "direct",
+      "user_turns": 3,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 1,
+          "calls": [],
+          "expected_calls": [],
+          "seconds": 50.83,
+          "usage": {
+            "prompt": 511,
+            "completion": 137,
+            "total": 648,
+            "cached": 192,
+            "reasoning": 43
+          }
+        },
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": false,
+          "assistant_steps": 3,
+          "calls": [
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "AAPL"
+              }
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "AAPL"
+              }
+            },
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            }
+          ],
+          "seconds": 90.205,
+          "usage": {
+            "prompt": 2202,
+            "completion": 606,
+            "total": 2808,
+            "cached": 1664,
+            "reasoning": 122
+          }
+        },
+        {
+          "turn": 3,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            }
+          ],
+          "seconds": 69.152,
+          "usage": {
+            "prompt": 2595,
+            "completion": 556,
+            "total": 3151,
+            "cached": 2048,
+            "reasoning": 42
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_miss_param_133",
+      "arm": "argo",
+      "user_turns": 3,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 1,
+          "calls": [
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            }
+          ],
+          "expected_calls": [],
+          "seconds": 105.007,
+          "usage": {
+            "prompt": 895,
+            "completion": 140,
+            "total": 1035,
+            "cached": 256,
+            "reasoning": 88
+          }
+        }
+      ]
+    }
+  ]
+}

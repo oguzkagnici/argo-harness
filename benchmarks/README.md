@@ -1686,6 +1686,29 @@ usage from timed-out requests. This six-case smoke test shows call correctness a
 follow-up latency as a measurement target for the larger sample.
 [BFCL run record](results/bfcl_pilot_20261202.json)
 
+### Expanded BFCL multi-turn cases
+
+The multi-turn runner now validates eight cases from the pinned BFCL revision against local,
+stateful fixtures. The expansion includes a stock lookup followed by simulated account funding,
+watchlist continuations, and clarification for missing parameters. The pinned initial watchlist
+and account balance are loaded into those fixtures.
+
+The corrected live run used three cases (`multi_turn_base_100`, `multi_turn_base_104`, and
+`multi_turn_miss_param_133`) with a 105-second deadline per user turn.
+
+| Metric | Direct | Argo |
+|---|---:|---:|
+| Correct first calls among observed turns | 5/6 | 1/2 |
+| Correct continuation traces among observed follow-ups | 2/3 | 0 observed |
+| Provider timeouts | 2 | 3 |
+
+Two user turns had observable call traces in both arms. Direct was correct on both and Argo
+was correct on one. There were zero matched observed continuations, so this run provides no
+paired continuation estimate. The initial diagnostic used a fixture that omitted the pinned
+watchlist. It also included a long-context case without its upstream distractor history.
+[Corrected run](results/bfcl_multi_turn_expanded_20261210.json) ·
+[Initial diagnostic](results/bfcl_multi_turn_diagnostic_20261210.json)
+
 ### BFCL parallel follow-up replay
 
 The replay takes the two correct parallel call batches from the direct pilot and grades them again
