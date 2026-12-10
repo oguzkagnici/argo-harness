@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any, Sequence
@@ -352,7 +352,8 @@ class ContextManager:
                 return first_result - 1
         return start
 
-    async def compact(self, messages: list[Message], keep_recent_tokens: int | None = None) -> list[Message]:
+    async def compact(self, messages: list[Message], keep_recent_tokens: int | None = None, *,
+                      min_tail_messages: int = 0, require_shrink: bool = False) -> list[Message]:
         keep_recent_tokens = keep_recent_tokens or self.cfg.keep_recent_tokens
         if not self.llm or len(messages) < 4:
             return messages
@@ -367,7 +368,7 @@ class ContextManager:
                 break
             cut -= 1
             tokens += t
-        cut = self._tool_safe_cut(convo, cut)
+        cut = self._tool_safe_cut(convo, min(cut, max(0, len(convo) - min_tail_messages)))
         head, tail = convo[:cut], convo[cut:]
         # Summarizing a 1-2 message head costs a full summary call and buys almost nothing; require a
         # substantive span. This prevents the live-run churn where every turn re-summarized 2 messages.
@@ -410,12 +411,47 @@ class ContextManager:
         block_text += "\n</compacted_context>"
         block = Message(role="system", content=block_text)
         new_messages = sys_msgs[:1] + [block] + sys_msgs[1:] + tail
+        if require_shrink and self._visible_size(new_messages) >= self._visible_size(messages):
+            return messages
         self.reset_usage()
         self.stats.compactions += 1
         self.stats.history.append({"type": "compaction", "summarized_messages": len(head),
                                    "summary_chars": len(summary), "ts": time.time()})
         self._emit("context_compacted", summarized=len(head), kept=len(tail), chars=len(summary))
         return new_messages
+
+    @staticmethod
+    def _visible_size(messages: Sequence[Message]) -> int:
+        return sum(len(json.dumps(message.to_openai(), ensure_ascii=False))
+                   for message in messages if not message.internal)
+
+    async def recover_overflow(self, messages: list[Message]) -> list[Message]:
+        """Shrink the rejected prompt while preserving the latest complete tool exchange."""
+        if not getattr(self.cfg, "compaction_enabled", True):
+            return messages
+        before = self._visible_size(messages)
+        latest_call = next((i for i in range(len(messages) - 1, -1, -1)
+                            if messages[i].role == "assistant" and messages[i].tool_calls), len(messages))
+        keep = max(1, len(messages) - latest_call)
+        pruned = [replace(message) for message in messages]
+        try:
+            self.microcompact(pruned, keep_recent=keep, limit=900)
+        except OSError:
+            return messages
+        finally:
+            self.reset_usage()
+        shrank = self._visible_size(pruned) < before
+        candidate = pruned if shrank else messages
+        if not self._compact_disabled and (not shrank or self.tokens(candidate) >= self.compaction_threshold()):
+            min_tail = sum(message.role != "system" for message in messages[latest_call:])
+            candidate = await self.compact(candidate, min(1_200, self.cfg.keep_recent_tokens),
+                                           min_tail_messages=min_tail, require_shrink=True)
+        after = self._visible_size(candidate)
+        if after >= before:
+            return messages
+        self._compact_after = self.tokens(candidate)
+        self._emit("context_overflow_shrunk", before_chars=before, after_chars=after)
+        return candidate
 
     # ---------------------------------------------------------------- reset
     async def make_handoff(self, messages: list[Message], state_summary: str = "") -> tuple[str, list[Message]]:

@@ -1325,3 +1325,19 @@ The killed-worker tests use a durable local fixture as the external effect. They
 worker killed after persisting the request, one killed before the execution fence, and one
 killed after the effect. They also verify that denial and expired approval leave the fixture untouched.
 [LangGraph durable execution](https://docs.langchain.com/oss/python/langgraph/durable-execution)
+
+## Provider context-overflow recovery
+
+Argo treats an explicit provider context-window rejection as a chance to reduce the prompt
+before retrying the same model turn. The recovery pass first spools older tool output and
+keeps shortened excerpts. If needed, it attempts one summary of the older history. Both
+paths retain the latest tool call and its results together. The retry requires a smaller
+model-visible prompt and runs once within the same agent iteration. If a stream already
+delivered output to the caller, the provider error terminates that turn.
+
+The retry runs inside the LLM request boundary. Completed tool calls stay in the transcript,
+and the agent never goes back through their execution path. Regression coverage forces an
+overflow after a local side effect, checks that its receipt is still present, and verifies
+that the effect happens once even if the retry fails. Recovery honors the compaction setting.
+The design follows the prune-before-summarize and bounded retry pattern described in the
+[open-source harness review](REFERENCE_REVIEW.md).

@@ -62,6 +62,29 @@ class LLMError(RuntimeError):
         self.status = status
         self.body = body
 
+    @property
+    def context_overflow(self) -> bool:
+        if self.status not in (None, 400, 413, 422):
+            return False
+        try:
+            error = json.loads(self.body)
+        except (TypeError, ValueError):
+            message = self.body or str(self)
+        else:
+            if isinstance(error, dict):
+                error = error.get("error", error)
+            if isinstance(error, dict):
+                codes = {"context_length_exceeded", "context_window_exceeded", "max_context_length_exceeded"}
+                if any(str(error.get(key, "")).lower() in codes for key in ("code", "type")):
+                    return True
+                message = str(error.get("message", ""))
+            else:
+                message = error if isinstance(error, str) else ""
+        message = message.lower()
+        return ("maximum context length" in message or "context length exceeded" in message
+                or "prompt is too long" in message
+                or ("context window" in message and ("exceed" in message or "too long" in message)))
+
 
 class StreamDelta:
     __slots__ = ("text", "reasoning", "tool_call", "done", "final")
@@ -214,7 +237,10 @@ class LLMClient:
                     continue
                 if resp.status_code >= 400:
                     raise LLMError(f"{resp.status_code} from {url}", resp.status_code, resp.text[:2000])
-                return resp.json()
+                data = resp.json()
+                if isinstance(data, dict) and data.get("error"):
+                    raise LLMError(f"Provider reported an error from {url}", body=json.dumps(data["error"]))
+                return data
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 last = exc
                 if attempt < retries - 1:
@@ -374,7 +400,9 @@ class LLMClient:
                     completed = event.get("response")
                     break
                 elif kind in ("response.failed", "error"):
-                    raise LLMError("provider reported a failed Responses stream")
+                    response = event.get("response")
+                    error = response.get("error") if isinstance(response, dict) else event.get("error", event)
+                    raise LLMError("provider reported a failed Responses stream", body=json.dumps(error))
 
         if not isinstance(completed, dict) or not completed:
             raise LLMError("Responses stream ended without a terminal response")
@@ -414,7 +442,7 @@ class LLMClient:
         async with aclosing(self._stream_frames("/chat/completions", payload)) as frames:
             async for data in frames:
                 if data.get("error"):
-                    raise LLMError("provider reported a failed chat stream")
+                    raise LLMError("provider reported a failed chat stream", body=json.dumps(data["error"]))
                 if data.get("usage"):
                     usage = Usage.from_openai(data["usage"])
                 model = data.get("model", model)

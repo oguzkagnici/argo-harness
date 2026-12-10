@@ -928,16 +928,36 @@ class Agent:
                 extra_kwargs = {"model": routed_model} if routed_model else {}
                 if routed_model:
                     self.events.emit("model_route", model=routed_model, reason=self.router.reason(self._turn_signal))
-                try:
-                    if use_stream:
-                        resp = await self.llm.collect_stream(self.messages, schemas, on_delta=self.on_delta,
-                                                             **extra_kwargs)
-                    else:
-                        resp = await self.llm.chat(self.messages, schemas, **extra_kwargs)
-                except LLMError as exc:
-                    stop_reason = "error"
-                    final_text = f"LLM error: {exc}"
-                    self.events.emit("error", message=str(exc)[:500])
+                delivered_delta = False
+
+                async def forward_delta(delta: StreamDelta) -> None:
+                    nonlocal delivered_delta
+                    delivered_delta = True
+                    assert self.on_delta is not None
+                    result = self.on_delta(delta)
+                    if result is not None:
+                        await result
+
+                for attempt in range(2):
+                    try:
+                        if use_stream:
+                            resp = await self.llm.collect_stream(
+                                self.messages, schemas, on_delta=forward_delta if self.on_delta else None,
+                                **extra_kwargs)
+                        else:
+                            resp = await self.llm.chat(self.messages, schemas, **extra_kwargs)
+                        break
+                    except LLMError as exc:
+                        if not attempt and exc.context_overflow and not delivered_delta and not over_limit():
+                            recovered = await self.ctxmgr.recover_overflow(self.messages)
+                            if recovered is not self.messages and not over_limit():
+                                self.messages = recovered
+                                continue
+                        stop_reason = "error"
+                        final_text = f"LLM error: {exc}"
+                        self.events.emit("error", message=str(exc)[:500])
+                        break
+                if stop_reason == "error":
                     break
 
                 self.last_usage.add(resp.usage)
@@ -1114,7 +1134,7 @@ class Agent:
                 pass
 
     _MIRRORED_TYPES = {"context_compacted", "context_reset", "context_compact_disabled",
-                       "loop_stop", "loop_nudge", "tool_duplicate", "error"}
+                       "context_overflow_shrunk", "loop_stop", "loop_nudge", "tool_duplicate", "error"}
     _MIRRORED_SKIP: set[str] = set()
 
     @staticmethod

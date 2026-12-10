@@ -31,7 +31,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Next | Evaluate per-tool prompt fragments. | SSRF pinning, Docker sandbox, rolling quotas. | BFCL compares schema tokens and call accuracy. |
 | Next | Harness-structure audit and resource signals. | Prompt/tool-description lint; remaining tokens/time shown per turn; `report_problem`. | A/B: cost down at equal accuracy on a fixed task. |
 | Next | Memory depth: index injection, salience A/B, wiki+search ablation. | `MEMORY.md` header, stale-note correction, wiki size guard. | CL-Bench 1.0 and a 2/8/32-session wiki-growth run. |
-| Next | Context retention and overflow recovery. | Item/text retainers, exact omission, prune-before-summarize, one generation-proof retry. | Forced overflow recovers; no duplicate effects. |
+| Now | Recover from an explicit provider context overflow. | Trim older tool output before summarizing, preserve the latest exchange, and retry once on a smaller prompt. | Forced overflow verifies one external effect and its retained receipt. |
+| Next | Item-aware context retention. | Retainers for tool results and exact omission counts. | Measure retained usefulness and token cost by tool. |
 | Next | Compaction precompute, `/context`, epistemic stance. | 60k lead, 30k cache margin, per-section usage, unverified section. | Lower latency; attribution matches; hypotheses survive. |
 | Next | Unified prompt/tool assembly and LSP seam. | `PromptAssembly { sections, tools }`; four LSP operations. | Tool filtering is one rewrite; LSP beats grep on ambiguous symbols. |
 
