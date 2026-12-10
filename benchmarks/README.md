@@ -615,6 +615,23 @@ With full history first, compaction used 8,720 vs 9,604 tokens (−9.2%) and too
 [Full first JSON](results/context_matrix_20261211_24_seed7_full.json) ·
 [Compaction first JSON](results/context_matrix_20261211_24_seed7_compact.json)
 
+#### Second transcript seed in both orders
+
+The seed-13 matrix used the same settings as the 24-step rerun, including the 105-second
+deadline. All six comparisons finished without provider errors. Recall tied in both orders
+at each length. Total tokens include the summary and answer calls.
+
+| Steps | Recall per arm | Compaction token change | Compaction vs full-history wall time | Raw runs |
+|---:|---:|---:|---|---|
+| 16 | 6/6 | +30.4% and +30.5% | 96.7 vs 28.2 s, 63.3 vs 56.3 s | [Full first](results/context_matrix_20261211_16_seed13_full.json) · [Compaction first](results/context_matrix_20261211_16_seed13_compact.json) |
+| 24 | 7/7 | −4.1% and −10.2% | 80.9 vs 24.9 s, 86.2 vs 24.9 s | [Full first](results/context_matrix_20261211_24_seed13_full.json) · [Compaction first](results/context_matrix_20261211_24_seed13_compact.json) |
+| 32 | 8/8 | −28.4% and −25.8% | 43.5 vs 23.4 s, 87.7 vs 12.8 s | [Full first](results/context_matrix_20261211_32_seed13_full.json) · [Compaction first](results/context_matrix_20261211_32_seed13_compact.json) |
+
+Across the two seeds and both orders at 24 steps, mean provider token use fell from
+9,604 to 8,918 (−7.1%). The prior seed-7 matrix used a longer deadline at 16 and 32 steps.
+Its clean pairs show the same direction as seed 13 at those lengths. These are synthetic
+transcripts from two seeds at one configured context window.
+
 ## 9. Memory ablations (why the learning loop works)
 
 ```bash
