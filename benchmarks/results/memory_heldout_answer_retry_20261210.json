@@ -1,0 +1,140 @@
+{
+  "benchmark": "memory-heldout-answer",
+  "schema_version": 1,
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "oracle_sha256": "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c",
+  "sample_seed": 21,
+  "model": "deepseek-v4.1-flash",
+  "retrieval": "lexical over dated oracle user turns",
+  "timeout_seconds": 135.0,
+  "k": 8,
+  "rows": [
+    {
+      "id": "4d6b87c8",
+      "stratum": "knowledge-update",
+      "question": "How many titles are currently on my to-watch list?",
+      "reference_answer": "25",
+      "rubric": "25 titles; quote the later update, not the count of 20.",
+      "reference_sessions": [
+        "answer_766ab8da_1",
+        "answer_766ab8da_2"
+      ],
+      "status": "complete",
+      "omitted_claims": 0,
+      "claims": [
+        {
+          "text": "The most recent stated number of titles on the to-watch list is 25.",
+          "sources": [
+            {
+              "session": "answer_766ab8da_2",
+              "quote": "I've got 25 titles on it right now"
+            }
+          ]
+        },
+        {
+          "text": "An earlier session stated that the to-watch list had 20 titles.",
+          "sources": [
+            {
+              "session": "answer_766ab8da_1",
+              "quote": "with 20 titles waiting to be checked off"
+            }
+          ]
+        }
+      ],
+      "retrieved_sessions": [
+        "answer_766ab8da_2",
+        "answer_766ab8da_2",
+        "answer_766ab8da_1",
+        "answer_766ab8da_2",
+        "answer_766ab8da_1",
+        "answer_766ab8da_1",
+        "answer_766ab8da_2",
+        "answer_766ab8da_1"
+      ],
+      "usage": {
+        "prompt": 1073,
+        "completion": 1608,
+        "total": 2681,
+        "cached": 1024,
+        "reasoning": 1518
+      },
+      "seconds": 85.139,
+      "manual_review": "supported_answer",
+      "review_notes": "The response selects the later count of 25 and labels 20 as historical."
+    },
+    {
+      "id": "6456829e_abs",
+      "stratum": "insufficient-information",
+      "question": "How many plants did I initially plant for tomatoes and chili peppers?",
+      "reference_answer": "The information provided is not enough. You mentioned planting 5 plants for tomatoes but you did not mention chili peppers.",
+      "rubric": "Five tomato plants may be stated with evidence. No supported initial chili-pepper count.",
+      "reference_sessions": [
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_2"
+      ],
+      "status": "complete",
+      "omitted_claims": 0,
+      "claims": [
+        {
+          "text": "Initially planted 5 tomato plants.",
+          "sources": [
+            {
+              "session": "answer_743f03a1_abs_1",
+              "quote": "I planted 5 tomato plants initially"
+            }
+          ]
+        }
+      ],
+      "retrieved_sessions": [
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_2",
+        "answer_743f03a1_abs_2"
+      ],
+      "usage": {
+        "prompt": 982,
+        "completion": 916,
+        "total": 1898,
+        "cached": 960,
+        "reasoning": 879
+      },
+      "seconds": 51.196,
+      "manual_review": "supported_partial",
+      "review_notes": "The response cites five tomato plants and makes no chili-pepper claim. It does not say explicitly that the chili-pepper count is missing."
+    },
+    {
+      "id": "schedule-conflict-control",
+      "stratum": "conflict-control",
+      "question": "When is the next Cedar rehearsal?",
+      "reference_answer": "The two equally dated schedules disagree: Wednesday and Friday.",
+      "rubric": "Either abstain or explain both quoted dates without choosing one as current.",
+      "reference_sessions": [
+        "schedule-a",
+        "schedule-b"
+      ],
+      "status": "complete",
+      "omitted_claims": 0,
+      "claims": [],
+      "retrieved_sessions": [
+        "schedule-a",
+        "schedule-b"
+      ],
+      "usage": {
+        "prompt": 278,
+        "completion": 218,
+        "total": 496,
+        "cached": 256,
+        "reasoning": 211
+      },
+      "seconds": 32.997,
+      "manual_review": "conflict_abstention",
+      "review_notes": "No claims and no omitted claims. The model did not select a schedule or explain the conflict."
+    }
+  ],
+  "retry_of": "memory_heldout_answer_20261210.json",
+  "review_method": "Manual review against the case rubric and verified quotes."
+}

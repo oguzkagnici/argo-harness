@@ -100,6 +100,14 @@ abstained correctly on the fish-count question, and had three provider timeouts.
 answer cited both the spend and the membership rate.
 [Initial results and manual grades](results/memory_heldout_answer_20261210.json)
 
+All three retries completed with a 135-second deadline. Across the initial and retry
+results, all four answerable LongMemEval questions received supported answers. Of the two
+insufficient-information cases, one received an empty answer and one received a supported
+partial answer (five tomato plants) that left the missing chili-pepper count implicit.
+The synthetic same-date conflict received an empty answer. No completed response made an
+unsupported guess. This pilot used one model and an oracle-bounded evidence pool.
+[Retry results and manual grades](results/memory_heldout_answer_retry_20261210.json)
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes
