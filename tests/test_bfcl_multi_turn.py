@@ -83,6 +83,42 @@ async def test_timeout_before_reply_is_unscored_and_later_turns_are_unreached():
     assert summary["timeouts"] == summary["unreached_user_turns"] == 1
 
 
+async def test_continuation_replay_supplies_the_same_tool_exchange_to_both_arms(tmp_path):
+    case = {
+        "id": "fixture", "turns": ["Track ZETA", "Show my watchlist"],
+        "expected": [[{"name": "add_to_watchlist", "arguments": {"stock": "ZETA"}}],
+                     [{"name": "get_watchlist", "arguments": {}}]],
+        "tools": [{"name": name, "description": name, "parameters": {"type": "object"}}
+                  for name in ("add_to_watchlist", "get_watchlist")],
+        "config": {"TradingBot": {"watch_list": ["NVDA"]}},
+    }
+    prefixes = []
+
+    class Provider:
+        async def chat(self, messages, tools, **kwargs):
+            if messages[-1].role == "user":
+                prefixes.append([message.to_openai() for message in messages if message.role != "system"])
+                reply = Message("assistant", tool_calls=[ToolCall("new", "get_watchlist", "{}")])
+            else:
+                assert messages[-1].content == '{"watchlist": ["NVDA", "ZETA"]}'
+                reply = Message("assistant", content="NVDA and ZETA")
+            return LLMResponse(message=reply, usage=Usage(), finish_reason="stop")
+
+        async def embed(self, texts):
+            return []
+
+    for arm in ("direct", "argo"):
+        root = tmp_path / arm
+        cfg = ArgoConfig(workspace=root, data_dir=root, session_dir=root / "sessions",
+                         workflow_dir=root / "workflows", skill_dir=root / "skills",
+                         index_dir=root / "index", spool_dir=root / "spool")
+        cfg.models.embedding_model = ""
+        row = await run_turns(case, arm, Provider(), cfg, 2, stream=False, replay=True)
+        turn, = row["turns"]
+        assert turn["turn"] == 2 and turn["status"] == "final" and turn["call_trace_correct"]
+    assert prefixes[0] == prefixes[1]
+
+
 def test_committed_traces_omit_unregistered_arguments_and_fixture_credentials():
     calls = [
         {"name": "unknown", "arguments": {"command": "unregistered payload"}},

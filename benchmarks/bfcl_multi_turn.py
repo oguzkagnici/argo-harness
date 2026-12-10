@@ -18,8 +18,9 @@ sys.path.insert(0, str(ROOT))
 
 from argo.config import load_config  # noqa: E402
 from argo.core.agent import Agent  # noqa: E402
+from argo.core.prompts import build_system_prompt  # noqa: E402
 from argo.core.session import _scrub  # noqa: E402
-from argo.core.types import Message, ToolResult, Usage  # noqa: E402
+from argo.core.types import Message, ToolCall, ToolResult, Usage  # noqa: E402
 from argo.llm.client import LLMClient, LLMError  # noqa: E402
 from argo.tools.base import ToolRegistry  # noqa: E402
 from benchmarks.bfcl_pilot import REVISION, json_schema, read_jsonl  # noqa: E402
@@ -36,6 +37,7 @@ CASES = {
 }
 MAX_ITERATIONS = 3
 ARMS = ("direct", "argo")
+REPLAY_CASES = ("multi_turn_base_100", "multi_turn_base_113", "multi_turn_base_144")
 
 
 def reference_call(text, definitions):
@@ -184,16 +186,40 @@ async def drive_direct(llm, messages, tools, fixture, usage, *, stream=True):
     return "max_iterations"
 
 
-async def run_turns(case, arm, llm, cfg, timeout, *, stream=True):
+def reference_prefix(case, fixture):
+    """Freeze the first user turn, reference calls, and simulated tool results."""
+    calls = [ToolCall(f"replay-{index}", item["name"], json.dumps(item["arguments"]))
+             for index, item in enumerate(case["expected"][0])]
+    if not calls or len(case["turns"]) < 2:
+        raise ValueError("Replay requires a first-turn tool exchange and a follow-up")
+    messages = [Message(role="user", content=case["turns"][0]), Message(role="assistant", tool_calls=calls)]
+    for call in calls:
+        output = fixture.result(call.name, call.args())
+        if "error" in json.loads(output):
+            raise ValueError(f"Reference tool failed: {call.name}")
+        messages.append(Message(role="tool", name=call.name, tool_call_id=call.id, content=output))
+    messages.append(Message(role="assistant", content="The requested tool actions have completed."))
+    return messages
+
+
+async def run_turns(case, arm, llm, cfg, timeout, *, stream=True, replay=False):
     fixture = Fixture(deepcopy(case["config"]))
     agent = None
     if arm == "argo":
         agent = MultiTurnAgent(cfg, llm=llm, max_iterations=MAX_ITERATIONS, mcp_servers=[])
         agent.fixture, agent.definitions = fixture, case["tools"]
-    messages, rows = [], []
+    messages = reference_prefix(case, fixture) if replay else []
+    start_turn = 1 if replay else 0
+    if replay and agent is not None:
+        names = {definition["name"] for definition in case["tools"]}
+        agent.messages = [Message(role="system", content=build_system_prompt(cfg, available_tools=names)),
+                          *messages]
+    rows = []
     tools = [{"type": "function", "function": definition} for definition in case["tools"]]
     try:
         for i, (task, expected) in enumerate(zip(case["turns"], case["expected"], strict=True)):
+            if i < start_turn:
+                continue
             start = len(agent.messages) if agent is not None else len(messages)
             usage = Usage()
             before_usage = agent.last_usage.as_dict() if agent is not None else {}
@@ -220,10 +246,12 @@ async def run_turns(case, arm, llm, cfg, timeout, *, stream=True):
                          "seconds": round(time.monotonic() - started, 3), "usage": elapsed_usage})
             if status != "final":
                 break
+            if replay:
+                break
     finally:
         if agent is not None:
             await agent.close()
-    return {"case": case["id"], "arm": arm, "user_turns": len(case["turns"]), "turns": rows}
+    return {"case": case["id"], "arm": arm, "user_turns": 1 if replay else len(case["turns"]), "turns": rows}
 
 
 def summarize(rows):
@@ -298,7 +326,8 @@ async def run(args, cases):
                 cfg.review_policy = cfg.router_policy = "off"
                 cfg.compaction_enabled = False
                 async with LLMClient(cfg) as llm:
-                    row = await run_turns(case, arm, llm, cfg, args.timeout, stream=not args.no_stream)
+                    row = await run_turns(case, arm, llm, cfg, args.timeout, stream=not args.no_stream,
+                                          replay=args.replay_continuation)
         print(case["id"], arm, [(turn["status"], turn["call_trace_correct"]) for turn in row["turns"]], flush=True)
         return row
 
@@ -307,6 +336,7 @@ async def run(args, cases):
     result = {"benchmark": "bfcl-v4-multi-turn-trace", "dataset_revision": REVISION,
               "model": args.model, "timeout_per_user_turn_s": args.timeout, "stream": not args.no_stream,
               "workers": args.workers,
+              "replay_continuation": args.replay_continuation,
               "summary": summarize(rows), "matched_observed_turns": matched_turns(rows),
               "rows": public_rows(rows, cases)}
     args.result.parent.mkdir(parents=True, exist_ok=True)
@@ -326,13 +356,18 @@ def main():
     cli.add_argument("--arm", choices=ARMS)
     cli.add_argument("--result", type=Path, default=ROOT / "benchmarks" / "results" / "bfcl_multi_turn.json")
     cli.add_argument("--self-check", action="store_true")
+    cli.add_argument("--replay-continuation", action="store_true", help="Start at turn two from verified reference calls")
     args = cli.parse_args()
     if args.timeout <= 0 or args.workers < 1:
         cli.error("timeout and workers must be positive")
-    cases = [case for case in load_cases(args.checkout) if not args.case or case["id"] in args.case]
+    selected = args.case or (REPLAY_CASES if args.replay_continuation else CASES)
+    cases = [case for case in load_cases(args.checkout) if case["id"] in selected]
     if args.self_check:
         for case in cases:
             fixture = Fixture(case["config"])
+            if args.replay_continuation:
+                reference_prefix(case, fixture)
+                continue
             for turn in case["expected"]:
                 for call in turn:
                     assert "error" not in json.loads(fixture.result(call["name"], call["arguments"]))

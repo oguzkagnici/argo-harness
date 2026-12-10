@@ -1709,6 +1709,16 @@ watchlist. It also included a long-context case without its upstream distractor 
 [Corrected run](results/bfcl_multi_turn_expanded_20261210.json) ·
 [Initial diagnostic](results/bfcl_multi_turn_diagnostic_20261210.json)
 
+#### BFCL continuation from a verified prefix
+
+`python -m benchmarks.bfcl_multi_turn /tmp/gorilla-bfcl --replay-continuation --workers 1`
+starts both arms at the second user turn on three pinned cases. The runner replays
+first-turn reference calls against a fresh local fixture, gives both arms the resulting
+tool messages and a fixed assistant acknowledgement, and preserves the fixture's state
+for the follow-up. The Argo arm also includes its normal tool-scoped system prompt.
+Only the follow-up tool trace is scored. This measures continuation given a valid supplied
+prefix. The end-to-end run measures whether the model reaches that prefix on its own.
+
 ### BFCL parallel follow-up replay
 
 The replay takes the two correct parallel call batches from the direct pilot and grades them again
