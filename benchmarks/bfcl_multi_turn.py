@@ -25,6 +25,7 @@ from argo.tools.base import ToolRegistry  # noqa: E402
 from benchmarks.bfcl_pilot import REVISION, json_schema, read_jsonl  # noqa: E402
 
 CASES = {
+    "multi_turn_base_100": ("trading_bot", ("get_stock_info", "fund_account")),
     "multi_turn_base_104": ("trading_bot", ("get_stock_info", "get_watchlist", "add_to_watchlist")),
     "multi_turn_base_113": ("trading_bot", ("add_to_watchlist", "get_watchlist", "get_stock_info")),
     "multi_turn_base_139": ("trading_bot", ("add_to_watchlist", "get_watchlist", "get_stock_info")),
@@ -32,7 +33,6 @@ CASES = {
     "multi_turn_miss_param_133": ("trading_bot", ("add_to_watchlist", "get_watchlist", "get_stock_info")),
     "multi_turn_miss_param_182": ("travel_booking", ("get_flight_cost", "set_budget_limit")),
     "multi_turn_miss_param_144": ("trading_bot", ("get_stock_info", "get_watchlist", "mean")),
-    "multi_turn_long_context_139": ("trading_bot", ("add_to_watchlist", "get_watchlist", "get_stock_info")),
 }
 MAX_ITERATIONS = 3
 ARMS = ("direct", "argo")
@@ -82,8 +82,10 @@ def load_cases(checkout):
 class Fixture:
     def __init__(self, config):
         trading = config.get("TradingBot", {})
-        self.watchlist = list(trading.get("watchlist", []))
+        self.watchlist = list(trading.get("watch_list", trading.get("watchlist", [])))
         self.stocks = trading.get("stocks", {})
+        self.balance = trading.get("account_info", {}).get("balance", 0)
+        self.authenticated = trading.get("authenticated", False)
         self.travel_token = config.get("TravelAPI", {}).get("access_token")
         self.budget = config.get("TravelAPI", {}).get("budget_limit")
 
@@ -98,6 +100,12 @@ class Fixture:
                 return {"watchlist": list(self.watchlist)}
             case "get_stock_info":
                 return self.stocks.get(args["symbol"], {"error": "Unknown fixture symbol"})
+            case "fund_account":
+                amount = args["amount"]
+                if not self.authenticated or amount <= 0:
+                    return {"error": "Funding requires authentication and a positive amount"}
+                self.balance += amount
+                return {"status": "Account funded successfully", "new_balance": self.balance}
             case "mean":
                 return {"result": statistics.mean(args["numbers"])}
             case "get_flight_cost":
@@ -247,11 +255,17 @@ def matched_turns(rows):
                    for turn in row["turns"] if turn["call_trace_correct"] is not None}
               for arm in ARMS}
     paired = by_arm["direct"].keys() & by_arm["argo"].keys()
-    return {"observed_pairs": len(paired), "followup_pairs": sum(turn > 1 for _, turn in paired),
+    followups = {key for key in paired if key[1] > 1}
+    completed = {key for key in paired if all(by_arm[arm][key]["status"] == "final" for arm in ARMS)}
+    return {"observed_pairs": len(paired), "followup_pairs": len(followups),
+            "completed_pairs": len(completed), "completed_followup_pairs": len(followups & completed),
             "correct_first_calls": {arm: sum(by_arm[arm][key]["first_call_correct"] for key in paired)
                                     for arm in ARMS},
             "correct_traces": {arm: sum(by_arm[arm][key]["call_trace_correct"] for key in paired)
-                               for arm in ARMS}}
+                               for arm in ARMS},
+            "correct_followup_traces": {
+                arm: sum(by_arm[arm][key]["call_trace_correct"] for key in followups) for arm in ARMS
+            }}
 
 
 def public_rows(rows, cases):
@@ -292,6 +306,7 @@ async def run(args, cases):
                                  for arm in ((args.arm,) if args.arm else (ARMS[::-1] if i % 2 else ARMS))))
     result = {"benchmark": "bfcl-v4-multi-turn-trace", "dataset_revision": REVISION,
               "model": args.model, "timeout_per_user_turn_s": args.timeout, "stream": not args.no_stream,
+              "workers": args.workers,
               "summary": summarize(rows), "matched_observed_turns": matched_turns(rows),
               "rows": public_rows(rows, cases)}
     args.result.parent.mkdir(parents=True, exist_ok=True)

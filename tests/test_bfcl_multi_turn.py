@@ -4,7 +4,8 @@ import pytest
 
 from argo.config import ArgoConfig
 from argo.core.types import LLMResponse, Message, ToolCall, Usage
-from benchmarks.bfcl_multi_turn import MultiTurnAgent, public_rows, reference_call, run_turns, summarize
+from benchmarks.bfcl_multi_turn import (Fixture, MultiTurnAgent, matched_turns, public_rows, reference_call,
+                                       run_turns, summarize)
 
 
 @pytest.mark.parametrize("arm", ["direct", "argo"])
@@ -94,3 +95,23 @@ def test_committed_traces_omit_unregistered_arguments_and_fixture_credentials():
         "access_token": "[fixture token]", "budget_limit": 20,
     }
     assert calls[0]["arguments"]["command"] == "unregistered payload"
+
+
+def test_matched_continuations_distinguish_observed_from_completed():
+    initial = {"turn": 1, "status": "final", "first_call_correct": True, "call_trace_correct": True}
+    followup = {"turn": 2, "status": "final", "first_call_correct": True, "call_trace_correct": True}
+    rows = [
+        {"arm": "direct", "case": "fixture", "turns": [initial, followup]},
+        {"arm": "argo", "case": "fixture", "turns": [initial, followup | {"status": "timeout"}]},
+    ]
+    result = matched_turns(rows)
+    assert result["followup_pairs"] == 1 and result["completed_followup_pairs"] == 0
+    assert result["correct_followup_traces"] == {"direct": 1, "argo": 1}
+
+
+def test_trading_fixture_uses_pinned_initial_state():
+    fixture = Fixture({"TradingBot": {"watch_list": ["NVDA"], "authenticated": True,
+                                     "account_info": {"balance": 100}}})
+    assert fixture.call("add_to_watchlist", {"stock": "QUAS"}) == {"watchlist": ["NVDA", "QUAS"]}
+    assert fixture.call("fund_account", {"amount": 20})["new_balance"] == 120
+    assert fixture.call("fund_account", {"amount": 5})["new_balance"] == 125
