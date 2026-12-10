@@ -33,6 +33,13 @@ The initial message estimate, which excludes tool schemas, fell from 4,084 to 1,
 This pilot covers one memory fixture and one model.
 [Result JSON](results/memory_note_index_20261210.json)
 
+Run the follow-up with `python -m benchmarks.memory_note_index --suite stress --timeout 75`.
+The first question uses a project alias whose target note is absent from automatic lexical
+retrieval. The durable profile maps the alias to the note's title. The second question repeats
+an old value from a handover. The fixture has already superseded that note and exposes the
+replacement through normal memory reads. The report records what the initial memory prompt
+contained, which tools returned results, and whether the final answer used the old code.
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes
