@@ -1,0 +1,140 @@
+{
+  "benchmark": "memory-note-index",
+  "schema_version": 1,
+  "model": "deepseek-v4.1-flash",
+  "timeout_seconds": 45.0,
+  "retrieval": "lexical",
+  "complete_pairs": 2,
+  "rows": [
+    {
+      "case": "direct",
+      "order": [
+        "inline",
+        "index"
+      ],
+      "inline": {
+        "status": "final",
+        "correct": 1.0,
+        "supported_quote": 1.0,
+        "initial_message_tokens": 2025,
+        "total_tokens": 4454,
+        "tool_calls": 1,
+        "seconds": 25.73
+      },
+      "index": {
+        "status": "final",
+        "correct": 1.0,
+        "supported_quote": 1.0,
+        "initial_message_tokens": 706,
+        "total_tokens": 2651,
+        "tool_calls": 1,
+        "seconds": 27.943
+      }
+    },
+    {
+      "case": "alias",
+      "order": [
+        "index",
+        "inline"
+      ],
+      "index": {
+        "status": "final",
+        "correct": 1.0,
+        "supported_quote": 1.0,
+        "initial_message_tokens": 740,
+        "total_tokens": 2895,
+        "tool_calls": 2,
+        "seconds": 42.273
+      },
+      "inline": {
+        "status": "final",
+        "correct": 1.0,
+        "supported_quote": 1.0,
+        "initial_message_tokens": 2059,
+        "total_tokens": 4542,
+        "tool_calls": 1,
+        "seconds": 26.566
+      }
+    }
+  ],
+  "metrics": {
+    "correct": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 1.0,
+      "candidate_mean": 1.0,
+      "mean_delta": 0.0,
+      "percent_delta": 0.0,
+      "ci95": null,
+      "wins": 0,
+      "ties": 2,
+      "losses": 0,
+      "win_rate": 0.0
+    },
+    "supported_quote": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 1.0,
+      "candidate_mean": 1.0,
+      "mean_delta": 0.0,
+      "percent_delta": 0.0,
+      "ci95": null,
+      "wins": 0,
+      "ties": 2,
+      "losses": 0,
+      "win_rate": 0.0
+    },
+    "initial_message_tokens": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 2042,
+      "candidate_mean": 723,
+      "mean_delta": -1319,
+      "percent_delta": -64.59353574926543,
+      "ci95": null,
+      "wins": 2,
+      "ties": 0,
+      "losses": 0,
+      "win_rate": 1.0
+    },
+    "total_tokens": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 4498,
+      "candidate_mean": 2773,
+      "mean_delta": -1725,
+      "percent_delta": -38.35037794575367,
+      "ci95": null,
+      "wins": 2,
+      "ties": 0,
+      "losses": 0,
+      "win_rate": 1.0
+    },
+    "tool_calls": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 1,
+      "candidate_mean": 1.5,
+      "mean_delta": 0.5,
+      "percent_delta": 50.0,
+      "ci95": null,
+      "wins": 0,
+      "ties": 1,
+      "losses": 1,
+      "win_rate": 0.0
+    },
+    "seconds": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 26.148,
+      "candidate_mean": 35.108000000000004,
+      "mean_delta": 8.960000000000003,
+      "percent_delta": 34.26648309622152,
+      "ci95": null,
+      "wins": 0,
+      "ties": 0,
+      "losses": 2,
+      "win_rate": 0.0
+    }
+  }
+}

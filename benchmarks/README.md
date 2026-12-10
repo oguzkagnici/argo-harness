@@ -26,6 +26,13 @@ copies of one synthetic SQLite fixture, paired questions in alternating order, a
 in both arms. It records exact answers, verbatim quote support, initial message estimates, total
 provider tokens, and tool calls. Its two cases share a fixture, so it reports descriptive deltas.
 
+On 2026-12-10, DeepSeek V4.1 Flash answered both questions and returned the expected verbatim
+quote in both arms. The index reduced total provider tokens from 8,996 to 5,546 (−38.4%).
+Mean wall time rose from 26.15 to 35.11 seconds, and total tool calls rose from two to three.
+The initial message estimate, which excludes tool schemas, fell from 4,084 to 1,446 tokens.
+This pilot covers one memory fixture and one model.
+[Result JSON](results/memory_note_index_20261210.json)
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes

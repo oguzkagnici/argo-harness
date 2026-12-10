@@ -308,6 +308,9 @@ correctness, quote support, stale-note recall, total tokens, and extra tool call
 Set the top-level `memory_note_index = true` in Argo's config to try the prototype. The prompt uses
 short labels and exact note IDs for high-value notes when `read_memory_note` is available. The tool
 resolves active notes in the active SQLite generation.
+The first two-question pilot preserved answer and quote correctness, used 38.4% fewer provider tokens,
+and took 34.3% longer on average. Keep the index opt-in and compare on more fixtures and models.
+[Pilot results](../benchmarks/results/memory_note_index_20261210.json)
 
 ### 11.2 Unhobbling agent harnesses (reviewed 2026-12-08)
 
