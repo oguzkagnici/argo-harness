@@ -74,24 +74,24 @@ async def probe(store: MemoryStore, k: int) -> dict:
 
 
 class MeteredDream:
-    def __init__(self, llm):
-        self.llm = llm
+    def __init__(self, request):
+        self.request = request
         self.usage = Usage()
 
     async def chat(self, *args, **kwargs):
-        response = await self.llm.chat(*args, **kwargs)
+        response = await self.request(*args, **kwargs)
         self.usage.add(response.usage)
         return response
 
 
-async def run_arm(store: MemoryStore, cfg, *, llm=None, k: int = 3, timeout: float = 90) -> dict:
+async def run_arm(store: MemoryStore, cfg, *, request=None, k: int = 3, timeout: float = 90) -> dict:
     before = await probe(store, k)
     for case in CASES:
         store.log("late-correction", "user", case.late_update)
-    row = {"arm": "dream" if llm is not None else "no_dream", "before": before, "status": "baseline"}
-    if llm is not None:
+    row = {"arm": "dream" if request is not None else "no_dream", "before": before, "status": "baseline"}
+    if request is not None:
         started = monotonic()
-        metered = MeteredDream(llm)
+        metered = MeteredDream(request)
         try:
             async with asyncio.timeout(timeout):
                 report = await DreamEngine(store, metered, cfg).run(apply=True)
@@ -109,7 +109,7 @@ async def run_arm(store: MemoryStore, cfg, *, llm=None, k: int = 3, timeout: flo
     return row
 
 
-async def run(k: int, timeout: float) -> dict:
+async def run(k: int, timeout: float, *, stream: bool = False) -> dict:
     rows = []
     with tempfile.TemporaryDirectory(prefix="argo-delayed-correction-") as temp:
         root = Path(temp)
@@ -118,11 +118,12 @@ async def run(k: int, timeout: float) -> dict:
         try:
             await seed_history(snapshot)
             async with LLMClient(cfg) as llm:
+                request = llm.collect_stream if stream else llm.chat
                 for arm in ("no_dream", "dream"):
                     store = MemoryStore(root / f"{arm}.sqlite")
                     try:
                         snapshot.db.backup(store.db)
-                        rows.append(await run_arm(store, cfg, llm=llm if arm == "dream" else None,
+                        rows.append(await run_arm(store, cfg, request=request if arm == "dream" else None,
                                                   k=k, timeout=timeout))
                     finally:
                         store.close()
@@ -130,6 +131,7 @@ async def run(k: int, timeout: float) -> dict:
             snapshot.close()
     return {"benchmark": "memory-delayed-correction", "schema_version": 1,
             "model": cfg.provider.model, "retrieval": "lexical", "k": k, "timeout_seconds": timeout,
+            "stream": stream, "max_output_tokens": min(16_000, cfg.models.max_output_tokens),
             "arms": rows}
 
 
@@ -137,10 +139,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--k", type=int, default=3)
     parser.add_argument("--timeout", type=float, default=90)
+    parser.add_argument("--stream", action="store_true", help="Use the provider's streaming transport")
     args = parser.parse_args()
     if args.k < 1 or args.timeout <= 0:
         parser.error("k and timeout must be positive")
-    print(json.dumps(asyncio.run(run(args.k, args.timeout)), indent=2))
+    print(json.dumps(asyncio.run(run(args.k, args.timeout, stream=args.stream)), indent=2))
 
 
 if __name__ == "__main__":

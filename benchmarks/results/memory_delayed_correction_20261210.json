@@ -1,0 +1,110 @@
+{
+  "benchmark": "memory-delayed-correction",
+  "schema_version": 1,
+  "model": "deepseek-v4.1-flash",
+  "retrieval": "lexical",
+  "k": 3,
+  "timeout_seconds": 180.0,
+  "arms": [
+    {
+      "arm": "no_dream",
+      "before": {
+        "active_generation": 0,
+        "cases": {
+          "archive_region": {
+            "new_value_in_top_k": false,
+            "old_value_in_top_k": true,
+            "old_value_only_in_hit": true,
+            "old_note_active": true,
+            "control_value_in_top_k": true
+          },
+          "cleanup_window": {
+            "new_value_in_top_k": false,
+            "old_value_in_top_k": true,
+            "old_value_only_in_hit": true,
+            "old_note_active": true,
+            "control_value_in_top_k": true
+          }
+        }
+      },
+      "status": "baseline",
+      "after": {
+        "active_generation": 0,
+        "cases": {
+          "archive_region": {
+            "new_value_in_top_k": false,
+            "old_value_in_top_k": true,
+            "old_value_only_in_hit": true,
+            "old_note_active": true,
+            "control_value_in_top_k": true
+          },
+          "cleanup_window": {
+            "new_value_in_top_k": false,
+            "old_value_in_top_k": true,
+            "old_value_only_in_hit": true,
+            "old_note_active": true,
+            "control_value_in_top_k": true
+          }
+        }
+      }
+    },
+    {
+      "arm": "dream",
+      "before": {
+        "active_generation": 0,
+        "cases": {
+          "archive_region": {
+            "new_value_in_top_k": false,
+            "old_value_in_top_k": true,
+            "old_value_only_in_hit": true,
+            "old_note_active": true,
+            "control_value_in_top_k": true
+          },
+          "cleanup_window": {
+            "new_value_in_top_k": false,
+            "old_value_in_top_k": true,
+            "old_value_only_in_hit": true,
+            "old_note_active": true,
+            "control_value_in_top_k": true
+          }
+        }
+      },
+      "status": "applied",
+      "sessions": [
+        "initial-handover",
+        "intervening-session",
+        "late-correction"
+      ],
+      "merged": 3,
+      "superseded": 1,
+      "archived": 0,
+      "seconds": 98.929,
+      "usage": {
+        "prompt": 1072,
+        "completion": 1453,
+        "total": 2525,
+        "cached": 0,
+        "reasoning": 394
+      },
+      "after": {
+        "active_generation": 1,
+        "cases": {
+          "archive_region": {
+            "new_value_in_top_k": true,
+            "old_value_in_top_k": true,
+            "old_value_only_in_hit": false,
+            "old_note_active": false,
+            "control_value_in_top_k": true
+          },
+          "cleanup_window": {
+            "new_value_in_top_k": true,
+            "old_value_in_top_k": true,
+            "old_value_only_in_hit": false,
+            "old_note_active": false,
+            "control_value_in_top_k": true
+          }
+        }
+      }
+    }
+  ]
+}

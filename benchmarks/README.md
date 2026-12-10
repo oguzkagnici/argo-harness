@@ -55,6 +55,16 @@ intervening session. Both receive a later transcript that contradicts two notes.
 dream arm consolidates it. The pilot measures lexical top-k recall of the new and old
 values, whether the original stale note is still active, and recall of nearby facts
 that the later transcript leaves alone. It records provider usage for consolidation.
+Use `--stream` to run the same protocol with streaming transport.
+
+On 2026-12-10, the first DeepSeek V4.1 Flash request timed out at 100 seconds. The retry
+with a 180-second deadline applied one new generation in 98.9 seconds using 2,525 reported
+tokens. The no-dream arm recalled 0/2 corrections and 2/2 unchanged facts. The dream arm
+recalled 2/2 corrections and 2/2 unchanged facts in the top three. Both original stale
+notes left active memory. Old values still appeared in hits that also contained the new
+value, so the benchmark distinguishes these from hits that return only the old value.
+[Completed run](results/memory_delayed_correction_20261210.json) ·
+[Timed-out run](results/memory_delayed_correction_timeout_20261210.json)
 
 ## 1. HumanEval (code generation)
 

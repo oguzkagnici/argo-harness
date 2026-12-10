@@ -38,7 +38,7 @@ async def test_delayed_correction_checks_recall_and_preserves_original_generatio
                                usage=Usage(prompt_tokens=100, completion_tokens=50, total_tokens=150))
 
         cfg = SimpleNamespace(models=SimpleNamespace(max_output_tokens=1_000))
-        treated = await run_arm(store, cfg, llm=SimpleNamespace(chat=chat))
+        treated = await run_arm(store, cfg, request=chat)
         assert treated["status"] == "applied" and treated["superseded"] == len(CASES)
         assert treated["before"] == control["before"]
         assert treated["after"]["active_generation"] == 1
