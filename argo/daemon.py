@@ -159,7 +159,8 @@ class GoalQueue:
         cur = self.db.execute(
             """INSERT INTO goals(id,goal,source,trigger_id,priority,status,dedupe_key,created_at,updated_at)
                SELECT ?,?,?,?,?,'pending',?,?,? WHERE NOT EXISTS
-                   (SELECT 1 FROM goals WHERE dedupe_key=? AND status IN ('pending','running','paused'))""",
+                   (SELECT 1 FROM goals WHERE dedupe_key=?
+                    AND status IN ('pending','running','paused','awaiting_approval'))""",
             (gid, goal, source, trigger_id, priority, key, now, now, key))
         if not cur.rowcount:
             return None

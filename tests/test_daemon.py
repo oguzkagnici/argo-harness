@@ -583,6 +583,7 @@ def test_durable_approval_restores_exact_call_and_fences_external_effect(tmp_pat
     assert approval["goal_id"] == gid and json.loads(approval["args"]) == {"command": "sudo fixture-append"}
     assert not (tmp_path / "external-effect").exists()
     assert d.queue.claim_next("other") is None and not d.queue.recover_stale()
+    assert d.queue.enqueue("send the notification and do the approved action") is None
     assert len(d.queue.outbox()) == 1
 
     assert d.queue.decide(approval["id"], resolution != "deny")["resumed_goal"] == gid
