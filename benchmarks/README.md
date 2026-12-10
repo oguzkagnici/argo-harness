@@ -85,6 +85,14 @@ criterion. These runs use fixed synthetic evidence.
 [First run](results/memory_current_answer_20261210.json) ·
 [Repeat](results/memory_current_answer_repeat_20261210.json)
 
+Run `python -m benchmarks.memory_heldout_answer longmemeval_oracle.json` for a follow-up using
+six multi-session LongMemEval-S oracle histories held out of earlier live answer pilots.
+The runner stores dated user turns and retrieves up to eight notes lexically through the
+normal cited-answer path. It records retrieved session IDs and the source session of each
+verified quote. An additional synthetic control presents two schedules with the same date.
+Grade current answers, quote support, unsupported guesses, and conflict explanations separately
+using the case rubric in the report. Oracle sessions bound the evidence pool for this diagnostic.
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes
