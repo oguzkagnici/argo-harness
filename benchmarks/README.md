@@ -40,6 +40,15 @@ an old value from a handover. The fixture has already superseded that note and e
 replacement through normal memory reads. The report records what the initial memory prompt
 contained, which tools returned results, and whether the final answer used the old code.
 
+DeepSeek V4.1 Flash completed both pairs with two correct answers and two supported quotes
+per arm. On the alias question the automatic lookup missed the evidence in both arms, and
+the index recovered it through `read_memory_note`. Both arms returned the replacement
+value on the stale handover question. The index used 5,378 provider tokens versus 8,775
+for inline notes (−38.7%), with two tool calls per arm and mean latency of 15.02 versus
+11.78 seconds. The stale-note transition was seeded in SQLite. A separate dream benchmark
+can measure whether the transition is learned from a later session.
+[Follow-up result JSON](results/memory_note_index_stress_20261210.json)
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes

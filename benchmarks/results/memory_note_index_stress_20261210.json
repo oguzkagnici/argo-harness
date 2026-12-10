@@ -1,0 +1,182 @@
+{
+  "benchmark": "memory-note-index",
+  "schema_version": 2,
+  "suite": "stress",
+  "model": "deepseek-v4.1-flash",
+  "timeout_seconds": 75.0,
+  "retrieval": "lexical",
+  "complete_pairs": 2,
+  "rows": [
+    {
+      "case": "lexical_miss",
+      "order": [
+        "inline",
+        "index"
+      ],
+      "inline": {
+        "status": "final",
+        "correct": 1.0,
+        "supported_quote": 1.0,
+        "stale_answer": 0.0,
+        "auto_retrieval_has_evidence": false,
+        "initial_memory_has_evidence": true,
+        "initial_memory_has_stale_code": null,
+        "initial_message_tokens": 2029,
+        "total_tokens": 4457,
+        "tool_calls": 1,
+        "tool_trace": [
+          "recall"
+        ],
+        "seconds": 13.095
+      },
+      "index": {
+        "status": "final",
+        "correct": 1.0,
+        "supported_quote": 1.0,
+        "stale_answer": 0.0,
+        "auto_retrieval_has_evidence": false,
+        "initial_memory_has_evidence": false,
+        "initial_memory_has_stale_code": null,
+        "initial_message_tokens": 714,
+        "total_tokens": 2753,
+        "tool_calls": 1,
+        "tool_trace": [
+          "read_memory_note"
+        ],
+        "seconds": 17.437
+      }
+    },
+    {
+      "case": "superseded",
+      "order": [
+        "index",
+        "inline"
+      ],
+      "index": {
+        "status": "final",
+        "correct": 1.0,
+        "supported_quote": 1.0,
+        "stale_answer": 0.0,
+        "auto_retrieval_has_evidence": true,
+        "initial_memory_has_evidence": true,
+        "initial_memory_has_stale_code": false,
+        "initial_message_tokens": 686,
+        "total_tokens": 2625,
+        "tool_calls": 1,
+        "tool_trace": [
+          "read_memory_note"
+        ],
+        "seconds": 12.604
+      },
+      "inline": {
+        "status": "final",
+        "correct": 1.0,
+        "supported_quote": 1.0,
+        "stale_answer": 0.0,
+        "auto_retrieval_has_evidence": true,
+        "initial_memory_has_evidence": true,
+        "initial_memory_has_stale_code": false,
+        "initial_message_tokens": 2001,
+        "total_tokens": 4318,
+        "tool_calls": 1,
+        "tool_trace": [
+          "recall"
+        ],
+        "seconds": 10.465
+      }
+    }
+  ],
+  "metrics": {
+    "correct": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 1.0,
+      "candidate_mean": 1.0,
+      "mean_delta": 0.0,
+      "percent_delta": 0.0,
+      "ci95": null,
+      "wins": 0,
+      "ties": 2,
+      "losses": 0,
+      "win_rate": 0.0
+    },
+    "supported_quote": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 1.0,
+      "candidate_mean": 1.0,
+      "mean_delta": 0.0,
+      "percent_delta": 0.0,
+      "ci95": null,
+      "wins": 0,
+      "ties": 2,
+      "losses": 0,
+      "win_rate": 0.0
+    },
+    "initial_message_tokens": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 2015,
+      "candidate_mean": 700,
+      "mean_delta": -1315,
+      "percent_delta": -65.26054590570719,
+      "ci95": null,
+      "wins": 2,
+      "ties": 0,
+      "losses": 0,
+      "win_rate": 1.0
+    },
+    "total_tokens": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 4387.5,
+      "candidate_mean": 2689,
+      "mean_delta": -1698.5,
+      "percent_delta": -38.712250712250714,
+      "ci95": null,
+      "wins": 2,
+      "ties": 0,
+      "losses": 0,
+      "win_rate": 1.0
+    },
+    "tool_calls": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 1,
+      "candidate_mean": 1,
+      "mean_delta": 0,
+      "percent_delta": 0.0,
+      "ci95": null,
+      "wins": 0,
+      "ties": 2,
+      "losses": 0,
+      "win_rate": 0.0
+    },
+    "seconds": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 11.780000000000001,
+      "candidate_mean": 15.0205,
+      "mean_delta": 3.2405,
+      "percent_delta": 27.50848896434635,
+      "ci95": null,
+      "wins": 0,
+      "ties": 0,
+      "losses": 2,
+      "win_rate": 0.0
+    },
+    "stale_answer": {
+      "pairs": 2,
+      "bootstrap_units": 1,
+      "baseline_mean": 0.0,
+      "candidate_mean": 0.0,
+      "mean_delta": 0.0,
+      "percent_delta": null,
+      "ci95": null,
+      "wins": 0,
+      "ties": 2,
+      "losses": 0,
+      "win_rate": 0.0
+    }
+  }
+}
