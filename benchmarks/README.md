@@ -66,6 +66,10 @@ value, so the benchmark distinguishes these from hits that return only the old v
 [Completed run](results/memory_delayed_correction_20261210.json) ·
 [Timed-out run](results/memory_delayed_correction_timeout_20261210.json)
 
+A streaming repeat produced the same recall and stale-note outcomes in 62.7 seconds, using
+2,461 reported tokens. The timing difference comes from one successful run per transport.
+[Streaming repeat](results/memory_delayed_correction_stream_20261210.json)
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes
