@@ -295,10 +295,15 @@ injected context — and adds measured guidance:
 | Salience is the hard part | 413 files / 978k chars → 1 badge vs 10 files / 43k chars → 4 badges | Dream prompt asks for durable knowledge and warns about size | A/B a goal-only prompt against the current rule list |
 | Prescriptive salience rules can hurt | "record only failures" cost Opus 5 −0.234 and Opus 4.7 −0.150 reward | Dream prompt has several fixed rules | Keep rules as a variant, not an assumption |
 | Older models need a read/test nudge | Sonnet 4.6 nearly doubled with "read memory, then test theories" | No read-before-answer nudge | Opt-in nudge for weak models only |
-| Dreaming corrects wrong notes | Wrong PokéCenter note corrected from the transcript; reached Cerulean at step 1,935 | Grounding + supersede exist, no explicit correction test | Add a stale-note-correction regression |
+| Dreaming corrects wrong notes | Wrong PokéCenter note corrected from the transcript; reached Cerulean at step 1,935 | The scripted dream regression supersedes a stale note; the six-lesson live loop measures stale and corrected recall | Extend the benchmark with delayed contradictions and controls for facts that should stay active |
 | Wiki + search beats either alone | 54% → 61% with both; search 53%; wiki 48%; ~20k tokens/question saved | Wiki extraction and `recall`/search exist, no ablation | Measure wiki-only vs search-only vs both |
 | Wikis can become a Borges map | 10 docs / 115 KB → 68 pages / 203 KB (1.77× corpus) | No size guard | Add a wiki/corpus ratio and prune above a threshold |
-| Injected memory must stay an index | Claude Code loads the first 200 lines / 25 KB of MEMORY.md | `inject_block` inlines note text; `export_markdown` writes MEMORY.md | Inject the index, load full notes on demand |
+| Bounded index for injected memory | Claude Code loads the first 200 lines / 25 KB of MEMORY.md | `inject_block` combines durable facts, inline notes, and wiki titles; `export_markdown` writes links to layer files | Compare inline notes with a bounded index containing note IDs and short labels, built from the active SQLite generation |
+
+For the index experiment, keep durable facts and task-specific retrieval fixed across both arms.
+Expose an exact-ID read of active notes alongside the agent's existing semantic recall. Measure answer
+correctness, quote support, stale-note recall, total tokens, and extra tool calls. The exported
+`MEMORY.md` remains useful for inspection and currently links to whole layers.
 
 ### 11.2 Unhobbling agent harnesses (reviewed 2026-12-08)
 

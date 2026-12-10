@@ -13,8 +13,12 @@ from argo.config import ArgoConfig
 from argo.tools import shell
 from argo.tools.base import ToolContext
 
-HAS_BWRAP = bool(shutil.which("bwrap"))
-needs_bwrap = pytest.mark.skipif(not HAS_BWRAP, reason="bubblewrap not installed")
+needs_bwrap = pytest.mark.skipif(shutil.which("bwrap") is None, reason="bubblewrap not installed")
+
+
+@pytest.fixture
+def sandbox_executables(monkeypatch):
+    monkeypatch.setattr(shell.shutil, "which", lambda name: f"/usr/bin/{name}")
 
 
 def cfg(tmp_path: Path, **kw) -> ArgoConfig:
@@ -31,7 +35,7 @@ def test_off_returns_the_command_unchanged(tmp_path):
     assert shell._wrap_command(cfg(tmp_path), ["echo", "hi"], tmp_path) == ["echo", "hi"]
 
 
-def test_bwrap_wrapping_binds_only_the_workspace_and_drops_network(tmp_path):
+def test_bwrap_wrapping_binds_only_the_workspace_and_drops_network(tmp_path, sandbox_executables):
     wrapped = shell._wrap_command(cfg(tmp_path, sandbox="bwrap"), ["echo", "hi"], tmp_path)
     assert wrapped[0].endswith("bwrap")
     assert "--unshare-net" in wrapped
@@ -40,12 +44,12 @@ def test_bwrap_wrapping_binds_only_the_workspace_and_drops_network(tmp_path):
     assert "-v" not in wrapped
 
 
-def test_sandbox_network_allowed_omits_unshare_net(tmp_path):
+def test_sandbox_network_allowed_omits_unshare_net(tmp_path, sandbox_executables):
     wrapped = shell._wrap_command(cfg(tmp_path, sandbox="bwrap", sandbox_network=True), ["true"], tmp_path)
     assert "--unshare-net" not in wrapped
 
 
-def test_bad_backends_fail_loudly_instead_of_running_unsandboxed(tmp_path):
+def test_bad_backends_fail_loudly_instead_of_running_unsandboxed(tmp_path, sandbox_executables):
     with pytest.raises(shell.SandboxUnavailable):
         shell._wrap_command(cfg(tmp_path, sandbox="docker"), ["true"], tmp_path)  # no image
     with pytest.raises(shell.SandboxUnavailable):
@@ -54,18 +58,20 @@ def test_bad_backends_fail_loudly_instead_of_running_unsandboxed(tmp_path):
     assert d[1:3] == ["run", "--rm"] and "--network" in d and d[d.index("--network") + 1] == "none"
 
 
+@needs_bwrap
 @pytest.mark.asyncio
 async def test_bwrap_hides_host_files_and_blocks_network(tmp_path):
-    ctx = ToolContext(cfg=cfg(tmp_path, sandbox="bwrap"))
-    (tmp_path / "inside.txt").write_text("ok", encoding="utf-8")
+    workspace = tmp_path / "workspace"
+    ctx = ToolContext(cfg=cfg(workspace, sandbox="bwrap"))
+    (workspace / "inside.txt").write_text("ok", encoding="utf-8")
+    outside = tmp_path / "outside.txt"
+    outside.write_text("outside workspace", encoding="utf-8")
 
     inside = await shell._bash(ctx, "cat inside.txt")
     assert not inside.is_error and "ok" in inside.content
 
-    secret = Path("/workspaces/pat.txt")
-    if secret.exists():
-        out = await shell._bash(ctx, f"cat {secret}")
-        assert out.is_error and "No such file" in out.content, out.content
+    out = await shell._bash(ctx, f"cat {outside}")
+    assert out.is_error and "No such file" in out.content, out.content
 
     handler = type("H", (BaseHTTPRequestHandler,), {"do_GET": lambda self: (
         self.send_response(200), self.end_headers(), self.wfile.write(b"x")),
@@ -80,6 +86,7 @@ async def test_bwrap_hides_host_files_and_blocks_network(tmp_path):
         srv.shutdown()
 
 
+@needs_bwrap
 @pytest.mark.asyncio
 async def test_bwrap_run_code_executes_python(tmp_path):
     ctx = ToolContext(cfg=cfg(tmp_path, sandbox="bwrap"))

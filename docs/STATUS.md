@@ -103,7 +103,8 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 ## Next cycle (2026-12-08)
 
 The next cycle is evidence-first; it is specified in [NEXT.md](NEXT.md#next-cycle-revised-2026-12-08-evidence-first).
-Argo still needs CI, connect-time SSRF pinning, Docker sandbox coverage, rolling quotas, and benchmarks
+The [CI workflow](../.github/workflows/ci.yml) covers the offline suite and benchmark self-checks.
+Argo still needs connect-time SSRF pinning, Docker sandbox coverage, rolling quotas, and benchmarks
 that repeat across multiple models and runs. Daemon approval grants already expire after one hour.
 Re-baseline context and tool use with the updated context calibration, quota charging, and index scoping.
 

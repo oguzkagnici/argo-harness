@@ -6,9 +6,15 @@ backed by these checks, the benchmark suite, or cited literature.
 ## 1. Unit / integration tests (no network)
 
 ```bash
-pytest -q
-# 333 passed
+python -m pytest -q -rs
+python benchmarks/retrieval.py --self-check
+python benchmarks/repair.py --self-check
 ```
+
+The [CI workflow](../.github/workflows/ci.yml) runs these checks on pull requests and pushes to
+`main` with Python 3.12 and Playwright Chromium. Context and memory regressions run in pytest.
+The two bubblewrap integration tests skip when the binary is absent. Sandbox command construction
+is tested on every runner. The checks need no model API credentials.
 
 | Area | Checks |
 |---|---|
