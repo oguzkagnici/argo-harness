@@ -132,6 +132,12 @@ out with the required evidence already in the prompt. The oracle attempt for thi
 same case also timed out initially and completed on retry.
 [Full-history answer results](results/memory_heldout_full_answer_20261210.json)
 
+The watch-list retry returned the correct count of 25 with the newer session's quote.
+Across completed attempts, both evidence pools produced four supported answers, one
+supported partial answer, and one abstention on the six public questions. The
+full-history partial answer made the missing chili-pepper count explicit.
+[Full-history retry](results/memory_heldout_full_answer_retry_20261210.json)
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes

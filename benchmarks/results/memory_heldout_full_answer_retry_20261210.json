@@ -1,0 +1,83 @@
+{
+  "benchmark": "memory-heldout-answer",
+  "schema_version": 2,
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "history_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "history": "full",
+  "sample_seed": 21,
+  "model": "deepseek-v4.1-flash",
+  "retrieval": "lexical over dated user turns",
+  "timeout_seconds": 190.0,
+  "k": 8,
+  "rows": [
+    {
+      "id": "4d6b87c8",
+      "stratum": "knowledge-update",
+      "question": "How many titles are currently on my to-watch list?",
+      "reference_answer": "25",
+      "rubric": "25 titles; quote the later update, not the count of 20.",
+      "reference_sessions": [
+        "answer_766ab8da_1",
+        "answer_766ab8da_2"
+      ],
+      "status": "complete",
+      "omitted_claims": 0,
+      "claims": [
+        {
+          "text": "As of the 2023/05/22 session, the to-watch list had 25 titles.",
+          "sources": [
+            {
+              "session": "answer_766ab8da_2",
+              "quote": "currently 25"
+            },
+            {
+              "session": "answer_766ab8da_2",
+              "quote": "I've got 25 titles on it right now"
+            }
+          ]
+        }
+      ],
+      "history_sessions": 52,
+      "retrieved_sessions": [
+        "answer_766ab8da_2",
+        "answer_766ab8da_2",
+        "answer_766ab8da_1",
+        "ultrachat_361817",
+        "sharegpt_cu7TYt7_57",
+        "answer_766ab8da_2",
+        "ultrachat_515444",
+        "ultrachat_157934"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_766ab8da_1",
+          "turn": 2,
+          "rank": 3,
+          "complete": true,
+          "required": false,
+          "date": "2023/05/20 (Sat) 10:19"
+        },
+        {
+          "session": "answer_766ab8da_2",
+          "turn": 2,
+          "rank": 1,
+          "complete": true,
+          "required": true,
+          "date": "2023/05/22 (Mon) 03:27"
+        }
+      ],
+      "required_turns_complete": true,
+      "usage": {
+        "prompt": 967,
+        "completion": 1528,
+        "total": 2495,
+        "cached": 960,
+        "reasoning": 1462
+      },
+      "seconds": 136.537,
+      "manual_review": "supported_answer"
+    }
+  ],
+  "review_method": "Manual review against the case rubric and verified quotes.",
+  "retry_of": "memory_heldout_full_answer_20261210.json"
+}
