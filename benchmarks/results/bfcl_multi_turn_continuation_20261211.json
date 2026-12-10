@@ -1,0 +1,341 @@
+{
+  "benchmark": "bfcl-v4-multi-turn-trace",
+  "dataset_revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "model": "deepseek-v4.1-flash",
+  "timeout_per_user_turn_s": 85.0,
+  "stream": true,
+  "workers": 1,
+  "replay_continuation": true,
+  "summary": {
+    "direct": {
+      "cases": 3,
+      "attempted_user_turns": 3,
+      "unreached_user_turns": 0,
+      "first_call_correct": 2,
+      "first_calls_observed": 3,
+      "followup_traces_correct": 2,
+      "followup_traces_observed": 3,
+      "timeouts": 0,
+      "timeouts_before_first_response": 0,
+      "timeouts_after_first_response": 0,
+      "completed_correct_turns": 2
+    },
+    "argo": {
+      "cases": 3,
+      "attempted_user_turns": 3,
+      "unreached_user_turns": 0,
+      "first_call_correct": 3,
+      "first_calls_observed": 3,
+      "followup_traces_correct": 3,
+      "followup_traces_observed": 3,
+      "timeouts": 0,
+      "timeouts_before_first_response": 0,
+      "timeouts_after_first_response": 0,
+      "completed_correct_turns": 3
+    }
+  },
+  "matched_observed_turns": {
+    "observed_pairs": 3,
+    "followup_pairs": 3,
+    "completed_pairs": 3,
+    "completed_followup_pairs": 3,
+    "correct_first_calls": {
+      "direct": 2,
+      "argo": 3
+    },
+    "correct_traces": {
+      "direct": 2,
+      "argo": 3
+    },
+    "correct_followup_traces": {
+      "direct": 2,
+      "argo": 3
+    }
+  },
+  "rows": [
+    {
+      "case": "multi_turn_base_100",
+      "arm": "direct",
+      "user_turns": 1,
+      "turns": [
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "fund_account",
+              "arguments": {
+                "amount": 2203.4
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "fund_account",
+              "arguments": {
+                "amount": 2203.4
+              }
+            }
+          ],
+          "seconds": 42.819,
+          "usage": {
+            "prompt": 1361,
+            "completion": 497,
+            "total": 1858,
+            "cached": 640,
+            "reasoning": 143
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_100",
+      "arm": "argo",
+      "user_turns": 1,
+      "turns": [
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "fund_account",
+              "arguments": {
+                "amount": 2203.4
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "fund_account",
+              "arguments": {
+                "amount": 2203.4
+              }
+            }
+          ],
+          "seconds": 47.809,
+          "usage": {
+            "prompt": 2135,
+            "completion": 353,
+            "total": 2488,
+            "cached": 1024,
+            "reasoning": 154
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_113",
+      "arm": "argo",
+      "user_turns": 1,
+      "turns": [
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 3,
+          "calls": [
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QUAS"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QUAS"
+              }
+            }
+          ],
+          "seconds": 54.507,
+          "usage": {
+            "prompt": 3340,
+            "completion": 345,
+            "total": 3685,
+            "cached": 2304,
+            "reasoning": 61
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_113",
+      "arm": "direct",
+      "user_turns": 1,
+      "turns": [
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QUAS"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "NVDA"
+              }
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QUAS"
+              }
+            }
+          ],
+          "seconds": 68.006,
+          "usage": {
+            "prompt": 1450,
+            "completion": 420,
+            "total": 1870,
+            "cached": 768,
+            "reasoning": 102
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_144",
+      "arm": "direct",
+      "user_turns": 1,
+      "turns": [
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "seconds": 23.436,
+          "usage": {
+            "prompt": 1369,
+            "completion": 214,
+            "total": 1583,
+            "cached": 832,
+            "reasoning": 73
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_144",
+      "arm": "argo",
+      "user_turns": 1,
+      "turns": [
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "seconds": 73.104,
+          "usage": {
+            "prompt": 2149,
+            "completion": 253,
+            "total": 2402,
+            "cached": 1280,
+            "reasoning": 40
+          }
+        }
+      ]
+    }
+  ]
+}

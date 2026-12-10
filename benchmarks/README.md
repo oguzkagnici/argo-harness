@@ -1719,6 +1719,12 @@ for the follow-up. The Argo arm also includes its normal tool-scoped system prom
 Only the follow-up tool trace is scored. This measures continuation given a valid supplied
 prefix. The end-to-end run measures whether the model reaches that prefix on its own.
 
+On 2026-12-11, both arms completed all three paired follow-ups with no provider timeouts.
+Argo matched the full reference trace in 3/3 cases and direct in 2/3. Direct fetched both
+stock records on `multi_turn_base_113` and skipped the reference trace's watchlist lookup.
+This is a three-case comparison against the reference calls, with each first turn supplied.
+[Continuation replay results](results/bfcl_multi_turn_continuation_20261211.json)
+
 ### BFCL parallel follow-up replay
 
 The replay takes the two correct parallel call batches from the direct pilot and grades them again
