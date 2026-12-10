@@ -1,0 +1,571 @@
+{
+  "benchmark": "bfcl-v4-multi-turn-trace",
+  "dataset_revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "model": "deepseek-v4.1-flash",
+  "timeout_per_user_turn_s": 95.0,
+  "stream": true,
+  "summary": {
+    "direct": {
+      "cases": 5,
+      "attempted_user_turns": 8,
+      "unreached_user_turns": 4,
+      "first_call_correct": 3,
+      "first_calls_observed": 7,
+      "followup_traces_correct": 0,
+      "followup_traces_observed": 3,
+      "timeouts": 4,
+      "timeouts_before_first_response": 1,
+      "timeouts_after_first_response": 3,
+      "completed_correct_turns": 2
+    },
+    "argo": {
+      "cases": 5,
+      "attempted_user_turns": 7,
+      "unreached_user_turns": 5,
+      "first_call_correct": 1,
+      "first_calls_observed": 4,
+      "followup_traces_correct": 1,
+      "followup_traces_observed": 2,
+      "timeouts": 4,
+      "timeouts_before_first_response": 3,
+      "timeouts_after_first_response": 1,
+      "completed_correct_turns": 1
+    }
+  },
+  "matched_observed_turns": {
+    "observed_pairs": 2,
+    "followup_pairs": 1,
+    "correct_first_calls": {
+      "direct": 1,
+      "argo": 0
+    },
+    "correct_traces": {
+      "direct": 1,
+      "argo": 0
+    }
+  },
+  "rows": [
+    {
+      "case": "multi_turn_base_104",
+      "arm": "direct",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 1,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "Quasar Ltd."
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QUAS"
+              }
+            }
+          ],
+          "seconds": 95.002,
+          "usage": {
+            "prompt": 578,
+            "completion": 220,
+            "total": 798,
+            "cached": 0,
+            "reasoning": 163
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_104",
+      "arm": "argo",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": null,
+          "call_trace_correct": null,
+          "assistant_steps": 0,
+          "calls": [],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QUAS"
+              }
+            }
+          ],
+          "seconds": 95.001,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_113",
+      "arm": "argo",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": null,
+          "call_trace_correct": null,
+          "assistant_steps": 0,
+          "calls": [],
+          "expected_calls": [
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "QUAS"
+              }
+            }
+          ],
+          "seconds": 95.002,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_base_113",
+      "arm": "direct",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "max_iterations",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 3,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "Quasar Ltd."
+              }
+            },
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QSR"
+              }
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QUASAR"
+              }
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "QSL"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "QUAS"
+              }
+            }
+          ],
+          "seconds": 87.35,
+          "usage": {
+            "prompt": 1806,
+            "completion": 766,
+            "total": 2572,
+            "cached": 1088,
+            "reasoning": 523
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_miss_param_133",
+      "arm": "direct",
+      "user_turns": 3,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 1,
+          "calls": [],
+          "expected_calls": [],
+          "seconds": 77.655,
+          "usage": {
+            "prompt": 511,
+            "completion": 137,
+            "total": 648,
+            "cached": 0,
+            "reasoning": 43
+          }
+        },
+        {
+          "turn": 2,
+          "status": "timeout",
+          "first_call_correct": true,
+          "call_trace_correct": false,
+          "assistant_steps": 1,
+          "calls": [
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "AAPL"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "AAPL"
+              }
+            },
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            }
+          ],
+          "seconds": 95.001,
+          "usage": {
+            "prompt": 614,
+            "completion": 162,
+            "total": 776,
+            "cached": 448,
+            "reasoning": 106
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_miss_param_133",
+      "arm": "argo",
+      "user_turns": 3,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": null,
+          "call_trace_correct": null,
+          "assistant_steps": 0,
+          "calls": [],
+          "expected_calls": [],
+          "seconds": 95.002,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_miss_param_144",
+      "arm": "argo",
+      "user_turns": 3,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            },
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            }
+          ],
+          "seconds": 45.796,
+          "usage": {
+            "prompt": 1922,
+            "completion": 478,
+            "total": 2400,
+            "cached": 896,
+            "reasoning": 138
+          }
+        },
+        {
+          "turn": 2,
+          "status": "timeout",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 1,
+          "calls": [
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "expected_calls": [],
+          "seconds": 95.002,
+          "usage": {
+            "prompt": 1335,
+            "completion": 81,
+            "total": 1416,
+            "cached": 1024,
+            "reasoning": 24
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_miss_param_144",
+      "arm": "direct",
+      "user_turns": 3,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            }
+          ],
+          "seconds": 81.687,
+          "usage": {
+            "prompt": 1132,
+            "completion": 566,
+            "total": 1698,
+            "cached": 448,
+            "reasoning": 293
+          }
+        },
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "expected_calls": [],
+          "seconds": 37.003,
+          "usage": {
+            "prompt": 1805,
+            "completion": 346,
+            "total": 2151,
+            "cached": 1408,
+            "reasoning": 87
+          }
+        },
+        {
+          "turn": 3,
+          "status": "timeout",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_stock_info",
+              "arguments": {
+                "symbol": "AAPL"
+              }
+            },
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "mean",
+              "arguments": {
+                "numbers": [
+                  227.16,
+                  2.552,
+                  227.11,
+                  227.09
+                ]
+              }
+            }
+          ],
+          "seconds": 95.001,
+          "usage": {
+            "prompt": 2431,
+            "completion": 222,
+            "total": 2653,
+            "cached": 2048,
+            "reasoning": 95
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_long_context_139",
+      "arm": "direct",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "timeout",
+          "first_call_correct": null,
+          "call_trace_correct": null,
+          "assistant_steps": 0,
+          "calls": [],
+          "expected_calls": [
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "ZETA"
+              }
+            }
+          ],
+          "seconds": 95.002,
+          "usage": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "cached": 0,
+            "reasoning": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "multi_turn_long_context_139",
+      "arm": "argo",
+      "user_turns": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "status": "final",
+          "first_call_correct": false,
+          "call_trace_correct": false,
+          "assistant_steps": 1,
+          "calls": [],
+          "expected_calls": [
+            {
+              "name": "add_to_watchlist",
+              "arguments": {
+                "stock": "ZETA"
+              }
+            }
+          ],
+          "seconds": 92.704,
+          "usage": {
+            "prompt": 907,
+            "completion": 325,
+            "total": 1232,
+            "cached": 256,
+            "reasoning": 223
+          }
+        },
+        {
+          "turn": 2,
+          "status": "final",
+          "first_call_correct": true,
+          "call_trace_correct": true,
+          "assistant_steps": 2,
+          "calls": [
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            }
+          ],
+          "expected_calls": [
+            {
+              "name": "get_watchlist",
+              "arguments": {}
+            }
+          ],
+          "seconds": 92.281,
+          "usage": {
+            "prompt": 2147,
+            "completion": 331,
+            "total": 2478,
+            "cached": 1920,
+            "reasoning": 111
+          }
+        }
+      ]
+    }
+  ],
+  "status": "diagnostic_fixture_mismatch",
+  "limitations": [
+    "The fixture omitted the pinned watch_list initial state.",
+    "The long_context case did not include its upstream distractor history."
+  ]
+}
