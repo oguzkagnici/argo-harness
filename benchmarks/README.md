@@ -70,6 +70,13 @@ A streaming repeat produced the same recall and stale-note outcomes in 62.7 seco
 2,461 reported tokens. The timing difference comes from one successful run per transport.
 [Streaming repeat](results/memory_delayed_correction_stream_20261210.json)
 
+Run `python -m benchmarks.memory_current_answer` to check the cited memory-answer path on
+fixed snippets routed through lexical retrieval. It tests a single note with historical and
+current values, a dated update ranked after an older handover, an unchanged neighboring fact,
+and two equally dated conflicting notes. The scorer checks current-value selection separately
+from whether the answer quotes the annotated supporting statement from the correct note. A
+bare value does not earn quote credit. The conflict case expects abstention.
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes
