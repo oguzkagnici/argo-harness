@@ -49,6 +49,13 @@ for inline notes (−38.7%), with two tool calls per arm and mean latency of 15.
 can measure whether the transition is learned from a later session.
 [Follow-up result JSON](results/memory_note_index_stress_20261210.json)
 
+Run the delayed-correction pilot with `python -m benchmarks.memory_delayed_correction`.
+Both arms start from the same SQLite snapshot, with an older handover and an unrelated
+intervening session. Both receive a later transcript that contradicts two notes. Only the
+dream arm consolidates it. The pilot measures lexical top-k recall of the new and old
+values, whether the original stale note is still active, and recall of nearby facts
+that the later transcript leaves alone. It records provider usage for consolidation.
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes
