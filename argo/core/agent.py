@@ -808,11 +808,13 @@ class Agent:
 
         restored = restore or {}
         if restore is not None:
+            self.ctxmgr.reset_usage()
             self.messages = restored["messages"]
             self.session.files_touched = restored["files"]
             self.session.record("run_resume")
         else:
             if not self.messages or not continue_conversation:
+                self.ctxmgr.reset_usage()
                 self.messages = await self._build_context(task)
             user_msg = Message(role="user", content=task)
             self.messages.append(user_msg)

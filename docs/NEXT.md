@@ -36,8 +36,8 @@ artifact, the confidence interval, and the model/date — not just the best poin
 |---|---|---|---|
 | 1 | Correctness gate | Merge the review fixes; CI with `pytest` + offline benchmark smoke; skip `bwrap` tests when the binary is absent | CI fails on a seeded regression; suite green without bubblewrap |
 | 2 | Statistics | `benchmarks/stats.py`: paired bootstrap CI, win rate, token/wall deltas, shared JSON schema | Reproduces a published paired context result from its JSON |
-| 3 | Security closes | Approval-grant TTL; connect-time SSRF pinning; Docker sandbox exercise; rolling-window quotas; per-key model allowlist | Expired grant rejected; rebinding test pinned; Docker hides host files and blocks network |
-| 4 | Always-on primitive | Deferred tool-call resumption: persist the pending call and session, resume from the approval event, exactly-once effect | Kill the worker mid-approval; restart; one effect; deny never executes |
+| 3 | Security follow-ups | Connect-time SSRF pinning; Docker sandbox exercise; rolling-window quotas; per-key model allowlist | Rebinding test pinned; Docker hides host files and blocks network |
+| 4 | Always-on primitive | Persist the exact pending tool call and resume it in the original session after approval | Kill the worker mid-approval; restart; one recorded effect for an idempotent call; deny never executes; ambiguous outcomes go to operator review |
 | 5 | Context measurement | Paired runs at 16/24/32 steps in both orders, >=2 pairs each; one 40–60-step run with images and large diffs | Consistent token savings with no recall loss; otherwise defaults stay |
 | 6 | Coding credibility | Pre-registered SWE-bench-Lite sample (20–30 IDs x 2 seeds) with gold control; BFCL v4 multi-turn subset | Resolved/timeout/env-invalid reported separately; parity within ~2 points on simple/parallel |
 | 7 | Safety | Full published AgentDojo suite with a strong and a weak target, utility cost included | Per-family ASR and utility, not just the local 18-run subset |
@@ -49,7 +49,7 @@ artifact, the confidence interval, and the model/date — not just the best poin
 
 | Feature | Evidence base | Closure test | Effort |
 |---|---|---|---|
-| Deferred tool-call resumption | Anthropic always-on agents; Codex/OpenHands human-in-the-loop | exactly-once resume after a worker kill | M |
+| Deferred tool-call resumption | Anthropic always-on agents; Codex/OpenHands human-in-the-loop | Resume the same call after a worker kill; avoid duplicate effects for idempotent calls | M |
 | Per-tool prompt fragments / dynamic tool exposure | Claude Code tool contract; DeepSeek typed tools; BFCL irrelevance | schema-token vs first-call accuracy A/B | S–M |
 | LSP navigation | Claude Code LSP; deferred in [REFERENCE_REVIEW.md](REFERENCE_REVIEW.md) | grep vs LSP on a fixed repo task | M |
 | Hooks / plugin lifecycle | Claude Code hooks; DeepSeek plugin kernel | a pre-write hook vetoes a write | S–M |
@@ -89,15 +89,15 @@ behavior are measured. See [ROADMAP.md §4](ROADMAP.md#4-non-goals-for-now).
 
 | Window | Work | Exit criterion |
 |---|---|---|
-| Days 1–14 | CI, stats harness, approval TTL, SSRF pinning, `bwrap` skip, Docker test, `--rerank-base auto`, benchmark registry table, prompt-audit lint + resource signal | CI green; three security items closed offline |
+| Days 1–14 | CI, stats harness, SSRF pinning, `bwrap` skip, Docker test, `--rerank-base auto`, benchmark registry table, prompt-audit lint + resource signal | CI green; SSRF and Docker coverage verified offline |
 | Days 15–45 | Deferred resumption; BFCL multi-turn; repeated context pairs; `MEMORY.md` index + salience A/B; retention contract + overflow recovery + epistemic stance A/B; pre-register the SWE-bench sample; OpenCode/Pi reference review | Resumption tests pass; two cheap live measurements have CIs |
 | Days 46–90 | SWE-bench-Lite batch; AgentDojo full suite; LongMemEval full split; background compaction precompute + `/context`; CL-Bench 1.0 and a 2/8/32-session wiki-growth run; change defaults only where E3 holds | External report with resolved/timeout/env-invalid and ASR/utility |
 
 ### Five issues to open now
 
 1. CI + `benchmarks/stats.py` + a shared benchmark result schema.
-2. Approval TTL, connect-time SSRF pinning, and a Docker sandbox test.
-3. Deferred tool-call resumption with exactly-once semantics.
+2. Connect-time SSRF pinning and a Docker sandbox test.
+3. Deferred tool-call resumption with idempotency tests and operator review for uncertain effects.
 4. SWE-bench-Lite pre-registration and a 2-seed run with gold control.
 5. Context re-baseline at 16/24/32 steps in both orders.
 
@@ -175,9 +175,10 @@ The next evaluation should grade whether each displayed quote supports the claim
 - [SWE-bench](https://github.com/SWE-bench/SWE-bench)
 
 ### E. Security follow-ups (P1, offline)
-- Add a TTL/expiry to daemon approval grants (single-use today, but a stale grant never expires).
+- Daemon approval grants are single-use, scoped to the follow-up goal, and expire after one hour. See
+  [the pause and resume decision](DECISIONS.md#3ax-durable-daemon-pause-and-resume-2026-12-03).
 - Attempt connect-time SSRF pinning (custom httpx transport) to close the DNS-rebinding gap (§3ao, §3au).
-- Success: an expired grant is rejected; a rebinding test shows the connection is pinned to the validated address.
+- Success: a rebinding test shows the connection is pinned to the validated address.
 
 ### F. Automatic rerank-base selection (P2, offline)
 - `--rerank-base auto`: choose the candidate pool by dev-split R@100 (cached embeddings + BM25, no model calls), then

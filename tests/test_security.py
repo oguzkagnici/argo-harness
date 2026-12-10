@@ -210,6 +210,15 @@ def test_event_previews_redact_more_than_sk_keys():
     assert redacted["GITHUB_TOKEN"] == "***"
 
 
+def test_event_previews_redact_before_truncating(monkeypatch):
+    from argo.tools.base import _redact
+
+    token = "fixture-credential-with-no-provider-prefix"
+    monkeypatch.setenv("FIXTURE_API_KEY", token)
+    prefix = "x" * 390
+    assert _redact(prefix + token + "y" * 20) == prefix + "***" + "y" * 7
+
+
 def test_read_policy_can_confine_reads(tmp_path):
     cfg = make_cfg(tmp_path)
     ctx = ToolContext(cfg=cfg)

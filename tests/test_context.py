@@ -370,6 +370,34 @@ async def test_over_budget_forces_compaction_inside_hysteresis():
     assert out is not msgs
 
 
+@pytest.mark.parametrize("old_tool_size", [50, 2_500])
+async def test_manage_preserves_provider_calibration_through_microcompaction(tmp_path, old_tool_size):
+    cfg = churn_cfg()
+    cfg.spool_dir = tmp_path
+    cfg.keep_recent_tokens = 500
+    cfg.compact_min_growth_tokens = 10_000_000
+    cm = ContextManager(cfg, llm=CountingLLM())
+    msgs = [
+        Message(role="system", content="sys"),
+        Message(role="user", content="Inspect the files"),
+        Message(role="assistant", tool_calls=[ToolCall(id="old", name="read_file")]),
+        Message(role="tool", tool_call_id="old", content="x" * old_tool_size),
+    ]
+    for _ in range(4):
+        msgs.extend([Message(role="user", content="Continue"), Message(role="assistant", content="OK")])
+    cm.observe_usage(cm.budget() - 20, len(msgs))
+    msgs.extend([
+        Message(role="assistant", tool_calls=[ToolCall(id="latest", name="read_file")]),
+        Message(role="tool", tool_call_id="latest", content="y" * 2_500),
+    ])
+
+    out = await cm.manage(msgs)
+
+    assert cm.stats.microcompactions == int(old_tool_size > 1_400)
+    assert cm.stats.compactions == 1
+    assert out[-2:] == msgs[-2:]
+
+
 def test_ledger_captures_all_benchmark_checkpoint_ids():
     """The live benchmark's payloads only mention ids in prose; the ledger must still keep all of them."""
     import sys

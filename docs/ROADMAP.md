@@ -27,7 +27,7 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Now | Exercise multi-turn tool calling and continuation against a matched direct provider. | Scope prompt guidance to active tool schemas and include cached and reasoning tokens in run usage. | BFCL v4 trace pilot records first calls, continuations, and provider timeouts. |
 | Next | Evaluate long-context policy at several transcript lengths. | Separate summary failures and provider delays from recall and token costs. | Repeat paired full-history and compaction runs in both orders. |
 | Next | Evidence infrastructure: CI, paired statistics, pre-registered batches. | Benchmark registry, result schema, `bwrap`-optional suite. | Two published pairs reproduce with CIs; a seeded regression fails CI. |
-| Next | Deferred tool-call resumption and per-tool prompt fragments. | Approval-grant TTL, SSRF pinning, Docker sandbox, rolling quotas. | Exactly-once resume after a worker kill; schema-token A/B on BFCL. |
+| Next | Resume the exact approved tool call in its original session and evaluate per-tool prompt fragments. | SSRF pinning, Docker sandbox, rolling quotas. | Restart tests cover idempotent calls and uncertain effects; BFCL compares schema tokens and call accuracy. |
 | Next | Harness-structure audit and resource signals. | Prompt/tool-description lint; remaining tokens/time shown per turn; `report_problem`. | A/B: cost down at equal accuracy on a fixed task. |
 | Next | Memory depth: index injection, salience A/B, wiki+search ablation. | `MEMORY.md` header, stale-note correction, wiki size guard. | CL-Bench 1.0 and a 2/8/32-session wiki-growth run. |
 | Next | Context retention and overflow recovery. | Item/text retainers, exact omission, prune-before-summarize, one generation-proof retry. | Forced overflow recovers; no duplicate effects. |
@@ -71,8 +71,8 @@ The next cycle is specified in [NEXT.md](NEXT.md#next-cycle-revised-2026-12-08-e
 the 2026-12-02 next-cycle list where the two overlap. The order is:
 
 1. CI, paired statistics, and pre-registration (E0–E3).
-2. Security closes: approval TTL, connect-time SSRF pinning, Docker sandbox, rolling quotas.
-3. Deferred tool-call resumption, the missing always-on primitive.
+2. Security follow-ups: connect-time SSRF pinning, Docker sandbox, rolling quotas.
+3. Deferred tool-call resumption in the original session after approval.
 4. SWE-bench-Lite 20–30 IDs x 2 seeds, BFCL multi-turn, repeated context pairs.
 5. AgentDojo full suite, LongMemEval full split, full-corpus rerank.
 6. Harness audit + resource signals; `MEMORY.md` index injection; retention/overflow; compaction precompute +

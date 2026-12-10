@@ -91,7 +91,7 @@ async def _log(ctx: ToolContext, limit: int = 10, path: str = "") -> ToolResult:
     return ToolResult(out)
 
 
-async def _show(ctx: ToolContext, rev: str = "HEAD", stat: bool = False) -> ToolResult:
+async def _show(ctx: ToolContext, rev: str = "HEAD", stat: bool = True) -> ToolResult:
     root = await _repo(ctx)
     if root is None:
         return ToolResult(f"{ctx.workspace} is not a git repository.", is_error=True)

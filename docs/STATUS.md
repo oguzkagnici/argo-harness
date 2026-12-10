@@ -103,10 +103,9 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 ## Next cycle (2026-12-08)
 
 The next cycle is evidence-first; it is specified in [NEXT.md](NEXT.md#next-cycle-revised-2026-12-08-evidence-first).
-Documented gaps at this snapshot: no CI, approval grants have no TTL, SSRF is validate-then-connect (not pinned),
-Docker sandbox mode is unexercised, quotas are fixed rather than rolling, and most live numbers are
-single-model/single-run. The correctness fixes on `review-fixes` (context calibration, quota tool-call charging,
-memory index scoping) should land before any re-baseline.
+Argo still needs CI, connect-time SSRF pinning, Docker sandbox coverage, rolling quotas, and benchmarks
+that repeat across multiple models and runs. Daemon approval grants already expire after one hour.
+Re-baseline context and tool use with the updated context calibration, quota charging, and index scoping.
 
 The 2026-12-08 resource review adds a harness-structure audit, per-turn resource signals, `MEMORY.md` index
 injection, a dream-prompt salience A/B, a stale-note correction test, a wiki+search ablation, and CL-Bench 1.0;

@@ -196,7 +196,7 @@ def _redact(obj: Any, depth: int = 0) -> Any:
     if depth > 4:
         return "..."
     if isinstance(obj, str):
-        return redact_text(obj[:400])
+        return redact_text(obj)[:400]
     if isinstance(obj, dict):
         return {k: ("***" if _SECRET_KEY.search(k) else _redact(v, depth + 1))
                 for k, v in obj.items()}
