@@ -77,6 +77,14 @@ and two equally dated conflicting notes. The scorer checks current-value selecti
 from whether the answer quotes the annotated supporting statement from the correct note. A
 bare value does not earn quote credit. The conflict case expects abstention.
 
+DeepSeek V4.1 Flash picked the current value and quoted its supporting statement in all
+six answerable attempts across two runs of the same three fixtures. Neither run selected an
+old value on those cases. For the conflict, the first run returned no claims. The repeat
+quoted both conflicting schedules without choosing one, so it missed the empty-answer
+criterion. These runs use fixed synthetic evidence.
+[First run](results/memory_current_answer_20261210.json) ·
+[Repeat](results/memory_current_answer_repeat_20261210.json)
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes

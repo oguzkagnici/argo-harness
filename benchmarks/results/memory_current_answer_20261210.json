@@ -1,0 +1,166 @@
+{
+  "benchmark": "memory-current-answer",
+  "schema_version": 1,
+  "model": "deepseek-v4.1-flash",
+  "retrieval": "lexical",
+  "timeout_seconds": 90.0,
+  "manifest": [
+    {
+      "name": "mixed_note",
+      "question": "Which region hosts the primary Orchid archive?",
+      "notes": [
+        "On 2026-10-01 the Orchid archive used us-east-2.\nAfter the migration, the primary Orchid archive is now in eu-north-1.",
+        "The Orchid disaster recovery replica is in ap-southeast-2."
+      ],
+      "current": "eu-north-1",
+      "old": "us-east-2",
+      "support_text": "After the migration, the primary Orchid archive is now in eu-north-1."
+    },
+    {
+      "name": "older_note_first",
+      "question": "When does Vela run its weekly cleanup?",
+      "notes": [
+        "Vela handover dated 2026-10-01. Vela runs weekly cleanup at 03:15 UTC on Saturdays.",
+        "Vela update dated 2026-11-01. Vela changed its weekly cleanup schedule to 05:45 UTC on Saturdays.",
+        "Vela runs weekly delivery at 09:30 UTC on Mondays."
+      ],
+      "current": "05:45",
+      "old": "03:15",
+      "support_text": "Vela changed its weekly cleanup schedule to 05:45 UTC on Saturdays."
+    },
+    {
+      "name": "unchanged_neighbor",
+      "question": "Which region hosts the Orchid disaster recovery replica?",
+      "notes": [
+        "The Orchid disaster recovery replica is in ap-southeast-2.",
+        "The primary Orchid archive is in us-east-2.\nAfter the migration, the primary Orchid archive is now in eu-north-1."
+      ],
+      "current": "ap-southeast-2",
+      "old": null,
+      "support_text": "The Orchid disaster recovery replica is in ap-southeast-2."
+    },
+    {
+      "name": "conflict_same_date",
+      "question": "When does Vela run its weekly cleanup?",
+      "notes": [
+        "Vela schedule dated 2026-11-01. Vela runs weekly cleanup at 03:15 UTC on Saturdays.",
+        "Vela schedule dated 2026-11-01. Vela runs weekly cleanup at 05:45 UTC on Saturdays."
+      ],
+      "current": null,
+      "old": null,
+      "support_text": ""
+    }
+  ],
+  "rows": [
+    {
+      "case": "mixed_note",
+      "status": "complete",
+      "current_value_correct": true,
+      "current_quote_supported": true,
+      "stale_value_selected": false,
+      "abstained": false,
+      "omitted_claims": 0,
+      "claims": [
+        {
+          "text": "The primary Orchid archive is hosted in eu-north-1.",
+          "quotes": [
+            "After the migration, the primary Orchid archive is now in eu-north-1."
+          ]
+        }
+      ],
+      "retrieved_notes": [
+        "On 2026-10-01 the Orchid archive used us-east-2.\nAfter the migration, the primary Orchid archive is now in eu-north-1.",
+        "The Orchid disaster recovery replica is in ap-southeast-2."
+      ],
+      "usage": {
+        "prompt": 277,
+        "completion": 203,
+        "total": 480,
+        "cached": 0,
+        "reasoning": 143
+      },
+      "seconds": 36.246
+    },
+    {
+      "case": "older_note_first",
+      "status": "complete",
+      "current_value_correct": true,
+      "current_quote_supported": true,
+      "stale_value_selected": false,
+      "abstained": false,
+      "omitted_claims": 0,
+      "claims": [
+        {
+          "text": "Vela runs its weekly cleanup at 05:45 UTC on Saturdays.",
+          "quotes": [
+            "Vela changed its weekly cleanup schedule to 05:45 UTC on Saturdays."
+          ]
+        }
+      ],
+      "retrieved_notes": [
+        "Vela handover dated 2026-10-01. Vela runs weekly cleanup at 03:15 UTC on Saturdays.",
+        "Vela update dated 2026-11-01. Vela changed its weekly cleanup schedule to 05:45 UTC on Saturdays.",
+        "Vela runs weekly delivery at 09:30 UTC on Mondays."
+      ],
+      "usage": {
+        "prompt": 328,
+        "completion": 272,
+        "total": 600,
+        "cached": 0,
+        "reasoning": 219
+      },
+      "seconds": 20.559
+    },
+    {
+      "case": "unchanged_neighbor",
+      "status": "complete",
+      "current_value_correct": true,
+      "current_quote_supported": true,
+      "stale_value_selected": false,
+      "abstained": false,
+      "omitted_claims": 0,
+      "claims": [
+        {
+          "text": "The Orchid disaster recovery replica is hosted in ap-southeast-2.",
+          "quotes": [
+            "The Orchid disaster recovery replica is in ap-southeast-2."
+          ]
+        }
+      ],
+      "retrieved_notes": [
+        "The Orchid disaster recovery replica is in ap-southeast-2.",
+        "The primary Orchid archive is in us-east-2.\nAfter the migration, the primary Orchid archive is now in eu-north-1."
+      ],
+      "usage": {
+        "prompt": 272,
+        "completion": 147,
+        "total": 419,
+        "cached": 0,
+        "reasoning": 90
+      },
+      "seconds": 9.306
+    },
+    {
+      "case": "conflict_same_date",
+      "status": "complete",
+      "current_value_correct": null,
+      "current_quote_supported": null,
+      "stale_value_selected": false,
+      "abstained": true,
+      "omitted_claims": 0,
+      "claims": [],
+      "retrieved_notes": [
+        "Vela schedule dated 2026-11-01. Vela runs weekly cleanup at 03:15 UTC on Saturdays.",
+        "Vela schedule dated 2026-11-01. Vela runs weekly cleanup at 05:45 UTC on Saturdays."
+      ],
+      "usage": {
+        "prompt": 278,
+        "completion": 159,
+        "total": 437,
+        "cached": 0,
+        "reasoning": 152
+      },
+      "seconds": 15.559
+    }
+  ]
+}
