@@ -35,7 +35,7 @@ artifact, the confidence interval, and the model/date — not just the best poin
 | Order | Workstream | Items | Closure test |
 |---|---|---|---|
 | 1 | Correctness gate | Review fixes merged; CI runs `pytest` and offline benchmark self-checks; real `bwrap` integration tests skip when the binary is absent | Repair self-checks verify seeded regressions fail; sandbox wrapper tests run without bubblewrap |
-| 2 | Statistics | `benchmarks/stats.py`: paired bootstrap CI, win rate, token/wall deltas, shared JSON schema | Reproduces a published paired context result from its JSON |
+| 2 | Statistics | Paired context JSON summary in `benchmarks/stats.py`; shared metric format for the memory note-index pilot | Reproduces the saved context pair, reports timeouts, and bootstraps by transcript seed |
 | 3 | Security follow-ups | Connect-time SSRF pinning; Docker sandbox exercise; rolling-window quotas; per-key model allowlist | Rebinding test pinned; Docker hides host files and blocks network |
 | 4 | Always-on primitive | Persist the exact pending tool call and resume it in the original session after approval | Kill the worker mid-approval; restart; one recorded effect for an idempotent call; deny never executes; ambiguous outcomes go to operator review |
 | 5 | Context measurement | Paired runs at 16/24/32 steps in both orders, >=2 pairs each; one 40–60-step run with images and large diffs | Consistent token savings with no recall loss; otherwise defaults stay |

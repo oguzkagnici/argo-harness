@@ -305,6 +305,10 @@ Expose an exact-ID read of active notes alongside the agent's existing semantic 
 correctness, quote support, stale-note recall, total tokens, and extra tool calls. The exported
 `MEMORY.md` remains useful for inspection and currently links to whole layers.
 
+Set the top-level `memory_note_index = true` in Argo's config to try the prototype. The prompt uses
+short labels and exact note IDs for high-value notes when `read_memory_note` is available. The tool
+resolves active notes in the active SQLite generation.
+
 ### 11.2 Unhobbling agent harnesses (reviewed 2026-12-08)
 
 The post catalogs structure that helped earlier models but now adds cost without quality. Measured effects and

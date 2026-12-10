@@ -237,9 +237,18 @@ artifacts:
 | Weekly (cheap live) | BFCL multi-turn, paired context, harness-audit A/B, retention/overflow, local repair/injection | E2/E3 |
 | Pre-registered batch | SWE-bench-Lite, AgentDojo full, LongMemEval full, CL-Bench 1.0, full-corpus rerank, WebArena/OSWorld, DeepResearch Bench, LSP task set | E3/E4 |
 
-Planned tooling: `benchmarks/stats.py` for paired bootstrap confidence intervals, win rate, and token/wall
-deltas over the existing JSON records, with one shared result schema. Until it exists, each benchmark's
-`--repeats` summary is the only variance estimate.
+Run the paired context summary on saved results without provider calls:
+
+```bash
+python -m benchmarks.stats benchmarks/results/context_20261202-184657.json benchmarks/results/context_20261202-185221.json
+```
+
+The report uses candidate minus baseline, counts wins, ties, and losses, and measures provider tokens
+across the summary and probe calls. It lists incomplete pairs with their errors and order. The
+bootstrap resamples whole transcript seeds, so repeated runs of the same seed travel together.
+A confidence interval needs at least two distinct seeds. Compare different transcript lengths separately.
+This replay recovers 9,604 versus 8,642 tokens (−10.0%) and 16.9 versus 75.8 seconds on the complete
+pair. The reverse-order run had two summary timeouts.
 
 ### 7.1 Resource-review experiments (2026-12-08)
 

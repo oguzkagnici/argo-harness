@@ -17,6 +17,15 @@ stopping rules are in [../docs/NEXT.md](../docs/NEXT.md#next-cycle-revised-2026-
 
 Single-run results below stay labeled as pilots until a repeated run with confidence intervals exists.
 
+Replay a saved context comparison with `python -m benchmarks.stats <result.json> [<result.json> ...]`.
+Compare the same context protocol and transcript length across files. The summary reports incomplete
+pairs separately and resamples by seed when multiple transcript seeds are available.
+
+The opt-in memory note-index pilot runs with `python -m benchmarks.memory_note_index`. It uses fresh
+copies of one synthetic SQLite fixture, paired questions in alternating order, and lexical retrieval
+in both arms. It records exact answers, verbatim quote support, initial message estimates, total
+provider tokens, and tool calls. Its two cases share a fixture, so it reports descriptive deltas.
+
 ## 1. HumanEval (code generation)
 
 Protocol: OpenAI HumanEval (Chen et al., 2021). The model completes the canonical prompt; the harness executes

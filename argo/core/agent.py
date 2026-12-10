@@ -760,8 +760,11 @@ class Agent:
 
     async def _build_context(self, task: str) -> list[Message]:
         assert self.memory is not None
+        available_tools = ({schema["function"]["name"] for schema in self.registry.schemas()}
+                           if self.registry is not None else self.allow_tools)
+        notes_as_index = self.registry is not None and "read_memory_note" in (available_tools or ())
         memory_block = self.memory.inject_block(budget_chars=getattr(self.cfg, "memory_inject_chars", 6000),
-                                                query=task)
+                                                query=task, notes_as_index=notes_as_index)
         recalled = ""
         try:
             hits = await self.memory.retrieve(task, k=6, include_files=False)
@@ -770,8 +773,6 @@ class Agent:
         except Exception:
             pass
         skill_index = skills.skill_index(self.tool_ctx) if self.tool_ctx else ""
-        available_tools = ({schema["function"]["name"] for schema in self.registry.schemas()}
-                           if self.registry is not None else self.allow_tools)
         system = build_system_prompt(self.cfg, memory_block=memory_block, skill_index=skill_index,
                                      plan=self.session.plan if self.session else None,
                                      recalled=recalled, depth=self.depth, available_tools=available_tools)

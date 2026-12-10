@@ -542,7 +542,8 @@ class MemoryStore:
         self.db.commit()
         return hits
 
-    def inject_block(self, budget_chars: int = 5000, query: str | None = None) -> str:
+    def inject_block(self, budget_chars: int = 5000, query: str | None = None,
+                     *, notes_as_index: bool = False) -> str:
         """Build the always-loaded context: profile + high-value notes + wiki index."""
         gen = self.active_generation
         parts: list[str] = []
@@ -554,7 +555,15 @@ class MemoryStore:
             parts.append("## Standing context\n" + "\n".join(f"- {p.text}" for p in injected))
         notes = self.list_items(layer="note", status="active", generation=gen, limit=200)
         scored = sorted(notes, key=lambda n: -(n.importance * (0.5 + 0.5 * recency_score(n.created_at))))
-        if scored:
+        if scored and notes_as_index:
+            entries = []
+            for note in scored[:25]:
+                label = (note.title.strip() or note.text.strip() or "Untitled note")[:80].splitlines()[0]
+                entries.append(f"- {note.id} — {label}")
+            parts.append("## High-value note index\n"
+                         "Use read_memory_note with an exact ID for supporting details.\n"
+                         + "\n".join(entries))
+        elif scored:
             parts.append("## High-value notes\n" + "\n".join(f"- {n.text[:400]}" for n in scored[:25]))
         wiki = self.list_items(layer="wiki", status="active", generation=gen, limit=50)
         if wiki:

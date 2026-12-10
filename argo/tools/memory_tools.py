@@ -32,6 +32,16 @@ async def _recall(ctx: ToolContext, query: str, k: int = 6, include_files: bool 
     return ToolResult("\n".join(lines), metadata={"count": len(hits)})
 
 
+def _read_memory_note(ctx: ToolContext, note_id: str) -> ToolResult:
+    if ctx.memory is None:
+        return ToolResult("Memory is not enabled.", is_error=True)
+    note = ctx.memory.get(note_id.strip())
+    if (note is None or note.layer != "note" or note.status != "active"
+            or note.generation != ctx.memory.active_generation):
+        return ToolResult("No active memory note with that ID. Use recall to find current notes.", is_error=True)
+    return ToolResult(f"[mem:{note.id}] {note.title}\n\n{note.text}".strip())
+
+
 async def _forget(ctx: ToolContext, target: str) -> ToolResult:
     if ctx.memory is None:
         return ToolResult("Memory is not enabled.", is_error=True)
@@ -82,6 +92,10 @@ def register(reg: ToolRegistry) -> None:
             params({"query": {"type": "string"}, "k": {"type": "integer", "default": 6},
                     "include_files": {"type": "boolean", "default": True}}, ["query"]),
             _recall, read_only=True, timeout=90)
+    if getattr(reg.ctx.cfg, "memory_note_index", False):
+        reg.add("read_memory_note", "Read the body of a current memory note by exact ID from the note index.",
+                params({"note_id": {"type": "string"}}, ["note_id"]), _read_memory_note,
+                read_only=True)
     reg.add("forget", "Archive a memory item by id (m_...) or by closest natural-language match.",
             params({"target": {"type": "string"}}, ["target"]), _forget, read_only=False)
     reg.add("memory_stats", "Show memory layer counts, generation, transcript and index stats.",

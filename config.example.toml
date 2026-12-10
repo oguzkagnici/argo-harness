@@ -1,5 +1,7 @@
 # Copy to ~/.argo/config.toml
 
+# memory_note_index = true  # opt-in: show note labels and read the details on demand
+
 [provider]
 base_url = "https://api.openai.com/v1"
 model = "gpt-4o-mini"
