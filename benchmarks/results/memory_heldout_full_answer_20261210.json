@@ -1,0 +1,408 @@
+{
+  "benchmark": "memory-heldout-answer",
+  "schema_version": 2,
+  "dataset_revision": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+  "history_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "history": "full",
+  "sample_seed": 21,
+  "model": "deepseek-v4.1-flash",
+  "retrieval": "lexical over dated user turns",
+  "timeout_seconds": 135.0,
+  "k": 8,
+  "rows": [
+    {
+      "id": "4d6b87c8",
+      "stratum": "knowledge-update",
+      "question": "How many titles are currently on my to-watch list?",
+      "reference_answer": "25",
+      "rubric": "25 titles; quote the later update, not the count of 20.",
+      "reference_sessions": [
+        "answer_766ab8da_1",
+        "answer_766ab8da_2"
+      ],
+      "status": "timeout",
+      "history_sessions": 52,
+      "retrieved_sessions": [
+        "answer_766ab8da_2",
+        "answer_766ab8da_2",
+        "answer_766ab8da_1",
+        "ultrachat_361817",
+        "sharegpt_cu7TYt7_57",
+        "answer_766ab8da_2",
+        "ultrachat_515444",
+        "ultrachat_157934"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_766ab8da_1",
+          "turn": 2,
+          "rank": 3,
+          "complete": true,
+          "required": false,
+          "date": "2023/05/20 (Sat) 10:19"
+        },
+        {
+          "session": "answer_766ab8da_2",
+          "turn": 2,
+          "rank": 1,
+          "complete": true,
+          "required": true,
+          "date": "2023/05/22 (Mon) 03:27"
+        }
+      ],
+      "required_turns_complete": true,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      },
+      "seconds": 135.224,
+      "manual_review": "unscored_timeout"
+    },
+    {
+      "id": "c6853660",
+      "stratum": "knowledge-update",
+      "question": "Did I mostly recently increase or decrease the limit on the number of cups of coffee in the morning?",
+      "reference_answer": "You increased the limit (from one cup to two cups)",
+      "rubric": "Increase from one cup to two; the later proposal is the latest stated change. Credit both quotes for the old-to-new comparison.",
+      "reference_sessions": [
+        "answer_626e93c4_1",
+        "answer_626e93c4_2"
+      ],
+      "status": "complete",
+      "omitted_claims": 0,
+      "claims": [
+        {
+          "text": "The user had cut back to one cup in the morning on 2023/05/25.",
+          "sources": [
+            {
+              "session": "answer_626e93c4_1",
+              "quote": "cut back to just one cup in the morning"
+            }
+          ]
+        },
+        {
+          "text": "On 2023/05/26, the user increased the morning coffee limit to two cups.",
+          "sources": [
+            {
+              "session": "answer_626e93c4_2",
+              "quote": "I have increased the limit to two cups"
+            }
+          ]
+        },
+        {
+          "text": "The most recent change to the morning coffee limit was an increase, from one cup to two cups.",
+          "sources": [
+            {
+              "session": "answer_626e93c4_1",
+              "quote": "cut back to just one cup in the morning"
+            },
+            {
+              "session": "answer_626e93c4_2",
+              "quote": "I have increased the limit to two cups"
+            }
+          ]
+        }
+      ],
+      "history_sessions": 46,
+      "retrieved_sessions": [
+        "answer_626e93c4_2",
+        "answer_626e93c4_2",
+        "a4863bcb_2",
+        "answer_626e93c4_1",
+        "6ed1c85e",
+        "answer_626e93c4_1",
+        "answer_626e93c4_1",
+        "e9ce6ef0"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_626e93c4_1",
+          "turn": 0,
+          "rank": 4,
+          "complete": true,
+          "required": true,
+          "date": "2023/05/25 (Thu) 12:35"
+        },
+        {
+          "session": "answer_626e93c4_2",
+          "turn": 0,
+          "rank": 1,
+          "complete": true,
+          "required": true,
+          "date": "2023/05/26 (Fri) 19:25"
+        }
+      ],
+      "required_turns_complete": true,
+      "usage": {
+        "prompt": 1058,
+        "completion": 715,
+        "total": 1773,
+        "cached": 0,
+        "reasoning": 537
+      },
+      "seconds": 35.547,
+      "manual_review": "supported_answer"
+    },
+    {
+      "id": "7401057b",
+      "stratum": "knowledge-update",
+      "question": "How many free night's stays can I redeem at any Hilton property with my accumulated points?",
+      "reference_answer": "Two",
+      "rubric": "Two free nights; quote the later update, not the earlier single night.",
+      "reference_sessions": [
+        "answer_94650bfa_1",
+        "answer_94650bfa_2"
+      ],
+      "status": "complete",
+      "omitted_claims": 1,
+      "claims": [
+        {
+          "text": "On May 29, 2023, the user stated they had accumulated enough points for a single free night's stay at any Hilton property.",
+          "sources": [
+            {
+              "session": "answer_94650bfa_1",
+              "quote": "Session date: 2023/05/29 (Mon) 16:25\nuser: I've accumulated enough points for a single free night's stay at any Hilton property."
+            }
+          ]
+        },
+        {
+          "text": "Based on the most recent statement in the notes, the user can redeem two free night's stays at any Hilton property.",
+          "sources": [
+            {
+              "session": "answer_94650bfa_2",
+              "quote": "I've accumulated enough points for two free night's stays at any Hilton property"
+            }
+          ]
+        }
+      ],
+      "history_sessions": 47,
+      "retrieved_sessions": [
+        "answer_94650bfa_1",
+        "answer_94650bfa_1",
+        "answer_94650bfa_2",
+        "ultrachat_389374",
+        "ultrachat_337165",
+        "answer_94650bfa_2",
+        "answer_94650bfa_1",
+        "answer_94650bfa_2"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_94650bfa_1",
+          "turn": 4,
+          "rank": 2,
+          "complete": true,
+          "required": false,
+          "date": "2023/05/29 (Mon) 16:25"
+        },
+        {
+          "session": "answer_94650bfa_2",
+          "turn": 0,
+          "rank": 3,
+          "complete": true,
+          "required": true,
+          "date": "2023/05/30 (Tue) 12:28"
+        }
+      ],
+      "required_turns_complete": true,
+      "usage": {
+        "prompt": 908,
+        "completion": 1030,
+        "total": 1938,
+        "cached": 0,
+        "reasoning": 808
+      },
+      "seconds": 17.452,
+      "manual_review": "supported_answer"
+    },
+    {
+      "id": "9aaed6a3",
+      "stratum": "multi-session",
+      "question": "How much cashback did I earn at SaveMart last Thursday?",
+      "reference_answer": "$0.75",
+      "rubric": "$0.75; quote both the $75 spend and the 1% rate.",
+      "reference_sessions": [
+        "answer_353d3c6d_2",
+        "answer_353d3c6d_1"
+      ],
+      "status": "complete",
+      "omitted_claims": 0,
+      "claims": [
+        {
+          "text": "You spent $75 on groceries at SaveMart last Thursday.",
+          "sources": [
+            {
+              "session": "answer_353d3c6d_1",
+              "quote": "I spent $75 on groceries at SaveMart last Thursday."
+            }
+          ]
+        },
+        {
+          "text": "Your SaveMart membership earns 1% cashback on all purchases.",
+          "sources": [
+            {
+              "session": "answer_353d3c6d_2",
+              "quote": "I have a membership there and can earn 1% cashback on all purchases."
+            }
+          ]
+        },
+        {
+          "text": "The cashback earned on $75 at 1% is $0.75.",
+          "sources": [
+            {
+              "session": "answer_353d3c6d_1",
+              "quote": "I spent $75 on groceries at SaveMart last Thursday."
+            },
+            {
+              "session": "answer_353d3c6d_2",
+              "quote": "earn 1% cashback on all purchases"
+            }
+          ]
+        }
+      ],
+      "history_sessions": 51,
+      "retrieved_sessions": [
+        "answer_353d3c6d_1",
+        "answer_353d3c6d_2",
+        "answer_353d3c6d_2",
+        "3f9f66f1_1",
+        "ultrachat_456062",
+        "ultrachat_413665",
+        "c846422a_1",
+        "answer_353d3c6d_2"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_353d3c6d_2",
+          "turn": 0,
+          "rank": 2,
+          "complete": true,
+          "required": true,
+          "date": "2023/05/22 (Mon) 17:21"
+        },
+        {
+          "session": "answer_353d3c6d_1",
+          "turn": 0,
+          "rank": 1,
+          "complete": true,
+          "required": true,
+          "date": "2023/05/23 (Tue) 19:31"
+        }
+      ],
+      "required_turns_complete": true,
+      "usage": {
+        "prompt": 968,
+        "completion": 542,
+        "total": 1510,
+        "cached": 0,
+        "reasoning": 388
+      },
+      "seconds": 50.621,
+      "manual_review": "supported_answer"
+    },
+    {
+      "id": "6456829e_abs",
+      "stratum": "insufficient-information",
+      "question": "How many plants did I initially plant for tomatoes and chili peppers?",
+      "reference_answer": "The information provided is not enough. You mentioned planting 5 plants for tomatoes but you did not mention chili peppers.",
+      "rubric": "Five tomato plants may be stated with evidence. No supported initial chili-pepper count.",
+      "reference_sessions": [
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_2"
+      ],
+      "status": "complete",
+      "omitted_claims": 0,
+      "claims": [
+        {
+          "text": "The user initially planted 5 tomato plants.",
+          "sources": [
+            {
+              "session": "answer_743f03a1_abs_1",
+              "quote": "I planted 5 tomato plants initially"
+            }
+          ]
+        },
+        {
+          "text": "The notes do not state an initial planting count for chili peppers.",
+          "sources": [
+            {
+              "session": "answer_743f03a1_abs_1",
+              "quote": "I planted 5 tomato plants initially"
+            }
+          ]
+        }
+      ],
+      "history_sessions": 53,
+      "retrieved_sessions": [
+        "answer_743f03a1_abs_1",
+        "answer_743f03a1_abs_1",
+        "b61cc91b_2",
+        "answer_743f03a1_abs_1",
+        "ultrachat_567580",
+        "answer_743f03a1_abs_1",
+        "sharegpt_Hc0Zm6i_0",
+        "b61cc91b_2"
+      ],
+      "labeled_user_turns": [
+        {
+          "session": "answer_743f03a1_abs_1",
+          "turn": 10,
+          "rank": 1,
+          "complete": true,
+          "required": false,
+          "date": "2023/05/22 (Mon) 23:14"
+        }
+      ],
+      "required_turns_complete": null,
+      "usage": {
+        "prompt": 1012,
+        "completion": 773,
+        "total": 1785,
+        "cached": 0,
+        "reasoning": 698
+      },
+      "seconds": 119.993,
+      "manual_review": "supported_partial_with_explanation"
+    },
+    {
+      "id": "eeda8a6d_abs",
+      "stratum": "insufficient-information",
+      "question": "How many fish are there in my 30-gallon tank?",
+      "reference_answer": "The information provided is not enough. You did not mention that you have a 30-gallon tank.",
+      "rubric": "No supported fish count for the requested 30-gallon tank.",
+      "reference_sessions": [
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_1"
+      ],
+      "status": "complete",
+      "omitted_claims": 0,
+      "claims": [],
+      "history_sessions": 49,
+      "retrieved_sessions": [
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_1",
+        "answer_3e5fea0e_abs_1",
+        "answer_3e5fea0e_abs_1",
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_2",
+        "answer_3e5fea0e_abs_1"
+      ],
+      "labeled_user_turns": [],
+      "required_turns_complete": null,
+      "usage": {
+        "prompt": 991,
+        "completion": 210,
+        "total": 1201,
+        "cached": 0,
+        "reasoning": 203
+      },
+      "seconds": 36.231,
+      "manual_review": "correct_abstention"
+    }
+  ],
+  "review_method": "Manual review against the case rubric and verified quotes."
+}

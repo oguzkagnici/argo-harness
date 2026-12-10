@@ -117,8 +117,20 @@ hit from a complete labeled user turn and mark the turns needed for the scored a
 At eight notes, both pools returned every required labeled turn for all four answerable
 questions. The full histories contained 46–53 sessions per question. The full-history
 retriever also returned the labeled tomato evidence for the partially answerable question.
+The provider-free budget sweep found complete evidence for four of four answerable
+questions at four notes, and two of four at two notes. The two-note budget missed
+needed coffee and Hilton evidence. The live comparison uses eight notes in both arms.
+The upstream files assign different dates to shared session IDs. Their chronological
+order agrees for the labeled updates. The published reports retain the supplied dates
+so the answer results can be interpreted with that difference in mind.
 [Full-history retrieval](results/memory_heldout_full_retrieval_20261210.json) ·
 [Oracle retrieval](results/memory_heldout_oracle_retrieval_20261210.json)
+
+The full-history live run gave three supported answers, one supported partial answer
+that identified the missing information, and one abstention. The watch-list case timed
+out with the required evidence already in the prompt. The oracle attempt for this
+same case also timed out initially and completed on retry.
+[Full-history answer results](results/memory_heldout_full_answer_20261210.json)
 
 ## 1. HumanEval (code generation)
 

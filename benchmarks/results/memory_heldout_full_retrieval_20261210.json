@@ -40,14 +40,16 @@
           "turn": 2,
           "rank": 3,
           "complete": true,
-          "required": false
+          "required": false,
+          "date": "2023/05/20 (Sat) 10:19"
         },
         {
           "session": "answer_766ab8da_2",
           "turn": 2,
           "rank": 1,
           "complete": true,
-          "required": true
+          "required": true,
+          "date": "2023/05/22 (Mon) 03:27"
         }
       ],
       "required_turns_complete": true,
@@ -90,14 +92,16 @@
           "turn": 0,
           "rank": 4,
           "complete": true,
-          "required": true
+          "required": true,
+          "date": "2023/05/25 (Thu) 12:35"
         },
         {
           "session": "answer_626e93c4_2",
           "turn": 0,
           "rank": 1,
           "complete": true,
-          "required": true
+          "required": true,
+          "date": "2023/05/26 (Fri) 19:25"
         }
       ],
       "required_turns_complete": true,
@@ -140,14 +144,16 @@
           "turn": 4,
           "rank": 2,
           "complete": true,
-          "required": false
+          "required": false,
+          "date": "2023/05/29 (Mon) 16:25"
         },
         {
           "session": "answer_94650bfa_2",
           "turn": 0,
           "rank": 3,
           "complete": true,
-          "required": true
+          "required": true,
+          "date": "2023/05/30 (Tue) 12:28"
         }
       ],
       "required_turns_complete": true,
@@ -190,14 +196,16 @@
           "turn": 0,
           "rank": 2,
           "complete": true,
-          "required": true
+          "required": true,
+          "date": "2023/05/22 (Mon) 17:21"
         },
         {
           "session": "answer_353d3c6d_1",
           "turn": 0,
           "rank": 1,
           "complete": true,
-          "required": true
+          "required": true,
+          "date": "2023/05/23 (Tue) 19:31"
         }
       ],
       "required_turns_complete": true,
@@ -240,7 +248,8 @@
           "turn": 10,
           "rank": 1,
           "complete": true,
-          "required": false
+          "required": false,
+          "date": "2023/05/22 (Mon) 23:14"
         }
       ],
       "required_turns_complete": null,

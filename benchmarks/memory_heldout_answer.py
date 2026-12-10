@@ -105,7 +105,7 @@ async def evaluate(case: dict, path: Path, llm, *, timeout: float, k: int,
     latest = max((date for _, _, date, _ in labeled_turns), default=None)
     for sid, index, date, text in labeled_turns:
         hit = retrieved.get((sid, index))
-        labels.append({"session": sid, "turn": index, "rank": hit[0] if hit else None,
+        labels.append({"session": sid, "turn": index, "date": date, "rank": hit[0] if hit else None,
                        "complete": hit is not None and hit[1] == text,
                        "required": (row["stratum"] in {"knowledge-update", "multi-session"}
                                     and (case_id not in LATEST_ONLY or date == latest))})
@@ -163,6 +163,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.timeout <= 0 or args.k < 1:
         parser.error("timeout and k must be positive")
+    if args.full and CONFLICT["question_id"] in (args.case or ()):
+        parser.error("the synthetic conflict control is only available with oracle histories")
     print(json.dumps(asyncio.run(run(args.history, args.timeout, args.k, args.case, full=args.full,
                                    retrieval_only=args.retrieval_only)), indent=2))
 
