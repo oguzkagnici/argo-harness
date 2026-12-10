@@ -93,8 +93,10 @@ async def evaluate(case: dict, path: Path, llm, *, timeout: float, k: int) -> di
     return row
 
 
-async def run(oracle: Path, timeout: float, k: int) -> dict:
+async def run(oracle: Path, timeout: float, k: int, case_ids: list[str] | None = None) -> dict:
     cases = load_sample(oracle)
+    if case_ids:
+        cases = [case for case in cases if case["question_id"] in case_ids]
     rows = []
     with tempfile.TemporaryDirectory(prefix="argo-memory-heldout-answer-") as temp:
         root = Path(temp)
@@ -116,10 +118,12 @@ def main() -> None:
     parser.add_argument("oracle", type=Path)
     parser.add_argument("--timeout", type=float, default=75)
     parser.add_argument("--k", type=int, default=8)
+    parser.add_argument("--case", action="append", choices=(*SAMPLE, CONFLICT["question_id"]),
+                        help="Run just this case; repeat the flag to select several")
     args = parser.parse_args()
     if args.timeout <= 0 or args.k < 1:
         parser.error("timeout and k must be positive")
-    print(json.dumps(asyncio.run(run(args.oracle, args.timeout, args.k)), indent=2))
+    print(json.dumps(asyncio.run(run(args.oracle, args.timeout, args.k, args.case)), indent=2))
 
 
 if __name__ == "__main__":

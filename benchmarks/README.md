@@ -92,6 +92,13 @@ normal cited-answer path. It records retrieved session IDs and the source sessio
 verified quote. An additional synthetic control presents two schedules with the same date.
 Grade current answers, quote support, unsupported guesses, and conflict explanations separately
 using the case rubric in the report. Oracle sessions bound the evidence pool for this diagnostic.
+Repeat `--case ID` to rerun only the selected cases. Preserve the initial report separately
+when retrying a timeout.
+
+The first DeepSeek V4.1 Flash run returned three correct answers with supporting quotes,
+abstained correctly on the fish-count question, and had three provider timeouts. The cashback
+answer cited both the spend and the membership rate.
+[Initial results and manual grades](results/memory_heldout_answer_20261210.json)
 
 ## 1. HumanEval (code generation)
 
