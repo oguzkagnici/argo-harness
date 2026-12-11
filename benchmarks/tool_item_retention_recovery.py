@@ -22,11 +22,12 @@ from benchmarks.tool_item_retention_answer import (
 
 SEED = 43
 TASKS_PER_TOOL = 3
-FOLLOWUP = (
+FOLLOWUP_TEMPLATE = (
     ANSWER_INSTRUCTIONS
-    + " If the initial output lacks the evidence, use read_file once on the saved output path shown in the "
+    + " If the initial output lacks the evidence, use {tool_name} once on the saved output path shown in the "
     "truncation notice, if present. Use the original source in the saved output for the citation."
 )
+FOLLOWUP = FOLLOWUP_TEMPLATE.format(tool_name="read_file")
 
 
 def sample_cases(fixtures: list[Case]) -> list[Case]:
@@ -40,10 +41,11 @@ def sample_cases(fixtures: list[Case]) -> list[Case]:
     return cases
 
 
-async def read_spool(registry: ToolRegistry, initial: ToolResult, call: ToolCall) -> ToolResult:
+async def read_spool(registry: ToolRegistry, initial: ToolResult, call: ToolCall,
+                     tool_name: str = "read_file") -> ToolResult:
     args = call.args()
     spool = (initial.truncation or {}).get("spool")
-    if call.name != "read_file" or not spool or spool not in initial.content or args.get("path") != spool:
+    if call.name != tool_name or not spool or spool not in initial.content or args.get("path") != spool:
         return ToolResult("Only the exact saved output path from the initial result is available.", is_error=True)
     return await registry.execute(call.name, args)
 
@@ -54,11 +56,12 @@ def remove_line_numbers(content: str) -> str:
 
 
 async def evaluate(llm: LLMClient, registry: ToolRegistry, case: Case, initial: ToolResult,
-                   enabled: bool, timeout: float) -> dict:
+                   enabled: bool, timeout: float, *, tool_name: str = "read_file",
+                   followup_instructions: str = FOLLOWUP) -> dict:
     started = monotonic()
     usage = Usage()
     messages = [
-        Message(role="system", content=FOLLOWUP if enabled else INSTRUCTIONS),
+        Message(role="system", content=followup_instructions if enabled else INSTRUCTIONS),
         Message(role="user", content=f"{case.question}\n\nTool output\n{initial.content}"),
     ]
     calls = 0
@@ -76,10 +79,11 @@ async def evaluate(llm: LLMClient, registry: ToolRegistry, case: Case, initial: 
             if response.message.tool_calls and enabled:
                 messages.append(response.message)
                 for idx, call in enumerate(response.message.tool_calls):
-                    result = (await read_spool(registry, initial, call) if idx == 0 else
+                    result = (await read_spool(registry, initial, call, tool_name) if idx == 0 else
                               ToolResult("The single follow-up call has already been used.", is_error=True))
                     if not result.is_error:
-                        final_evidence += "\n\n" + remove_line_numbers(result.content)
+                        excerpt = remove_line_numbers(result.content) if call.name == "read_file" else result.content
+                        final_evidence += "\n\n" + excerpt
                     reads.append({"tool": call.name, "success": not result.is_error,
                                   "output_chars": len(result.content)})
                     messages.append(Message(role="tool", tool_call_id=call.id, name=call.name,

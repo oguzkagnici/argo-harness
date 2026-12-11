@@ -1417,3 +1417,16 @@ with follow-up. A full spool read more than doubled total provider tokens in bot
 This run used one seed, one model, and a shared synthetic register. A follow-up comparison
 can measure whether a focused lookup of captured entries preserves recovery accuracy
 while reducing the tokens sent back to the model.
+
+The focused-lookup benchmark reruns the same eight questions using whole-item
+retention in both arms. It compares the existing optional `read_file` call with a
+benchmark-only tool that accepts a literal search term. The lookup returns up to
+three matching lines with two lines of surrounding context on each side. It merges
+overlapping excerpts and keeps the original citation alongside the matching quote
+when both fall within the excerpt. The focused response is capped at 1,600 characters.
+Both arms can operate only on the saved output path shown in the initial result.
+
+```bash
+python -m benchmarks.tool_item_retention_lookup --prepare
+python -m benchmarks.tool_item_retention_lookup
+```

@@ -5,6 +5,7 @@ from argo.core.types import LLMResponse, Message, ToolCall, Usage
 from argo.tools import files
 from argo.tools.base import ToolContext, ToolRegistry
 from benchmarks.tool_item_retention_answer import PROBES, Case, fixture, grade, render, run
+from benchmarks.tool_item_retention_lookup import LOOKUP_CAP, lookup_saved_output
 from benchmarks.tool_item_retention_recovery import evaluate, read_spool, sample_cases
 
 
@@ -64,3 +65,25 @@ async def test_recovery_reads_only_the_visible_spool_and_grades_numbered_output(
     assert not row["initial_evidence_visible"] and row["final_evidence_visible"]
     assert row["provider_calls"] == 2
     assert len(row["followup_calls"]) == 1 and row["followup_calls"][0]["success"]
+
+
+async def test_focused_lookup_returns_bounded_context_with_the_web_citation(tmp_path):
+    cfg = load_config({"workspace": tmp_path, "data_dir": tmp_path / "data"})
+    fixtures, search_rows = fixture(tmp_path)
+    case = next(case for case in fixtures if case.name == "web-pine")
+    initial = (await render(cfg, search_rows))["whole_items"][case.tool]
+    ctx = ToolContext(cfg)
+    spool = initial.truncation["spool"]
+
+    excerpt = lookup_saved_output(ctx, spool, "PINE")
+    assert not excerpt.is_error and len(excerpt.content) <= LOOKUP_CAP
+    assert case.evidence in excerpt.content and case.evidence not in initial.content
+    assert excerpt.content.count("<<<BEGIN_UNTRUSTED>>>") == excerpt.content.count("<<<END_UNTRUSTED>>>") == 1
+    missing = lookup_saved_output(ctx, spool, "Yew")
+    assert "0 matching line(s)" in missing.content and case.quote not in missing.content
+
+    oversized = tmp_path / "long.txt"
+    oversized.write_text("Pine " + "x" * LOOKUP_CAP, encoding="utf-8")
+    bounded = lookup_saved_output(ctx, str(oversized), "Pine")
+    assert len(bounded.content) <= LOOKUP_CAP
+    assert "exceeded the character cap" in bounded.content
