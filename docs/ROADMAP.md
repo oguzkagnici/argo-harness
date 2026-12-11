@@ -33,7 +33,8 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Next | Memory depth: index injection, salience A/B, wiki+search ablation. | `MEMORY.md` header, stale-note correction, wiki size guard. | CL-Bench 1.0 and a 2/8/32-session wiki-growth run. |
 | Now | Recover from an explicit provider context overflow. | Trim older tool output before summarizing, preserve the latest exchange, and retry once on a smaller prompt. | Forced overflow verifies one external effect and its retained receipt. |
 | Now | Opt-in item-aware retention for file matches and web search results. | Preserve complete entries and report exact omissions within the configured cap. | Compare complete entries, grounded answers, abstention, and token usage against head/tail on fixed fixtures. |
-| Next | Compaction precompute, `/context`, epistemic stance. | 60k lead, 30k cache margin, per-section usage, unverified section. | Lower latency; attribution matches; hypotheses survive. |
+| Now | Show context allocation in the chat REPL. | `/context` estimates system messages, tool schemas, conversation, and tool results. | Verify section totals against a known transcript. |
+| Next | Compaction precompute and epistemic stance. | 60k lead, 30k cache margin, unverified section. | Lower latency and preserve unverified hypotheses. |
 | Next | Unified prompt/tool assembly and LSP seam. | `PromptAssembly { sections, tools }`; four LSP operations. | Tool filtering is one rewrite; LSP beats grep on ambiguous symbols. |
 
 ### Benchmark queue

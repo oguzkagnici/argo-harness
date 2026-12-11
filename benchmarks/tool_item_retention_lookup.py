@@ -62,6 +62,11 @@ def stress_fixture(root: Path) -> tuple[list[Case], list[dict[str, str]]]:
         15: ("web-late", "web_search"),
         16: ("web-ambiguous", "web_search"),
     }
+    return build_register(root, records, targets, "Meridian in release Omega")
+
+
+def build_register(root: Path, records: list[tuple[str, str | None]],
+                   targets: dict[int, tuple[str, str]], absent_project: str) -> tuple[list[Case], list[dict[str, str]]]:
     cases = []
     search_rows = []
     grep_lines = []
@@ -81,7 +86,7 @@ def stress_fixture(root: Path) -> tuple[list[Case], list[dict[str, str]]]:
                 source = url
                 evidence = f"{source}\n    {snippet}"
             cases.append(Case(name, tool, project, answer, source, quote, evidence))
-    cases.append(Case("web-absent", "web_search", "Meridian in release Omega", None, None, None, None))
+    cases.append(Case("web-absent", "web_search", absent_project, None, None, None, None))
     (root / "register.txt").write_text("\n".join(grep_lines) + "\n", encoding="utf-8")
     return cases, search_rows
 
@@ -120,6 +125,13 @@ def lookup_saved_output(ctx: ToolContext, path: str, term: str) -> ToolResult:
     if len(kept) < len(windows):
         content += notice
     return ToolResult(content, metadata={"matching_lines": len(matches), "omitted_excerpts": len(windows) - len(kept)})
+
+
+def register_lookup(registry: ToolRegistry) -> None:
+    registry.add(LOOKUP_TOOL, "Find a literal term in saved tool output and return nearby lines.",
+                 {"type": "object", "required": ["path", "term"],
+                  "properties": {"path": {"type": "string"}, "term": {"type": "string"}}},
+                 lookup_saved_output, read_only=True, max_output=LOOKUP_CAP)
 
 
 async def run(timeout: float, concurrency: int, prepare: bool, suite: str = "pilot") -> dict:
@@ -172,10 +184,7 @@ async def run(timeout: float, concurrency: int, prepare: bool, suite: str = "pil
         reader = ToolRegistry(ToolContext(cfg), allow={"read_file"})
         files.register(reader)
         lookup = ToolRegistry(ToolContext(cfg), allow={LOOKUP_TOOL})
-        lookup.add(LOOKUP_TOOL, "Find a literal term in saved tool output and return nearby lines.",
-                   {"type": "object", "required": ["path", "term"],
-                    "properties": {"path": {"type": "string"}, "term": {"type": "string"}}},
-                   lookup_saved_output, read_only=True, max_output=LOOKUP_CAP)
+        register_lookup(lookup)
         settings = {
             "full_read": (reader, "read_file", FOLLOWUP),
             "focused_lookup": (lookup, LOOKUP_TOOL, LOOKUP_INSTRUCTIONS),

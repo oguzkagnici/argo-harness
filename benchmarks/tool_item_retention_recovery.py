@@ -57,7 +57,7 @@ def remove_line_numbers(content: str) -> str:
 
 async def evaluate(llm: LLMClient, registry: ToolRegistry, case: Case, initial: ToolResult,
                    enabled: bool, timeout: float, *, tool_name: str = "read_file",
-                   followup_instructions: str = FOLLOWUP) -> dict:
+                   followup_instructions: str = FOLLOWUP, second_tool: str | None = None) -> dict:
     started = monotonic()
     usage = Usage()
     messages = [
@@ -69,18 +69,23 @@ async def evaluate(llm: LLMClient, registry: ToolRegistry, case: Case, initial: 
     final_evidence = initial.content
     response_model = None
     finish_reason = None
+    allowed = [tool_name] if enabled else []
+    if enabled and second_tool is not None:
+        allowed.append(second_tool)
     try:
         async with asyncio.timeout(timeout):
-            calls += 1
-            response = await llm.collect_stream(messages, tools=registry.schemas() if enabled else None,
-                                                temperature=0.0, max_tokens=768)
-            usage.add(response.usage)
-            response_model, finish_reason = response.model, response.finish_reason
-            if response.message.tool_calls and enabled:
+            for action in [*allowed, None]:
+                calls += 1
+                response = await llm.collect_stream(messages, tools=registry.schemas({action}) if action else None,
+                                                    temperature=0.0, max_tokens=768)
+                usage.add(response.usage)
+                response_model, finish_reason = response.model, response.finish_reason
+                if not response.message.tool_calls or action is None:
+                    break
                 messages.append(response.message)
                 for idx, call in enumerate(response.message.tool_calls):
-                    result = (await read_spool(registry, initial, call, tool_name) if idx == 0 else
-                              ToolResult("The single follow-up call has already been used.", is_error=True))
+                    result = (await read_spool(registry, initial, call, action) if idx == 0 else
+                              ToolResult("Only one follow-up call is allowed per response.", is_error=True))
                     if not result.is_error:
                         excerpt = remove_line_numbers(result.content) if call.name == "read_file" else result.content
                         final_evidence += "\n\n" + excerpt
@@ -91,10 +96,6 @@ async def evaluate(llm: LLMClient, registry: ToolRegistry, case: Case, initial: 
                     reads.append(read)
                     messages.append(Message(role="tool", tool_call_id=call.id, name=call.name,
                                             content=result.content))
-                calls += 1
-                response = await llm.collect_stream(messages, temperature=0.0, max_tokens=768)
-                usage.add(response.usage)
-                response_model, finish_reason = response.model, response.finish_reason
             scored = grade(case, final_evidence, response.message.content or "")
             if scored["status"] == "invalid_response":
                 scored["raw_reply"] = response.message.content

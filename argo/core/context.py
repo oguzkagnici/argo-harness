@@ -188,6 +188,34 @@ class ContextStats:
     history: list[dict[str, Any]] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class ContextUsage:
+    system: int
+    tool_schemas: int | None
+    conversation: int
+    tool_results: int
+
+    @property
+    def total(self) -> int:
+        return self.system + (self.tool_schemas or 0) + self.conversation + self.tool_results
+
+
+def estimate_context_usage(messages: Sequence[Message], tool_tokens: int | None) -> ContextUsage:
+    """Estimate the model-visible transcript, grouped by its role in the request."""
+    system = conversation = tool_results = 0
+    for message in messages:
+        if message.internal:
+            continue
+        tokens = estimate_message(message, include_reasoning=False)
+        if message.role == "system":
+            system += tokens
+        elif message.role == "tool":
+            tool_results += tokens
+        else:
+            conversation += tokens
+    return ContextUsage(system, tool_tokens, conversation, tool_results)
+
+
 class ContextManager:
     def __init__(self, cfg: Any, context_window: int | None = None, llm: Any = None,
                  events: Any = None):

@@ -21,13 +21,13 @@ def estimate_tokens(text: str | None) -> int:
     return int(cjk * 1.05 + latin / 3.9) + 1
 
 
-def estimate_message(msg: Any) -> int:
+def estimate_message(msg: Any, *, include_reasoning: bool = True) -> int:
     total = 4
     content = getattr(msg, "content", None)
     if content:
         total += estimate_tokens(content)
     reasoning = getattr(msg, "reasoning", None)
-    if reasoning:
+    if include_reasoning and reasoning:
         total += estimate_tokens(reasoning)
     for tc in getattr(msg, "tool_calls", []) or []:
         total += estimate_tokens(tc.name) + estimate_tokens(tc.arguments) + 8

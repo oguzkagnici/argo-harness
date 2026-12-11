@@ -1474,3 +1474,22 @@ produced a merged excerpt too large to fit the character cap.
 The next comparison should test query refinement or a full-read fallback when
 the first lookup cannot support an answer. Score the additional calls and tokens
 alongside recovery accuracy and correct abstention on absent records.
+
+Run `python -m benchmarks.tool_item_retention_refinement` to compare a full read
+from the start, a focused lookup with one narrower retry, and a focused lookup
+with one full-read fallback. The original five stress cases and four fresh cases
+use the same caps in every arm. The next tool is available after the first call,
+and the model decides whether the evidence warrants using it. The trial uses
+the expected answer only to grade the final response. Pass `--prepare` to
+verify that each answer is missing from the initial result and inspect the cases
+without calling the provider.
+
+## Context usage in chat
+
+`/context` estimates the current model-visible transcript and the tool schemas
+assembled for the current session. System messages include compaction summaries.
+Conversation tokens include assistant tool calls, and tool results have their own
+row. The estimate excludes internal messages and stored reasoning because the
+provider request omits them. The command is local and displays a subtotal while
+tool schemas are pending. It follows the context attribution pattern described
+in the [reference review](REFERENCE_REVIEW.md).

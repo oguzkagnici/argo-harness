@@ -1,6 +1,6 @@
 import pytest
 
-from argo.core.context import ContextManager
+from argo.core.context import ContextManager, estimate_context_usage
 from argo.core.types import LLMResponse, Message, ToolCall, Usage
 
 
@@ -19,6 +19,21 @@ class FakeLLM:
     async def chat(self, messages, tools=None, **kwargs):
         return LLMResponse(message=Message(role="assistant", content="## GOAL\nfinish the task\n## NEXT\nstep 2"),
                            usage=Usage())
+
+
+def test_context_usage_attributes_model_visible_transcript():
+    messages = [
+        Message("system", "rules"),
+        Message("user", "next"),
+        Message("assistant", reasoning="not sent" * 100, tool_calls=[ToolCall("call-1", "read", "{}")]),
+        Message("tool", "abc", tool_call_id="call-1"),
+        Message("user", "internal" * 100, internal=True),
+    ]
+
+    usage = estimate_context_usage(messages, tool_tokens=21)
+    assert (usage.system, usage.tool_schemas, usage.conversation, usage.tool_results, usage.total) == (6, 21, 21, 5, 53)
+    pending = estimate_context_usage(messages, tool_tokens=None)
+    assert pending.tool_schemas is None and pending.total == 32
 
 
 @pytest.mark.asyncio

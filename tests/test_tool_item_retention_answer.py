@@ -5,7 +5,10 @@ from argo.core.types import LLMResponse, Message, ToolCall, Usage
 from argo.tools import files
 from argo.tools.base import ToolContext, ToolRegistry
 from benchmarks.tool_item_retention_answer import PROBES, Case, fixture, grade, render, run
-from benchmarks.tool_item_retention_lookup import LOOKUP_CAP, MAX_MATCHES, lookup_saved_output, run as run_lookup
+from benchmarks.tool_item_retention_lookup import (
+    LOOKUP_CAP, LOOKUP_TOOL, MAX_MATCHES, lookup_saved_output, register_lookup, run as run_lookup, stress_fixture,
+)
+from benchmarks.tool_item_retention_refinement import ARMS, run as run_refinement
 from benchmarks.tool_item_retention_recovery import evaluate, read_spool, sample_cases
 
 
@@ -101,3 +104,41 @@ async def test_stress_lookup_separates_first_hits_from_character_cap():
     assert rows["Meridian"]["omitted_excerpts"] > 0
     assert rows["Meridian in release Delta"]["evidence_visible"]
     assert rows["Meridian in release Omega"]["matching_lines"] == 0
+
+
+async def test_refinement_fallback_exposes_one_action_at_a_time(tmp_path):
+    cfg = load_config({"workspace": tmp_path, "data_dir": tmp_path / "data"})
+    cases, search_rows = stress_fixture(tmp_path)
+    case = next(case for case in cases if case.name == "web-late")
+    initial = (await render(cfg, search_rows))["whole_items"][case.tool]
+    registry = ToolRegistry(ToolContext(cfg), allow={LOOKUP_TOOL, "read_file"})
+    files.register(registry)
+    register_lookup(registry)
+    path = initial.truncation["spool"]
+    first = ToolCall("call-1", LOOKUP_TOOL, json.dumps({"path": path, "term": "Helix"}))
+    second = ToolCall("call-2", "read_file", json.dumps({"path": path}))
+
+    class Model:
+        async def collect_stream(self, messages, tools=None, **kwargs):
+            names = [tool["function"]["name"] for tool in tools or ()]
+            if names == [LOOKUP_TOOL]:
+                return LLMResponse(Message(role="assistant", tool_calls=[first]), Usage())
+            if names == ["read_file"]:
+                assert messages[-1].tool_call_id == first.id and case.quote not in messages[-1].content
+                return LLMResponse(Message(role="assistant", tool_calls=[second]), Usage())
+            assert not names and messages[-1].tool_call_id == second.id and case.quote in messages[-1].content
+            reply = json.dumps({"answer": case.answer, "source": case.source, "quote": case.quote})
+            return LLMResponse(Message(role="assistant", content=reply), Usage())
+
+    first_tool, second_tool, instructions = ARMS["full_read_fallback"]
+    row = await evaluate(Model(), registry, case, initial, True, 1, tool_name=first_tool,
+                         second_tool=second_tool, followup_instructions=instructions)
+    assert row["recovered_answer"] and row["provider_calls"] == 3
+    assert [call["tool"] for call in row["followup_calls"]] == [LOOKUP_TOOL, "read_file"]
+
+
+async def test_refinement_has_distinct_stress_and_heldout_cases():
+    prepared = await run_refinement(timeout=1, concurrency=1, prepare=True)
+    stress = {case["project"] for case in prepared["manifest"] if case["fixture"] == "stress"}
+    heldout = {case["project"] for case in prepared["manifest"] if case["fixture"] == "heldout"}
+    assert len(stress) == 5 and len(heldout) == 4 and stress.isdisjoint(heldout)

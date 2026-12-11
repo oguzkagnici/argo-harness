@@ -20,6 +20,7 @@ from rich.text import Text
 
 from .config import load_config
 from .core.agent import Agent
+from .core.context import ContextManager, estimate_context_usage
 from .core.events import Event
 from .core.session import Session, list_sessions
 from .llm.client import LLMClient, LLMError
@@ -220,7 +221,7 @@ async def _chat(cfg, resume: str | None, show_reasoning: bool, stream: bool, yol
         f"[bold]Argo[/] · {cfg.provider.model}\n[dim]{cfg.provider.base_url}\n"
         f"workspace: {cfg.workspace}\nmemory: gen {st['generation']}, "
         f"{sum(sum(v.values()) for v in st['layers'].values())} items, {st['transcripts']} transcripts\n"
-        "commands: /dream, /memory <q>, /plan, /new, /files, /stats, /quit[/]",
+        "commands: /dream, /memory <q>, /plan, /new, /files, /stats, /context, /quit[/]",
         border_style="cyan"))
     try:
         async with agent:
@@ -273,6 +274,9 @@ async def _chat(cfg, resume: str | None, show_reasoning: bool, stream: bool, yol
                         console.print(json.dumps(agent.session.usage.as_dict()))
                     console.print(json.dumps(agent.memory.stats()))
                     continue
+                if text == "/context":
+                    _print_context(agent)
+                    continue
                 try:
                     result = await agent.run(text, continue_conversation=True, stream=stream)
                 except Exception as exc:  # noqa: BLE001
@@ -284,6 +288,22 @@ async def _chat(cfg, resume: str | None, show_reasoning: bool, stream: bool, yol
                 console.print(f"[dim]{escape(result.brief())}[/]")
     finally:
         await agent.close()
+
+
+def _print_context(agent: Agent) -> None:
+    manager = agent.ctxmgr or ContextManager(agent.cfg)
+    usage = estimate_context_usage(agent.messages, manager.tool_tokens if agent.ctxmgr else None)
+    table = Table(title=f"Context · {manager.context_window:,} token window")
+    table.add_column("Section")
+    table.add_column("Estimated tokens", justify="right")
+    table.add_row("System messages", f"{usage.system:,}")
+    table.add_row("Tool schemas", "Pending" if usage.tool_schemas is None else f"{usage.tool_schemas:,}")
+    table.add_row("Conversation", f"{usage.conversation:,}")
+    table.add_row("Tool results", f"{usage.tool_results:,}")
+    table.add_section()
+    table.add_row("Subtotal" if usage.tool_schemas is None else "Total", f"{usage.total:,}")
+    table.add_row("Harness input budget", f"{manager.budget():,}")
+    console.print(table)
 
 
 def _check_bind_security(host: str, has_key: bool, allow_anonymous: bool = False) -> str | None:
