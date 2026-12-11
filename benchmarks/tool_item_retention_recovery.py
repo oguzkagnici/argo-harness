@@ -84,8 +84,11 @@ async def evaluate(llm: LLMClient, registry: ToolRegistry, case: Case, initial: 
                     if not result.is_error:
                         excerpt = remove_line_numbers(result.content) if call.name == "read_file" else result.content
                         final_evidence += "\n\n" + excerpt
-                    reads.append({"tool": call.name, "success": not result.is_error,
-                                  "output_chars": len(result.content)})
+                    read = {"tool": call.name, "success": not result.is_error,
+                            "output_chars": len(result.content)}
+                    if not result.is_error and isinstance(term := call.args().get("term"), str):
+                        read["term"] = term
+                    reads.append(read)
                     messages.append(Message(role="tool", tool_call_id=call.id, name=call.name,
                                             content=result.content))
                 calls += 1

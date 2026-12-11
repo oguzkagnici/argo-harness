@@ -1445,3 +1445,12 @@ provider tokens by 28%. The live comparison used one model and the shared synthe
 register from the recovery pilot. All sampled grep answers were visible initially.
 Before exposing focused lookup to the agent, evaluate fresh cases with missing grep
 evidence, ambiguous terms, and evidence beyond the first three matches.
+
+Run the stress suite on a fresh synthetic register with
+`python -m benchmarks.tool_item_retention_lookup --suite stress`.
+It compares the same one-call strategies on four answerable cases whose evidence is
+absent from the initial result and one absent-record control. Two answerable cases
+use grep, and two use web search. The runner records the model's literal lookup term
+and replays fixed broad and specific terms without a provider. Pass `--prepare` to
+run the fixed queries on their own. Those queries distinguish the match-count limit
+from the character cap and verify that more specific terms recover the missing evidence.

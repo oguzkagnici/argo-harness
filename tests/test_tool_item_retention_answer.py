@@ -5,7 +5,7 @@ from argo.core.types import LLMResponse, Message, ToolCall, Usage
 from argo.tools import files
 from argo.tools.base import ToolContext, ToolRegistry
 from benchmarks.tool_item_retention_answer import PROBES, Case, fixture, grade, render, run
-from benchmarks.tool_item_retention_lookup import LOOKUP_CAP, lookup_saved_output
+from benchmarks.tool_item_retention_lookup import LOOKUP_CAP, MAX_MATCHES, lookup_saved_output, run as run_lookup
 from benchmarks.tool_item_retention_recovery import evaluate, read_spool, sample_cases
 
 
@@ -87,3 +87,17 @@ async def test_focused_lookup_returns_bounded_context_with_the_web_citation(tmp_
     bounded = lookup_saved_output(ctx, str(oversized), "Pine")
     assert len(bounded.content) <= LOOKUP_CAP
     assert "exceeded the character cap" in bounded.content
+
+
+async def test_stress_lookup_separates_first_hits_from_character_cap():
+    prepared = await run_lookup(timeout=1, concurrency=1, prepare=True, suite="stress")
+    rows = {row["term"]: row for row in prepared["fixed_query_replay"]}
+
+    assert not any(case["initial_evidence_visible"] for case in prepared["manifest"])
+    broad_web = rows["Helix in stage Blue"]
+    assert broad_web["matching_lines"] > MAX_MATCHES and broad_web["omitted_excerpts"] == 0
+    assert not broad_web["evidence_visible"]
+    assert rows["approval code for Helix in stage Blue"]["evidence_visible"]
+    assert rows["Meridian"]["omitted_excerpts"] > 0
+    assert rows["Meridian in release Delta"]["evidence_visible"]
+    assert rows["Meridian in release Omega"]["matching_lines"] == 0
