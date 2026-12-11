@@ -1454,3 +1454,23 @@ use grep, and two use web search. The runner records the model's literal lookup 
 and replays fixed broad and specific terms without a provider. Pass `--prepare` to
 run the fixed queries on their own. Those queries distinguish the match-count limit
 from the character cap and verify that more specific terms recover the missing evidence.
+
+The [2026-12-11 stress run](../benchmarks/results/tool_item_retention_lookup_stress_20261211.json)
+completed all ten trials with DeepSeek V4.1 Flash via Evren.
+
+| Follow-up | Hidden grep answers out of 2 | Hidden web answers out of 2 | Correct absent-record abstention | Provider tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Full read | 2 | 2 | 1 | 16,989 |
+| Focused lookup | 2 | 0 | 1 | 10,916 |
+
+Focused lookup used 36% fewer provider tokens while recovering two fewer answers.
+It searched for `Delta` on the ambiguous grep case and found the correct release.
+On the two missed web cases, it searched only for the project names `Helix` and
+`Juniper`. Both searches returned earlier matches without the requested evidence.
+The fixed-query replay recovered the missed citations with more specific terms.
+It also exposed a separate failure mode where the broad `Meridian` grep query
+produced a merged excerpt too large to fit the character cap.
+
+The next comparison should test query refinement or a full-read fallback when
+the first lookup cannot support an answer. Score the additional calls and tokens
+alongside recovery accuracy and correct abstention on absent records.

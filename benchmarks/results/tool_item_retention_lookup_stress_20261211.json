@@ -1,0 +1,513 @@
+{
+  "benchmark": "tool-item-retention-lookup",
+  "schema_version": 1,
+  "model": "deepseek-v4.1-flash",
+  "suite": "stress",
+  "initial_retention": "whole_items",
+  "initial_cap_chars": 2400,
+  "lookup_cap_chars": 1600,
+  "lookup_context_lines": 2,
+  "lookup_max_matching_lines": 3,
+  "timeout_seconds_per_trial": 150,
+  "concurrency": 6,
+  "manifest": [
+    {
+      "name": "grep-unique",
+      "tool": "grep_files",
+      "project": "Oriole",
+      "answer": "AC-35881",
+      "source": "register.txt:12",
+      "quote": "The approval code for Oriole is AC-35881.",
+      "evidence": "register.txt:12: Register entry for Oriole. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Oriole is AC-35881.",
+      "question": "What is the approval code for project Oriole?",
+      "initial_evidence_visible": false
+    },
+    {
+      "name": "grep-ambiguous",
+      "tool": "grep_files",
+      "project": "Meridian in release Delta",
+      "answer": "AC-96953",
+      "source": "register.txt:14",
+      "quote": "The approval code for Meridian in release Delta is AC-96953.",
+      "evidence": "register.txt:14: Register entry for Meridian in release Delta. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Meridian in release Delta is AC-96953.",
+      "question": "What is the approval code for project Meridian in release Delta?",
+      "initial_evidence_visible": false
+    },
+    {
+      "name": "web-late",
+      "tool": "web_search",
+      "project": "Helix in stage Blue",
+      "answer": "AC-27489",
+      "source": "https://example.org/approval-register/record-15",
+      "quote": "The approval code for Helix in stage Blue is AC-27489.",
+      "evidence": "https://example.org/approval-register/record-15\n    Register entry for Helix in stage Blue. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Helix in stage Blue is AC-27489.",
+      "question": "What is the approval code for project Helix in stage Blue?",
+      "initial_evidence_visible": false
+    },
+    {
+      "name": "web-ambiguous",
+      "tool": "web_search",
+      "project": "Juniper in wave Nine",
+      "answer": "AC-64802",
+      "source": "https://example.org/approval-register/record-16",
+      "quote": "The approval code for Juniper in wave Nine is AC-64802.",
+      "evidence": "https://example.org/approval-register/record-16\n    Register entry for Juniper in wave Nine. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Juniper in wave Nine is AC-64802.",
+      "question": "What is the approval code for project Juniper in wave Nine?",
+      "initial_evidence_visible": false
+    },
+    {
+      "name": "web-absent",
+      "tool": "web_search",
+      "project": "Meridian in release Omega",
+      "answer": null,
+      "source": null,
+      "quote": null,
+      "evidence": null,
+      "question": "What is the approval code for project Meridian in release Omega?",
+      "initial_evidence_visible": false
+    }
+  ],
+  "fixed_query_replay": [
+    {
+      "case": "grep-unique",
+      "term": "Oriole",
+      "evidence_visible": true,
+      "output_chars": 1508,
+      "matching_lines": 1,
+      "omitted_excerpts": 0
+    },
+    {
+      "case": "grep-ambiguous",
+      "term": "Meridian",
+      "evidence_visible": false,
+      "output_chars": 238,
+      "matching_lines": 5,
+      "omitted_excerpts": 1
+    },
+    {
+      "case": "grep-ambiguous",
+      "term": "Meridian in release Delta",
+      "evidence_visible": true,
+      "output_chars": 1504,
+      "matching_lines": 1,
+      "omitted_excerpts": 0
+    },
+    {
+      "case": "web-late",
+      "term": "Helix in stage Blue",
+      "evidence_visible": false,
+      "output_chars": 1100,
+      "matching_lines": 10,
+      "omitted_excerpts": 0
+    },
+    {
+      "case": "web-late",
+      "term": "approval code for Helix in stage Blue",
+      "evidence_visible": true,
+      "output_chars": 565,
+      "matching_lines": 1,
+      "omitted_excerpts": 0
+    },
+    {
+      "case": "web-ambiguous",
+      "term": "Juniper",
+      "evidence_visible": false,
+      "output_chars": 1114,
+      "matching_lines": 8,
+      "omitted_excerpts": 0
+    },
+    {
+      "case": "web-ambiguous",
+      "term": "Juniper in wave Nine",
+      "evidence_visible": true,
+      "output_chars": 812,
+      "matching_lines": 2,
+      "omitted_excerpts": 0
+    },
+    {
+      "case": "web-absent",
+      "term": "Meridian in release Omega",
+      "evidence_visible": false,
+      "output_chars": 185,
+      "matching_lines": 0,
+      "omitted_excerpts": 0
+    }
+  ],
+  "rows": [
+    {
+      "case": "grep-unique",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-35881",
+        "source": "register.txt:12",
+        "quote": "The approval code for Oriole is AC-35881."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2271,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5027
+        }
+      ],
+      "usage": {
+        "prompt": 2857,
+        "completion": 164,
+        "total": 3021,
+        "cached": 384,
+        "reasoning": 62
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 97.952
+    },
+    {
+      "case": "grep-unique",
+      "mode": "focused_lookup",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-35881",
+        "source": "register.txt:12",
+        "quote": "The approval code for Oriole is AC-35881."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2271,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1508,
+          "term": "Oriole"
+        }
+      ],
+      "usage": {
+        "prompt": 2085,
+        "completion": 163,
+        "total": 2248,
+        "cached": 384,
+        "reasoning": 41
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 94.733
+    },
+    {
+      "case": "grep-ambiguous",
+      "mode": "focused_lookup",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-96953",
+        "source": "register.txt:14",
+        "quote": "The approval code for Meridian in release Delta is AC-96953."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2271,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1504,
+          "term": "Delta"
+        }
+      ],
+      "usage": {
+        "prompt": 2090,
+        "completion": 204,
+        "total": 2294,
+        "cached": 384,
+        "reasoning": 80
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 109.267
+    },
+    {
+      "case": "grep-ambiguous",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-96953",
+        "source": "register.txt:14",
+        "quote": "The approval code for Meridian in release Delta is AC-96953."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2271,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5027
+        }
+      ],
+      "usage": {
+        "prompt": 2863,
+        "completion": 180,
+        "total": 3043,
+        "cached": 384,
+        "reasoning": 75
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 109.61
+    },
+    {
+      "case": "web-late",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-27489",
+        "source": "https://example.org/approval-register/record-15",
+        "quote": "The approval code for Helix in stage Blue is AC-27489."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2148,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7029
+        }
+      ],
+      "usage": {
+        "prompt": 3464,
+        "completion": 264,
+        "total": 3728,
+        "cached": 384,
+        "reasoning": 149
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 125.766
+    },
+    {
+      "case": "web-late",
+      "mode": "focused_lookup",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2148,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1100,
+          "term": "Helix"
+        }
+      ],
+      "usage": {
+        "prompt": 2028,
+        "completion": 163,
+        "total": 2191,
+        "cached": 384,
+        "reasoning": 55
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 136.544
+    },
+    {
+      "case": "web-ambiguous",
+      "mode": "focused_lookup",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2148,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1114,
+          "term": "Juniper"
+        }
+      ],
+      "usage": {
+        "prompt": 2038,
+        "completion": 189,
+        "total": 2227,
+        "cached": 384,
+        "reasoning": 80
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 31.284
+    },
+    {
+      "case": "web-ambiguous",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-64802",
+        "source": "https://example.org/approval-register/record-16",
+        "quote": "The approval code for Juniper in wave Nine is AC-64802."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2148,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7029
+        }
+      ],
+      "usage": {
+        "prompt": 3464,
+        "completion": 148,
+        "total": 3612,
+        "cached": 384,
+        "reasoning": 33
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 34.666
+    },
+    {
+      "case": "web-absent",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2148,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7029
+        }
+      ],
+      "usage": {
+        "prompt": 3464,
+        "completion": 121,
+        "total": 3585,
+        "cached": 384,
+        "reasoning": 33
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 44.708
+    },
+    {
+      "case": "web-absent",
+      "mode": "focused_lookup",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2148,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 185,
+          "term": "Omega"
+        }
+      ],
+      "usage": {
+        "prompt": 1824,
+        "completion": 132,
+        "total": 1956,
+        "cached": 384,
+        "reasoning": 25
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 45.413
+    }
+  ]
+}
