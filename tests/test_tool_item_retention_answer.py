@@ -1,6 +1,11 @@
 import json
 
-from benchmarks.tool_item_retention_answer import PROBES, Case, grade, run
+from argo.config import load_config
+from argo.core.types import LLMResponse, Message, ToolCall, Usage
+from argo.tools import files
+from argo.tools.base import ToolContext, ToolRegistry
+from benchmarks.tool_item_retention_answer import PROBES, Case, fixture, grade, render, run
+from benchmarks.tool_item_retention_recovery import evaluate, read_spool, sample_cases
 
 
 async def test_answer_benchmark_preserves_balanced_exposure():
@@ -26,3 +31,36 @@ def test_answer_grader_requires_visible_evidence_and_exact_citation():
     assert grade(case, "No matching evidence.", abstention)["passed"]
     assert not grade(case, case.evidence, abstention)["passed"]
     assert grade(case, case.evidence, "{}")["status"] == "invalid_response"
+
+
+async def test_recovery_reads_only_the_visible_spool_and_grades_numbered_output(tmp_path):
+    cfg = load_config({"workspace": tmp_path, "data_dir": tmp_path / "data"})
+    fixtures, search_rows = fixture(tmp_path)
+    cases = sample_cases(fixtures)
+    assert [case.project for case in cases] == [
+        "Birch", "Juniper", "Elm", "Yew", "Pine", "Maple", "Dogwood", "Yew",
+    ]
+    case = next(case for case in cases if case.name == "web-pine")
+    initial = (await render(cfg, search_rows))["whole_items"][case.tool]
+    registry = ToolRegistry(ToolContext(cfg), allow={"read_file"})
+    files.register(registry)
+
+    wrong_path = ToolCall("wrong", "read_file", json.dumps({"path": str(tmp_path / "register.txt")}))
+    assert (await read_spool(registry, initial, wrong_path)).is_error
+    read = ToolCall("call-1", "read_file", json.dumps({"path": initial.truncation["spool"]}))
+
+    class Model:
+        async def collect_stream(self, messages, tools=None, **kwargs):
+            if tools:
+                assert [tool["function"]["name"] for tool in tools] == ["read_file"]
+                return LLMResponse(Message(role="assistant", tool_calls=[read]), Usage())
+            assert (messages[-1].role, messages[-1].tool_call_id) == ("tool", read.id)
+            assert case.quote in messages[-1].content
+            reply = json.dumps({"answer": case.answer, "source": case.source, "quote": case.quote})
+            return LLMResponse(Message(role="assistant", content=reply), Usage())
+
+    row = await evaluate(Model(), registry, case, initial, enabled=True, timeout=1)
+    assert row["recovered_answer"] and row["grounded_answer"]
+    assert not row["initial_evidence_visible"] and row["final_evidence_visible"]
+    assert row["provider_calls"] == 2
+    assert len(row["followup_calls"]) == 1 and row["followup_calls"][0]["success"]

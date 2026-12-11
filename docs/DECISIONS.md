@@ -1386,3 +1386,16 @@ Head/tail used 5,516 prompt tokens and 6,300 total tokens. Whole-item retention 
 The cases were selected by evidence exposure, so the tie measures this controlled
 tradeoff. A broader comparison needs questions chosen before inspecting the retained
 output and an arm that allows follow-up tool calls.
+
+The recovery benchmark samples three questions per tool using a fixed seed before
+rendering either retention mode, and adds a question with no matching record for each
+tool. It compares no follow-up with one optional `read_file` call on the spool named
+in the truncation notice. A recovered answer must cite the original source and quote
+evidence that the read actually returned. The benchmark reports those recoveries
+separately from correct abstentions on absent records, and records tool use and provider
+token costs.
+
+```bash
+python -m benchmarks.tool_item_retention_recovery --prepare
+python -m benchmarks.tool_item_retention_recovery
+```
