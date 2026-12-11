@@ -1430,3 +1430,18 @@ Both arms can operate only on the saved output path shown in the initial result.
 python -m benchmarks.tool_item_retention_lookup --prepare
 python -m benchmarks.tool_item_retention_lookup
 ```
+
+The [2026-12-11 focused-lookup pilot](../benchmarks/results/tool_item_retention_lookup_20261211.json)
+completed all 16 trials with DeepSeek V4.1 Flash via Evren.
+
+| Follow-up | Grounded answers out of 6 | Correct abstentions on 2 absent records | Calls to provider | Follow-up output characters | Provider tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Full read | 6 | 2 | 12 | 21,941 | 17,643 |
+| Focused lookup | 6 | 2 | 12 | 1,698 | 12,710 |
+
+Both arms recovered the two web answers hidden by truncation and abstained on both
+absent records after a follow-up. Focused lookup cut follow-up output by 92% and total
+provider tokens by 28%. The live comparison used one model and the shared synthetic
+register from the recovery pilot. All sampled grep answers were visible initially.
+Before exposing focused lookup to the agent, evaluate fresh cases with missing grep
+evidence, ambiguous terms, and evidence beyond the first three matches.
