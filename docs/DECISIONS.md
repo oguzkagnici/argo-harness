@@ -1484,6 +1484,28 @@ the expected answer only to grade the final response. Pass `--prepare` to
 verify that each answer is missing from the initial result and inspect the cases
 without calling the provider.
 
+The [2026-12-11 paired run](../benchmarks/results/tool_item_retention_refinement_20261211.json)
+completed all 27 trials with DeepSeek V4.1 Flash via Evren. Each arm correctly
+abstained on both absent records.
+
+| Strategy | Original grounded answers out of 4 | Fresh grounded answers out of 3 | Provider calls | Provider tokens | Mean trial seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Full read from the start | 4 | 3 | 18 | 30,430 | 107.2 |
+| Focused lookup with a narrower retry | 3 | 1 | 21 | 27,444 | 107.7 |
+| Focused lookup with a full-read fallback | 4 | 2 | 24 | 39,363 | 112.7 |
+
+The narrower retry saved 10% of tokens across the two fixtures and lost three
+grounded answers. In each missed case the model proposed two lookups in its first
+response. The harness ran only the first, and the model ended without issuing
+the retry in a later turn. The full-read fallback spent 29% more tokens and missed
+one fresh citation. It returned the correct code and quote but cited line 16 of
+the numbered spool display. The original grep result cited line 15.
+
+Focused recovery stays benchmark-only because neither strategy matched the full-read
+baseline on the fresh cases while saving tokens. A future trial can enforce one
+tool call per response at the provider when supported and test explicit citation
+handling when a saved output carries both display and source line numbers.
+
 ## Context usage in chat
 
 `/context` estimates the current model-visible transcript and the tool schemas

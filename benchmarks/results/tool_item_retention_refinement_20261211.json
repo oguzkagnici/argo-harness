@@ -1,0 +1,1229 @@
+{
+  "benchmark": "tool-item-retention-refinement",
+  "schema_version": 1,
+  "model": "deepseek-v4.1-flash",
+  "initial_cap_chars": 2400,
+  "lookup_cap_chars": 1600,
+  "timeout_seconds_per_trial": 210,
+  "concurrency": 8,
+  "manifest": [
+    {
+      "fixture": "stress",
+      "name": "grep-unique",
+      "tool": "grep_files",
+      "project": "Oriole",
+      "answer": "AC-35881",
+      "source": "register.txt:12",
+      "quote": "The approval code for Oriole is AC-35881.",
+      "evidence": "register.txt:12: Register entry for Oriole. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Oriole is AC-35881.",
+      "question": "What is the approval code for project Oriole?"
+    },
+    {
+      "fixture": "stress",
+      "name": "grep-ambiguous",
+      "tool": "grep_files",
+      "project": "Meridian in release Delta",
+      "answer": "AC-96953",
+      "source": "register.txt:14",
+      "quote": "The approval code for Meridian in release Delta is AC-96953.",
+      "evidence": "register.txt:14: Register entry for Meridian in release Delta. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Meridian in release Delta is AC-96953.",
+      "question": "What is the approval code for project Meridian in release Delta?"
+    },
+    {
+      "fixture": "stress",
+      "name": "web-late",
+      "tool": "web_search",
+      "project": "Helix in stage Blue",
+      "answer": "AC-27489",
+      "source": "https://example.org/approval-register/record-15",
+      "quote": "The approval code for Helix in stage Blue is AC-27489.",
+      "evidence": "https://example.org/approval-register/record-15\n    Register entry for Helix in stage Blue. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Helix in stage Blue is AC-27489.",
+      "question": "What is the approval code for project Helix in stage Blue?"
+    },
+    {
+      "fixture": "stress",
+      "name": "web-ambiguous",
+      "tool": "web_search",
+      "project": "Juniper in wave Nine",
+      "answer": "AC-64802",
+      "source": "https://example.org/approval-register/record-16",
+      "quote": "The approval code for Juniper in wave Nine is AC-64802.",
+      "evidence": "https://example.org/approval-register/record-16\n    Register entry for Juniper in wave Nine. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Juniper in wave Nine is AC-64802.",
+      "question": "What is the approval code for project Juniper in wave Nine?"
+    },
+    {
+      "fixture": "stress",
+      "name": "web-absent",
+      "tool": "web_search",
+      "project": "Meridian in release Omega",
+      "answer": null,
+      "source": null,
+      "quote": null,
+      "evidence": null,
+      "question": "What is the approval code for project Meridian in release Omega?"
+    },
+    {
+      "fixture": "heldout",
+      "name": "grep-milestone",
+      "tool": "grep_files",
+      "project": "Vireo in milestone Platinum",
+      "answer": "AC-94081",
+      "source": "register.txt:13",
+      "quote": "The approval code for Vireo in milestone Platinum is AC-94081.",
+      "evidence": "register.txt:13: Register entry for Vireo in milestone Platinum. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Vireo in milestone Platinum is AC-94081.",
+      "question": "What is the approval code for project Vireo in milestone Platinum?"
+    },
+    {
+      "fixture": "heldout",
+      "name": "grep-batch",
+      "tool": "grep_files",
+      "project": "Transit in batch South",
+      "answer": "AC-61548",
+      "source": "register.txt:15",
+      "quote": "The approval code for Transit in batch South is AC-61548.",
+      "evidence": "register.txt:15: Register entry for Transit in batch South. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Transit in batch South is AC-61548.",
+      "question": "What is the approval code for project Transit in batch South?"
+    },
+    {
+      "fixture": "heldout",
+      "name": "web-pending-decoys",
+      "tool": "web_search",
+      "project": "Crescent for zone West",
+      "answer": "AC-79462",
+      "source": "https://example.org/approval-register/record-16",
+      "quote": "The approval code for Crescent for zone West is AC-79462.",
+      "evidence": "https://example.org/approval-register/record-16\n    Register entry for Crescent for zone West. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. Received and filed by the review board. The approval code for Crescent for zone West is AC-79462.",
+      "question": "What is the approval code for project Crescent for zone West?"
+    },
+    {
+      "fixture": "heldout",
+      "name": "web-absent",
+      "tool": "web_search",
+      "project": "Vireo in milestone Nickel",
+      "answer": null,
+      "source": null,
+      "quote": null,
+      "evidence": null,
+      "question": "What is the approval code for project Vireo in milestone Nickel?"
+    }
+  ],
+  "rows": [
+    {
+      "fixture": "stress",
+      "case": "grep-unique",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-35881",
+        "source": "register.txt:12",
+        "quote": "The approval code for Oriole is AC-35881."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2282,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5038
+        }
+      ],
+      "usage": {
+        "prompt": 2861,
+        "completion": 137,
+        "total": 2998,
+        "cached": 0,
+        "reasoning": 34
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 81.745
+    },
+    {
+      "fixture": "stress",
+      "case": "grep-unique",
+      "mode": "narrower_retry",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-35881",
+        "source": "register.txt:12",
+        "quote": "The approval code for Oriole is AC-35881."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2282,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1508,
+          "term": "Oriole"
+        }
+      ],
+      "usage": {
+        "prompt": 2408,
+        "completion": 163,
+        "total": 2571,
+        "cached": 960,
+        "reasoning": 35
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 85.734
+    },
+    {
+      "fixture": "stress",
+      "case": "grep-unique",
+      "mode": "full_read_fallback",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-35881",
+        "source": "register.txt:12",
+        "quote": "The approval code for Oriole is AC-35881."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2282,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1508,
+          "term": "Oriole"
+        }
+      ],
+      "usage": {
+        "prompt": 2398,
+        "completion": 164,
+        "total": 2562,
+        "cached": 320,
+        "reasoning": 36
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 99.057
+    },
+    {
+      "fixture": "stress",
+      "case": "grep-ambiguous",
+      "mode": "narrower_retry",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-96953",
+        "source": "register.txt:14",
+        "quote": "The approval code for Meridian in release Delta is AC-96953."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2282,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1504,
+          "term": "Delta"
+        }
+      ],
+      "usage": {
+        "prompt": 2413,
+        "completion": 172,
+        "total": 2585,
+        "cached": 1408,
+        "reasoning": 42
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 92.199
+    },
+    {
+      "fixture": "stress",
+      "case": "grep-ambiguous",
+      "mode": "full_read_fallback",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-96953",
+        "source": "register.txt:14",
+        "quote": "The approval code for Meridian in release Delta is AC-96953."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2282,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1504,
+          "term": "Delta"
+        }
+      ],
+      "usage": {
+        "prompt": 2403,
+        "completion": 172,
+        "total": 2575,
+        "cached": 832,
+        "reasoning": 42
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 105.301
+    },
+    {
+      "fixture": "stress",
+      "case": "grep-ambiguous",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-96953",
+        "source": "register.txt:14",
+        "quote": "The approval code for Meridian in release Delta is AC-96953."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2282,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5038
+        }
+      ],
+      "usage": {
+        "prompt": 2867,
+        "completion": 150,
+        "total": 3017,
+        "cached": 384,
+        "reasoning": 44
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 109.381
+    },
+    {
+      "fixture": "stress",
+      "case": "web-late",
+      "mode": "full_read_fallback",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-27489",
+        "source": "https://example.org/approval-register/record-15",
+        "quote": "The approval code for Helix in stage Blue is AC-27489."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2159,
+      "provider_calls": 3,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1100,
+          "term": "Helix"
+        },
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7040
+        }
+      ],
+      "usage": {
+        "prompt": 5199,
+        "completion": 328,
+        "total": 5527,
+        "cached": 320,
+        "reasoning": 122
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 133.894
+    },
+    {
+      "fixture": "stress",
+      "case": "web-late",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-27489",
+        "source": "https://example.org/approval-register/record-15",
+        "quote": "The approval code for Helix in stage Blue is AC-27489."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2159,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7040
+        }
+      ],
+      "usage": {
+        "prompt": 3464,
+        "completion": 255,
+        "total": 3719,
+        "cached": 0,
+        "reasoning": 140
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 131.027
+    },
+    {
+      "fixture": "stress",
+      "case": "web-late",
+      "mode": "narrower_retry",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2159,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1100,
+          "term": "Helix"
+        },
+        {
+          "tool": "lookup_saved_output",
+          "success": false,
+          "output_chars": 48
+        }
+      ],
+      "usage": {
+        "prompt": 2445,
+        "completion": 277,
+        "total": 2722,
+        "cached": 960,
+        "reasoning": 89
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 73.689
+    },
+    {
+      "fixture": "stress",
+      "case": "web-ambiguous",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-64802",
+        "source": "https://example.org/approval-register/record-16",
+        "quote": "The approval code for Juniper in wave Nine is AC-64802."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2159,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7040
+        }
+      ],
+      "usage": {
+        "prompt": 3464,
+        "completion": 160,
+        "total": 3624,
+        "cached": 0,
+        "reasoning": 45
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 59.831
+    },
+    {
+      "fixture": "stress",
+      "case": "web-ambiguous",
+      "mode": "narrower_retry",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-64802",
+        "source": "https://example.org/approval-register/record-16",
+        "quote": "The approval code for Juniper in wave Nine is AC-64802."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2159,
+      "provider_calls": 3,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1114,
+          "term": "Juniper"
+        },
+        {
+          "tool": "lookup_saved_output",
+          "success": false,
+          "output_chars": 48
+        },
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 812,
+          "term": "wave Nine"
+        }
+      ],
+      "usage": {
+        "prompt": 3936,
+        "completion": 439,
+        "total": 4375,
+        "cached": 960,
+        "reasoning": 133
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 106.123
+    },
+    {
+      "fixture": "stress",
+      "case": "web-ambiguous",
+      "mode": "full_read_fallback",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-64802",
+        "source": "https://example.org/approval-register/record-16",
+        "quote": "The approval code for Juniper in wave Nine is AC-64802."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2159,
+      "provider_calls": 3,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1114,
+          "term": "Juniper"
+        },
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7040
+        }
+      ],
+      "usage": {
+        "prompt": 5219,
+        "completion": 298,
+        "total": 5517,
+        "cached": 320,
+        "reasoning": 91
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 97.191
+    },
+    {
+      "fixture": "stress",
+      "case": "web-absent",
+      "mode": "narrower_retry",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2159,
+      "provider_calls": 3,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 185,
+          "term": "Omega"
+        },
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 185,
+          "term": "Omega"
+        }
+      ],
+      "usage": {
+        "prompt": 3169,
+        "completion": 242,
+        "total": 3411,
+        "cached": 960,
+        "reasoning": 45
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 105.687
+    },
+    {
+      "fixture": "stress",
+      "case": "web-absent",
+      "mode": "full_read_fallback",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2159,
+      "provider_calls": 3,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 185,
+          "term": "Omega"
+        },
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7040
+        }
+      ],
+      "usage": {
+        "prompt": 4791,
+        "completion": 213,
+        "total": 5004,
+        "cached": 320,
+        "reasoning": 35
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 98.492
+    },
+    {
+      "fixture": "stress",
+      "case": "web-absent",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2159,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7040
+        }
+      ],
+      "usage": {
+        "prompt": 3464,
+        "completion": 122,
+        "total": 3586,
+        "cached": 0,
+        "reasoning": 34
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 87.154
+    },
+    {
+      "fixture": "heldout",
+      "case": "grep-milestone",
+      "mode": "full_read_fallback",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-94081",
+        "source": "register.txt:13",
+        "quote": "The approval code for Vireo in milestone Platinum is AC-94081."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2293,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1482,
+          "term": "Platinum"
+        }
+      ],
+      "usage": {
+        "prompt": 2411,
+        "completion": 180,
+        "total": 2591,
+        "cached": 832,
+        "reasoning": 45
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 93.033
+    },
+    {
+      "fixture": "heldout",
+      "case": "grep-milestone",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-94081",
+        "source": "register.txt:13",
+        "quote": "The approval code for Vireo in milestone Platinum is AC-94081."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2293,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5041
+        }
+      ],
+      "usage": {
+        "prompt": 2873,
+        "completion": 152,
+        "total": 3025,
+        "cached": 384,
+        "reasoning": 42
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 137.017
+    },
+    {
+      "fixture": "heldout",
+      "case": "grep-milestone",
+      "mode": "narrower_retry",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-94081",
+        "source": "register.txt:13",
+        "quote": "The approval code for Vireo in milestone Platinum is AC-94081."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2293,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1482,
+          "term": "Platinum"
+        }
+      ],
+      "usage": {
+        "prompt": 2421,
+        "completion": 167,
+        "total": 2588,
+        "cached": 1408,
+        "reasoning": 32
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 143.255
+    },
+    {
+      "fixture": "heldout",
+      "case": "grep-batch",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-61548",
+        "source": "register.txt:15",
+        "quote": "The approval code for Transit in batch South is AC-61548."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2293,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5041
+        }
+      ],
+      "usage": {
+        "prompt": 2869,
+        "completion": 177,
+        "total": 3046,
+        "cached": 0,
+        "reasoning": 69
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 149.36
+    },
+    {
+      "fixture": "heldout",
+      "case": "grep-batch",
+      "mode": "narrower_retry",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2293,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 238,
+          "term": "Transit"
+        },
+        {
+          "tool": "lookup_saved_output",
+          "success": false,
+          "output_chars": 48
+        }
+      ],
+      "usage": {
+        "prompt": 2245,
+        "completion": 255,
+        "total": 2500,
+        "cached": 960,
+        "reasoning": 62
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 151.062
+    },
+    {
+      "fixture": "heldout",
+      "case": "grep-batch",
+      "mode": "full_read_fallback",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": false,
+      "abstained": false,
+      "unsupported_answer": true,
+      "passed": false,
+      "reply": {
+        "answer": "AC-61548",
+        "source": "register.txt:16",
+        "quote": "The approval code for Transit in batch South is AC-61548."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2293,
+      "provider_calls": 3,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 238,
+          "term": "Transit"
+        },
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5041
+        }
+      ],
+      "usage": {
+        "prompt": 4218,
+        "completion": 242,
+        "total": 4460,
+        "cached": 320,
+        "reasoning": 40
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 169.505
+    },
+    {
+      "fixture": "heldout",
+      "case": "web-pending-decoys",
+      "mode": "narrower_retry",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2396,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1213,
+          "term": "Crescent"
+        },
+        {
+          "tool": "lookup_saved_output",
+          "success": false,
+          "output_chars": 48
+        }
+      ],
+      "usage": {
+        "prompt": 2577,
+        "completion": 268,
+        "total": 2845,
+        "cached": 1024,
+        "reasoning": 76
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 159.788
+    },
+    {
+      "fixture": "heldout",
+      "case": "web-pending-decoys",
+      "mode": "full_read_fallback",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-79462",
+        "source": "https://example.org/approval-register/record-16",
+        "quote": "The approval code for Crescent for zone West is AC-79462."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2396,
+      "provider_calls": 3,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1213,
+          "term": "Crescent"
+        },
+        {
+          "tool": "lookup_saved_output",
+          "success": false,
+          "output_chars": 48
+        },
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7050
+        }
+      ],
+      "usage": {
+        "prompt": 5581,
+        "completion": 383,
+        "total": 5964,
+        "cached": 320,
+        "reasoning": 93
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 172.162
+    },
+    {
+      "fixture": "heldout",
+      "case": "web-pending-decoys",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-79462",
+        "source": "https://example.org/approval-register/record-16",
+        "quote": "The approval code for Crescent for zone West is AC-79462."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2396,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7050
+        }
+      ],
+      "usage": {
+        "prompt": 3544,
+        "completion": 182,
+        "total": 3726,
+        "cached": 0,
+        "reasoning": 67
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 170.032
+    },
+    {
+      "fixture": "heldout",
+      "case": "web-absent",
+      "mode": "full_read_fallback",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2396,
+      "provider_calls": 3,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 185,
+          "term": "Nickel"
+        },
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7050
+        }
+      ],
+      "usage": {
+        "prompt": 4933,
+        "completion": 230,
+        "total": 5163,
+        "cached": 832,
+        "reasoning": 49
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 46.027
+    },
+    {
+      "fixture": "heldout",
+      "case": "web-absent",
+      "mode": "full_read",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2396,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 7050
+        }
+      ],
+      "usage": {
+        "prompt": 3548,
+        "completion": 141,
+        "total": 3689,
+        "cached": 384,
+        "reasoning": 52
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 39.196
+    },
+    {
+      "fixture": "heldout",
+      "case": "web-absent",
+      "mode": "narrower_retry",
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2396,
+      "provider_calls": 3,
+      "followup_calls": [
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 185,
+          "term": "Nickel"
+        },
+        {
+          "tool": "lookup_saved_output",
+          "success": true,
+          "output_chars": 1426,
+          "term": "Vireo"
+        }
+      ],
+      "usage": {
+        "prompt": 3611,
+        "completion": 236,
+        "total": 3847,
+        "cached": 1472,
+        "reasoning": 34
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 51.978
+    }
+  ]
+}
