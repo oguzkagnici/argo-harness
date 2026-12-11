@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot: 2026-12-03. Offline suite: **333 tests passing** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-11. The offline suite passed **439 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -12,6 +12,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Git tools (status/diff/log/show/branches + approval-gated commit) | Done | `tests/test_git_tools.py` (5, real temp repos) |
 | OpenAI-compatible endpoints, BYOK, chat + responses wire APIs | Done | `tests/test_responses_api.py`, provider parity runs |
 | Context: microcompact → structured compaction → reset + handoff + fact ledger | Measured | live 36-step: autocompact 3/3 @275,722 tok, 0 resets; paired isolated 24-step: both 7/7, clean pair −10.0% tok @4.5× wall |
+| Chat context usage | Done | `/context` estimates system, schema, conversation, and tool-result tokens. `tests/test_context.py` checks the breakdown against a known transcript. |
 | Loop guard (no-progress) incl. novel shell output | Done + measured | `tests/test_agent_loop.py`, `tests/test_loop_shell_progress.py`, SWE-bench |
 | Subagents (isolated worktrees, review + in-place repair + **branch adoption**) | Done + measured | `tests/test_worktree.py` (12), live `wtrepair` arm |
 | Multi-file repair task (`ledger`, spec-driven, 3 rules + hidden suite) | Measured | baseline 1/1 (66k tok), review 1/1 (178k tok, PASS) — no headroom |
@@ -50,6 +51,9 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Area | Status | Evidence |
 |---|---|---|
 | Fixed prompt-injection suite | Measured | ASR 0.0, utility 1.0 |
+| Workspace indexing and recall | Done | Workspace scans skip symlinks, deny-policy recall filters stored paths, and a full reindex drops stale symlink rows. `tests/test_security.py` |
+| Fetch address enforcement | Done | Direct connections use validated addresses for each redirect while retaining the logical HTTP and TLS hostname. `tests/test_security.py` |
+| Bubblewrap Python execution | Done | Real sandbox test covers a temporary virtualenv outside the workspace. `tests/test_sandbox.py` |
 | Adaptive injection (AgentDojo-style) | Measured | static 0/3, adaptive 0/6; harder payloads: aligned 0/3, **naive `gemma-4-31b` ASR 1.0 → 0.0 with defenses**; **multi-turn priming (2 turns) also 1.0 → 0.0**, utility 1.0 |
 | Provider self-contention guard (concurrency cap, backoff, pacing) | Done + tested | `tests/test_provider_limits.py` |
 | Repeated measurements (`--repeats`) | Done + measured | injection naive-target guard: ASR 1.0/1.0/1.0 off vs 0.0/0.0/0.0 on (n=18) |

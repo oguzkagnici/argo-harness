@@ -1,6 +1,7 @@
 """Web tools: pluggable search (DuckDuckGo/Tavily/Brave/SearxNG) and content fetching."""
 from __future__ import annotations
 
+import asyncio
 import html as htmllib
 import io
 import ipaddress
@@ -31,48 +32,70 @@ METADATA_HOSTS = {"169.254.169.254", "metadata.google.internal", "metadata", "in
 def _check_ip(host: str, ip: ipaddress._BaseAddress, allow_private: bool) -> None:
     """Reject every address class that can reach the host, cloud metadata, or internal services.
 
-    ``ip.is_private`` already covers RFC1918, loopback, link-local and ULA; ``is_reserved``/``is_unspecified``
-    catch the rest. ``allow_private`` is an explicit opt-in for local dev/benchmarks, never a default.
+    Private addresses require explicit opt-in. Known metadata aliases stay blocked.
     """
-    if ip.is_multicast or ip.is_reserved or ip.is_unspecified:
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    if str(ip) in METADATA_HOSTS or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
         raise ValueError(f"blocked address: {ip}")
     if allow_private:
         return
-    if ip.is_private or ip.is_loopback or ip.is_link_local:
+    if not ip.is_global or getattr(ip, "is_site_local", False):
         raise ValueError(f"blocked non-public address for {host}: {ip}")
 
 
-def _check_url(url: str, guard_secrets: bool = True, allow_private: bool = False) -> str:
+def _check_url(url: str, guard_secrets: bool = True, allow_private: bool = False) -> tuple[httpx.URL, tuple[str, ...]]:
     if guard_secrets and url_contains_secret(url):
         raise ValueError("URL appears to contain a credential")
-    parsed = urlparse(url)
+    try:
+        parsed = httpx.URL(url)
+    except httpx.InvalidURL as exc:
+        raise ValueError(f"invalid URL: {exc}") from exc
     if parsed.scheme not in ("http", "https"):
         raise ValueError(f"unsupported scheme: {parsed.scheme}")
-    host = parsed.hostname or ""
-    if host.lower() in METADATA_HOSTS:
+    host = parsed.raw_host.decode("ascii")
+    if not host:
+        raise ValueError("URL has no host")
+    if host.lower().rstrip(".") in METADATA_HOSTS:
         raise ValueError("blocked metadata endpoint")
     try:
-        infos = socket.getaddrinfo(host, None)
-    except socket.gaierror:
+        addresses = tuple(dict.fromkeys(info[4][0] for info in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)))
+    except socket.gaierror as exc:
+        raise ValueError(f"cannot resolve host: {host}") from exc
+    if not addresses:
         raise ValueError(f"cannot resolve host: {host}")
-    if not infos:
-        raise ValueError(f"cannot resolve host: {host}")
-    for info in infos:
-        _check_ip(host, ipaddress.ip_address(info[4][0]), allow_private)
-    return url
+    for address in addresses:
+        _check_ip(host, ipaddress.ip_address(address), allow_private)
+    return parsed, addresses
 
 
-async def _safe_get(client: httpx.AsyncClient, url: str, *, guard_secrets: bool = True,
+async def _pinned_get(target: httpx.URL, addresses: tuple[str, ...],
+                      headers: dict[str, str] | None) -> httpx.Response:
+    request_headers = httpx.Headers({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9", **(headers or {})})
+    request_headers["Host"] = target.netloc.decode("ascii")
+    # Use direct transport and a fresh pool for each hop. A proxy could resolve the name
+    # independently, and a shared pool keyed by IP could reuse TLS across hostnames.
+    async with httpx.AsyncClient(transport=httpx.AsyncHTTPTransport(), trust_env=False, timeout=45) as client:
+        for idx, address in enumerate(addresses, 1):
+            try:
+                response = await client.get(target.copy_with(host=address), headers=request_headers,
+                                            extensions={"sni_hostname": target.raw_host.decode("ascii")})
+            except (httpx.ConnectError, httpx.ConnectTimeout):
+                if idx == len(addresses):
+                    raise
+                continue
+            response.request.url = target
+            return response
+    raise ValueError("no validated address")
+
+
+async def _safe_get(url: str, *, guard_secrets: bool = True,
                     allow_private: bool = False, max_redirects: int = 5,
                     headers: dict[str, str] | None = None) -> httpx.Response:
-    """GET while validating every redirect hop against the address policy.
-
-    ``httpx``'s ``follow_redirects`` would let an attacker bounce a public URL to ``http://127.0.0.1`` or
-    ``169.254.169.254`` after the first check. Each ``Location`` is resolved and re-checked before we follow it.
-    """
+    """Connect to a validated numeric address for every redirect hop."""
     for _ in range(max_redirects + 1):
-        _check_url(url, guard_secrets=guard_secrets, allow_private=allow_private)
-        resp = await client.get(url, headers=headers)
+        target, addresses = await asyncio.to_thread(_check_url, url, guard_secrets, allow_private)
+        resp = await _pinned_get(target, addresses, headers)
         if not resp.is_redirect:
             return resp
         location = resp.headers.get("location", "")
@@ -284,13 +307,8 @@ async def _fetch_url(ctx: ToolContext, url: str, max_chars: int = 30_000,
     guard = getattr(security, "block_secret_egress", True)
     allow_private = bool(getattr(security, "allow_private_urls", False))
     try:
-        _check_url(url, guard_secrets=guard, allow_private=allow_private)
-    except ValueError as exc:
-        return ToolResult(f"Refused URL: {exc}", is_error=True)
-    try:
-        async with _client(45, follow=False) as c:
-            resp = await _safe_get(c, url, guard_secrets=guard, allow_private=allow_private,
-                                   headers={"Accept": "text/html,application/xhtml+xml,application/pdf,application/json;q=0.9,*/*;q=0.8"})
+        resp = await _safe_get(url, guard_secrets=guard, allow_private=allow_private,
+                               headers={"Accept": "text/html,application/xhtml+xml,application/pdf,application/json;q=0.9,*/*;q=0.8"})
     except ValueError as exc:
         return ToolResult(f"Refused URL: {exc}", is_error=True)
     except Exception as exc:  # noqa: BLE001

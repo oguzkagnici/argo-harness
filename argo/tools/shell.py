@@ -67,7 +67,7 @@ def _wrap_command(cfg: Any, cmd: list[str], workdir: Path) -> list[str]:
         venv_root = Path(sys.executable).parent.parent
         real_bin = Path(sys.executable).resolve().parent
         candidates: set[str] = set()
-        for cand in (py.parent if py else None, py, venv_root, real_bin):
+        for cand in (py, venv_root, real_bin):
             if cand is None:
                 continue
             s = str(cand)
@@ -81,9 +81,9 @@ def _wrap_command(cfg: Any, cmd: list[str], workdir: Path) -> list[str]:
             if any(s == b or s.startswith(b + os.sep) for b in binds):
                 continue
             binds.append(s)
+        args += ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/dev/shm"]
         for s in binds:
             args += ["--ro-bind", s, s]
-        args += ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/dev/shm"]
         args += ["--bind", str(ws), str(ws)]
         args += ["--chdir", str(work), "--"] + cmd
         return args

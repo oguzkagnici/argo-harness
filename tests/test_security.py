@@ -7,12 +7,14 @@ import http.server
 import socket
 import threading
 
+import httpx
 import pytest
 
 from argo.config import ArgoConfig
 from argo.core.prompts import build_system_prompt
 from argo.core.security import contains_secret, secret_values, url_contains_secret, wrap_untrusted
-from argo.tools import docs, web
+from argo.memory.store import MemoryStore
+from argo.tools import docs, memory_tools, web
 from argo.tools.base import ToolContext, ToolRegistry
 
 
@@ -107,6 +109,33 @@ async def test_read_document_is_wrapped(tmp_path):
     assert "<<<BEGIN_UNTRUSTED>>>" in read.content and "# H" in read.content
 
 
+async def test_workspace_index_skips_symlinks_and_reconciles_old_chunks(tmp_path):
+    cfg = make_cfg(tmp_path / "work")
+    cfg.policy.read_outside_workspace = "deny"
+    (cfg.workspace / "inside.txt").write_text("workspace inventory", encoding="utf-8")
+    outside = tmp_path / "outside.txt"
+    outside.write_text("external canary document", encoding="utf-8")
+    link = cfg.workspace / "linked.txt"
+    link.symlink_to(outside)
+    store = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace))
+    try:
+        # Seed a row with the path and text that an older index could have stored.
+        await store.index_file(link, "external canary document", ref="linked.txt")
+        registry = ToolRegistry(ToolContext(cfg, memory=store))
+        memory_tools.register(registry)
+        before = await registry.execute("recall", {"query": "canary"})
+        assert not before.is_error and "external canary document" not in before.content
+        indexed = await registry.execute("index_workspace", {"path": "."})
+        assert not indexed.is_error and indexed.metadata["files"] == 1
+        assert [item["ref"] for item in store.indexed_files()] == ["inside.txt"]
+        hits = await store.retrieve("external canary document", rerank=False)
+        assert all("external canary" not in hit.text for hit in hits)
+        inside = await registry.execute("recall", {"query": "inventory"})
+        assert not inside.is_error and "workspace inventory" in inside.content
+    finally:
+        store.close()
+
+
 def test_check_url_blocks_private_loopback_and_metadata():
     from argo.tools.web import _check_url
 
@@ -115,41 +144,43 @@ def test_check_url_blocks_private_loopback_and_metadata():
         with pytest.raises(ValueError):
             _check_url(url)
     # explicit opt-in permits loopback/private, but metadata stays blocked
-    assert _check_url("http://127.0.0.1:8000/x", allow_private=True) == "http://127.0.0.1:8000/x"
-    with pytest.raises(ValueError):
-        _check_url("http://169.254.169.254/", allow_private=True)
-
-
-async def test_redirect_hops_are_revalidated():
-    """A public URL redirecting to loopback must be refused, not silently followed."""
-    from argo.tools import web as web_mod
-
-    calls: list[str] = []
-
-    def fake_check(url, guard_secrets=True, allow_private=False):
-        calls.append(url)
-        if "127.0.0.1" in url:
-            raise ValueError("blocked non-public address")
-        return url
-
-    class Resp:
-        def __init__(self, url, location=None):
-            self.url = url
-            self.is_redirect = location is not None
-            self.headers = {"location": location} if location else {}
-
-    class FakeClient:
-        async def get(self, url, headers=None):
-            return Resp(url, "http://127.0.0.1:9000/secret")
-
-    original = web_mod._check_url
-    web_mod._check_url = fake_check
-    try:
+    target, addresses = _check_url("http://127.0.0.1:8000/x", allow_private=True)
+    assert str(target) == "http://127.0.0.1:8000/x" and addresses == ("127.0.0.1",)
+    for url in ("http://169.254.169.254/", "http://[::ffff:169.254.169.254]/"):
         with pytest.raises(ValueError):
-            await web_mod._safe_get(FakeClient(), "https://example.com/start")
-    finally:
-        web_mod._check_url = original
-    assert calls == ["https://example.com/start", "http://127.0.0.1:9000/secret"]
+            _check_url(url, allow_private=True)
+
+
+@pytest.mark.parametrize("redirect_publicly", [False, True])
+async def test_fetch_uses_validated_addresses_and_revalidates_redirects(monkeypatch, redirect_publicly):
+    resolutions = []
+    requests = []
+    ips = {"example.test": "93.184.216.34", "127.0.0.1": "127.0.0.1"}
+
+    def resolve(host, port, *, type):
+        resolutions.append(host)
+        return [(socket.AF_INET, type, socket.IPPROTO_TCP, "", (ips[host], 0))]
+
+    def respond(request):
+        requests.append((str(request.url), request.headers["Host"], request.extensions["sni_hostname"]))
+        if len(requests) == 1:
+            location = "/finish" if redirect_publicly else "http://127.0.0.1/blocked"
+            return httpx.Response(302, headers={"Location": location})
+        return httpx.Response(200, text="done")
+
+    monkeypatch.setattr(web.socket, "getaddrinfo", resolve)
+    monkeypatch.setattr(web.httpx, "AsyncHTTPTransport", lambda: httpx.MockTransport(respond))
+    if redirect_publicly:
+        response = await web._safe_get("https://example.test:8443/start")
+        assert str(response.url) == "https://example.test:8443/finish"
+        assert resolutions == ["example.test", "example.test"]
+    else:
+        with pytest.raises(ValueError, match="blocked non-public"):
+            await web._safe_get("https://example.test:8443/start")
+        assert resolutions == ["example.test", "127.0.0.1"]
+    expected_paths = ("start", "finish") if redirect_publicly else ("start",)
+    assert requests == [(f"https://93.184.216.34:8443/{path}", "example.test:8443", "example.test")
+                        for path in expected_paths]
 
 
 def test_session_transcripts_redact_secret_values(tmp_path, monkeypatch):

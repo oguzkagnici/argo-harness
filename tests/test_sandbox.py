@@ -4,6 +4,7 @@ from __future__ import annotations
 import shutil
 import socket
 import threading
+import venv
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -88,7 +89,15 @@ async def test_bwrap_hides_host_files_and_blocks_network(tmp_path):
 
 @needs_bwrap
 @pytest.mark.asyncio
-async def test_bwrap_run_code_executes_python(tmp_path):
-    ctx = ToolContext(cfg=cfg(tmp_path, sandbox="bwrap"))
+@pytest.mark.parametrize("temp_venv", [False, True])
+async def test_bwrap_run_code_executes_python(tmp_path, monkeypatch, temp_venv):
+    workspace = tmp_path / "workspace"
+    if temp_venv:
+        env_path = tmp_path / "venv"
+        venv.EnvBuilder(symlinks=True).create(env_path)
+        interpreter = str(env_path / "bin" / "python")
+        monkeypatch.setattr(shell.sys, "executable", interpreter)
+        monkeypatch.setitem(shell.LANG_CMD, "python", ([interpreter], ".py"))
+    ctx = ToolContext(cfg=cfg(workspace, sandbox="bwrap"))
     out = await shell._run_code(ctx, "print(6*7)", language="python")
     assert not out.is_error and "42" in out.content

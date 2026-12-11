@@ -22,7 +22,9 @@ async def _remember(ctx: ToolContext, text: str, kind: str = "fact", importance:
 async def _recall(ctx: ToolContext, query: str, k: int = 6, include_files: bool = True) -> ToolResult:
     if ctx.memory is None:
         return ToolResult("Memory is not enabled.", is_error=True)
-    hits = await ctx.memory.retrieve(query, k=max(1, min(int(k), 20)), include_files=include_files)
+    deny_outside = str(getattr(ctx.cfg.policy, "read_outside_workspace", "auto")).lower() == "deny"
+    hits = await ctx.memory.retrieve(query, k=max(1, min(int(k), 20)), include_files=include_files,
+                                     file_root=ctx.workspace.resolve() if deny_outside else None)
     if not hits:
         return ToolResult(f"No memories or indexed files matched: {query}")
     lines = [f"Retrieved {len(hits)} hit(s) for: {query}",

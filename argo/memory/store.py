@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sqlite3
+import stat
 import time
 import uuid
 from dataclasses import dataclass
@@ -425,7 +427,7 @@ class MemoryStore:
         truncated = False
         seen: set[str] = set()
         for p in root.rglob("*"):
-            if not p.is_file() or p.suffix.lower() not in exts:
+            if p.suffix.lower() not in exts or p.is_symlink():
                 continue
             if any(part in skip for part in p.parts):
                 continue
@@ -433,16 +435,24 @@ class MemoryStore:
                 truncated = True
                 break
             try:
-                if p.stat().st_size > max_bytes:
+                if p.resolve(strict=True) != p or not p.is_file():
                     continue
-                raw = p.read_bytes()
+                flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+                flags |= getattr(os, "O_NONBLOCK", 0)
+                with os.fdopen(os.open(p, flags), "rb") as file:
+                    info = os.fstat(file.fileno())
+                    if not stat.S_ISREG(info.st_mode) or info.st_size > max_bytes:
+                        continue
+                    raw = file.read(max_bytes + 1)
+                if len(raw) > max_bytes:
+                    continue
                 if b"\0" in raw[:2048]:
                     continue
                 text = raw.decode("utf-8", "replace")
-            except OSError:
+            except (OSError, RuntimeError):
                 continue
             ref = str(p.relative_to(base))
-            seen.add(str(p.resolve()))
+            seen.add(str(p))
             files += 1
             chunks += await self.index_file(p, text, ref=ref, workspace=ws)
             indexed += 1
@@ -451,7 +461,8 @@ class MemoryStore:
         if not truncated:
             stale = []
             for row in self.db.execute("SELECT id, path FROM chunks WHERE workspace=?", (ws,)).fetchall():
-                stored = Path(row["path"]).resolve()
+                # Attribute prior rows to their indexed path, even if it is now a symlink.
+                stored = Path(os.path.abspath(row["path"]))
                 if _within(stored, root) and str(stored) not in seen:
                     stale.append(row["id"])
             for chunk_id in stale:
@@ -466,7 +477,7 @@ class MemoryStore:
     # ---------------------------------------------------------------- retrieve
     async def retrieve(self, query: str, k: int = 8, include_files: bool = True,
                        layers: Sequence[str] | None = None, quality_boost: bool = True,
-                       rerank: bool = True, candidate_pool: int = 40) -> list[Hit]:
+                       rerank: bool = True, candidate_pool: int = 40, *, file_root: Path | None = None) -> list[Hit]:
         gen = self.active_generation
         q = ("SELECT id,layer,kind,title,text,importance,confidence,created_at,access_count,embedding "
              "FROM memory_items WHERE generation=? AND status='active'")
@@ -489,7 +500,18 @@ class MemoryStore:
             else:
                 chunk_rows = self.db.execute(
                     "SELECT ref,path,text,start_line,end_line,heading,embedding FROM chunks").fetchall()
+            allowed_paths: dict[str, bool] = {}
             for r in chunk_rows:
+                if file_root is not None:
+                    path = r["path"]
+                    if path not in allowed_paths:
+                        stored = Path(path)
+                        try:
+                            allowed_paths[path] = _within(stored, file_root) and stored.resolve() == stored
+                        except (OSError, RuntimeError):
+                            allowed_paths[path] = False
+                    if not allowed_paths[path]:
+                        continue
                 docs.append({"id": f"f{r['ref']}:{r['start_line']}", "text": r["text"], "vector": blob_to_vec(r["embedding"]),
                              "kind": "file", "ref": r["ref"], "line_start": r["start_line"],
                              "line_end": r["end_line"], "title": r["heading"] or ""})
