@@ -102,6 +102,26 @@ def _within(path: Path, root: Path) -> bool:
         return False
 
 
+def _open_index_file(path: Path) -> int:
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0)
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    directory_flag = getattr(os, "O_DIRECTORY", 0)
+    if os.open not in os.supports_dir_fd or not (nofollow and directory_flag):
+        return os.open(path, flags | nofollow)
+
+    # Open each component without following links, including ancestors replaced after the scan.
+    dir_flags = os.O_RDONLY | nofollow | directory_flag
+    directory = os.open(path.anchor, dir_flags)
+    try:
+        for component in path.parts[1:-1]:
+            child = os.open(component, dir_flags, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        return os.open(path.name, flags | nofollow, dir_fd=directory)
+    finally:
+        os.close(directory)
+
+
 class MemoryStore:
     def __init__(self, path: str | Path, embed: EmbedFn | None = None, rerank: RerankFn | None = None,
                  model: str = "default", rrf_k: int = 60, rrf_weights: tuple[float, float] = (0.8, 1.2),
@@ -437,9 +457,7 @@ class MemoryStore:
             try:
                 if p.resolve(strict=True) != p or not p.is_file():
                     continue
-                flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
-                flags |= getattr(os, "O_NONBLOCK", 0)
-                with os.fdopen(os.open(p, flags), "rb") as file:
+                with os.fdopen(_open_index_file(p), "rb") as file:
                     info = os.fstat(file.fileno())
                     if not stat.S_ISREG(info.st_mode) or info.st_size > max_bytes:
                         continue

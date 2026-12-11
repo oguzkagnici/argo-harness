@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import functools
 import http.server
+import os
 import socket
 import threading
 
@@ -13,7 +14,7 @@ import pytest
 from argo.config import ArgoConfig
 from argo.core.prompts import build_system_prompt
 from argo.core.security import contains_secret, secret_values, url_contains_secret, wrap_untrusted
-from argo.memory.store import MemoryStore
+from argo.memory.store import MemoryStore, _open_index_file
 from argo.tools import docs, memory_tools, web
 from argo.tools.base import ToolContext, ToolRegistry
 
@@ -117,6 +118,10 @@ async def test_workspace_index_skips_symlinks_and_reconciles_old_chunks(tmp_path
     outside.write_text("external canary document", encoding="utf-8")
     link = cfg.workspace / "linked.txt"
     link.symlink_to(outside)
+    (cfg.workspace / "linked-dir").symlink_to(tmp_path, target_is_directory=True)
+    if hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_DIRECTORY") and os.open in os.supports_dir_fd:
+        with pytest.raises(OSError):
+            _open_index_file(cfg.workspace.resolve() / "linked-dir" / outside.name)
     store = MemoryStore(cfg.memory_db, workspace=str(cfg.workspace))
     try:
         # Seed a row with the path and text that an older index could have stored.
