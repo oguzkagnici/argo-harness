@@ -32,7 +32,7 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 | Next | Harness-structure audit and resource signals. | Prompt/tool-description lint; remaining tokens/time shown per turn; `report_problem`. | A/B: cost down at equal accuracy on a fixed task. |
 | Next | Memory depth: index injection, salience A/B, wiki+search ablation. | `MEMORY.md` header, stale-note correction, wiki size guard. | CL-Bench 1.0 and a 2/8/32-session wiki-growth run. |
 | Now | Recover from an explicit provider context overflow. | Trim older tool output before summarizing, preserve the latest exchange, and retry once on a smaller prompt. | Forced overflow verifies one external effect and its retained receipt. |
-| Now | Opt-in item-aware retention for file matches and web search results. | Preserve complete entries and report exact omissions within the configured cap. | Compare complete entries, top-ranked entries, and estimated tokens against head/tail on fixed fixtures. |
+| Now | Opt-in item-aware retention for file matches and web search results. | Preserve complete entries and report exact omissions within the configured cap. | Compare complete entries, grounded answers, abstention, and token usage against head/tail on fixed fixtures. |
 | Next | Compaction precompute, `/context`, epistemic stance. | 60k lead, 30k cache margin, per-section usage, unverified section. | Lower latency; attribution matches; hypotheses survive. |
 | Next | Unified prompt/tool assembly and LSP seam. | `PromptAssembly { sections, tools }`; four LSP operations. | Tool filtering is one rewrite; LSP beats grep on ambiguous symbols. |
 

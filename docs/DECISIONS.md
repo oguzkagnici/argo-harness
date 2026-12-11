@@ -1361,4 +1361,17 @@ truncation path.
 
 The separation of whole-item and text retention follows the DeepSeek Harness design
 described in the [reference review](REFERENCE_REVIEW.md). Local fixtures measure whole
-entries and the ordering benefit before testing answer quality on live tasks.
+entries and the ordering benefit. The answer benchmark then sends the real capped grep
+and search responses to a live model. Its eight synthetic cases cover four evidence
+patterns with two cases each. Both modes can expose a citation, either mode can expose
+one the other misses, or neither can expose one. The benchmark measures exact answers
+with verified quotes and sources, abstention when evidence is missing, and provider usage.
+Each case runs with the same configured cap and prompt in both modes, with run order
+alternating by case. The model has no follow-up tools.
+
+```bash
+python -m benchmarks.tool_item_retention_answer --prepare
+python -m benchmarks.tool_item_retention_answer
+```
+
+Use `--prepare` to verify the evidence available in each mode without provider calls.
