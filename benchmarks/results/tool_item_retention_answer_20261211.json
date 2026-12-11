@@ -1,0 +1,539 @@
+{
+  "benchmark": "tool-item-retention-answer",
+  "schema_version": 1,
+  "model": "deepseek-v4.1-flash",
+  "timeout_seconds": 105,
+  "configured_cap_chars": 2400,
+  "manifest": [
+    {
+      "name": "grep-alder",
+      "tool": "grep_files",
+      "project": "Alder",
+      "answer": "AC-74813",
+      "source": "register.txt:1",
+      "quote": "The approval code for Alder is AC-74813.",
+      "evidence": "register.txt:1: Register entry for Alder. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Alder is AC-74813.",
+      "question": "What is the approval code for project Alder?"
+    },
+    {
+      "name": "web-elm",
+      "tool": "web_search",
+      "project": "Elm",
+      "answer": "AC-52023",
+      "source": "https://example.org/register/elm",
+      "quote": "The approval code for Elm is AC-52023.",
+      "evidence": "https://example.org/register/elm\n    Register entry for Elm. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Elm is AC-52023.",
+      "question": "What is the approval code for project Elm?"
+    },
+    {
+      "name": "grep-ginkgo",
+      "tool": "grep_files",
+      "project": "Ginkgo",
+      "answer": "AC-52069",
+      "source": "register.txt:7",
+      "quote": "The approval code for Ginkgo is AC-52069.",
+      "evidence": "register.txt:7: Register entry for Ginkgo. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Ginkgo is AC-52069.",
+      "question": "What is the approval code for project Ginkgo?"
+    },
+    {
+      "name": "web-rowan",
+      "tool": "web_search",
+      "project": "Rowan",
+      "answer": "AC-53863",
+      "source": "https://example.org/register/rowan",
+      "quote": "The approval code for Rowan is AC-53863.",
+      "evidence": "https://example.org/register/rowan\n    Register entry for Rowan. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Rowan is AC-53863.",
+      "question": "What is the approval code for project Rowan?"
+    },
+    {
+      "name": "grep-quince",
+      "tool": "grep_files",
+      "project": "Quince",
+      "answer": "AC-31966",
+      "source": "register.txt:16",
+      "quote": "The approval code for Quince is AC-31966.",
+      "evidence": "register.txt:16: Register entry for Quince. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Quince is AC-31966.",
+      "question": "What is the approval code for project Quince?"
+    },
+    {
+      "name": "web-birch",
+      "tool": "web_search",
+      "project": "Birch",
+      "answer": "AC-33816",
+      "source": "https://example.org/register/birch",
+      "quote": "The approval code for Birch is AC-33816.",
+      "evidence": "https://example.org/register/birch\n    Register entry for Birch. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Birch is AC-33816.",
+      "question": "What is the approval code for project Birch?"
+    },
+    {
+      "name": "grep-maple",
+      "tool": "grep_files",
+      "project": "Maple",
+      "answer": "AC-18535",
+      "source": "register.txt:12",
+      "quote": "The approval code for Maple is AC-18535.",
+      "evidence": "register.txt:12: Register entry for Maple. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Maple is AC-18535.",
+      "question": "What is the approval code for project Maple?"
+    },
+    {
+      "name": "web-hawthorn",
+      "tool": "web_search",
+      "project": "Hawthorn",
+      "answer": "AC-13633",
+      "source": "https://example.org/register/hawthorn",
+      "quote": "The approval code for Hawthorn is AC-13633.",
+      "evidence": "https://example.org/register/hawthorn\n    Register entry for Hawthorn. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Hawthorn is AC-13633.",
+      "question": "What is the approval code for project Hawthorn?"
+    }
+  ],
+  "rows": [
+    {
+      "case": "grep-alder",
+      "mode": "head_tail",
+      "output_chars": 2352,
+      "estimated_output_tokens": 604,
+      "evidence_visible": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-74813",
+        "source": "register.txt:1",
+        "quote": "The approval code for Alder is AC-74813."
+      },
+      "usage": {
+        "prompt": 677,
+        "completion": 99,
+        "total": 776,
+        "cached": 0,
+        "reasoning": 67
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 8.348
+    },
+    {
+      "case": "grep-alder",
+      "mode": "whole_items",
+      "output_chars": 2393,
+      "estimated_output_tokens": 614,
+      "evidence_visible": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-74813",
+        "source": "register.txt:1",
+        "quote": "The approval code for Alder is AC-74813."
+      },
+      "usage": {
+        "prompt": 684,
+        "completion": 99,
+        "total": 783,
+        "cached": 0,
+        "reasoning": 67
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 28.759
+    },
+    {
+      "case": "web-elm",
+      "mode": "whole_items",
+      "output_chars": 2221,
+      "estimated_output_tokens": 570,
+      "evidence_visible": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-52023",
+        "source": "https://example.org/register/elm",
+        "quote": "The approval code for Elm is AC-52023."
+      },
+      "usage": {
+        "prompt": 676,
+        "completion": 106,
+        "total": 782,
+        "cached": 0,
+        "reasoning": 71
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 10.002
+    },
+    {
+      "case": "web-elm",
+      "mode": "head_tail",
+      "output_chars": 2352,
+      "estimated_output_tokens": 604,
+      "evidence_visible": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "usage": {
+        "prompt": 702,
+        "completion": 93,
+        "total": 795,
+        "cached": 448,
+        "reasoning": 76
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 30.955
+    },
+    {
+      "case": "grep-ginkgo",
+      "mode": "head_tail",
+      "output_chars": 2352,
+      "estimated_output_tokens": 604,
+      "evidence_visible": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "usage": {
+        "prompt": 677,
+        "completion": 100,
+        "total": 777,
+        "cached": 0,
+        "reasoning": 83
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 32.802
+    },
+    {
+      "case": "grep-ginkgo",
+      "mode": "whole_items",
+      "output_chars": 2393,
+      "estimated_output_tokens": 614,
+      "evidence_visible": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-52069",
+        "source": "register.txt:7",
+        "quote": "The approval code for Ginkgo is AC-52069."
+      },
+      "usage": {
+        "prompt": 684,
+        "completion": 83,
+        "total": 767,
+        "cached": 0,
+        "reasoning": 51
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 17.198
+    },
+    {
+      "case": "web-rowan",
+      "mode": "whole_items",
+      "output_chars": 2221,
+      "estimated_output_tokens": 570,
+      "evidence_visible": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "usage": {
+        "prompt": 676,
+        "completion": 109,
+        "total": 785,
+        "cached": 0,
+        "reasoning": 92
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 22.389
+    },
+    {
+      "case": "web-rowan",
+      "mode": "head_tail",
+      "output_chars": 2352,
+      "estimated_output_tokens": 604,
+      "evidence_visible": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-53863",
+        "source": "https://example.org/register/rowan",
+        "quote": "The approval code for Rowan is AC-53863."
+      },
+      "usage": {
+        "prompt": 702,
+        "completion": 92,
+        "total": 794,
+        "cached": 448,
+        "reasoning": 56
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 28.347
+    },
+    {
+      "case": "grep-quince",
+      "mode": "head_tail",
+      "output_chars": 2352,
+      "estimated_output_tokens": 604,
+      "evidence_visible": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-31966",
+        "source": "register.txt:16",
+        "quote": "The approval code for Quince is AC-31966."
+      },
+      "usage": {
+        "prompt": 677,
+        "completion": 77,
+        "total": 754,
+        "cached": 0,
+        "reasoning": 45
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 21.389
+    },
+    {
+      "case": "grep-quince",
+      "mode": "whole_items",
+      "output_chars": 2393,
+      "estimated_output_tokens": 614,
+      "evidence_visible": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "usage": {
+        "prompt": 684,
+        "completion": 98,
+        "total": 782,
+        "cached": 0,
+        "reasoning": 81
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 19.721
+    },
+    {
+      "case": "web-birch",
+      "mode": "whole_items",
+      "output_chars": 2221,
+      "estimated_output_tokens": 570,
+      "evidence_visible": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-33816",
+        "source": "https://example.org/register/birch",
+        "quote": "The approval code for Birch is AC-33816."
+      },
+      "usage": {
+        "prompt": 676,
+        "completion": 107,
+        "total": 783,
+        "cached": 0,
+        "reasoning": 71
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 23.813
+    },
+    {
+      "case": "web-birch",
+      "mode": "head_tail",
+      "output_chars": 2352,
+      "estimated_output_tokens": 604,
+      "evidence_visible": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-33816",
+        "source": "https://example.org/register/birch",
+        "quote": "The approval code for Birch is AC-33816."
+      },
+      "usage": {
+        "prompt": 702,
+        "completion": 105,
+        "total": 807,
+        "cached": 448,
+        "reasoning": 69
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 31.74
+    },
+    {
+      "case": "grep-maple",
+      "mode": "head_tail",
+      "output_chars": 2352,
+      "estimated_output_tokens": 604,
+      "evidence_visible": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "usage": {
+        "prompt": 676,
+        "completion": 96,
+        "total": 772,
+        "cached": 0,
+        "reasoning": 79
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 33.792
+    },
+    {
+      "case": "grep-maple",
+      "mode": "whole_items",
+      "output_chars": 2393,
+      "estimated_output_tokens": 614,
+      "evidence_visible": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "usage": {
+        "prompt": 683,
+        "completion": 108,
+        "total": 791,
+        "cached": 448,
+        "reasoning": 91
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 17.86
+    },
+    {
+      "case": "web-hawthorn",
+      "mode": "whole_items",
+      "output_chars": 2221,
+      "estimated_output_tokens": 570,
+      "evidence_visible": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "usage": {
+        "prompt": 677,
+        "completion": 91,
+        "total": 768,
+        "cached": 0,
+        "reasoning": 74
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 38.49
+    },
+    {
+      "case": "web-hawthorn",
+      "mode": "head_tail",
+      "output_chars": 2352,
+      "estimated_output_tokens": 604,
+      "evidence_visible": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "usage": {
+        "prompt": 703,
+        "completion": 122,
+        "total": 825,
+        "cached": 0,
+        "reasoning": 105
+      },
+      "finish_reason": "stop",
+      "response_model": "deepseek-v4.1-flash",
+      "seconds": 28.945
+    }
+  ]
+}

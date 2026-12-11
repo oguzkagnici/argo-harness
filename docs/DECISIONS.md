@@ -1375,3 +1375,14 @@ python -m benchmarks.tool_item_retention_answer
 ```
 
 Use `--prepare` to verify the evidence available in each mode without provider calls.
+
+In the [2026-12-11 pilot](../benchmarks/results/tool_item_retention_answer_20261211.json),
+DeepSeek V4.1 Flash via Evren made 16 calls at a configured 2,400-character cap.
+Each mode produced four correct answers with verified citations and four correct
+abstentions. Whole-item retention exposed two earlier answers that head/tail dropped.
+Head/tail exposed two answers near the end that whole-item retention dropped.
+Head/tail used 5,516 prompt tokens and 6,300 total tokens. Whole-item retention used
+5,440 prompt tokens and 6,241 total tokens. Cache hits differed between arms.
+The cases were selected by evidence exposure, so the tie measures this controlled
+tradeoff. A broader comparison needs questions chosen before inspecting the retained
+output and an arm that allows follow-up tool calls.
