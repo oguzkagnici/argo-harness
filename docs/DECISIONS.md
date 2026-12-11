@@ -1399,3 +1399,21 @@ token costs.
 python -m benchmarks.tool_item_retention_recovery --prepare
 python -m benchmarks.tool_item_retention_recovery
 ```
+
+The [2026-12-11 recovery pilot](../benchmarks/results/tool_item_retention_recovery_20261211.json)
+completed all 32 trials with DeepSeek V4.1 Flash via Evren at a 2,400-character initial cap.
+
+| Retention | Follow-up | Grounded answers out of 6 | Correct abstentions on 2 absent records | Reads | Provider tokens |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Head/tail | Unavailable | 3 | 2 | 0 | 6,618 |
+| Whole items | Unavailable | 4 | 2 | 0 | 6,260 |
+| Head/tail | One spool read | 6 | 2 | 5 | 19,371 |
+| Whole items | One spool read | 6 | 2 | 4 | 17,418 |
+
+Each follow-up arm recovered every available answer initially omitted by truncation.
+The model also read the spool when the record was absent and then abstained.
+Whole items avoided one read and used about 10% fewer total tokens than head/tail
+with follow-up. A full spool read more than doubled total provider tokens in both modes.
+This run used one seed, one model, and a shared synthetic register. A follow-up comparison
+can measure whether a focused lookup of captured entries preserves recovery accuracy
+while reducing the tokens sent back to the model.

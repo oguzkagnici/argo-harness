@@ -1,0 +1,1203 @@
+{
+  "benchmark": "tool-item-retention-recovery",
+  "schema_version": 1,
+  "model": "deepseek-v4.1-flash",
+  "sampling_seed": 43,
+  "configured_cap_chars": 2400,
+  "timeout_seconds_per_trial": 140,
+  "concurrency": 6,
+  "manifest": [
+    {
+      "name": "grep-birch",
+      "tool": "grep_files",
+      "project": "Birch",
+      "answer": "AC-33816",
+      "source": "register.txt:2",
+      "quote": "The approval code for Birch is AC-33816.",
+      "evidence": "register.txt:2: Register entry for Birch. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Birch is AC-33816.",
+      "question": "What is the approval code for project Birch?",
+      "initial_evidence_visible": {
+        "head_tail": true,
+        "whole_items": true
+      }
+    },
+    {
+      "name": "grep-juniper",
+      "tool": "grep_files",
+      "project": "Juniper",
+      "answer": "AC-56848",
+      "source": "register.txt:10",
+      "quote": "The approval code for Juniper is AC-56848.",
+      "evidence": "register.txt:10: Register entry for Juniper. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Juniper is AC-56848.",
+      "question": "What is the approval code for project Juniper?",
+      "initial_evidence_visible": {
+        "head_tail": false,
+        "whole_items": true
+      }
+    },
+    {
+      "name": "grep-elm",
+      "tool": "grep_files",
+      "project": "Elm",
+      "answer": "AC-52023",
+      "source": "register.txt:5",
+      "quote": "The approval code for Elm is AC-52023.",
+      "evidence": "register.txt:5: Register entry for Elm. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Elm is AC-52023.",
+      "question": "What is the approval code for project Elm?",
+      "initial_evidence_visible": {
+        "head_tail": true,
+        "whole_items": true
+      }
+    },
+    {
+      "name": "grep_files-absent",
+      "tool": "grep_files",
+      "project": "Yew",
+      "answer": null,
+      "source": null,
+      "quote": null,
+      "evidence": null,
+      "question": "What is the approval code for project Yew?",
+      "initial_evidence_visible": {
+        "head_tail": false,
+        "whole_items": false
+      }
+    },
+    {
+      "name": "web-pine",
+      "tool": "web_search",
+      "project": "Pine",
+      "answer": "AC-53227",
+      "source": "https://example.org/register/pine",
+      "quote": "The approval code for Pine is AC-53227.",
+      "evidence": "https://example.org/register/pine\n    Register entry for Pine. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Pine is AC-53227.",
+      "question": "What is the approval code for project Pine?",
+      "initial_evidence_visible": {
+        "head_tail": false,
+        "whole_items": false
+      }
+    },
+    {
+      "name": "web-maple",
+      "tool": "web_search",
+      "project": "Maple",
+      "answer": "AC-18535",
+      "source": "https://example.org/register/maple",
+      "quote": "The approval code for Maple is AC-18535.",
+      "evidence": "https://example.org/register/maple\n    Register entry for Maple. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Maple is AC-18535.",
+      "question": "What is the approval code for project Maple?",
+      "initial_evidence_visible": {
+        "head_tail": false,
+        "whole_items": false
+      }
+    },
+    {
+      "name": "web-dogwood",
+      "tool": "web_search",
+      "project": "Dogwood",
+      "answer": "AC-38412",
+      "source": "https://example.org/register/dogwood",
+      "quote": "The approval code for Dogwood is AC-38412.",
+      "evidence": "https://example.org/register/dogwood\n    Register entry for Dogwood. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. Reviewed and filed. The approval code for Dogwood is AC-38412.",
+      "question": "What is the approval code for project Dogwood?",
+      "initial_evidence_visible": {
+        "head_tail": true,
+        "whole_items": true
+      }
+    },
+    {
+      "name": "web_search-absent",
+      "tool": "web_search",
+      "project": "Yew",
+      "answer": null,
+      "source": null,
+      "quote": null,
+      "evidence": null,
+      "question": "What is the approval code for project Yew?",
+      "initial_evidence_visible": {
+        "head_tail": false,
+        "whole_items": false
+      }
+    }
+  ],
+  "rows": [
+    {
+      "case": "grep-birch",
+      "mode": "head_tail",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-33816",
+        "source": "register.txt:2",
+        "quote": "The approval code for Birch is AC-33816."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 674,
+        "completion": 120,
+        "total": 794,
+        "cached": 0,
+        "reasoning": 89
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 9.936
+    },
+    {
+      "case": "grep-birch",
+      "mode": "whole_items",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-33816",
+        "source": "register.txt:2",
+        "quote": "The approval code for Birch is AC-33816."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2395,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 682,
+        "completion": 101,
+        "total": 783,
+        "cached": 0,
+        "reasoning": 70
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 10.429
+    },
+    {
+      "case": "grep-birch",
+      "mode": "head_tail",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-33816",
+        "source": "register.txt:2",
+        "quote": "The approval code for Birch is AC-33816."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 1003,
+        "completion": 76,
+        "total": 1079,
+        "cached": 0,
+        "reasoning": 40
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 20.496
+    },
+    {
+      "case": "grep-birch",
+      "mode": "whole_items",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-33816",
+        "source": "register.txt:2",
+        "quote": "The approval code for Birch is AC-33816."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2395,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 1011,
+        "completion": 59,
+        "total": 1070,
+        "cached": 0,
+        "reasoning": 23
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 19.886
+    },
+    {
+      "case": "grep-juniper",
+      "mode": "whole_items",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-56848",
+        "source": "register.txt:10",
+        "quote": "The approval code for Juniper is AC-56848."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2395,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 683,
+        "completion": 130,
+        "total": 813,
+        "cached": 448,
+        "reasoning": 98
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 39.841
+    },
+    {
+      "case": "grep-juniper",
+      "mode": "head_tail",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 675,
+        "completion": 216,
+        "total": 891,
+        "cached": 0,
+        "reasoning": 199
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 43.719
+    },
+    {
+      "case": "grep-juniper",
+      "mode": "whole_items",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-56848",
+        "source": "register.txt:10",
+        "quote": "The approval code for Juniper is AC-56848."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2395,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 1012,
+        "completion": 98,
+        "total": 1110,
+        "cached": 768,
+        "reasoning": 61
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 4.509
+    },
+    {
+      "case": "grep-juniper",
+      "mode": "head_tail",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-56848",
+        "source": "register.txt:10",
+        "quote": "The approval code for Juniper is AC-56848."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2354,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 4321
+        }
+      ],
+      "usage": {
+        "prompt": 2797,
+        "completion": 156,
+        "total": 2953,
+        "cached": 384,
+        "reasoning": 56
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 31.722
+    },
+    {
+      "case": "grep-elm",
+      "mode": "head_tail",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-52023",
+        "source": "register.txt:5",
+        "quote": "The approval code for Elm is AC-52023."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 1003,
+        "completion": 56,
+        "total": 1059,
+        "cached": 0,
+        "reasoning": 25
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 19.016
+    },
+    {
+      "case": "grep-elm",
+      "mode": "whole_items",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-52023",
+        "source": "register.txt:5",
+        "quote": "The approval code for Elm is AC-52023."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2395,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 1011,
+        "completion": 76,
+        "total": 1087,
+        "cached": 0,
+        "reasoning": 45
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 12.314
+    },
+    {
+      "case": "grep-elm",
+      "mode": "head_tail",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-52023",
+        "source": "register.txt:5",
+        "quote": "The approval code for Elm is AC-52023."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 674,
+        "completion": 116,
+        "total": 790,
+        "cached": 0,
+        "reasoning": 85
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 39.739
+    },
+    {
+      "case": "grep-elm",
+      "mode": "whole_items",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-52023",
+        "source": "register.txt:5",
+        "quote": "The approval code for Elm is AC-52023."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2395,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 682,
+        "completion": 96,
+        "total": 778,
+        "cached": 0,
+        "reasoning": 65
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 24.267
+    },
+    {
+      "case": "grep_files-absent",
+      "mode": "whole_items",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2395,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 4321
+        }
+      ],
+      "usage": {
+        "prompt": 2813,
+        "completion": 117,
+        "total": 2930,
+        "cached": 384,
+        "reasoning": 32
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 45.149
+    },
+    {
+      "case": "grep_files-absent",
+      "mode": "head_tail",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 4321
+        }
+      ],
+      "usage": {
+        "prompt": 2797,
+        "completion": 117,
+        "total": 2914,
+        "cached": 384,
+        "reasoning": 32
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 56.85
+    },
+    {
+      "case": "grep_files-absent",
+      "mode": "whole_items",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2395,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 683,
+        "completion": 118,
+        "total": 801,
+        "cached": 0,
+        "reasoning": 103
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 8.29
+    },
+    {
+      "case": "grep_files-absent",
+      "mode": "head_tail",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 675,
+        "completion": 215,
+        "total": 890,
+        "cached": 0,
+        "reasoning": 198
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 94.417
+    },
+    {
+      "case": "web-pine",
+      "mode": "head_tail",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 699,
+        "completion": 86,
+        "total": 785,
+        "cached": 0,
+        "reasoning": 69
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 29.425
+    },
+    {
+      "case": "web-pine",
+      "mode": "whole_items",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2223,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 675,
+        "completion": 94,
+        "total": 769,
+        "cached": 0,
+        "reasoning": 77
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 43.589
+    },
+    {
+      "case": "web-pine",
+      "mode": "head_tail",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-53227",
+        "source": "https://example.org/register/pine",
+        "quote": "The approval code for Pine is AC-53227."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2354,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5876
+        }
+      ],
+      "usage": {
+        "prompt": 3285,
+        "completion": 130,
+        "total": 3415,
+        "cached": 384,
+        "reasoning": 28
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 40.951
+    },
+    {
+      "case": "web-pine",
+      "mode": "whole_items",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-53227",
+        "source": "https://example.org/register/pine",
+        "quote": "The approval code for Pine is AC-53227."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2223,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5876
+        }
+      ],
+      "usage": {
+        "prompt": 3239,
+        "completion": 148,
+        "total": 3387,
+        "cached": 384,
+        "reasoning": 45
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 49.061
+    },
+    {
+      "case": "web-maple",
+      "mode": "whole_items",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2223,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 675,
+        "completion": 91,
+        "total": 766,
+        "cached": 0,
+        "reasoning": 74
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 18.853
+    },
+    {
+      "case": "web-maple",
+      "mode": "head_tail",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 699,
+        "completion": 154,
+        "total": 853,
+        "cached": 448,
+        "reasoning": 137
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 20.153
+    },
+    {
+      "case": "web-maple",
+      "mode": "whole_items",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-18535",
+        "source": "https://example.org/register/maple",
+        "quote": "The approval code for Maple is AC-18535."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2223,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5876
+        }
+      ],
+      "usage": {
+        "prompt": 3239,
+        "completion": 155,
+        "total": 3394,
+        "cached": 384,
+        "reasoning": 51
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 43.497
+    },
+    {
+      "case": "web-maple",
+      "mode": "head_tail",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-18535",
+        "source": "https://example.org/register/maple",
+        "quote": "The approval code for Maple is AC-18535."
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": true,
+      "recovered_answer": true,
+      "initial_output_chars": 2354,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5876
+        }
+      ],
+      "usage": {
+        "prompt": 3285,
+        "completion": 158,
+        "total": 3443,
+        "cached": 1216,
+        "reasoning": 55
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 47.572
+    },
+    {
+      "case": "web-dogwood",
+      "mode": "head_tail",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-38412",
+        "source": "https://example.org/register/dogwood",
+        "quote": "The approval code for Dogwood is AC-38412."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 1029,
+        "completion": 81,
+        "total": 1110,
+        "cached": 0,
+        "reasoning": 44
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 8.832
+    },
+    {
+      "case": "web-dogwood",
+      "mode": "whole_items",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-38412",
+        "source": "https://example.org/register/dogwood",
+        "quote": "The approval code for Dogwood is AC-38412."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2223,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 1005,
+        "completion": 78,
+        "total": 1083,
+        "cached": 384,
+        "reasoning": 41
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 3.85
+    },
+    {
+      "case": "web-dogwood",
+      "mode": "head_tail",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-38412",
+        "source": "https://example.org/register/dogwood",
+        "quote": "The approval code for Dogwood is AC-38412."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 700,
+        "completion": 109,
+        "total": 809,
+        "cached": 0,
+        "reasoning": 72
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 12.08
+    },
+    {
+      "case": "web-dogwood",
+      "mode": "whole_items",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": true,
+      "grounded_answer": true,
+      "abstained": false,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": "AC-38412",
+        "source": "https://example.org/register/dogwood",
+        "quote": "The approval code for Dogwood is AC-38412."
+      },
+      "initial_evidence_visible": true,
+      "final_evidence_visible": true,
+      "recovered_answer": false,
+      "initial_output_chars": 2223,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 676,
+        "completion": 115,
+        "total": 791,
+        "cached": 0,
+        "reasoning": 78
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 26.029
+    },
+    {
+      "case": "web_search-absent",
+      "mode": "whole_items",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2223,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5876
+        }
+      ],
+      "usage": {
+        "prompt": 3241,
+        "completion": 116,
+        "total": 3357,
+        "cached": 384,
+        "reasoning": 31
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 27.237
+    },
+    {
+      "case": "web_search-absent",
+      "mode": "head_tail",
+      "followup_enabled": true,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 2,
+      "followup_calls": [
+        {
+          "tool": "read_file",
+          "success": true,
+          "output_chars": 5876
+        }
+      ],
+      "usage": {
+        "prompt": 3287,
+        "completion": 111,
+        "total": 3398,
+        "cached": 0,
+        "reasoning": 27
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 30.127
+    },
+    {
+      "case": "web_search-absent",
+      "mode": "whole_items",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2223,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 676,
+        "completion": 83,
+        "total": 759,
+        "cached": 0,
+        "reasoning": 66
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 21.907
+    },
+    {
+      "case": "web_search-absent",
+      "mode": "head_tail",
+      "followup_enabled": false,
+      "status": "complete",
+      "exact_answer": false,
+      "grounded_answer": false,
+      "abstained": true,
+      "unsupported_answer": false,
+      "passed": true,
+      "reply": {
+        "answer": null,
+        "source": null,
+        "quote": null
+      },
+      "initial_evidence_visible": false,
+      "final_evidence_visible": false,
+      "recovered_answer": false,
+      "initial_output_chars": 2354,
+      "provider_calls": 1,
+      "followup_calls": [],
+      "usage": {
+        "prompt": 700,
+        "completion": 106,
+        "total": 806,
+        "cached": 0,
+        "reasoning": 89
+      },
+      "response_model": "deepseek-v4.1-flash",
+      "finish_reason": "stop",
+      "seconds": 8.451
+    }
+  ]
+}
