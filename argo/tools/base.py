@@ -12,8 +12,8 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from ..core.events import EventBus
-from ..core.security import redact_text
-from ..core.types import ToolResult
+from ..core.security import redact_text, wrap_untrusted
+from ..core.types import ItemOutput, ToolResult
 
 Handler = Callable[..., Any]
 
@@ -97,6 +97,72 @@ def truncate_output(ctx: ToolContext, content: str, limit: int, label: str = "ou
     notice = (f"\n\n[... {len(content) - len(head) - len(tail):,} chars truncated. "
               f"Full {label} saved to {path} — use read_file with offset/limit or grep to inspect. ...]\n\n")
     return head + notice + tail, {"spool": str(path), "original_chars": len(content), "truncated": True}
+
+
+def _render_items(ctx: ToolContext, output: ItemOutput, entries: list[str]) -> str:
+    parts = [output.header, *entries]
+    if output.footer:
+        parts.append(output.footer)
+    text = "\n".join(parts)
+    if output.untrusted_source is not None and getattr(getattr(ctx.cfg, "security", None), "wrap_untrusted", True):
+        return wrap_untrusted(text, output.untrusted_source, "search results")
+    return text
+
+
+def item_result(ctx: ToolContext, output: ItemOutput, *, metadata: dict[str, Any] | None = None) -> ToolResult:
+    """Render the legacy response and expose its item boundaries to the opt-in registry."""
+    return ToolResult(_render_items(ctx, output, output.entries),
+                      metadata=metadata or {},
+                      item_output=output if getattr(ctx.cfg, "item_aware_retention", False) else None)
+
+
+def retain_items(ctx: ToolContext, output: ItemOutput, limit: int,
+                 label: str) -> tuple[str, dict[str, Any] | None]:
+    """Fit whole entries and an omission notice, keeping ranked order among survivors."""
+    captured = len(output.entries)
+    total = output.total_items if output.total_items is not None else captured
+    full = _render_items(ctx, output, output.entries)
+    if captured == total and len(full) <= limit:
+        return full, None
+
+    spool = None
+    suffix = ""
+
+    # Reserve the longest notice before admitting entries. Each entry adds one separator.
+    def notice(omitted: int) -> str:
+        return f"[Omitted {omitted:,} of {total:,} items.{suffix}]"
+
+    if len(full) + 2 + len(notice(total - captured)) <= limit:
+        return full + "\n\n" + notice(total - captured), {
+            "truncated": True, "original_chars": len(full), "total_items": total,
+            "captured_items": captured, "retained_items": captured, "omitted_items": total - captured,
+        }
+
+    try:
+        spool = str(ctx.spool(label, full))
+    except OSError:
+        pass
+    base = len(_render_items(ctx, output, []))
+    if spool:
+        suffix = f" Captured output: {spool}"
+    if base + 2 + len(notice(total)) > limit:
+        suffix = ""
+    remaining = limit - base - 2 - len(notice(total))
+    kept: list[str] = []
+    for entry in output.entries:
+        if len(entry) + 1 <= remaining:
+            kept.append(entry)
+            remaining -= len(entry) + 1
+    omitted = total - len(kept)
+    text = f"{_render_items(ctx, output, kept)}\n\n{notice(omitted)}"
+    if len(text) > limit:
+        # With a tiny budget, emit only the trusted notice, so no guard is ever split.
+        short = notice(total)
+        text = short if len(short) <= limit else ""
+    return text, {"truncated": True, "original_chars": len(full),
+                  "total_items": total, "captured_items": captured,
+                  "retained_items": len(kept), "omitted_items": omitted,
+                  **({"spool": spool} if spool else {})}
 
 
 class ToolRegistry:
@@ -186,7 +252,10 @@ class ToolRegistry:
         except Exception as exc:  # noqa: BLE001 — tool errors are data, never crash the loop
             result = ToolResult(f"{type(exc).__name__}: {exc}", is_error=True)
 
-        if len(result.content) > tool.max_output:
+        if result.item_output is not None:
+            result.content, result.truncation = retain_items(self.ctx, result.item_output, tool.max_output, name)
+            result.item_output = None
+        elif len(result.content) > tool.max_output:
             text, meta = truncate_output(self.ctx, result.content, tool.max_output, label=name)
             result.content = text
             result.truncation = meta

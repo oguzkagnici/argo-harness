@@ -1,6 +1,7 @@
 # Copy to ~/.argo/config.toml
 
 # memory_note_index = true  # opt-in: show note labels and read the details on demand
+# item_aware_retention = true  # opt-in: preserve whole search and file-match entries
 
 [provider]
 base_url = "https://api.openai.com/v1"

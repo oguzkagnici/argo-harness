@@ -174,6 +174,7 @@ class ArgoConfig:
     low_priority_pacing: float = 0.0       # seconds to sleep before each provider call (shared-quota politeness)
     memory_inject_chars: int = 6000        # always-loaded memory budget
     memory_note_index: bool = False       # opt-in: list note labels and load bodies on demand
+    item_aware_retention: bool = False    # opt-in: preserve whole entries in supported tool results
     alert_thresholds: dict = field(default_factory=dict)  # [alerts] overrides for `argo metrics --alerts`
     no_progress_limit: int = 10            # stop a run stuck in verify-only loops
     plan_mode: bool = False                # read-only exploration until a plan is approved
@@ -329,6 +330,7 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
         compaction_threshold=float(user.get("compaction_threshold", 0.75)),
         compact_reinject_question=bool(user.get("compact_reinject_question", False)),
         memory_note_index=bool(overrides.get("memory_note_index", user.get("memory_note_index", False))),
+        item_aware_retention=bool(overrides.get("item_aware_retention", user.get("item_aware_retention", False))),
         reset_threshold=float(user.get("reset_threshold", 0.92)),
         keep_recent_tokens=int(user.get("keep_recent_tokens", 12_000)),
         daily_token_budget=int(user.get("daily_token_budget", 0)),

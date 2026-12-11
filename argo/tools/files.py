@@ -9,8 +9,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from ..core.types import ToolResult
-from .base import ToolContext, ToolRegistry
+from ..core.types import ItemOutput, ToolResult
+from .base import ToolContext, ToolRegistry, item_result
 
 MAX_READ_LINES = 4000
 
@@ -107,8 +107,7 @@ def _glob_files(ctx: ToolContext, pattern: str, path: str = ".") -> ToolResult:
     )
     if not matches:
         return ToolResult(f"No files matching {pattern!r} under {root}")
-    body = "\n".join(matches[:500])
-    return ToolResult(f"{len(matches)} match(es):\n{body}")
+    return item_result(ctx, ItemOutput(f"{len(matches)} match(es):", matches[:500], total_items=len(matches)))
 
 
 def _grep_files(ctx: ToolContext, pattern: str, path: str = ".", glob: str | None = None,
@@ -139,7 +138,7 @@ def _grep_files(ctx: ToolContext, pattern: str, path: str = ".", glob: str | Non
             break
     if not hits:
         return ToolResult(f"No matches for {pattern!r} in {scanned} files.")
-    return ToolResult(f"{len(hits)} match(es) across {scanned} files:\n" + "\n".join(hits))
+    return item_result(ctx, ItemOutput(f"{len(hits)} match(es) across {scanned} files:", hits))
 
 
 def _apply_patch(ctx: ToolContext, patch: str, strip: int = 0) -> ToolResult:

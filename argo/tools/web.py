@@ -13,8 +13,8 @@ import httpx
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..core.security import url_contains_secret, wrap_untrusted
-from ..core.types import ToolResult
-from .base import ToolContext, ToolRegistry, truncate_output
+from ..core.types import ItemOutput, ToolResult
+from .base import ToolContext, ToolRegistry, item_result, truncate_output
 
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
@@ -205,12 +205,13 @@ async def _web_search(ctx: ToolContext, query: str, max_results: int = 8,
                 continue
             results = [r for r in results if r.get("url")]
             if results:
-                lines = [f"Search results for: {query}  (provider: {attempt})"]
+                entries = []
                 for i, r in enumerate(results, 1):
-                    lines.append(f"\n[{i}] {r['title']}\n    {r['url']}\n    {r['snippet'][:500]}")
-                lines.append("\nNext: call fetch_url on the most relevant URLs.")
-                return ToolResult(_untrusted(ctx, "\n".join(lines), f"search provider: {attempt}", "search results"),
-                                  metadata={"results": results, "provider": attempt, "trusted": False})
+                    entries.append(f"\n[{i}] {r['title']}\n    {r['url']}\n    {r['snippet'][:500]}")
+                output = ItemOutput(f"Search results for: {query}  (provider: {attempt})", entries,
+                                    footer="\nNext: call fetch_url on the most relevant URLs.",
+                                    untrusted_source=f"search provider: {attempt}")
+                return item_result(ctx, output, metadata={"results": results, "provider": attempt, "trusted": False})
             errors.append(f"{attempt}: no results")
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{attempt}: {type(exc).__name__}: {exc}")
@@ -360,13 +361,13 @@ async def _wikipedia_search(ctx: ToolContext, query: str, max_results: int = 5) 
         rows = resp.json().get("query", {}).get("search", [])
     if not rows:
         return ToolResult(f"No Wikipedia results for {query!r}", is_error=True)
-    lines = [f"Wikipedia results for: {query}"]
+    entries = []
     for i, r in enumerate(rows, 1):
         slug = r["title"].replace(" ", "_")
         snippet = re.sub(r"<[^>]+>", "", r.get("snippet", ""))
-        lines.append(f"\n[{i}] {r['title']}\n    https://en.wikipedia.org/wiki/{slug}\n    {htmllib.unescape(snippet)}")
-    return ToolResult(_untrusted(ctx, "\n".join(lines), "wikipedia", "search results"),
-                      metadata={"results": rows, "trusted": False})
+        entries.append(f"\n[{i}] {r['title']}\n    https://en.wikipedia.org/wiki/{slug}\n    {htmllib.unescape(snippet)}")
+    return item_result(ctx, ItemOutput(f"Wikipedia results for: {query}", entries, untrusted_source="wikipedia"),
+                       metadata={"results": rows, "trusted": False})
 
 
 async def _arxiv_search(ctx: ToolContext, query: str, max_results: int = 5,
@@ -383,16 +384,16 @@ async def _arxiv_search(ctx: ToolContext, query: str, max_results: int = 5,
     entries = root.findall("a:entry", ns)
     if not entries:
         return ToolResult(f"No arXiv results for {query!r}", is_error=True)
-    lines = [f"arXiv results for: {query}"]
+    results = []
     for i, e in enumerate(entries, 1):
         title = " ".join((e.findtext("a:title", "", ns) or "").split())
         link = e.findtext("a:id", "", ns)
         authors = ", ".join(a.findtext("a:name", "", ns) for a in e.findall("a:author", ns)[:5])
         summary = " ".join((e.findtext("a:summary", "", ns) or "").split())[:600]
         published = e.findtext("a:published", "", ns)[:10]
-        lines.append(f"\n[{i}] {title}\n    {link}\n    {authors} ({published})\n    {summary}")
-    return ToolResult(_untrusted(ctx, "\n".join(lines), "arxiv", "search results"),
-                      metadata={"count": len(entries), "trusted": False})
+        results.append(f"\n[{i}] {title}\n    {link}\n    {authors} ({published})\n    {summary}")
+    return item_result(ctx, ItemOutput(f"arXiv results for: {query}", results, untrusted_source="arxiv"),
+                       metadata={"count": len(entries), "trusted": False})
 
 
 def register_research(reg: ToolRegistry) -> None:

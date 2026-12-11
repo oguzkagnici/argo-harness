@@ -1341,3 +1341,24 @@ overflow after a local side effect, checks that its receipt is still present, an
 that the effect happens once even if the retry fails. Recovery honors the compaction setting.
 The design follows the prune-before-summarize and bounded retry pattern described in the
 [open-source harness review](REFERENCE_REVIEW.md).
+
+## Whole-item tool output retention
+
+Enable `item_aware_retention = true` in the top-level config to preserve whole entries from
+`glob_files`, `grep_files`, `web_search`, `wikipedia_search`, and `arxiv_search`.
+These tools supply entry boundaries to the registry before formatting. Ranked or
+enumerated order is retained. An entry that will not fit can be skipped so that later
+complete entries remain available. A notice and structured counts report exact
+omissions within the returned or known set. Glob reports the exact known match count
+beyond its 500-entry capture limit. Grep and web search report captures within their
+existing scan and result limits.
+
+The character cap includes the heading, omission notice, and web trust boundary. When
+captured entries are dropped for space, their rendered output is available in a spool
+file if the write succeeds. On a cap too small for the wrapper, the response shows
+only the omission notice if it fits. Free-form tool output uses the existing text
+truncation path.
+
+The separation of whole-item and text retention follows the DeepSeek Harness design
+described in the [reference review](REFERENCE_REVIEW.md). Local fixtures measure whole
+entries and the ordering benefit before testing answer quality on live tasks.

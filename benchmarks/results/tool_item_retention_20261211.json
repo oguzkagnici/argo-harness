@@ -1,0 +1,138 @@
+{
+  "benchmark": "tool-item-retention",
+  "schema_version": 1,
+  "rows": [
+    {
+      "tool": "glob_files",
+      "mode": "head_tail",
+      "limit_chars": 1200,
+      "output_chars": 1265,
+      "estimated_tokens": 325,
+      "total_items": 50,
+      "complete_items": 12,
+      "top_10_complete": 9,
+      "reported_omitted_items": null
+    },
+    {
+      "tool": "glob_files",
+      "mode": "head_tail",
+      "limit_chars": 2400,
+      "output_chars": 2345,
+      "estimated_tokens": 602,
+      "total_items": 50,
+      "complete_items": 26,
+      "top_10_complete": 10,
+      "reported_omitted_items": null
+    },
+    {
+      "tool": "grep_files",
+      "mode": "head_tail",
+      "limit_chars": 1200,
+      "output_chars": 1265,
+      "estimated_tokens": 325,
+      "total_items": 42,
+      "complete_items": 6,
+      "top_10_complete": 4,
+      "reported_omitted_items": null
+    },
+    {
+      "tool": "grep_files",
+      "mode": "head_tail",
+      "limit_chars": 2400,
+      "output_chars": 2345,
+      "estimated_tokens": 602,
+      "total_items": 42,
+      "complete_items": 11,
+      "top_10_complete": 8,
+      "reported_omitted_items": null
+    },
+    {
+      "tool": "web_search",
+      "mode": "head_tail",
+      "limit_chars": 1200,
+      "output_chars": 1265,
+      "estimated_tokens": 325,
+      "total_items": 18,
+      "complete_items": 2,
+      "top_10_complete": 2,
+      "reported_omitted_items": null
+    },
+    {
+      "tool": "web_search",
+      "mode": "head_tail",
+      "limit_chars": 2400,
+      "output_chars": 2345,
+      "estimated_tokens": 602,
+      "total_items": 18,
+      "complete_items": 6,
+      "top_10_complete": 4,
+      "reported_omitted_items": null
+    },
+    {
+      "tool": "glob_files",
+      "mode": "whole_items",
+      "limit_chars": 1200,
+      "output_chars": 1161,
+      "estimated_tokens": 298,
+      "total_items": 50,
+      "complete_items": 14,
+      "top_10_complete": 10,
+      "reported_omitted_items": 36
+    },
+    {
+      "tool": "glob_files",
+      "mode": "whole_items",
+      "limit_chars": 2400,
+      "output_chars": 2376,
+      "estimated_tokens": 610,
+      "total_items": 50,
+      "complete_items": 29,
+      "top_10_complete": 10,
+      "reported_omitted_items": 21
+    },
+    {
+      "tool": "grep_files",
+      "mode": "whole_items",
+      "limit_chars": 1200,
+      "output_chars": 1186,
+      "estimated_tokens": 305,
+      "total_items": 42,
+      "complete_items": 6,
+      "top_10_complete": 6,
+      "reported_omitted_items": 36
+    },
+    {
+      "tool": "grep_files",
+      "mode": "whole_items",
+      "limit_chars": 2400,
+      "output_chars": 2380,
+      "estimated_tokens": 611,
+      "total_items": 42,
+      "complete_items": 13,
+      "top_10_complete": 10,
+      "reported_omitted_items": 29
+    },
+    {
+      "tool": "web_search",
+      "mode": "whole_items",
+      "limit_chars": 1200,
+      "output_chars": 1074,
+      "estimated_tokens": 276,
+      "total_items": 18,
+      "complete_items": 3,
+      "top_10_complete": 3,
+      "reported_omitted_items": 15
+    },
+    {
+      "tool": "web_search",
+      "mode": "whole_items",
+      "limit_chars": 2400,
+      "output_chars": 2306,
+      "estimated_tokens": 592,
+      "total_items": 18,
+      "complete_items": 7,
+      "top_10_complete": 7,
+      "reported_omitted_items": 11
+    }
+  ]
+}

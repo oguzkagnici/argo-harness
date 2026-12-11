@@ -632,6 +632,26 @@ Across the two seeds and both orders at 24 steps, mean provider token use fell f
 Its clean pairs show the same direction as seed 13 at those lengths. These are synthetic
 transcripts from two seeds at one configured context window.
 
+### 8d. Whole-item tool output retention
+
+Run `python -m benchmarks.tool_item_retention` for the offline comparison. It runs real
+glob and grep tools over synthetic files and feeds the web search tool a fixed provider
+response. Both arms use the same configured character cap.
+
+| Tool | Cap (chars) | Complete entries, head/tail → whole items | Top-10 entries, head/tail → whole items | Estimated tokens, head/tail → whole items |
+|---|---:|---:|---:|---:|
+| Glob | 1,200 | 12 → 14 | 9 → 10 | 325 → 298 |
+| Glob | 2,400 | 26 → 29 | 10 → 10 | 602 → 610 |
+| Grep | 1,200 | 6 → 6 | 4 → 6 | 325 → 305 |
+| Grep | 2,400 | 11 → 13 | 8 → 10 | 602 → 611 |
+| Web search | 1,200 | 2 → 3 | 2 → 3 | 325 → 276 |
+| Web search | 2,400 | 6 → 7 | 4 → 7 | 602 → 592 |
+
+The whole-item arm stayed within both caps. The legacy output took 1,265 characters
+at the 1,200-character cap because its notice sat outside the head/tail allocation.
+Complete entries and local token estimates are retrieval-output measurements.
+[Result JSON](results/tool_item_retention_20261211.json)
+
 ## 9. Memory ablations (why the learning loop works)
 
 ```bash

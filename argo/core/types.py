@@ -79,12 +79,22 @@ class Message:
 
 
 @dataclass(slots=True)
+class ItemOutput:
+    header: str
+    entries: list[str]
+    footer: str = ""
+    untrusted_source: str | None = None
+    total_items: int | None = None
+
+
+@dataclass(slots=True)
 class ToolResult:
     content: str
     is_error: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
     display: str | None = None
     truncation: dict[str, Any] | None = None
+    item_output: ItemOutput | None = field(default=None, repr=False)
 
 
 @dataclass(slots=True)
