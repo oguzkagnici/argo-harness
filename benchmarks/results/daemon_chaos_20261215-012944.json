@@ -1,0 +1,308 @@
+{
+  "benchmark": "daemon-chaos",
+  "dependencies": {
+    "kills": 3,
+    "receipts": 1,
+    "delivery_events": 1,
+    "effects": 1,
+    "notifications": 1,
+    "ok": true
+  },
+  "contention": [
+    {
+      "goals": 300,
+      "workers": 6,
+      "claimed": 300,
+      "duplicates": 0,
+      "missing": 0,
+      "seconds": 0.62,
+      "claims_per_s": 484.1,
+      "ok": true
+    },
+    {
+      "goals": 300,
+      "workers": 6,
+      "claimed": 300,
+      "duplicates": 0,
+      "missing": 0,
+      "seconds": 0.586,
+      "claims_per_s": 511.5,
+      "ok": true
+    },
+    {
+      "goals": 300,
+      "workers": 6,
+      "claimed": 300,
+      "duplicates": 0,
+      "missing": 0,
+      "seconds": 0.497,
+      "claims_per_s": 603.6,
+      "ok": true
+    }
+  ],
+  "sigkill": {
+    "goal": "g_40dc062044",
+    "crashed_status": "running",
+    "recovered": [
+      "g_40dc062044"
+    ],
+    "after_recover_status": "pending",
+    "attempts": 1,
+    "second_worker_claimed": true,
+    "final_status": "done",
+    "final_result": "chaos done",
+    "restored_checkpoint": true,
+    "tool_effects": 1,
+    "repair_ms": 12.252,
+    "kill_to_finish_ms": 28.152,
+    "ok": true
+  },
+  "restart_trials": [
+    {
+      "goal": "g_40dc062044",
+      "crashed_status": "running",
+      "recovered": [
+        "g_40dc062044"
+      ],
+      "after_recover_status": "pending",
+      "attempts": 1,
+      "second_worker_claimed": true,
+      "final_status": "done",
+      "final_result": "chaos done",
+      "restored_checkpoint": true,
+      "tool_effects": 1,
+      "repair_ms": 12.252,
+      "kill_to_finish_ms": 28.152,
+      "ok": true
+    },
+    {
+      "goal": "g_8bb3f7ca16",
+      "crashed_status": "running",
+      "recovered": [
+        "g_8bb3f7ca16"
+      ],
+      "after_recover_status": "pending",
+      "attempts": 1,
+      "second_worker_claimed": true,
+      "final_status": "done",
+      "final_result": "chaos done",
+      "restored_checkpoint": true,
+      "tool_effects": 1,
+      "repair_ms": 1.494,
+      "kill_to_finish_ms": 14.74,
+      "ok": true
+    },
+    {
+      "goal": "g_ca654ceaa4",
+      "crashed_status": "running",
+      "recovered": [
+        "g_ca654ceaa4"
+      ],
+      "after_recover_status": "pending",
+      "attempts": 1,
+      "second_worker_claimed": true,
+      "final_status": "done",
+      "final_result": "chaos done",
+      "restored_checkpoint": true,
+      "tool_effects": 1,
+      "repair_ms": 4.671,
+      "kill_to_finish_ms": 19.85,
+      "ok": true
+    },
+    {
+      "goal": "g_65a43e825b",
+      "crashed_status": "running",
+      "recovered": [
+        "g_65a43e825b"
+      ],
+      "after_recover_status": "pending",
+      "attempts": 1,
+      "second_worker_claimed": true,
+      "final_status": "done",
+      "final_result": "chaos done",
+      "restored_checkpoint": true,
+      "tool_effects": 1,
+      "repair_ms": 5.214,
+      "kill_to_finish_ms": 14.768,
+      "ok": true
+    },
+    {
+      "goal": "g_e38a555bb8",
+      "crashed_status": "running",
+      "recovered": [
+        "g_e38a555bb8"
+      ],
+      "after_recover_status": "pending",
+      "attempts": 1,
+      "second_worker_claimed": true,
+      "final_status": "done",
+      "final_result": "chaos done",
+      "restored_checkpoint": true,
+      "tool_effects": 1,
+      "repair_ms": 1.595,
+      "kill_to_finish_ms": 19.124,
+      "ok": true
+    },
+    {
+      "goal": "g_1316d889ae",
+      "crashed_status": "running",
+      "recovered": [
+        "g_1316d889ae"
+      ],
+      "after_recover_status": "pending",
+      "attempts": 1,
+      "second_worker_claimed": true,
+      "final_status": "done",
+      "final_result": "chaos done",
+      "restored_checkpoint": true,
+      "tool_effects": 1,
+      "repair_ms": 0.897,
+      "kill_to_finish_ms": 6.979,
+      "ok": true
+    },
+    {
+      "goal": "g_08a7eaea1b",
+      "crashed_status": "running",
+      "recovered": [
+        "g_08a7eaea1b"
+      ],
+      "after_recover_status": "pending",
+      "attempts": 1,
+      "second_worker_claimed": true,
+      "final_status": "done",
+      "final_result": "chaos done",
+      "restored_checkpoint": true,
+      "tool_effects": 1,
+      "repair_ms": 1.02,
+      "kill_to_finish_ms": 6.939,
+      "ok": true
+    },
+    {
+      "goal": "g_47c573515d",
+      "crashed_status": "running",
+      "recovered": [
+        "g_47c573515d"
+      ],
+      "after_recover_status": "pending",
+      "attempts": 1,
+      "second_worker_claimed": true,
+      "final_status": "done",
+      "final_result": "chaos done",
+      "restored_checkpoint": true,
+      "tool_effects": 1,
+      "repair_ms": 4.027,
+      "kill_to_finish_ms": 13.279,
+      "ok": true
+    },
+    {
+      "goal": "g_262c0c6aa9",
+      "crashed_status": "running",
+      "recovered": [
+        "g_262c0c6aa9"
+      ],
+      "after_recover_status": "pending",
+      "attempts": 1,
+      "second_worker_claimed": true,
+      "final_status": "done",
+      "final_result": "chaos done",
+      "restored_checkpoint": true,
+      "tool_effects": 1,
+      "repair_ms": 1.07,
+      "kill_to_finish_ms": 14.616,
+      "ok": true
+    },
+    {
+      "goal": "g_f7fd917bcf",
+      "crashed_status": "running",
+      "recovered": [
+        "g_f7fd917bcf"
+      ],
+      "after_recover_status": "pending",
+      "attempts": 1,
+      "second_worker_claimed": true,
+      "final_status": "done",
+      "final_result": "chaos done",
+      "restored_checkpoint": true,
+      "tool_effects": 1,
+      "repair_ms": 2.766,
+      "kill_to_finish_ms": 14.953,
+      "ok": true
+    }
+  ],
+  "restart_latency": {
+    "lease_recovery": {
+      "samples": 10,
+      "p50_ms": 2.18,
+      "p95_ms": 12.252
+    },
+    "kill_to_finish": {
+      "samples": 10,
+      "p50_ms": 14.754,
+      "p95_ms": 28.152
+    }
+  },
+  "sigkill_during_tools": {
+    "status": "interrupted",
+    "tool_effects": 1,
+    "retried": false,
+    "event": "interrupted",
+    "ok": true
+  },
+  "checkpoint_overhead": [
+    {
+      "context_kib": 4,
+      "checkpoint_bytes": 4326,
+      "tool_fence": {
+        "samples": 50,
+        "p50_ms": 0.821,
+        "p95_ms": 5.7
+      },
+      "checkpoint_save": {
+        "samples": 50,
+        "p50_ms": 1.329,
+        "p95_ms": 4.503
+      }
+    },
+    {
+      "context_kib": 64,
+      "checkpoint_bytes": 65766,
+      "tool_fence": {
+        "samples": 50,
+        "p50_ms": 0.867,
+        "p95_ms": 2.996
+      },
+      "checkpoint_save": {
+        "samples": 50,
+        "p50_ms": 3.255,
+        "p95_ms": 8.299
+      }
+    },
+    {
+      "context_kib": 256,
+      "checkpoint_bytes": 262374,
+      "tool_fence": {
+        "samples": 50,
+        "p50_ms": 0.884,
+        "p95_ms": 3.769
+      },
+      "checkpoint_save": {
+        "samples": 50,
+        "p50_ms": 8.414,
+        "p95_ms": 13.405
+      }
+    }
+  ],
+  "concurrent_recovery": {
+    "goal": "g_50792f0a79",
+    "recovered_lists": [
+      "g_50792f0a79"
+    ],
+    "times_recovered": 1,
+    "status": "pending",
+    "attempts": 1,
+    "ok": true
+  },
+  "ok": true,
+  "timestamp": "2026-12-14T22:29:44Z",
+  "seconds": 5.3
+}

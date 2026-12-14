@@ -2244,6 +2244,23 @@ pytest -q
 - HumanEval: `raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz`
 - SciFact: `huggingface.co/datasets/BeIR/scifact` and `huggingface.co/datasets/BeIR/scifact-qrels`
 
+## Durable child goals
+
+Run `python benchmarks/daemon_chaos.py` on Linux. The
+[2026-12-15 run](results/daemon_chaos_20261215-012944.json) killed three
+processes in one dependency scenario. The first child worker had flushed a
+file append and saved its checkpoint. Its replacement died inside the final
+delivery transaction. A parent worker then died after loading the committed
+receipt. Recovery produced one append, one receipt with the original call ID,
+one delivery event and one final outbox entry. The test forces immediate lease
+expiry. It does not measure production polling delays or remote delivery.
+
+Separately, all 900 goals were claimed once over three six-worker rounds.
+Ten restart trials passed. Killing a worker inside a tool batch left its job
+interrupted without replay. The scripted agent tests cover two children,
+out-of-order completion, parent pause, interruption and role selection.
+No model calls are required.
+
 ## Provider scheduling and role replay
 
 Run `python -m benchmarks.provider_scheduling` offline. The

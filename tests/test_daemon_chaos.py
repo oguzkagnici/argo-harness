@@ -34,3 +34,10 @@ def test_concurrent_recovery_requeues_once(tmp_path):
     result = concurrent_recovery(tmp_path / "recover.db")
     assert result["ok"], result
     assert result["times_recovered"] == 1 and result["status"] == "pending"
+
+
+def test_dependency_restarts(tmp_path):
+    from benchmarks.daemon_chaos import dependency_restarts
+
+    result = dependency_restarts(tmp_path / "dependencies.db")
+    assert result["ok"], result

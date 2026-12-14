@@ -1558,3 +1558,19 @@ The offline benchmark verifies contention, recovery and a single recorded
 effect across failover. Same-model role replays are a compatibility pilot.
 Keep routing opt-in until paired trials on different models show preserved
 correctness with lower cost or latency.
+
+## Durable child goals (2026-12-15)
+
+[Temporal child workflows](https://docs.temporal.io/child-workflows) and
+[Durable Functions fan-out/fan-in](https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-cloud-backup)
+provide precedents for waiting on independent work across worker restarts.
+Use Argo's existing SQLite queue and checkpoints. Parking the parent and
+inserting all children commit together. The last child's terminal transition,
+the ordered tool result and the parent wake-up also commit together. A worker
+can resume from the original call ID without regenerating the delegation.
+
+One batch per parent, one level and four children bound work amplification.
+Opt in explicitly because children have independent budgets. A terminal
+failure is data for the parent. An uncertain tool effect remains interrupted.
+The delivery guarantee covers the local checkpoint. External services still
+need idempotency for retries. See the [crash trials](../benchmarks/README.md#durable-child-goals).

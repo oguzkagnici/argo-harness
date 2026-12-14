@@ -626,3 +626,79 @@ def test_durable_approval_restores_exact_call_and_fences_external_effect(tmp_pat
     else:
         assert effect.read_text().splitlines() == ["sudo fixture-append"]
     assert [x["message"] for x in d.queue.outbox()].count("before the effect") == 1
+
+
+def delegation_state(tasks):
+    call = ToolCall("original", "delegate_goals", json.dumps({"tasks": tasks}))
+    return {"messages": [Message("assistant", tool_calls=[call])], "tool_calls": 0}
+
+
+def test_waiting_parent_pause_dedupe_and_interrupted_child(tmp_path):
+    q = Daemon(make_cfg(tmp_path)).queue
+    gid = q.enqueue("audit")
+    q.claim_next("owner")
+    state = delegation_state(["first", "second"])
+    assert q.delegate(gid, "expired", "s", state) == "lease_lost"
+    for invalid in ([], [" "], ["same", "Same"], ["a"] * 5, [1]):
+        assert q.delegate(gid, "owner", "s", delegation_state(invalid)) is None
+    assert q.delegate(gid, "owner", "s", state) == "waiting_children"
+    assert q.enqueue("audit") is None
+    assert not q.finish(gid, worker_id="owner")
+    assert q.set_paused(gid, True)["pause_requested"]
+    first = q.claim_next("a")
+    second = q.claim_next("b")
+    assert q.claim_next("extra") is None
+    assert not q.can_delegate(first["id"])
+    assert q.goal_history(first["id"])["goal"]["parent_id"] == gid
+    history = q.goal_history(gid)["goal"]
+    assert history["pause_waiting_for"] == "children"
+    assert [row["id"] for row in history["children"]] == [first["id"], second["id"]]
+    assert q.finish(second["id"], worker_id="b", result="answer", channel="user")
+    assert q.claim_next("extra") is None
+    q.checkpoint(first["id"], "a", "s1", None)
+    assert q.recover_stale(0) == []
+    assert q.goal_history(gid)["goal"]["status"] == "paused"
+    assert q.claim_next("extra") is None
+    assert q.set_paused(gid, False)["status"] == "pending"
+    saved = json.loads(q.claim_next("again")["checkpoint"])
+    assert saved["last_tool_result"] == {"name": "delegate_goals", "ok": False}
+    assert saved["tool_calls"] == 1
+    results = json.loads(saved["messages"][-1]["content"])
+    assert [r["status"] for r in results] == ["interrupted", "done"]
+    assert results[1]["result"] == "answer"
+    assert not q.outbox()
+
+
+def test_daemon_delegation_across_fresh_workers(tmp_path, monkeypatch):
+    cfg = make_cfg(tmp_path)
+    cfg.roles = {"engineer": ["small"], "coordinator": ["large"]}
+    observed = []
+
+    class Script:
+        async def embed(self, texts, **kwargs):
+            return []
+
+        async def chat(self, messages, tools=None, **kwargs):
+            names = {t["function"]["name"] for t in tools}
+            observed.append((kwargs["role"], "delegate_goals" in names))
+            if len(observed) == 1:
+                msg = delegation_state(["research A", "research B"])["messages"][0]
+            elif len(observed) < 4:
+                msg = Message("assistant", "answer " + str(len(observed)))
+            else:
+                receipt, = [m for m in messages if m.role == "tool"]
+                assert receipt.tool_call_id == "original"
+                assert [r["result"] for r in json.loads(receipt.content)] == ["answer 2", "answer 3"]
+                msg = Message("assistant", "combined")
+            return LLMResponse(message=msg, usage=Usage())
+
+    monkeypatch.setattr(daemon_mod, "Agent", lambda cfg, **kw: Agent(cfg, llm=Script(), **kw))
+    gid = Daemon(cfg).queue.enqueue("combine")
+    for _ in range(4):
+        d = Daemon(cfg, durable_delegation=True)
+        asyncio.run(d._execute(d.queue.claim_next(d.worker_id)))
+        d.queue.db.close()
+    q = Daemon(cfg).queue
+    assert q.goal_history(gid)["goal"]["status"] == "done"
+    assert observed == [("coordinator", True), ("engineer", False), ("engineer", False), ("coordinator", False)]
+    assert [r["message"] for r in q.outbox()] == ["combined"]

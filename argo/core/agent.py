@@ -737,6 +737,20 @@ class Agent:
             return ToolResult(f"Scheduled follow-up '{name}' in {delay_seconds}s: {task[:120]}",
                               metadata={"trigger": name})
 
+        if self.extra.get("durable_delegation"):
+            async def invalid_delegation(ctx: ToolContext, **kwargs: Any) -> ToolResult:
+                return ToolResult("Send delegate_goals alone with 1–4 distinct nonempty tasks of at most "
+                                  "4000 characters each and no active background jobs.", is_error=True)
+
+            reg.add("delegate_goals",
+                    "Once per daemon goal, submit independent tasks as durable children. Call alone. "
+                    "Waits for all results in input order. Children share the workspace and have separate "
+                    "budgets. Do not assign overlapping writes or repeat effects after interruption.",
+                    {"type": "object", "properties": {"tasks": {"type": "array", "minItems": 1,
+                     "maxItems": 4, "items": {"type": "string", "maxLength": 4000}}},
+                     "required": ["tasks"], "additionalProperties": False},
+                    invalid_delegation, category="delegation")
+
         reg.add("notify",
                 "Send a progress update or result to the user's outbox (always-on mode). Keep messages short; "
                 "prefer one message per meaningful milestone over a stream of noise.",
@@ -1103,7 +1117,7 @@ class Agent:
             except Exception:
                 final_text = "(stopped at step limit; no summary available)"
 
-        suspended = stop_reason in ("paused", "lease_lost", "awaiting_approval", "interrupted")
+        suspended = stop_reason in ("paused", "lease_lost", "awaiting_approval", "waiting_children", "interrupted")
         review_meta = None if suspended else await self._maybe_auto_review()
         if review_meta is not None:
             final_text = (final_text + "\n\n---\nAUTO-REVIEW (risk=%d, %s):\n%s" %

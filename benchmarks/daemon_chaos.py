@@ -1,14 +1,15 @@
 """Always-on chaos benchmark for the durable goal queue (multi-process).
 
 Unit tests exercise the queue on a single connection; this harness runs the real crash/concurrency
-failure modes a always-on daemon faces:
+failure modes an always-on daemon faces:
 
   1. claim contention — K OS processes hammer ``claim_next`` on one SQLite DB; every goal must be
      claimed exactly once (no duplicate, no lost work) across rounds.
   2. SIGKILL recovery — kill a worker after a checkpoint, then time recovery, claim, and finalization.
   3. concurrent recovery — two processes run ``recover_stale`` on the same stale goal; it must be
      requeued once, not twice.
-  4. checkpoint cost — time tool fences and checkpoint encoding plus persistence at three context sizes.
+  4. dependency restarts — kill a child after its effect, interrupt delivery and kill a resumed parent.
+  5. checkpoint cost — time tool fences and checkpoint encoding plus persistence at three context sizes.
 
 No model calls: this is pure queue/liveness chaos, so it runs for free.
 
@@ -31,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from argo.core.types import Message  # noqa: E402
+from argo.core.types import Message, ToolCall  # noqa: E402
 from argo.daemon import GoalQueue  # noqa: E402
 
 RESULTS = ROOT / "benchmarks" / "results"
@@ -133,6 +134,78 @@ def _kill_after_effect(db_path: Path, *, save: bool) -> float:
         proc.join(10)
     assert proc.exitcode == -signal.SIGKILL
     return started
+
+
+def _dependency_victim(path: Path, phase: str, ready) -> None:
+    q = GoalQueue(path)
+    goal = q.claim_next(phase)
+    gid = goal["id"]
+    if phase == "child":
+        assert q.checkpoint(gid, phase, "child", None) is None
+        with path.with_suffix(".effect").open("a") as f:
+            f.write("committed\n")
+            f.flush()
+            os.fsync(f.fileno())
+        q.save_agent_checkpoint(gid, phase, "child", {"messages": [Message("tool", "committed")]})
+    elif phase == "delivery":
+        assert json.loads(goal["checkpoint"])["messages"][-1]["content"] == "committed"
+        original = q._goal_event
+
+        def block_commit(goal_id, kind, **details):
+            original(goal_id, kind, **details)
+            if kind == "children_delivered":
+                ready.set()
+                time.sleep(60)
+
+        q._goal_event = block_commit
+        q.finish(gid, worker_id=phase, result="child answer", channel="user")
+        raise AssertionError("did not interrupt delivery")
+    else:
+        assert json.loads(goal["checkpoint"])["messages"][-1]["tool_call_id"] == "delegate"
+    ready.set()
+    time.sleep(60)
+
+
+def dependency_restarts(path: Path) -> dict:
+    ctx = mp.get_context("fork")
+    q = GoalQueue(path)
+    parent = q.enqueue("parent")
+    q.claim_next("owner")
+    call = ToolCall("delegate", "delegate_goals", '{"tasks":["append once"]}')
+    state = {"messages": [Message("assistant", tool_calls=[call])], "tool_calls": 0}
+    assert q.delegate(parent, "owner", "session", state) == "waiting_children"
+    child = q.goal_history(parent)["events"][0]["details"]["children"][0]
+    for phase in ("child", "delivery", "parent"):
+        ready = ctx.Event()
+        proc = ctx.Process(target=_dependency_victim, args=(path, phase, ready))
+        proc.start()
+        try:
+            assert ready.wait(15), phase
+        finally:
+            if proc.is_alive():
+                proc.kill()
+            proc.join(10)
+        assert proc.exitcode == -signal.SIGKILL
+        assert q.recover_stale(0) == [parent if phase == "parent" else child]
+        if phase == "delivery":
+            assert q.goal_history(parent)["goal"]["status"] == "waiting_children"
+            restored = q.claim_next("retry")
+            assert restored["id"] == child
+            assert json.loads(restored["checkpoint"])["messages"][-1]["content"] == "committed"
+            assert q.finish(child, worker_id="retry", result="child answer", channel="user")
+            assert not q.finish(child, worker_id="delivery", result="duplicate", channel="user")
+    restored = q.claim_next("final")
+    assert restored["id"] == parent
+    messages = json.loads(restored["checkpoint"])["messages"]
+    receipts = [m for m in messages if m["tool_call_id"] == "delegate"]
+    assert q.finish(parent, worker_id="final", result="parent answer", channel="user")
+    events = sum(e["kind"] == "children_delivered" for e in q.goal_history(parent)["events"])
+    effects = path.with_suffix(".effect").read_text().splitlines()
+    outbox = [o["message"] for o in q.outbox()]
+    q.db.close()
+    return {"kills": 3, "receipts": len(receipts), "delivery_events": events, "effects": len(effects),
+            "notifications": len(outbox), "ok": len(receipts) == events == 1 and effects == ["committed"]
+            and outbox == ["parent answer"] and json.loads(receipts[0]["content"])[0]["result"] == "child answer"}
 
 
 def sigkill_recovery(db_path: Path) -> dict:
@@ -255,11 +328,12 @@ def run(goals: int, workers: int, rounds: int, work_ms: float, restart_trials: i
         for r in range(rounds):
             results.append(contention_round(Path(tmp) / f"contention_{r}.db", goals, workers, work_s))
         kills = [sigkill_recovery(Path(tmp) / f"kill_{i}.db") for i in range(restart_trials)]
+        dependencies = dependency_restarts(Path(tmp) / "dependencies.db")
         interrupted = sigkill_during_tools(Path(tmp) / "interrupted.db")
         recover = concurrent_recovery(Path(tmp) / "recover.db")
         overhead = checkpoint_overhead(Path(tmp) / "checkpoint.db", checkpoint_samples)
-    ok = all(row["ok"] for row in results + kills) and recover["ok"] and interrupted["ok"]
-    return {"benchmark": "daemon-chaos", "contention": results, "sigkill": kills[0],
+    ok = all(row["ok"] for row in results + kills) and recover["ok"] and interrupted["ok"] and dependencies["ok"]
+    return {"benchmark": "daemon-chaos", "dependencies": dependencies, "contention": results, "sigkill": kills[0],
             "restart_trials": kills, "restart_latency": {
                 "lease_recovery": _latency([row["repair_ms"] for row in kills]),
                 "kill_to_finish": _latency([row["kill_to_finish_ms"] for row in kills]),
@@ -300,6 +374,7 @@ def main() -> int:
     print(f"concurrent_recover: times_recovered={c['times_recovered']} status={c['status']} "
           f"attempts={c['attempts']} {'OK' if c['ok'] else 'FAIL'}")
     print(f"restart (ms): {summary['restart_latency']}")
+    print(f"dependency restarts: {summary['dependencies']}")
     print(f"tool-batch interruption: {summary['sigkill_during_tools']}")
     for row in summary["checkpoint_overhead"]:
         print(f"checkpoint {row['context_kib']} KiB: {row['checkpoint_save']}, fence={row['tool_fence']}")

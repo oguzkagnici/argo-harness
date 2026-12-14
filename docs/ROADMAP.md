@@ -188,7 +188,9 @@ under the same overall budget. Use paired seeds before changing defaults.
 Stages 1–3 have offline coverage. Stage 4 is available for explicit opt-in.
 The [same-model replay](../benchmarks/README.md#provider-scheduling-and-role-replay)
 has incomplete trials. Repeat against distinct models under matched budgets
-before recommending a hierarchy. Stage 5 is the next independent implementation.
+before recommending a hierarchy. Stage 5 passed the [dependency restart benchmark](../benchmarks/README.md#durable-child-goals)
+with one bounded batch per parent. Stage 6 starts with private and shared
+memory isolation tests before enabling persistent specialists.
 
 Design references include [Amp connections](https://ampcode.com/docs/customize/model-routing),
 [LiteLLM routing](https://docs.litellm.ai/docs/routing), [RouteLLM](https://arxiv.org/abs/2406.18665)

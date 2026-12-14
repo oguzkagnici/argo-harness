@@ -263,6 +263,31 @@ Use `GET /v1/goals` to see when a running goal finishes pausing. A resumed goal 
 completed tool results. If a worker dies while tools are active, inspect the goal's effects before retrying.
 `GET /v1/goals/{goal_id}/history` shows recent events and the last checkpointed tool outcome.
 
+### Durable child goals
+
+Start workers with `argo daemon --durable-delegation` to let a daemon agent call
+`delegate_goals` once with one to four distinct, self-contained tasks. For example,
+a parent preparing a report could request the following independent checks.
+
+```json
+{"tasks":["Check the revenue totals in sales.csv","List missing citations in report.md"]}
+```
+
+The call must be alone in its turn with no active background jobs. Read-only
+triggers and child goals cannot delegate. Children share the workspace and have
+individual run budgets, so keep writes disjoint and allow for the extra cost.
+Use multiple workers on the same local queue for parallel execution. One worker
+can also process the batch sequentially. Each child uses the engineer role.
+
+The parent enters `waiting_children` and releases its worker. Goal history shows
+child IDs and statuses. A child waiting for approval holds up the batch. Pausing
+a waiting parent prevents it from resuming after delivery. Pause children
+separately to stop their work. Once every child finishes, the parent receives
+one tool response in submission order with IDs, statuses, up to 4,000 characters
+of output and 500 characters of error per child. Failed and interrupted children
+are included. Inspect uncertain effects before retrying. Only the parent sends an
+automatic final notification. Explicit notifications and approvals remain separate.
+
 ### Approvals for served runs
 
 `argo serve --approvals dangerous` (default) gates actions the danger scanner flags — destructive shell/SQL,

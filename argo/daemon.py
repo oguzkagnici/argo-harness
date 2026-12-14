@@ -51,6 +51,10 @@ CREATE TABLE IF NOT EXISTS goals (
   checkpoint_at REAL, last_tool_result TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_goals_status ON goals(status, priority DESC, created_at);
+CREATE TABLE IF NOT EXISTS goal_dependencies (
+  parent_id TEXT NOT NULL, child_id TEXT PRIMARY KEY, position INTEGER NOT NULL,
+  completed INTEGER NOT NULL DEFAULT 0, UNIQUE(parent_id,position)
+);
 CREATE TABLE IF NOT EXISTS goal_events (
   seq INTEGER PRIMARY KEY, goal_id TEXT NOT NULL, kind TEXT NOT NULL, at REAL NOT NULL, details TEXT NOT NULL
 );
@@ -160,12 +164,88 @@ class GoalQueue:
             """INSERT INTO goals(id,goal,source,trigger_id,priority,status,dedupe_key,created_at,updated_at)
                SELECT ?,?,?,?,?,'pending',?,?,? WHERE NOT EXISTS
                    (SELECT 1 FROM goals WHERE dedupe_key=?
-                    AND status IN ('pending','running','paused','awaiting_approval'))""",
+                    AND status IN ('pending','running','paused','awaiting_approval','waiting_children'))""",
             (gid, goal, source, trigger_id, priority, key, now, now, key))
         if not cur.rowcount:
             return None
         self._goal_event(gid, "queued")
         return gid
+
+    def can_delegate(self, gid: str) -> bool:
+        return not self.db.execute(
+            "SELECT 1 FROM goal_dependencies WHERE parent_id=? OR child_id=? LIMIT 1", (gid, gid)
+        ).fetchone()
+
+    def delegate(self, gid: str, worker: str, session: str, state: dict[str, Any]) -> str | None:
+        """Atomically park a leased parent and enqueue a bounded, one-level batch."""
+        calls = state["messages"][-1].tool_calls
+        if len(calls) != 1 or calls[0].name != "delegate_goals" or not calls[0].id:
+            return None
+        args = calls[0].args()
+        tasks = args.get("tasks")
+        if (set(args) != {"tasks"} or not isinstance(tasks, list) or not 1 <= len(tasks) <= 4
+                or any(not isinstance(t, str) or not t.strip() or len(t) > 4000 for t in tasks)
+                or len({t.strip().casefold() for t in tasks}) != len(tasks)):
+            return None
+        now = time.time()
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            parent = self.db.execute(
+                "SELECT priority,tools_in_flight,pause_requested FROM goals WHERE id=? AND worker_id=? AND status='running'",
+                (gid, worker)).fetchone()
+            if not parent:
+                return "lease_lost"
+            if parent["pause_requested"] or parent["tools_in_flight"] or not self.can_delegate(gid):
+                return None
+            self.db.execute(
+                """UPDATE goals SET status='waiting_children',session_id=?,checkpoint=?,checkpoint_at=?,
+                   updated_at=?,worker_id=NULL,heartbeat_at=NULL WHERE id=?""",
+                (session, _checkpoint_payload(state), now, now, gid))
+            children = []
+            for position, task in enumerate(tasks):
+                child = self._enqueue(task, "child:" + gid, priority=parent["priority"],
+                                      dedupe_key=f"child:{gid}:{position}")
+                if not child:
+                    raise RuntimeError("Conflicting child goal")
+                self.db.execute("INSERT INTO goal_dependencies(parent_id,child_id,position) VALUES(?,?,?)",
+                                (gid, child, position))
+                children.append(child)
+            self._goal_event(gid, "waiting_children", children=children)
+        return "waiting_children"
+
+    def _deliver_child(self, gid: str) -> bool:
+        """Called inside the terminal transition. Only the last sibling wakes the parent."""
+        link = self.db.execute("SELECT parent_id FROM goal_dependencies WHERE child_id=?", (gid,)).fetchone()
+        if not link:
+            return False
+        parent = link[0]
+        self.db.execute("UPDATE goal_dependencies SET completed=1 WHERE child_id=?", (gid,))
+        rows = self.db.execute(
+            """SELECT d.completed,g.id,g.status,g.result,g.error FROM goal_dependencies d
+               JOIN goals g ON g.id=d.child_id WHERE d.parent_id=? ORDER BY d.position""", (parent,)).fetchall()
+        if not all(row["completed"] for row in rows):
+            return True
+        parked = self.db.execute("SELECT checkpoint FROM goals WHERE id=? AND status='waiting_children'",
+                                 (parent,)).fetchone()
+        if not parked:
+            return True
+        state = json.loads(parked[0])
+        call = state["messages"][-1]["tool_calls"][0]
+        results = [{"id": row["id"], "status": row["status"], "result": (row["result"] or "")[:4000],
+                    "error": (row["error"] or "")[:500]} for row in rows]
+        receipt = Message(role="tool", tool_call_id=call["id"], name=call["name"],
+                          content=json.dumps(_scrub(results), ensure_ascii=False))
+        state["messages"].append(asdict(receipt))
+        state["tool_calls"] += 1
+        last = {"name": call["name"], "ok": all(row["status"] == "done" for row in rows)}
+        state["last_tool_result"] = last
+        now = time.time()
+        self.db.execute(
+            """UPDATE goals SET status=CASE WHEN pause_requested THEN 'paused' ELSE 'pending' END,
+               pause_requested=0,checkpoint=?,checkpoint_at=?,last_tool_result=?,updated_at=? WHERE id=?""",
+            (json.dumps(state), now, json.dumps(last), now, parent))
+        self._goal_event(parent, "children_delivered", children=[row["id"] for row in rows], ok=last["ok"])
+        return True
 
     def claim_next(self, worker_id: str | None = None) -> dict[str, Any] | None:
         """Atomically claim one pending goal.
@@ -247,6 +327,8 @@ class GoalQueue:
                                  attempts=retry_count, has_checkpoint=bool(row["has_checkpoint"]))
                 if status == "pending":
                     recovered.append(row["id"])
+                elif status in ("failed", "interrupted"):
+                    self._deliver_child(row["id"])
             self.db.commit()
         except Exception:
             self.db.rollback()
@@ -260,13 +342,14 @@ class GoalQueue:
             if paused:
                 cur = self.db.execute(
                     """UPDATE goals SET status=CASE WHEN status='pending' THEN 'paused' ELSE status END,
-                                        pause_requested=(status='running'), updated_at=?
-                       WHERE id=? AND (status='pending' OR (status='running' AND pause_requested=0))""",
+                                        pause_requested=(status IN ('running','waiting_children')), updated_at=?
+                       WHERE id=? AND (status='pending' OR (status IN ('running','waiting_children') AND pause_requested=0))""",
                     (now, gid))
             else:
                 cur = self.db.execute(
-                    """UPDATE goals SET status='pending', error=NULL, updated_at=?
-                       WHERE id=? AND status='paused'""", (now, gid))
+                    """UPDATE goals SET status=CASE WHEN status='paused' THEN 'pending' ELSE status END,
+                       pause_requested=0,error=NULL,updated_at=?
+                       WHERE id=? AND (status='paused' OR (status='waiting_children' AND pause_requested))""", (now, gid))
             row = self.db.execute(
                 "SELECT id,status,pause_requested,session_id FROM goals WHERE id=?", (gid,)).fetchone()
             if cur.rowcount:
@@ -331,14 +414,14 @@ class GoalQueue:
                            THEN 'run ended while tools were active; inspect their effects before retrying' ELSE ? END,
                        session_id=COALESCE(NULLIF(?,''),session_id),
                        finished_at=?, updated_at=?, pause_requested=0, checkpoint=NULL
-                   WHERE id=? AND (? IS NULL OR (status='running' AND worker_id=?))""",
+                   WHERE id=? AND status='running' AND (? IS NULL OR worker_id=?)""",
                 (status, result[:20000], error, error[:4000], session_id, time.time(), time.time(),
                  gid, worker_id, worker_id))
             if cur.rowcount:
                 final_status = self.db.execute("SELECT status FROM goals WHERE id=?", (gid,)).fetchone()[0]
                 self._goal_event(gid, "interrupted" if final_status == "interrupted" else "finished",
                                  status=final_status)
-                if final_status != "interrupted" and channel and result and result != "(no final answer)":
+                if not self._deliver_child(gid) and final_status != "interrupted" and channel and result and result != "(no final answer)":
                     self._send(gid, result, channel)
         return bool(cur.rowcount)
 
@@ -370,6 +453,16 @@ class GoalQueue:
             if latest["pause_requested"] else None
         )
         goal["last_tool_result"] = json.loads(latest["last_tool_result"] or "null")
+        if goal["status"] == "waiting_children" and goal["pause_requested"]:
+            goal["pause_waiting_for"] = "children"
+        links = self.db.execute(
+            """SELECT d.parent_id,d.child_id,g.status FROM goal_dependencies d JOIN goals g ON g.id=d.child_id
+               WHERE d.parent_id=? OR d.child_id=? ORDER BY d.position""", (gid, gid)).fetchall()
+        for link in links:
+            if link["child_id"] == gid:
+                goal["parent_id"] = link["parent_id"]
+            else:
+                goal.setdefault("children", []).append({"id": link["child_id"], "status": link["status"]})
         events = [{"seq": row["seq"], "kind": row["kind"], "at": row["at"], "details": json.loads(row["details"])}
                   for row in rows[:limit] if row["seq"] is not None]
         return {"goal": goal, "events": events, "next_before": events[-1]["seq"] if len(rows) > limit else None}
@@ -623,7 +716,8 @@ class GoalQueue:
 class Daemon:
     def __init__(self, cfg: ArgoConfig, once: bool = False, poll_seconds: int = 30,
                  dream_every_hours: float = 24.0, stale_claim_seconds: float = 1800.0,
-                 dream_generations: int = 1, dream_min_new: int | None = None):
+                 dream_generations: int = 1, dream_min_new: int | None = None, durable_delegation: bool = False):
+        self.durable_delegation = durable_delegation
         self.cfg = cfg
         self.once = once
         self.poll_seconds = max(5, poll_seconds)
@@ -780,9 +874,12 @@ class Daemon:
                 allow = {"read_file", "list_dir", "glob_files", "grep_files", "web_search", "fetch_url",
                          "wikipedia_search", "arxiv_search", "read_document", "recall", "memory_stats",
                          "update_plan", "which", "list_skills", "read_skill", "list_workflows", "show_workflow"}
+        delegate = (self.durable_delegation and allow is None and self.queue.can_delegate(gid)
+                    and not goal["source"].startswith("approval:"))
         agent = Agent(self.cfg, approvals=self._approvals(goal["id"]), max_iterations=self.cfg.max_iterations,
+                      role="engineer" if goal["source"].startswith("child:") else "coordinator",
                       allow_tools=allow,
-                      extra={"daemon_queue": self.queue, "goal_id": goal["id"]})
+                      extra={"daemon_queue": self.queue, "goal_id": gid, "durable_delegation": delegate})
         agent.events.subscribe(lambda ev: None)
         started = time.time()
         lease = asyncio.create_task(self._renew_lease(gid))
@@ -819,6 +916,13 @@ class Daemon:
 
             async def prepare_tools(batch_id, state, background_active, registry):
                 nonlocal prepared_batch
+                calls = state["messages"][-1].tool_calls
+                if delegate and not background_active and len(calls) == 1 and calls[0].name == "delegate_goals":
+                    policy = await registry.execute("delegate_goals", calls[0].arguments, preview=True)
+                    if not policy.is_error:
+                        transition = self.queue.delegate(gid, self.worker_id, sess.id, state)
+                        if transition:
+                            return transition
                 approvals = {row["call_index"]: row for row in self.queue.batch_approvals(gid, batch_id)}
                 decisions = {}
                 for index, call in enumerate(state["messages"][-1].tool_calls):
@@ -848,7 +952,7 @@ class Daemon:
                 prepare = None if goal["source"].startswith("approval:") else prepare_tools
                 result = await agent.run(goal["goal"], session=sess, checkpoint=checkpoint, restore=restored,
                                          prepare_tools=prepare)
-            if result.stop_reason in ("paused", "lease_lost", "awaiting_approval"):
+            if result.stop_reason in ("paused", "lease_lost", "awaiting_approval", "waiting_children"):
                 console.print(f"[yellow]{result.stop_reason}[/] {gid}")
                 return
             if not self.queue.finish(gid, result=result.output, session_id=result.session_id,

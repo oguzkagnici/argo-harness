@@ -352,6 +352,8 @@ def serve(host: str = typer.Option("127.0.0.1", "--host"), port: int = typer.Opt
 
 @app.command()
 def daemon(once: bool = typer.Option(False, "--once", help="Run one scheduling tick and exit."),
+           durable_delegation: bool = typer.Option(False, "--durable-delegation",
+                                                   help="Allow one batch of up to four durable child goals per parent."),
            interval: int = typer.Option(30, "--interval", help="Scheduler poll seconds."),
            dream_hours: float = typer.Option(24.0, "--dream-hours", help="Hours between dream cycles."),
            dream_generations: int = typer.Option(1, "--dream-generations",
@@ -363,7 +365,7 @@ def daemon(once: bool = typer.Option(False, "--once", help="Run one scheduling t
     """Always-on mode: triggers, goal queue, approvals, scheduled dreaming."""
     from .daemon import Daemon
     cfg = _cfg(model, None, workspace)
-    asyncio.run(Daemon(cfg, once=once, poll_seconds=interval, dream_every_hours=dream_hours,
+    asyncio.run(Daemon(cfg, once=once, durable_delegation=durable_delegation, poll_seconds=interval, dream_every_hours=dream_hours,
                        dream_generations=dream_generations, dream_min_new=dream_min_new).run())
 
 

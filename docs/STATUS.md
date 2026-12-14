@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-14. The offline suite passed **459 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-15. The offline suite passed **462 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -26,7 +26,8 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Research coverage plan (enforced decomposition) | Measured, opt-in | `argo/research/plan.py`, `tests/test_coverage_plan.py` |
 | Research report synthesis (ledger-only sections + rubric reviewer) | Done, measured | `argo/research/report.py`, `tests/test_report.py` (13); live reviewer 3/3 |
 | Cost-aware routing + per-run USD cap | Done | `argo/core/router.py`, `argo/core/agent.py`, `tests/test_cost_router.py` (5) |
-| Always-on chaos (exactly-once, SIGKILL, concurrent recovery) | Done + measured | `benchmarks/daemon_chaos.py`, `tests/test_daemon_chaos.py` (3) |
+| Always-on chaos (claim contention, SIGKILL, concurrent recovery) | Done + measured | `benchmarks/daemon_chaos.py`, `tests/test_daemon_chaos.py` (5) |
+| Durable child goals | Opt-in | `--durable-delegation` enables bounded child batches and transactional result delivery. See [restart tests](../benchmarks/README.md#durable-child-goals). |
 | Retrieval rerank-base selection (`--rerank-base rrf\|dense`) | Done + measured | `benchmarks/retrieval.py`, `tests/test_retrieval_rerank_base.py` (2) |
 | Provider stream recovery | Done | `argo/llm/client.py`; incomplete/dropped streams error on both wire APIs and release the slot (`tests/test_provider_limits.py`) |
 | Paired isolated context comparison | Measured | `benchmarks/context_bench.py`; `benchmarks/results/context_20261202-184657.json`, `-185221.json` |
