@@ -56,6 +56,10 @@ class ProviderConfig:
     env_key: str = ""
     capacity_group: str = ""
     max_concurrency: int | None = None
+    rpm: int = 0
+    tpm: int = 0
+    reserve_rpm: int = 0
+    capabilities: tuple[str, ...] = ("tools", "images", "stream")
 
     @property
     def headers(self) -> dict[str, str]:
@@ -72,9 +76,39 @@ def _connection_limit(raw: dict[str, Any]) -> int | None:
     return limit
 
 
+def _limits(raw: dict[str, Any]) -> dict[str, Any]:
+    limits = {key: raw.get(key, 0) for key in ("rpm", "tpm", "reserve_rpm")}
+    if any(type(n) is not int or n < 0 for n in limits.values()) or limits["reserve_rpm"] > limits["rpm"]:
+        raise ValueError("Expected nonnegative integer provider limits and reserve_rpm <= rpm")
+    caps = raw.get("capabilities", ["tools", "images", "stream"])
+    if not isinstance(caps, list) or any(cap not in ("tools", "images", "stream") for cap in caps):
+        raise ValueError("Invalid provider capabilities")
+    return dict(limits, max_concurrency=_connection_limit(raw), capabilities=tuple(caps))
+
+
+def _roles(raw: dict[str, Any], providers: dict[str, ProviderConfig]) -> dict[str, list[str]]:
+    if not isinstance(raw, dict):
+        raise ValueError("Expected a [roles] table")
+    for role, choices in raw.items():
+        if role not in ("coordinator", "engineer", "researcher", "reviewer", "utility"):
+            raise ValueError(f"Unknown model role {role}")
+        if not isinstance(choices, list) or not choices:
+            raise ValueError(f"Expected ordered model list for {role}")
+        for choice in choices:
+            if not isinstance(choice, str) or not choice.strip():
+                raise ValueError(f"Invalid model for {role}")
+            if choice.startswith("provider://"):
+                name, _, model = choice.removeprefix("provider://").partition("/")
+                if name not in providers or not model.strip():
+                    raise ValueError(f"Invalid provider selector for {role}")
+        if len(set(choices)) != len(choices):
+            raise ValueError(f"Duplicate model for {role}")
+    return raw
+
+
 def _connections(raw: dict[str, Any], primary: ProviderConfig) -> dict[str, ProviderConfig]:
     connections = {}
-    groups = {primary.capacity_group: primary.max_concurrency}
+    groups = {primary.capacity_group: primary}
     for name, settings in raw.items():
         if not re.fullmatch(r"[A-Za-z0-9_-]+", name) or not isinstance(settings, dict):
             raise ValueError("Expected a named [providers.NAME] table")
@@ -93,11 +127,12 @@ def _connections(raw: dict[str, Any], primary: ProviderConfig) -> dict[str, Prov
         group = settings.get("capacity_group", name)
         if not isinstance(group, str) or not group.strip():
             raise ValueError(f"Invalid capacity_group for provider {name}")
-        limit = _connection_limit(settings)
-        if groups.setdefault(group, limit) != limit:
-            raise ValueError(f"Inconsistent max_concurrency for capacity group {group}")
         connections[name] = ProviderConfig(base_url=endpoint.rstrip("/"), wire_api=wire, env_key=env_key,
-                                           capacity_group=group, max_concurrency=limit)
+                                           capacity_group=group, **_limits(settings))
+        first = groups.setdefault(group, connections[name])
+        for key in ("max_concurrency", "rpm", "tpm", "reserve_rpm"):
+            if getattr(first, key) != getattr(connections[name], key):
+                raise ValueError(f"Inconsistent {key} for capacity group {group}")
     return connections
 
 
@@ -174,6 +209,7 @@ class SecurityConfig:
 
 @dataclass(slots=True)
 class ArgoConfig:
+    roles: dict[str, list[str]] = field(default_factory=dict, kw_only=True)
     providers: dict[str, ProviderConfig] = field(default_factory=dict, kw_only=True)
     provider: ProviderConfig = field(default_factory=ProviderConfig)
     models: ModelConfig = field(default_factory=ModelConfig)
@@ -351,11 +387,15 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
         base_url=base_url.rstrip("/"), api_key=api_key, model=model, env_key=env_key,
         wire_api=(overrides.get("wire_api") or provider_raw.get("wire_api") or inferred.get("wire_api") or "chat"),
         capacity_group=provider_raw.get("capacity_group", ""),
-        max_concurrency=_connection_limit(provider_raw),
+        **_limits(provider_raw),
     )
+    if not isinstance(primary.capacity_group, str) or (primary.capacity_group and not primary.capacity_group.strip()):
+        raise ValueError("Invalid primary capacity_group")
+    providers = _connections(user.get("providers", {}), primary)
     cfg = ArgoConfig(
         provider=primary,
-        providers=_connections(user.get("providers", {}), primary),
+        providers=providers,
+        roles=_roles(user.get("roles", {}), providers),
         models=models,
         search=search,
         policy=policy,

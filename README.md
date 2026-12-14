@@ -142,6 +142,55 @@ primary provider when applicable. Limits apply within an event loop. Configure
 context and output limits that fit every selected model. Pricing and usage events
 use the qualified model selector for named routes.
 
+### Role preferences and provider budgets
+
+These settings are optional. Add limits under the existing provider tables in
+`~/.argo/config.toml`. Replace the example model IDs with models you can access.
+
+```toml
+[provider]
+rpm = 30
+reserve_rpm = 5
+tpm = 100000
+
+[providers.evren]
+base_url = "https://evren-llmapi.ssyz.org.tr/v1"
+env_key = "LLM_API_KEY"
+capabilities = ["tools", "stream"]
+rpm = 10
+
+[roles]
+coordinator = ["primary-large"]
+engineer = ["primary-large"]
+researcher = ["provider://evren/deepseek-v4.1-flash", "primary-large"]
+reviewer = ["primary-large"]
+utility = ["provider://evren/deepseek-v4.1-flash"]
+```
+
+A role list takes precedence over the default model and legacy router for that
+role. Bare IDs use the primary endpoint. The coordinator is the main agent.
+Children use engineer unless given a read-only tool allowlist (researcher) or
+assigned to review. Utility handles context summaries and handoffs. Role names
+affect model choice only. Tool permissions still apply independently.
+
+Each destination must be trusted with the full request, including tool results.
+Argo skips connections lacking a required capability (tools, stream or images,
+all enabled by default). With roles or limits enabled, chat tries each eligible
+destination once. Local capacity refusal, HTTP 429, 500, 502, 503, 504 and
+transport failures can advance the list before output starts. A failed stream
+after a delta stops the turn. Authentication errors stop immediately.
+Inspect `model_route` events for attempts, skips and capacity refusals.
+
+Workers sharing a local data directory and capacity group share rolling
+60-second chat budgets and 429 cooldowns in `provider_capacity.sqlite`.
+Use identical limits for every connection in a group. Zero disables a limit.
+`reserve_rpm` keeps the last request slots available to coordinators and engineers.
+TPM reserves estimated input plus the output ceiling, then uses reported usage
+when available. Missing usage or failed calls retain their reservation until
+expiry. Allow headroom for estimation error and traffic from other applications.
+A 429 honors Retry-After with a 60-second default. These controls do not discover
+account balances or cover embeddings and reranking.
+
 ### MCP servers
 
 Any [Model Context Protocol](https://modelcontextprotocol.io) server can contribute tools. Each server is

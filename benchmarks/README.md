@@ -2244,6 +2244,39 @@ pytest -q
 - HumanEval: `raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz`
 - SciFact: `huggingface.co/datasets/BeIR/scifact` and `huggingface.co/datasets/BeIR/scifact-qrels`
 
+## Provider scheduling and role replay
+
+Run `python -m benchmarks.provider_scheduling` offline. The
+[2026-12-14 record](results/provider_scheduling_20261214.json) uses four
+processes, one SQLite file and a fake clock. Of twelve background attempts,
+two acquired slots. A critical request took the reserved third slot. Admission
+resumed at 60 seconds. Mock HTTP verifies 429 cooldown and recovery, connection
+timeout fallback, interrupted output without replay and exactly one append when
+the next inference encounters a 503. The token reconciliation test is in
+`tests/test_provider_scheduling.py`.
+
+For the live pilot use the pinned BFCL checkout, set `ARGO_BASE_URL`,
+`ARGO_MODEL` and the provider key, then run both suites.
+
+```sh
+python benchmarks/role_replay.py "$BFCL_CHECKOUT" /tmp/roles-bfcl.json bfcl
+python benchmarks/role_replay.py "$BFCL_CHECKOUT" /tmp/roles-review.json review
+```
+
+Evren DeepSeek V4.1 Flash served both the fixed model and its named alias.
+The order reverses on the second fixture. Each trial has 65 seconds and
+1,500 output tokens per request. [BFCL](results/role_replay_20261214.json)
+replays turn two from reference history. Only the routed base_100 trial
+finished and its tool trace matched. Both base_104 trials and fixed base_100
+timed out. Counts on incomplete rows cover only observed usage.
+[Review](results/role_review_20261214.json) runs two labeled pagination
+diffs concurrently with sequential arms per diff.
+The routed reviewer accepted the correct patch and rejected the faulty patch.
+Both fixed trials timed out. The two suites overlapped briefly on the same
+endpoint. Five timeouts across eight trials preclude a reliable inference
+about routing quality, savings or latency. Repeat with more headroom and
+distinct models before changing defaults.
+
 ## Limitations
 
 - Single model/provider; the repair loop now has 3-seed arms, everything else is single-run.

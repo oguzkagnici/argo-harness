@@ -127,7 +127,7 @@ class Agent:
                  events: EventBus | None = None, approvals: ApprovalFn | None = None,
                  max_iterations: int | None = None, depth: int = 0, on_delta: DeltaHandler | None = None,
                  allow_tools: set[str] | None = None, extra: dict[str, Any] | None = None,
-                 mcp_servers: list[str] | None = None):
+                 mcp_servers: list[str] | None = None, role: str | None = None):
         self.cfg = cfg
         self._llm = llm
         self.router = ModelRouter(
@@ -144,6 +144,7 @@ class Agent:
         self.approvals = approvals
         self.max_iterations = max_iterations or cfg.max_iterations
         self.depth = depth
+        self.role = role or ("coordinator" if depth == 0 else "engineer")
         self.on_delta = on_delta
         self.allow_tools = allow_tools
         self.mcp_servers = mcp_servers   # None = every configured server (top-level default); [] = none
@@ -534,18 +535,19 @@ class Agent:
 
         Under ``--router review`` the reviewer runs on the cheap model: reviewing a saved diff against a
         fixed rubric is inspection, not generation, and the parent still makes the merge decision.
-        Returns ``self.cfg`` unchanged when review routing is off.
+        Worktree reviewers always read from the worktree being evaluated.
         """
         import copy
 
-        model = self.router.review_model
-        if not model:
+        model = None if "reviewer" in self.cfg.roles else self.router.review_model
+        if not model and workspace is None:
             return self.cfg
         cfg = copy.copy(self.cfg)
-        cfg.provider = copy.copy(cfg.provider)
-        cfg.provider.model = model
+        if model:
+            cfg.provider = copy.copy(cfg.provider)
+            cfg.provider.model = model
         if workspace is not None:
-            cfg.workspace = str(workspace)
+            cfg.workspace = workspace
         return cfg
 
     async def _review_worktree_diff(self, worktree: Path, files: list[str], task: str,
@@ -594,14 +596,14 @@ class Agent:
             "You may read files for context with read_file/list_dir/grep_files; do not attempt writes.\n"
             "Start your reply with exactly one line: 'VERDICT: PASS' or 'VERDICT: FAIL', then list concrete "
             "defects with file:line and the minimum fixes needed.")
-        if child_cfg is not self.cfg:
+        if child_cfg.provider is not self.cfg.provider:
             self.router.review_calls += 1
             self.events.emit("model_route", model=child_cfg.provider.model,
                              reason="worktree reviewer on cheap model")
-        child = Agent(child_cfg, llm=None if child_cfg is not self.cfg else self._llm,
+        child = Agent(child_cfg, llm=None if child_cfg.provider is not self.cfg.provider else self._llm,
                       memory=self.memory, events=self.events,
                       approvals=self.approvals, max_iterations=max_iterations, depth=self.depth + 1,
-                      allow_tools=readonly)
+                      allow_tools=readonly, role="reviewer")
         child.session = Session.create(self.cfg, self.memory,
                                        session_id=f"{self.session.id if self.session else 's'}-wtrev-"
                                                   f"{uuid.uuid4().hex[:4]}")
@@ -662,7 +664,7 @@ class Agent:
         child = Agent(review_cfg, llm=None if review_cfg is not self.cfg else self._llm,
                       memory=self.memory, events=self.events,
                       approvals=self.approvals, max_iterations=max_iterations, depth=self.depth + 1,
-                      allow_tools=readonly or None)
+                      allow_tools=readonly or None, role="reviewer")
         child.session = Session.create(self.cfg, self.memory,
                                        session_id=f"{self.session.id if self.session else 's'}-rev-"
                                                   f"{uuid.uuid4().hex[:4]}")
@@ -803,6 +805,13 @@ class Agent:
             self.tool_ctx.extra["plan_approved"] = True
         self.tool_ctx.extra.setdefault("llm", self._llm)
         self.registry = self._build_registry()
+        if self.role == "engineer" and self.allow_tools and all(
+            name in self.registry.tools and self.registry.tools[name].read_only for name in self.allow_tools
+        ):
+            self.role = "researcher"
+        role_kwargs = {}
+        if self.cfg.roles or any(p.rpm or p.tpm for p in (self.cfg.provider, *self.cfg.providers.values())):
+            role_kwargs = {"role": self.role, "route_events": self.events}
         schemas = self.registry.schemas()
         if self.ctxmgr is None:
             self.ctxmgr = ContextManager(self.cfg, llm=self._llm, events=self.events)
@@ -924,8 +933,9 @@ class Agent:
                     est_cheap = self.budget.cost(last_turn_usage, self.router.cheap)
                     self._turn_signal.force_cheap = (remaining > 0 and est_strong > remaining
                                                      and est_cheap <= remaining)
-                routed_model = self.router.choose(self._turn_signal)
+                routed_model = None if self.role in self.cfg.roles else self.router.choose(self._turn_signal)
                 extra_kwargs = {"model": routed_model} if routed_model else {}
+                extra_kwargs.update(role_kwargs)
                 if routed_model:
                     self.events.emit("model_route", model=routed_model, reason=self.router.reason(self._turn_signal))
                 delivered_delta = False
@@ -1086,7 +1096,7 @@ class Agent:
                 self.messages.append(Message(role="user", content=(
                     "You reached the step limit. Do not call tools. Report concisely: what is complete, what is "
                     "verified, what remains, and exact next steps for the user.")))
-                resp = await self.llm.chat(self.messages, None)
+                resp = await self.llm.chat(self.messages, None, **role_kwargs)
                 self.last_usage.add(resp.usage)
                 self.budget.add(resp.usage)
                 final_text = (resp.message.content or "").strip()
@@ -1133,7 +1143,7 @@ class Agent:
             except Exception:
                 pass
 
-    _MIRRORED_TYPES = {"context_compacted", "context_reset", "context_compact_disabled",
+    _MIRRORED_TYPES = {"model_route", "context_compacted", "context_reset", "context_compact_disabled",
                        "context_overflow_shrunk", "loop_stop", "loop_nudge", "tool_duplicate", "error"}
     _MIRRORED_SKIP: set[str] = set()
 

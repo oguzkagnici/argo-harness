@@ -1,0 +1,66 @@
+{
+  "model": "deepseek-v4.1-flash",
+  "revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "rows": [
+    {
+      "role": "coordinator",
+      "routed": false,
+      "case": "multi_turn_base_100",
+      "status": "timeout",
+      "seconds": 65.003,
+      "correct": false,
+      "usage": {
+        "prompt": 1014,
+        "completion": 133,
+        "total": 1147,
+        "cached": 0,
+        "reasoning": 91
+      }
+    },
+    {
+      "role": "coordinator",
+      "routed": true,
+      "case": "multi_turn_base_100",
+      "status": "final",
+      "seconds": 38.493,
+      "correct": true,
+      "usage": {
+        "prompt": 2105,
+        "completion": 370,
+        "total": 2475,
+        "cached": 1216,
+        "reasoning": 146
+      }
+    },
+    {
+      "role": "coordinator",
+      "routed": true,
+      "case": "multi_turn_base_104",
+      "status": "timeout",
+      "seconds": 65.002,
+      "correct": false,
+      "usage": {
+        "prompt": 2320,
+        "completion": 119,
+        "total": 2439,
+        "cached": 1088,
+        "reasoning": 51
+      }
+    },
+    {
+      "role": "coordinator",
+      "routed": false,
+      "case": "multi_turn_base_104",
+      "status": "timeout",
+      "seconds": 65.002,
+      "correct": null,
+      "usage": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "cached": 0,
+        "reasoning": 0
+      }
+    }
+  ]
+}

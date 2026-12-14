@@ -406,19 +406,20 @@ class ContextManager:
         history = self._render_history(head)
         variant = str(getattr(self.cfg, "summary_prompt_variant", "default") or "default")
         cheap = getattr(self.cfg, "cheap_model", "") or None
+        route = self._utility_route()
         facts_pass = ""
         try:
             if variant == "twopass":
                 extract = await self.llm.chat(
                     [Message(role="user", content=SUMMARY_PROMPT_EXTRACT.format(history=history[:120_000]))],
                     tools=None, temperature=0.1,
-                    max_tokens=min(3000, self.cfg.models.max_output_tokens), model=cheap)
+                    max_tokens=min(3000, self.cfg.models.max_output_tokens), model=cheap, **route)
                 facts_pass = (extract.message.content or "").strip()
             prompt = summary_prompt(self.cfg, history[:120_000], facts=facts_pass[:40_000])
             resp = await self.llm.chat([Message(role="user", content=prompt)],
                                        tools=None, temperature=0.1,
                                        max_tokens=min(4000, self.cfg.models.max_output_tokens),
-                                       model=cheap)
+                                       model=cheap, **route)
             summary = (resp.message.content or "").strip()
         except Exception:
             summary = ""
@@ -482,6 +483,11 @@ class ContextManager:
         return candidate
 
     # ---------------------------------------------------------------- reset
+    def _utility_route(self) -> dict[str, Any]:
+        if "utility" in getattr(self.cfg, "roles", {}):
+            return {"role": "utility", "route_events": self.events}
+        return {}
+
     async def make_handoff(self, messages: list[Message], state_summary: str = "") -> tuple[str, list[Message]]:
         convo = [m for m in messages if m.role != "system"]
         recent = self._render_history(convo[-12:])[:30_000]
@@ -489,7 +495,7 @@ class ContextManager:
         try:
             resp = await self.llm.chat([Message(role="user", content=prompt)], tools=None,
                                        temperature=0.1, max_tokens=min(3000, self.cfg.models.max_output_tokens),
-                                       model=getattr(self.cfg, "cheap_model", "") or None)
+                                       model=getattr(self.cfg, "cheap_model", "") or None, **self._utility_route())
             handoff = (resp.message.content or "").strip()
         except Exception:
             handoff = ""

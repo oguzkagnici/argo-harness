@@ -1535,4 +1535,26 @@ request can reuse a released slot.
 
 A live named Evren connection streamed the expected answer from DeepSeek V4.1
 Flash using 51 reported tokens. The two-provider comparison uses mock HTTP.
-Rolling budgets, cross-worker limits and automatic failover remain future stages.
+The next section covers rolling budgets and failover.
+
+## Rolling admission and role preferences (2026-12-14)
+
+[LiteLLM routing](https://docs.litellm.ai/docs/routing) motivates shared limits
+and cooldowns. [Amp model routing](https://ampcode.com/docs/customize/model-routing)
+motivates explicit choices by task. Argo uses ordered destinations from user
+configuration so operators decide which providers may receive context.
+[RouteLLM](https://arxiv.org/abs/2406.18665) motivates measuring quality against
+cost before adopting adaptive selection.
+
+SQLite serializes admission across local workers without holding a transaction
+during HTTP. Charge attempts before dispatch and keep uncertain reservations for
+one minute. This can underuse capacity after cancellation or a crash. Provider
+tokenization and traffic outside Argo can still cause 429s. Concurrency remains
+local to each event loop. Failover wraps one inference, leaving completed tool
+effects in the conversation. Stop after a streamed delta to avoid splicing output.
+A remote timeout may still incur provider charges.
+
+The offline benchmark verifies contention, recovery and a single recorded
+effect across failover. Same-model role replays are a compatibility pilot.
+Keep routing opt-in until paired trials on different models show preserved
+correctness with lower cost or latency.

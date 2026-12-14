@@ -13,12 +13,15 @@ import time
 import uuid
 from contextlib import aclosing
 from dataclasses import replace
+from email.utils import parsedate_to_datetime
 from typing import Any, AsyncIterator, Sequence
 
 import httpx
 
 from ..config import ArgoConfig, ProviderConfig
+from ..core.tokens import estimate_payload
 from ..core.types import LLMResponse, Message, ToolCall, Usage
+from .capacity import CapacityExceeded, Reservation
 
 
 _SEMAPHORES: dict[tuple[int, str, int], asyncio.Semaphore] = {}
@@ -243,19 +246,38 @@ class LLMClient:
         kwargs["model"] = model
         return self._connections[name], selector
 
+    @staticmethod
+    async def _cooldown(ticket: Reservation, response: httpx.Response) -> None:
+        value = response.headers.get("retry-after", "60")
+        try:
+            if value.replace(".", "", 1).isdigit():
+                delay = float(value)
+            else:
+                delay = parsedate_to_datetime(value).timestamp() - time.time()
+        except (ValueError, OverflowError, TypeError):
+            delay = 60.0
+        await asyncio.to_thread(ticket.cooldown, max(1.0, delay))
+
     async def _pace(self) -> None:
         delay = float(getattr(self.cfg, "low_priority_pacing", 0.0) or 0.0)
         if delay > 0:
             await asyncio.sleep(delay)
 
-    async def _post(self, path: str, payload: dict[str, Any], retries: int = 6) -> dict[str, Any]:
+    async def _post(self, path: str, payload: dict[str, Any], retries: int = 6, *,
+                    ticket: Reservation | None = None) -> dict[str, Any]:
+        if ticket:
+            retries = 1
         await self._pace()
         url = f"{self.cfg.provider.base_url}{path}"
         last: Exception | None = None
         for attempt in range(retries):
             try:
                 async with _limiter(self.cfg.provider):
+                    if ticket:
+                        await asyncio.to_thread(ticket.acquire)
                     resp = await self.client.post(url, headers=self._headers(), json=payload)
+                    if ticket and resp.status_code == 429:
+                        await self._cooldown(ticket, resp)
                 if resp.status_code in (429, 500, 502, 503, 504) and attempt < retries - 1:
                     await asyncio.sleep(backoff_delay(attempt, resp.headers.get("retry-after")))
                     continue
@@ -297,11 +319,79 @@ class LLMClient:
 
     async def chat(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None = None,
                    **kwargs: Any) -> LLMResponse:
-        connection, selector = self._resolve_chat(kwargs)
-        response = await connection._chat(messages, tools, **kwargs)
+        async with aclosing(self._route(messages, tools, kwargs, streaming=False)) as results:
+            async for delta in results:
+                if delta.final is not None:
+                    return delta.final
+        raise LLMError("No model response")
+
+    async def _route(self, messages, tools, kwargs, *, streaming: bool) -> AsyncIterator[StreamDelta]:
+        role = kwargs.pop("role", None)
+        events = kwargs.pop("route_events", None)
+        choices = self.cfg.roles.get(role) or [kwargs.get("model") or self.cfg.provider.model]
+        required = set()
+        if tools:
+            required.add("tools")
+        if streaming:
+            required.add("stream")
+        if any(message.images for message in messages if not message.internal):
+            required.add("images")
+
+        last = None
+        for choice in choices:
+            options = dict(kwargs, model=choice)
+            connection, selector = self._resolve_chat(options)
+            provider = connection.cfg.provider
+            if not required.issubset(provider.capabilities):
+                last = LLMError("Provider lacks required capabilities")
+                if events:
+                    events.emit("model_route", role=role, model=choice, reason="missing capability")
+                continue
+            ticket = None
+            if provider.rpm or provider.tpm or self.cfg.roles:
+                estimate = estimate_payload([m for m in messages if not m.internal], tools)
+                estimate += options.get("max_tokens") or self.cfg.models.max_output_tokens
+                ticket = Reservation(self.cfg.data_dir, provider, estimate, role in ("coordinator", "engineer"))
+                options["ticket"] = ticket
+            delivered = False
+            try:
+                if events:
+                    events.emit("model_route", role=role, model=choice, reason="attempt")
+                if streaming:
+                    async with aclosing(connection._stream_chat(messages, tools, **options)) as stream:
+                        async for delta in stream:
+                            delivered = True
+                            if delta.final is not None:
+                                await self._account(delta.final, selector, ticket)
+                            yield delta
+                else:
+                    result = await connection._chat(messages, tools, **options)
+                    await self._account(result, selector, ticket)
+                    done = StreamDelta(done=True)
+                    done.final = result
+                    yield done
+                return
+            except CapacityExceeded as exc:
+                last = LLMError(str(exc), 429)
+                if events:
+                    events.emit("model_route", role=role, model=choice, reason=str(exc), status=429)
+                continue
+            except LLMError as exc:
+                if delivered or (exc.status not in (429, 500, 502, 503, 504)
+                                 and not isinstance(exc.__cause__, httpx.TransportError)):
+                    raise
+                last = exc
+            if events:
+                events.emit("model_route", role=role, model=choice, reason="unavailable", status=last.status)
+        raise last or LLMError("No eligible model")
+
+    @staticmethod
+    async def _account(result: LLMResponse, selector: str | None, ticket: Reservation | None) -> None:
         if selector:
-            response.model = selector
-        return response
+            result.model = selector
+        if ticket:
+            usage = result.usage
+            await asyncio.to_thread(ticket.reconcile, usage.total_tokens or usage.prompt_tokens + usage.completion_tokens)
 
     async def _chat(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None,
                     **kwargs: Any) -> LLMResponse:
@@ -309,7 +399,7 @@ class LLMClient:
             return await self._chat_responses(messages, tools, **kwargs)
         payload = self._base_payload(messages, tools, **kwargs)
         started = time.monotonic()
-        data = await self._post("/chat/completions", payload)
+        data = await self._post("/chat/completions", payload, ticket=kwargs.get("ticket"))
         choice = (data.get("choices") or [{}])[0]
         msg = Message.from_openai(choice.get("message") or {})
         return LLMResponse(
@@ -353,42 +443,48 @@ class LLMClient:
                               **kwargs: Any) -> LLMResponse:
         payload = self._responses_payload(messages, tools, **kwargs)
         started = time.monotonic()
-        data = await self._post("/responses", payload)
+        data = await self._post("/responses", payload, ticket=kwargs.get("ticket"))
         msg, finish = parse_responses(data)
         return LLMResponse(message=msg, usage=usage_from_responses(data.get("usage")),
                            finish_reason=finish, raw=data, latency_s=time.monotonic() - started,
                            model=data.get("model", payload["model"]))
 
-    async def _stream_frames(self, path: str, payload: dict[str, Any]) -> AsyncIterator[dict[str, Any]]:
+    async def _stream_frames(self, path: str, payload: dict[str, Any],
+                             ticket: Reservation | None = None) -> AsyncIterator[dict[str, Any]]:
         url = f"{self.cfg.provider.base_url}{path}"
         received_data = False
-        for attempt in range(6):
+        attempts = 1 if ticket else 6
+        for attempt in range(attempts):
             try:
-                async with _limiter(self.cfg.provider), self.client.stream("POST", url, headers=self._headers(),
-                                                          json=payload) as resp:
-                    if resp.status_code >= 400:
-                        body = (await resp.aread()).decode("utf-8", "replace")[:2000]
-                        if resp.status_code not in (429, 500, 502, 503, 504) or attempt == 5:
-                            raise LLMError(f"{resp.status_code} from {url}", resp.status_code, body)
-                        retry_after = resp.headers.get("retry-after")
-                    else:
-                        async for line in resp.aiter_lines():
-                            if not line.startswith("data:"):
-                                continue
-                            chunk = line[5:].strip()
-                            if chunk == "[DONE]":
-                                return
-                            try:
-                                frame = json.loads(chunk)
-                            except json.JSONDecodeError:
-                                continue
-                            if isinstance(frame, dict):
-                                received_data = True
-                                yield frame
-                        return
+                async with _limiter(self.cfg.provider):
+                    if ticket:
+                        await asyncio.to_thread(ticket.acquire)
+                    async with self.client.stream("POST", url, headers=self._headers(), json=payload) as resp:
+                        if ticket and resp.status_code == 429:
+                            await self._cooldown(ticket, resp)
+                        if resp.status_code >= 400:
+                            body = (await resp.aread()).decode("utf-8", "replace")[:2000]
+                            if resp.status_code not in (429, 500, 502, 503, 504) or attempt == attempts - 1:
+                                raise LLMError(f"{resp.status_code} from {url}", resp.status_code, body)
+                            retry_after = resp.headers.get("retry-after")
+                        else:
+                            async for line in resp.aiter_lines():
+                                if not line.startswith("data:"):
+                                    continue
+                                chunk = line[5:].strip()
+                                if chunk == "[DONE]":
+                                    return
+                                try:
+                                    frame = json.loads(chunk)
+                                except json.JSONDecodeError:
+                                    continue
+                                if isinstance(frame, dict):
+                                    received_data = True
+                                    yield frame
+                            return
                 await asyncio.sleep(backoff_delay(attempt, retry_after))
             except (httpx.TimeoutException, httpx.TransportError) as exc:
-                if received_data or attempt == 5:
+                if received_data or attempt == attempts - 1:
                     raise LLMError(f"transport error: {exc}") from exc
                 await asyncio.sleep(backoff_delay(attempt))
 
@@ -401,7 +497,7 @@ class LLMClient:
         completed: dict[str, Any] | None = None
         model = payload["model"]
 
-        async with aclosing(self._stream_frames("/responses", payload)) as frames:
+        async with aclosing(self._stream_frames("/responses", payload, kwargs.get("ticket"))) as frames:
             async for event in frames:
                 kind = event.get("type", "")
                 if kind == "response.reasoning_text.delta" and event.get("delta"):
@@ -453,11 +549,8 @@ class LLMClient:
 
         The done delta carries the assembled response in `final`.
         """
-        connection, selector = self._resolve_chat(kwargs)
-        async with aclosing(connection._stream_chat(messages, tools, **kwargs)) as stream:
+        async with aclosing(self._route(messages, tools, kwargs, streaming=True)) as stream:
             async for delta in stream:
-                if selector and delta.final is not None:
-                    delta.final.model = selector
                 yield delta
 
     async def _stream_chat(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None,
@@ -480,7 +573,7 @@ class LLMClient:
         finish = None
         model = payload["model"]
 
-        async with aclosing(self._stream_frames("/chat/completions", payload)) as frames:
+        async with aclosing(self._stream_frames("/chat/completions", payload, kwargs.get("ticket"))) as frames:
             async for data in frames:
                 if data.get("error"):
                     raise LLMError("provider reported a failed chat stream", body=json.dumps(data["error"]))

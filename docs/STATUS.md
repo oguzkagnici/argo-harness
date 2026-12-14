@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-14. The offline suite passed **442 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-14. The offline suite passed **459 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -100,7 +100,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
   WebArena/OSWorld apps and desktop control are still untested.
 - Full published AgentDojo suite (other domains/templates); multi-turn priming is covered at the defense level only.
 - Multi-model routing supports named connections, per-turn exploration and review.
-  Rolling provider budgets and failover are next in the [orchestration plan](ROADMAP.md#multi-provider-orchestration-plan-2026-12-14).
+  Rolling budgets, explicit failover and role preferences are opt-in. The cross-model quality and cost gate remains open in the [orchestration plan](ROADMAP.md#multi-provider-orchestration-plan-2026-12-14).
 - Repair-loop seed variance measured: baseline 0.83 ± 0.24 vs review 1.00 ± 0.00, but review completion 2/6 and no
   ledger review call landed — wall-clock quota, not reviewer quality, decides these runs.
 - Statistical rigor: multiple seeds / confidence intervals; weaker target model for injection.

@@ -1,0 +1,30 @@
+{
+  "contention": {
+    "workers": 4,
+    "background_attempts": 12,
+    "admitted": 2,
+    "reserved_admitted": 1,
+    "recovered_at_seconds": 60
+  },
+  "failures": {
+    "cooldown_hosts": [
+      "a",
+      "b",
+      "b",
+      "a"
+    ],
+    "timeout_hosts": [
+      "a",
+      "b"
+    ],
+    "interrupted_hosts": [
+      "a"
+    ],
+    "after_tool_scenario": [
+      "a",
+      "a",
+      "b"
+    ],
+    "effects": 1
+  }
+}

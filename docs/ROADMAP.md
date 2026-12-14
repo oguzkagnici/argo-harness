@@ -185,6 +185,11 @@ under the same overall budget. Use paired seeds before changing defaults.
 | 8 | External agent adapters and session monitoring | Replay approval, cancellation, disconnect and resume traces. Require faithful status and permission handling across clients. |
 | 9 | Learned model selection | Compare held-out GAIA, BFCL and research tasks with fixed and rule-based routing. Require an improved quality/cost tradeoff across seeds. |
 
+Stages 1–3 have offline coverage. Stage 4 is available for explicit opt-in.
+The [same-model replay](../benchmarks/README.md#provider-scheduling-and-role-replay)
+has incomplete trials. Repeat against distinct models under matched budgets
+before recommending a hierarchy. Stage 5 is the next independent implementation.
+
 Design references include [Amp connections](https://ampcode.com/docs/customize/model-routing),
 [LiteLLM routing](https://docs.litellm.ai/docs/routing), [RouteLLM](https://arxiv.org/abs/2406.18665)
 and [FrugalGPT](https://arxiv.org/abs/2305.05176). [Herdr](https://herdr.dev/),
