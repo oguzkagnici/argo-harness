@@ -87,7 +87,7 @@ Argo resolves configuration in this order: CLI flags → env → `~/.argo/config
 export ARGO_API_KEY=sk-...                 # or OPENAI_API_KEY / LLM_API_KEY
 export ARGO_BASE_URL=https://api.openai.com/v1
 export ARGO_MODEL=gpt-4o-mini
-export ARGO_MAX_CONCURRENCY=2              # hard cap on in-flight provider requests (default 2)
+export ARGO_MAX_CONCURRENCY=2              # default in-flight cap per capacity group and event loop
 ```
 
 or `~/.argo/config.toml`:
@@ -109,6 +109,38 @@ rerank_model = "qwen3-reranker-8b"       # optional; enables cross-encoder reran
 provider = "duckduckgo"                   # duckduckgo | tavily | brave | searxng
 # tavily_api_key = "tvly-..."             # strongly recommended on cloud IPs
 ```
+
+### Named model providers
+
+Keep the primary `[provider]` settings and add connections in `~/.argo/config.toml`.
+Select a chat model with `provider://NAME/MODEL` in `--model`, `--cheap-model`,
+`provider.model` or `models.cheap`. Model IDs can contain slashes.
+
+```toml
+[providers.evren]
+base_url = "https://evren-llmapi.ssyz.org.tr/v1"
+env_key = "LLM_API_KEY"
+wire_api = "chat"             # or "responses"
+max_concurrency = 2
+capacity_group = "evren"
+```
+
+```bash
+argo run "Review the current diff" --review always --router review \
+  --cheap-model provider://evren/deepseek-v4.1-flash
+```
+
+Each named connection uses its own HTTP client and only its configured credential.
+Omit `env_key` for an endpoint accepting anonymous requests. A missing configured
+key stops that request. Select only providers authorized to receive the session
+data. The cheap model can also receive context summaries and budget-driven turns.
+Embeddings, reranking and model discovery use the primary endpoint.
+
+Connections have independent in-flight limits by default. Give connections that
+share capacity the same `capacity_group` and `max_concurrency`, including the
+primary provider when applicable. Limits apply within an event loop. Configure
+context and output limits that fit every selected model. Pricing and usage events
+use the qualified model selector for named routes.
 
 ### MCP servers
 

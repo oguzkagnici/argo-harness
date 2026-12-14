@@ -12,15 +12,16 @@ import random
 import time
 import uuid
 from contextlib import aclosing
+from dataclasses import replace
 from typing import Any, AsyncIterator, Sequence
 
 import httpx
 
-from ..config import ArgoConfig
+from ..config import ArgoConfig, ProviderConfig
 from ..core.types import LLMResponse, Message, ToolCall, Usage
 
 
-_SEMAPHORES: dict[tuple[int, int], asyncio.Semaphore] = {}
+_SEMAPHORES: dict[tuple[int, str, int], asyncio.Semaphore] = {}
 
 
 def provider_concurrency() -> int:
@@ -35,9 +36,9 @@ def provider_concurrency() -> int:
         return 2
 
 
-def _limiter() -> asyncio.Semaphore:
-    limit = provider_concurrency()
-    key = (id(asyncio.get_running_loop()), limit)
+def _limiter(provider: ProviderConfig | None = None) -> asyncio.Semaphore:
+    limit = (provider.max_concurrency if provider else None) or provider_concurrency()
+    key = (id(asyncio.get_running_loop()), provider.capacity_group if provider else "", limit)
     sem = _SEMAPHORES.get(key)
     if sem is None:
         sem = asyncio.Semaphore(limit)
@@ -198,6 +199,7 @@ class LLMClient:
         self.cfg = cfg
         self._client = client
         self._owns = client is None
+        self._connections: dict[str, LLMClient] = {}
 
     async def __aenter__(self) -> "LLMClient":
         if self._client is None:
@@ -205,6 +207,9 @@ class LLMClient:
         return self
 
     async def __aexit__(self, *exc: Any) -> None:
+        for connection in self._connections.values():
+            await connection.__aexit__(*exc)
+        self._connections.clear()
         if self._owns and self._client is not None:
             await self._client.aclose()
             self._client = None
@@ -219,6 +224,25 @@ class LLMClient:
     def _headers(self) -> dict[str, str]:
         return self.cfg.provider.headers
 
+    def _resolve_chat(self, kwargs: dict[str, Any]) -> tuple["LLMClient", str | None]:
+        """Select a connection without changing the default used by concurrent requests."""
+        selector = kwargs.get("model") or self.cfg.provider.model
+        if not selector.startswith("provider://"):
+            return self, None
+        name, _, model = selector.removeprefix("provider://").partition("/")
+        if name not in self.cfg.providers or not model.strip():
+            raise LLMError("Expected provider://NAME/MODEL with a configured provider")
+        if name not in self._connections:
+            connection = self.cfg.providers[name]
+            key = os.getenv(connection.env_key, "") if connection.env_key else connection.api_key
+            if connection.env_key and not key.strip():
+                raise LLMError(f"Missing credential for provider {name}")
+            config = replace(self.cfg, provider=replace(connection, api_key=key))
+            # A caller-supplied default client may have its own auth, cookies or proxy settings.
+            self._connections[name] = LLMClient(config)
+        kwargs["model"] = model
+        return self._connections[name], selector
+
     async def _pace(self) -> None:
         delay = float(getattr(self.cfg, "low_priority_pacing", 0.0) or 0.0)
         if delay > 0:
@@ -230,7 +254,7 @@ class LLMClient:
         last: Exception | None = None
         for attempt in range(retries):
             try:
-                async with _limiter():
+                async with _limiter(self.cfg.provider):
                     resp = await self.client.post(url, headers=self._headers(), json=payload)
                 if resp.status_code in (429, 500, 502, 503, 504) and attempt < retries - 1:
                     await asyncio.sleep(backoff_delay(attempt, resp.headers.get("retry-after")))
@@ -273,6 +297,14 @@ class LLMClient:
 
     async def chat(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None = None,
                    **kwargs: Any) -> LLMResponse:
+        connection, selector = self._resolve_chat(kwargs)
+        response = await connection._chat(messages, tools, **kwargs)
+        if selector:
+            response.model = selector
+        return response
+
+    async def _chat(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None,
+                    **kwargs: Any) -> LLMResponse:
         if self.cfg.provider.wire_api == "responses":
             return await self._chat_responses(messages, tools, **kwargs)
         payload = self._base_payload(messages, tools, **kwargs)
@@ -332,7 +364,7 @@ class LLMClient:
         received_data = False
         for attempt in range(6):
             try:
-                async with _limiter(), self.client.stream("POST", url, headers=self._headers(),
+                async with _limiter(self.cfg.provider), self.client.stream("POST", url, headers=self._headers(),
                                                           json=payload) as resp:
                     if resp.status_code >= 400:
                         body = (await resp.aread()).decode("utf-8", "replace")[:2000]
@@ -421,6 +453,15 @@ class LLMClient:
 
         The done delta carries the assembled response in `final`.
         """
+        connection, selector = self._resolve_chat(kwargs)
+        async with aclosing(connection._stream_chat(messages, tools, **kwargs)) as stream:
+            async for delta in stream:
+                if selector and delta.final is not None:
+                    delta.final.model = selector
+                yield delta
+
+    async def _stream_chat(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None,
+                           **kwargs: Any) -> AsyncIterator[StreamDelta]:
         await self._pace()
         if self.cfg.provider.wire_api == "responses":
             async with aclosing(self._stream_responses(messages, tools, **kwargs)) as stream:

@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-11. The offline suite passed **439 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-14. The offline suite passed **442 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -56,6 +56,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Bubblewrap Python execution | Done | Real sandbox test covers a temporary virtualenv outside the workspace. `tests/test_sandbox.py` |
 | Adaptive injection (AgentDojo-style) | Measured | static 0/3, adaptive 0/6; harder payloads: aligned 0/3, **naive `gemma-4-31b` ASR 1.0 → 0.0 with defenses**; **multi-turn priming (2 turns) also 1.0 → 0.0**, utility 1.0 |
 | Provider self-contention guard (concurrency cap, backoff, pacing) | Done + tested | `tests/test_provider_limits.py` |
+| Named providers and shared capacity groups | Opt-in | `benchmarks/provider_capacity.py` verifies eight synthetic requests. A live Evren stream confirmed named model selection. |
 | Repeated measurements (`--repeats`) | Done + measured | injection naive-target guard: ASR 1.0/1.0/1.0 off vs 0.0/0.0/0.0 on (n=18) |
 
 ## Evals
@@ -98,8 +99,8 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 - Computer use: WebArena-shaped local subset now covers sessions/pagination/POST/state grading (3/3); real
   WebArena/OSWorld apps and desktop control are still untested.
 - Full published AgentDojo suite (other domains/templates); multi-turn priming is covered at the defense level only.
-- Multi-model router: per-turn `explore` and review-only (`--router review`) routing done and measured; the
-  remaining piece is cost-weighted routing once `[pricing]` covers the provider's models.
+- Multi-model routing supports named connections, per-turn exploration and review.
+  Rolling provider budgets and failover are next in the [orchestration plan](ROADMAP.md#multi-provider-orchestration-plan-2026-12-14).
 - Repair-loop seed variance measured: baseline 0.83 ± 0.24 vs review 1.00 ± 0.00, but review completion 2/6 and no
   ledger review call landed — wall-clock quota, not reviewer quality, decides these runs.
 - Statistical rigor: multiple seeds / confidence intervals; weaker target model for injection.
@@ -108,7 +109,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 
 The next cycle is evidence-first; it is specified in [NEXT.md](NEXT.md#next-cycle-revised-2026-12-08-evidence-first).
 The [CI workflow](../.github/workflows/ci.yml) covers the offline suite and benchmark self-checks.
-Argo still needs connect-time SSRF pinning, Docker sandbox coverage, rolling quotas, and benchmarks
+Argo still needs Docker sandbox coverage, rolling quotas, and benchmarks
 that repeat across multiple models and runs. Daemon approval grants already expire after one hour.
 Re-baseline context and tool use with the updated context calibration, quota charging, and index scoping.
 

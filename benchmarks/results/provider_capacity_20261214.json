@@ -1,0 +1,25 @@
+{
+  "benchmark": "provider-capacity",
+  "schema_version": 1,
+  "transport": "mock",
+  "rows": [
+    {
+      "shared": false,
+      "verified_requests": 4,
+      "peak_by_provider": {
+        "a": 1,
+        "b": 1
+      },
+      "peak_total": 2
+    },
+    {
+      "shared": true,
+      "verified_requests": 4,
+      "peak_by_provider": {
+        "a": 1,
+        "b": 1
+      },
+      "peak_total": 1
+    }
+  ]
+}

@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import os
+import re
 import tomllib
+from urllib.parse import urlsplit
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Any
@@ -52,6 +54,8 @@ class ProviderConfig:
     model: str = DEFAULT_MODEL
     wire_api: str = "chat"          # "chat" (OpenAI-compatible) or "responses"
     env_key: str = ""
+    capacity_group: str = ""
+    max_concurrency: int | None = None
 
     @property
     def headers(self) -> dict[str, str]:
@@ -59,6 +63,42 @@ class ProviderConfig:
         if self.api_key:
             h["Authorization"] = f"Bearer {self.api_key}"
         return h
+
+
+def _connection_limit(raw: dict[str, Any]) -> int | None:
+    limit = raw.get("max_concurrency")
+    if limit is not None and (type(limit) is not int or limit < 1):
+        raise ValueError("max_concurrency must be a positive integer")
+    return limit
+
+
+def _connections(raw: dict[str, Any], primary: ProviderConfig) -> dict[str, ProviderConfig]:
+    connections = {}
+    groups = {primary.capacity_group: primary.max_concurrency}
+    for name, settings in raw.items():
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", name) or not isinstance(settings, dict):
+            raise ValueError("Expected a named [providers.NAME] table")
+        endpoint = settings.get("base_url", "")
+        url = urlsplit(endpoint)
+        if url.scheme not in ("http", "https") or not url.hostname or url.username is not None or url.query or url.fragment:
+            raise ValueError(f"Invalid base_url for provider {name}")
+        wire = settings.get("wire_api", "chat")
+        if wire not in ("chat", "responses"):
+            raise ValueError(f"Invalid wire_api for provider {name}")
+        if "api_key" in settings:
+            raise ValueError(f"Use env_key for provider {name}")
+        env_key = settings.get("env_key", "")
+        if "env_key" in settings and (not isinstance(env_key, str) or not env_key.strip()):
+            raise ValueError(f"Invalid env_key for provider {name}")
+        group = settings.get("capacity_group", name)
+        if not isinstance(group, str) or not group.strip():
+            raise ValueError(f"Invalid capacity_group for provider {name}")
+        limit = _connection_limit(settings)
+        if groups.setdefault(group, limit) != limit:
+            raise ValueError(f"Inconsistent max_concurrency for capacity group {group}")
+        connections[name] = ProviderConfig(base_url=endpoint.rstrip("/"), wire_api=wire, env_key=env_key,
+                                           capacity_group=group, max_concurrency=limit)
+    return connections
 
 
 @dataclass(slots=True)
@@ -134,6 +174,7 @@ class SecurityConfig:
 
 @dataclass(slots=True)
 class ArgoConfig:
+    providers: dict[str, ProviderConfig] = field(default_factory=dict, kw_only=True)
     provider: ProviderConfig = field(default_factory=ProviderConfig)
     models: ModelConfig = field(default_factory=ModelConfig)
     search: SearchConfig = field(default_factory=SearchConfig)
@@ -205,6 +246,8 @@ class ArgoConfig:
     def public(self) -> dict[str, Any]:
         d = asdict(self)
         d["provider"]["api_key"] = "***" if self.provider.api_key else ""
+        for connection in d["providers"].values():
+            connection["api_key"] = "***" if connection["api_key"] else ""
         return {k: (str(v) if isinstance(v, Path) else v) for k, v in d.items()}
 
 
@@ -304,14 +347,15 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
                     or (Path.home() / ".argo")).expanduser()
     project = workspace / ".argo"
 
+    primary = ProviderConfig(
+        base_url=base_url.rstrip("/"), api_key=api_key, model=model, env_key=env_key,
+        wire_api=(overrides.get("wire_api") or provider_raw.get("wire_api") or inferred.get("wire_api") or "chat"),
+        capacity_group=provider_raw.get("capacity_group", ""),
+        max_concurrency=_connection_limit(provider_raw),
+    )
     cfg = ArgoConfig(
-        provider=ProviderConfig(
-            base_url=base_url.rstrip("/"),
-            api_key=api_key,
-            model=model,
-            wire_api=(overrides.get("wire_api") or provider_raw.get("wire_api") or inferred.get("wire_api") or "chat"),
-            env_key=env_key,
-        ),
+        provider=primary,
+        providers=_connections(user.get("providers", {}), primary),
         models=models,
         search=search,
         policy=policy,

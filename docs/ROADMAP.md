@@ -165,3 +165,28 @@ restrictions. Cache snapshots and record retrieval timestamps to make runs repro
 - Copying leaked proprietary source; only architectural patterns are used.
 - Distributed multi-host workers before single-host durability and observability are proven.
 - Adding more tools before injection safety and long-context behavior are measured.
+
+## Multi-provider orchestration plan (2026-12-14)
+
+Start with explicit routing. Keep a fixed single-model baseline for each comparison,
+record model and provider identities, and report incomplete trials, verified outcomes,
+provider tokens, elapsed time and priced cost when known. Compare like workloads
+under the same overall budget. Use paired seeds before changing defaults.
+
+| Stage | Feature | Benchmark and release criterion |
+|---|---|---|
+| 1 | Named OpenAI-compatible connections with separate credentials and wire formats | Offline transport matrix across Chat Completions and Responses, streaming and buffered. Require correct endpoint, credential, model and tool-call identity for every request. |
+| 2 | Independent concurrency limits and shared capacity groups | Overlap synthetic traffic with one saturated connection. Require progress on the independent connection and zero cap violations, including after cancellation. |
+| 3 | Rolling request/token budgets, cooldowns and explicit fallback destinations | Inject 429s, partial streams and timeouts with a fake clock. Require bounded retries, no repeated external effects, no replay after partial output and no quota overshoot across workers. |
+| 4 | Role-specific model preferences and capability filters | Replay BFCL multi-turn and reviewer fixtures against fixed and routed models. Require preserved tool correctness and review accuracy plus lower cost or latency. |
+| 5 | Durable task dependencies and result delivery | Extend daemon chaos with parent and child restarts. Require one delivered result and one external effect per completed job. |
+| 6 | Persistent specialists with private and shared memory | LongMemEval plus isolated-agent canaries. Require zero unauthorized recall and preserved correction accuracy. |
+| 7 | Competing worktree solutions and independent verification | Matched SWE-bench Lite IDs and seeds. Require higher verified resolution at a fixed total budget including reviewers. |
+| 8 | External agent adapters and session monitoring | Replay approval, cancellation, disconnect and resume traces. Require faithful status and permission handling across clients. |
+| 9 | Learned model selection | Compare held-out GAIA, BFCL and research tasks with fixed and rule-based routing. Require an improved quality/cost tradeoff across seeds. |
+
+Design references include [Amp connections](https://ampcode.com/docs/customize/model-routing),
+[LiteLLM routing](https://docs.litellm.ai/docs/routing), [RouteLLM](https://arxiv.org/abs/2406.18665)
+and [FrugalGPT](https://arxiv.org/abs/2305.05176). [Herdr](https://herdr.dev/),
+[Rex](https://www.superlogical.com/rex), [Paseo](https://paseo.sh/) and [Orca](https://orca.dev/)
+inform session control and delegation. [Turnstone](https://myturnstone.ai/facts) informs specialist memory.

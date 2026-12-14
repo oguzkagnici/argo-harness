@@ -1515,3 +1515,24 @@ row. The estimate excludes internal messages and stored reasoning because the
 provider request omits them. The command is local and displays a subtotal while
 tool schemas are pending. It follows the context attribution pattern described
 in the [reference review](REFERENCE_REVIEW.md).
+
+## Explicit provider selection and concurrency (2026-12-14)
+
+The first two stages of the [orchestration plan](ROADMAP.md#multi-provider-orchestration-plan-2026-12-14)
+extend the existing primary and cheap model roles. A named connection selects
+a base URL, credential environment variable, Chat Completions or Responses wire
+format, and capacity group. Each client opens its named connections lazily.
+Unknown selectors and missing configured credentials fail closed. A route keeps
+its qualified name in the response for usage and cost attribution.
+
+The [offline capacity benchmark](../benchmarks/results/provider_capacity_20261214.json)
+runs with `python -m benchmarks.provider_capacity`. Two synthetic endpoints each
+receive one buffered and one streaming request per scenario. The fixture verifies
+the requested model, credentials, endpoint and returned tool call. Peak concurrent
+requests reached two with independent groups and one with a shared group. Each
+provider peaked at one. The cancellation test verifies that the next reviewer
+request can reuse a released slot.
+
+A live named Evren connection streamed the expected answer from DeepSeek V4.1
+Flash using 51 reported tokens. The two-provider comparison uses mock HTTP.
+Rolling budgets, cross-worker limits and automatic failover remain future stages.
