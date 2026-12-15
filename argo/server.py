@@ -19,12 +19,13 @@ from pathlib import Path
 from typing import Any, AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 
 from .config import ArgoConfig
 from .core.agent import Agent
 from .core.observability import load_events, render_trace, usage_fields
-from .core.session import Session, list_sessions
+from .core.session import Session, list_sessions, _scrub
 from .daemon import GoalQueue
 from .llm.client import LLMClient
 from .memory.dream import DreamEngine
@@ -461,12 +462,25 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
 
     # --------------------------------------------------------------- memory
 
+    # The static shell has no data. All requests from it use the normal bearer gate.
+    assets = Path(__file__).parent / "ui"
+
+    @app.get("/ui", include_in_schema=False)
+    async def workspace_ui():
+        return FileResponse(assets / "index.html", headers={
+            "Content-Security-Policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
+                                       "base-uri 'none'; form-action 'none'",
+            "Referrer-Policy": "no-referrer", "Cache-Control": "no-store",
+        })
+
+    app.mount("/ui/static", StaticFiles(directory=assets), name="workspace-assets")
+
     # ----------------------------------------------------------------- traces
     def _session_path(session_id: str) -> Path:
-        if "/" in session_id or session_id.startswith("."):
+        if "/" in session_id or "\\" in session_id or session_id.startswith("."):
             raise HTTPException(400, "invalid session id")
         path = Path(cfg.session_dir) / f"{session_id}.jsonl"
-        if not path.exists():
+        if path.is_symlink() or not path.is_file():
             raise HTTPException(404, "unknown session")
         return path
 
@@ -492,7 +506,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                 "tools": {k: {**v, "seconds": round(v["seconds"], 2)} for k, v in sorted(tools.items())}}
 
     @app.get("/v1/sessions")
-    async def sessions(request: Request, limit: int = 30) -> dict[str, Any]:
+    async def sessions(request: Request, limit: int = 30, monitor: bool = False) -> dict[str, Any]:
         authorize(request)
         rows = []
         for meta in list_sessions(cfg, limit=limit):
@@ -501,13 +515,22 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             except HTTPException:
                 continue
             rows.append(_summarize(meta["id"], events))
-        return {"object": "list", "data": rows}
+        return {"object": "list", "data": _scrub(rows) if monitor else rows}
 
     @app.get("/v1/sessions/{session_id}")
-    async def session_detail(session_id: str, request: Request, limit: int = 500) -> dict[str, Any]:
+    async def session_detail(session_id: str, request: Request, limit: int = Query(500, ge=1),
+                             before: int | None = Query(None, ge=1), monitor: bool = False) -> dict[str, Any]:
         authorize(request)
         events = load_events(_session_path(session_id))
-        return {"session": _summarize(session_id, events), "events": events[-limit:]}
+        end = min(before or len(events), len(events))
+        start = max(0, end - limit)
+        page = events[start:end]
+        if monitor:
+            fields = {"ts", "type", "role", "name", "model", "reason", "stop_reason", "is_error",
+                      "duration_s", "content", "result", "task", "total", "total_tokens", "status"}
+            page = _scrub([{k: v for k, v in e.items() if k in fields} for e in page])
+        summary = _summarize(session_id, events)
+        return {"session": _scrub(summary) if monitor else summary, "events": page, "next_before": start or None}
 
     def _valid_token(token: str) -> bool:
         if api_keys is not None:
@@ -603,9 +626,12 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         return {"queued": bool(gid), "goal_id": gid}
 
     @app.get("/v1/goals")
-    async def goals(request: Request, limit: int = 50) -> dict[str, Any]:
+    async def goals(request: Request, limit: int = 50, monitor: bool = False) -> dict[str, Any]:
         authorize(request)
-        return {"goals": queue.list_goals(limit)}
+        rows = queue.list_goals(limit)
+        if monitor:
+            rows = _scrub([{k: r[k] for k in ("id", "goal", "status", "session_id", "updated_at")} for r in rows])
+        return {"goals": rows}
 
     def control_goal(goal_id: str, request: Request, paused: bool) -> dict[str, Any]:
         authorize(request)
@@ -634,10 +660,14 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         return history
 
     @app.get("/v1/approvals")
-    async def approvals_list(request: Request) -> dict[str, Any]:
+    async def approvals_list(request: Request, monitor: bool = False) -> dict[str, Any]:
         authorize(request)
         served = [p["record"] for p in pending.values()]
-        return {"approvals": served + queue.pending_approvals()}
+        rows = served + queue.pending_approvals()
+        if monitor:
+            rows = _scrub([{k: row.get(k) for k in ("id", "source", "goal_id", "tool", "reason", "created_at")}
+                           for row in rows])
+        return {"approvals": rows}
 
     @app.post("/v1/approvals/{approval_id}")
     async def decide(approval_id: str, request: Request) -> dict[str, Any]:

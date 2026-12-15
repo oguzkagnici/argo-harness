@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argo · Workspace</title>
+<link rel="icon" href="/ui/static/argo.svg">
+<link rel="stylesheet" href="/ui/static/workspace.css">
+<script src="/ui/static/workspace.js" defer></script>
+</head>
+<body>
+<nav>
+  <div class="brand"><img src="/ui/static/argo.svg" alt="">Argo</div>
+  <div class="tabs">
+    <button data-tab="sessions">Sessions <span></span></button>
+    <button data-tab="goals">Goals <span></span></button>
+    <button data-tab="approvals">Approvals <span></span></button>
+  </div>
+  <label for="search">Filter results</label>
+  <input id="search" type="search" placeholder="Find by name or ID">
+  <div id="items"></div>
+  <footer>Read-only workspace</footer>
+</nav>
+<main>
+  <header><strong id="section">Sessions</strong>
+    <span id="sync" role="status">Connecting…</span>
+    <button id="refresh">Refresh</button><button id="lock" hidden>Lock</button>
+  </header>
+  <div id="notice" role="alert" hidden></div>
+  <form hidden id="login">
+    <img src="/ui/static/argo.svg" alt="">
+    <h2>Connect to Argo</h2>
+    <label for="key">Server API key</label>
+    <input id="key" type="password" required autocomplete="off">
+    <button>Connect</button>
+    <p>The key stays in this page’s memory until you lock or reload.</p>
+  </form>
+  <div id="view">
+    <article>
+      <div id="summary"></div>
+      <div id="events"></div>
+      <button id="more" hidden>Load older events</button>
+    </article>
+    <aside id="inspector"></aside>
+  </div>
+</main>
+</body>
+</html>

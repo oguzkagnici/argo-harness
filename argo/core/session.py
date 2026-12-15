@@ -156,7 +156,7 @@ def list_sessions(cfg: Any, limit: int = 30) -> list[dict[str, Any]]:
     if not d.exists():
         return []
     rows = []
-    for p in sorted(d.glob("*.jsonl"), key=lambda x: -x.stat().st_mtime)[:limit]:
+    for p in sorted((f for f in d.glob("*.jsonl") if not f.is_symlink() and f.is_file()), key=lambda x: -x.stat().st_mtime)[:limit]:
         try:
             first = json.loads(p.read_text(encoding="utf-8").splitlines()[0])
         except (OSError, IndexError, json.JSONDecodeError):

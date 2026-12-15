@@ -1,0 +1,93 @@
+"""Use the packaged app with a real HTTP server and no model calls."""
+import asyncio
+import json
+import socket
+from pathlib import Path
+
+import pytest
+import uvicorn
+
+from argo.config import ArgoConfig
+from argo.core.types import Message, ToolCall
+from argo.daemon import GoalQueue
+from argo.server import create_app
+
+pw = pytest.importorskip("playwright.async_api")
+
+
+async def test_live_workspace(tmp_path):
+    cfg = ArgoConfig(workspace=tmp_path, data_dir=tmp_path, session_dir=tmp_path / "sessions")
+    cfg.session_dir.mkdir()
+    events = [{"type": "run_start", "task": "<img src=x> Verify report"}]
+    events += [{"type": "message", "role": "assistant", "content": f"answer {i}", "reasoning": "private"}
+               for i in range(51)]
+    (cfg.session_dir / "verify.jsonl").write_text("\n".join(map(json.dumps, events)))
+    q = GoalQueue(tmp_path / "daemon.sqlite")
+    parent = q.enqueue("Release checks")
+    q.claim_next("owner")
+    call = ToolCall("work", "delegate_goals", '{"tasks":["Inspect files"]}')
+    q.delegate(parent, "owner", "verify", {"messages": [Message("assistant", tool_calls=[call])], "tool_calls": 0})
+    child = q.claim_next("worker")["id"]
+    q.request_approval(child, "write_file", {"secret": "do-not-show"}, "Confirm report output")
+    app = create_app(cfg, require_key="fixture-key")
+    server = uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="off"))
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        task = asyncio.create_task(server.serve(sockets=[sock]))
+        try:
+            async with asyncio.timeout(10):
+                while not server.started:
+                    await asyncio.sleep(0.01)
+            address = f"http://127.0.0.1:{sock.getsockname()[1]}"
+            async with pw.async_playwright() as playwright:
+                browser = await playwright.chromium.launch()
+                for width in (1440, 390):
+                    page = await browser.new_page(viewport={"width": width, "height": 850})
+                    page.set_default_timeout(5000)
+                    calls = []
+                    page.on("request", lambda r: calls.append((r.method, r.url)))
+                    await page.goto(address + "/ui")
+                    await page.fill("#key", "invalid")
+                    await page.click("#login button")
+                    await page.get_by_text("Server key rejected.").wait_for()
+                    assert "Inspect files" not in await page.content()
+                    await page.fill("#key", "fixture-key")
+                    await page.click("#login button")
+                    await page.wait_for_selector("#summary h1")
+                    assert await page.inner_text("h1") == "<img src=x> Verify report"
+                    assert not await page.locator("article img").count()
+                    assert await page.evaluate("document.body.scrollWidth") <= width
+                    await page.context.set_offline(True)
+                    await page.click("#refresh")
+                    await page.get_by_text("Unavailable", exact=True).wait_for()
+                    await page.context.set_offline(False)
+                    await page.click("#refresh")
+                    await page.wait_for_selector("#notice", state="hidden")
+                    await page.click("#more")
+                    await page.get_by_text("answer 0", exact=True).wait_for()
+                    await page.click("[data-tab=goals]")
+                    await page.get_by_text("Release checks", exact=False).first.click()
+                    await page.locator("#inspector button", has_text=child).click()
+                    await page.locator("h1", has_text="Inspect files").wait_for()
+                    assert "answer 0" not in await page.inner_text("body")
+                    await page.click("[data-tab=approvals]")
+                    await page.get_by_text("Confirm report output").wait_for()
+                    assert "do-not-show" not in await page.content()
+                    assert await page.evaluate("localStorage.length + sessionStorage.length") == 0
+                    assert all(method == "GET" and "fixture-key" not in url for method, url in calls)
+                    await page.click("#lock")
+                    assert await page.is_visible("#key")
+                    assert "Inspect files" not in await page.content()
+                    await page.close()
+                await browser.close()
+        finally:
+            server.should_exit = True
+            await task
+            q.db.close()
+
+
+def test_prototype_and_live_mark_match():
+    root = Path(__file__).resolve().parents[1]
+    svg = (root / "argo/ui/argo.svg").read_text()
+    assert svg == (root / "docs/gui/argo.svg").read_text()
+    assert svg.replace("\n", "") in (root / "docs/gui/index.html").read_text()

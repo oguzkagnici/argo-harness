@@ -1,5 +1,24 @@
 # Argo workspace
 
+## Phase 1 · Live monitor
+
+Start `argo serve --host 127.0.0.1 --port 3000` and visit `/ui`.
+Use the server API key if prompted. This is a single-operator interface.
+The static shell contains no records. All data requests go through the API's
+existing authorization. An unlocked page retains its key in memory only.
+
+![Live workspace with fixture session data](live.png)
+
+The monitor lists up to 30 recent default sessions, 50 goals, and pending
+approvals. Search filters the loaded list. The inspector shows usage, tools,
+checkpoint state, child links and retries. Event pages show newest first,
+50 at a time. The page refreshes every 15 seconds while visible and idle at
+the top. Use Refresh to return to the newest page. Decisions are disabled
+and approval arguments are omitted. Specialist sessions stay out of the
+default transcript view. Goal summaries are visible to the operator.
+
+## Phase 0 · Offline design study
+
 [Open the prototype source](index.html) · [White sailboat SVG](argo.svg)
 
 Open `docs/gui/index.html` directly in a browser. Switch sessions, inspect a
@@ -20,7 +39,7 @@ rail becomes a menu and the inspector opens in a dialog.
 
 ![White sailboat at 152, 74, 37 and 24 pixels](sailboat-sizes.png)
 
-The white sailboat has a rounded hull and one small sail attached to a straight mast.
+The approved white mark uses a curved, freestanding sail and a rising hull.
 The sidebar uses the 37 px mark and the conversation avatar uses 24 px. Status always has a text label.
 Amber is reserved for decisions and blue for primary actions. Show the
 exact proposed operation and its consequences beside the decision buttons.
@@ -29,7 +48,7 @@ specialists and tasks in this example are illustrative.
 
 ## Delivery plan
 
-Serve a same-origin web client from `argo serve` at a new `/ui` route.
+The live client ships with `argo serve` at `/ui`.
 Keep `/trace` and CLI workflows intact. Start with the existing FastAPI service
 and a small static client. Package the assets with the wheel. Require the same
 authentication as the API on all data endpoints. Keep bearer credentials in
@@ -38,8 +57,8 @@ agent output and untrusted tool arguments as text.
 
 | Milestone | Implementation | Acceptance check |
 |---|---|---|
-| 0 · Interaction concept | Local sample sessions and sailboat mark in this folder | Playwright at 390, 820, 1120 and 1440 px. Zero external requests or page errors. Verify drafts and both decision paths. |
-| 1 · Read-only workspace | Fetch `/v1/sessions`, session details, `/v1/goals`, goal history and `/v1/approvals`. Show child links, lease recovery and pending decisions. Paginate long histories. | Replay daemon chaos fixtures. Match every status and child ID. Exercise empty, loading, offline and 401 responses. Verify no secret or cross-session content after switching. |
+| 0 · Interaction concept (shipped) | Local sample sessions and sailboat mark in this folder | Playwright at 390, 820, 1120 and 1440 px. Zero external requests or page errors. Verify drafts and both decision paths. |
+| 1 · Read-only workspace (shipped) | Fetch `/v1/sessions`, session details, `/v1/goals`, goal history and `/v1/approvals`. Show child links, lease recovery and pending decisions. Paginate long histories. | Replay daemon chaos fixtures. Match every status and child ID. Exercise empty, loading, offline and 401 responses. Verify no secret or cross-session content after switching. |
 | 2 · Run and supervise | Stream `POST /v1/agent` using fetch. Add pause, resume and one-shot approval decisions. Show explicit pending, expired and disconnected states. | Disconnect during tool output, reload during approval, double click and race two tabs. Verify a single decision and a single effect. Never automatically resubmit a run on reconnect. |
 | 3 · Specialists and routing | Add server-authorized specialist selection and scoped session APIs. Show actual model routes, usage and group revisions. Require confirmation before publishing shared text. | Replay the memory canaries and stale-edit tests in two tabs. Compare displayed token totals against recorded usage. Require zero private content in unrelated views. |
 | 4 · Remote access | Evaluate installable web app and desktop packaging after the web workflow stabilizes. | Keyboard and screen reader audit, touch controls, reconnection on a slow link and authenticated multi-device approval race. |
