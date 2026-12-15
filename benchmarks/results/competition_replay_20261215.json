@@ -1,0 +1,13 @@
+{
+  "instance": "pallets__flask-4992",
+  "base": "4c288bc97ea371817199908d0d9b12de9dae327e",
+  "archived_predictions": "swebench_lite_preds_20261126-091137.jsonl",
+  "candidate_statuses": [
+    "check_failed",
+    "valid"
+  ],
+  "winner": 1,
+  "model_calls": 0,
+  "matches_archived_source_patch": true,
+  "sandbox": "bwrap"
+}

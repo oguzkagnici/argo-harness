@@ -2244,6 +2244,40 @@ pytest -q
 - HumanEval: `raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz`
 - SciFact: `huggingface.co/datasets/BeIR/scifact` and `huggingface.co/datasets/BeIR/scifact-qrels`
 
+## Worktree competition
+
+The [2026-12-15 live pilot](results/worktree_competition_20261215.json)
+uses SWE-bench Lite `pallets__flask-4992` at
+`4c288bc97ea371817199908d0d9b12de9dae327e`, with `src/flask/config.py`
+supplied in both arms. The Evren endpoint ran DeepSeek V4.1 Flash. Provide the
+instance as a single JSON object from the dataset and a checkout at its base.
+
+```sh
+python -m benchmarks.worktree_competition instance.json /path/to/flask /tmp/paired \\
+  --file src/flask/config.py --seeds 0 1 --budget 6000
+python -m benchmarks.competition_replay /path/to/flask
+```
+
+Each live arm reserved 1,500 output tokens for independent review and split
+4,500 across one or two proposals. Order reversed on the second pair. Seeds
+control ordering, not provider sampling. Every one of six generation calls
+timed out at 120 seconds. No patches reached review or grading. The four rows
+are incomplete. Unknown provider usage is recorded as null. The pilot predates
+the additional input reservation guard and did not run a sandbox check. A
+matched output allowance alone cannot establish equal total cost.
+
+The [offline replay](results/competition_replay_20261215.json) uses the
+previously graded Argo prediction from 2026-11-26 and a mutation that ignores
+binary mode. It runs the edited method on a local JSON fixture under bubblewrap
+with text and binary assertions. Only the intact patch survived. The scripted
+reviewer picks that sole survivor. No generation quality or new official
+SWE-bench score can be inferred from this control.
+
+For the release gate, grade selected JSONL predictions with the existing
+SWE-bench evaluation harness on matched IDs, include missing predictions as
+unresolved, log input and completion usage for every proposal and review,
+and compare against the single-worker baseline at a fixed overall allowance.
+
 ## Specialist memory
 
 Run `python -m benchmarks.specialist_memory /path/to/longmemeval_oracle.json`

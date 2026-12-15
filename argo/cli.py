@@ -138,6 +138,37 @@ def _select_specialist(cfg, specialist: str | None):
         raise typer.BadParameter(str(exc), param_hint="--specialist") from exc
 
 
+@app.command("compete")
+def compete_cmd(task: str = typer.Argument(...), files: list[str] = typer.Option(..., "--file"),
+                workspace: Optional[str] = typer.Option(None, "--workspace", "-w"),
+                candidates: int = typer.Option(2, "--candidates", min=1, max=4),
+                output_budget: int = typer.Option(6000, "--output-budget"),
+                token_budget: int = typer.Option(64000, "--token-budget", min=1),
+                verify: Optional[str] = typer.Option(None, "--verify", help="Require a passing command in bubblewrap."),
+                seed: int = typer.Option(0, "--seed")) -> None:
+    """Compare edits to tracked files at HEAD. Print JSON with the reviewed patch, without applying it."""
+    import shlex
+    from .core.competition import compete
+
+    cfg = _cfg(None, None, workspace)
+
+    command = shlex.split(verify) if verify is not None else None
+    if verify is not None and (not command or cfg.policy.shell != "auto" or cfg.plan_mode):
+        raise typer.BadParameter("Supply a command with shell policy auto and plan mode off", param_hint="--verify")
+
+    async def execute():
+        async with LLMClient(cfg) as llm:
+            return await compete(cfg.workspace, task, files, llm, candidates=candidates,
+                                 output_budget=output_budget, seed=seed, verify=command, token_budget=token_budget)
+    try:
+        report = asyncio.run(execute())
+    except (ValueError, RuntimeError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    print(json.dumps(report, indent=2))
+    if report["winner"] is None:
+        raise typer.Exit(1)
+
+
 @app.command()
 def run(task: str = typer.Argument(..., help="Task for the agent."),
         model: Optional[str] = typer.Option(None, "--model", "-m"),

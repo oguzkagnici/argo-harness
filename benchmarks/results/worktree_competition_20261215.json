@@ -1,0 +1,110 @@
+{
+  "instance_id": "pallets__flask-4992",
+  "files": [
+    "src/flask/config.py"
+  ],
+  "rows": [
+    {
+      "base": "4c288bc97ea371817199908d0d9b12de9dae327e",
+      "winner": null,
+      "verdict": "no_valid_candidates",
+      "candidates": [
+        {
+          "candidate": 0,
+          "status": "TimeoutError"
+        }
+      ],
+      "calls": [
+        {
+          "role": "engineer",
+          "cap": 4500,
+          "tokens": null
+        }
+      ],
+      "seed": 0,
+      "output_budget": 6000,
+      "seconds": 120.15
+    },
+    {
+      "base": "4c288bc97ea371817199908d0d9b12de9dae327e",
+      "winner": null,
+      "verdict": "no_valid_candidates",
+      "candidates": [
+        {
+          "candidate": 0,
+          "status": "TimeoutError"
+        },
+        {
+          "candidate": 1,
+          "status": "TimeoutError"
+        }
+      ],
+      "calls": [
+        {
+          "role": "engineer",
+          "cap": 2250,
+          "tokens": null
+        },
+        {
+          "role": "engineer",
+          "cap": 2250,
+          "tokens": null
+        }
+      ],
+      "seed": 0,
+      "output_budget": 6000,
+      "seconds": 120.11
+    },
+    {
+      "base": "4c288bc97ea371817199908d0d9b12de9dae327e",
+      "winner": null,
+      "verdict": "no_valid_candidates",
+      "candidates": [
+        {
+          "candidate": 0,
+          "status": "TimeoutError"
+        },
+        {
+          "candidate": 1,
+          "status": "TimeoutError"
+        }
+      ],
+      "calls": [
+        {
+          "role": "engineer",
+          "cap": 2250,
+          "tokens": null
+        },
+        {
+          "role": "engineer",
+          "cap": 2250,
+          "tokens": null
+        }
+      ],
+      "seed": 1,
+      "output_budget": 6000,
+      "seconds": 120.08
+    },
+    {
+      "base": "4c288bc97ea371817199908d0d9b12de9dae327e",
+      "winner": null,
+      "verdict": "no_valid_candidates",
+      "candidates": [
+        {
+          "candidate": 0,
+          "status": "TimeoutError"
+        }
+      ],
+      "calls": [
+        {
+          "role": "engineer",
+          "cap": 4500,
+          "tokens": null
+        }
+      ],
+      "seed": 1,
+      "output_budget": 6000,
+      "seconds": 120.13
+    }
+  ]
+}
