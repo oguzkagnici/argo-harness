@@ -1,3 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="white" aria-label="Argo sailboat">
-  <path d="M24 4C20 13 13 22 6 29h18zM27 9v20h13C34 24 30 17 27 9ZM3 32h42l-7 8H13c-4 0-7-4-10-8Z"/>
+  <rect x="26" y="4" width="3" height="29" rx="1.5"/>
+  <path d="M27 7C19 11 12 18 9 26Q8.5 27.5 10 27.5H27Z"/>
+  <path d="M5 31H43Q45 31 44 33C41 40 35 43 27 43H21C13 43 7 40 4 33Q3 31 5 31Z"/>
 </svg>

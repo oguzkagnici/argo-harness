@@ -18,7 +18,10 @@ rail shows work that needs attention. The right inspector explains which
 agent, model, context budget and child tasks are involved. On a phone the
 rail becomes a menu and the inspector opens in a dialog.
 
-The white sailboat sits on deep navy. Status always has a text label.
+![White sailboat at 152, 74, 37 and 24 pixels](sailboat-sizes.png)
+
+The white sailboat has a rounded hull and one small sail attached to a straight mast.
+The sidebar uses the 37 px mark and the conversation avatar uses 24 px. Status always has a text label.
 Amber is reserved for decisions and blue for primary actions. Show the
 exact proposed operation and its consequences beside the decision buttons.
 Keep private and group memory visibly separate. The names, provider usage,
