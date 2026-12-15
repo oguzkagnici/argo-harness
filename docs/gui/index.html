@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argo · Workspace concept</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172a3c;--dim:#677587;--edge:#dfe5eb;--blue:#345ee5;--mint:#47d5ae}
+body{margin:0;color:var(--ink);background:#f6f8fb;font:14px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;border-radius:8px;padding:8px 12px;display:inline-flex;gap:9px;align-items:center;justify-content:center;font-weight:550}
+button:hover{background:#eaf0fb}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #71a4ff}
+svg{height:18px;width:18px;flex:none;vertical-align:middle}
+#app{display:grid;grid-template-columns:245px 1fr;height:100dvh}
+nav{background:#112336;color:#cad5e1;padding:22px 15px;display:flex;flex-direction:column;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;color:white;font-size:25px;font-weight:650;letter-spacing:-1px;margin:0 9px 26px}
+.brand svg{width:37px;height:37px}
+.tag{font:600 10px/1.5 monospace;letter-spacing:1px;text-transform:uppercase;padding:3px 7px;border:1px solid #47596a;border-radius:5px;color:#bdd0dc;margin-left:auto}
+nav button{width:100%;justify-content:start;text-align:left;font-size:13px;padding:10px 12px}
+nav button:hover,nav button.on{background:#243c54;color:white}
+nav .new{background:#fff;color:#15273b;justify-content:center;margin-bottom:22px}
+nav .new:hover{background:#daf8ef;color:#112336}
+.count{margin-left:auto;color:#ffd085;background:#614b36;min-width:20px;border-radius:6px;text-align:center}
+.label{font-size:11px;font-weight:650;color:var(--dim);text-transform:uppercase;letter-spacing:1.3px}
+nav .label{margin:24px 12px 9px;color:#8da5ba}
+.dot{width:7px;height:7px;border-radius:50%;background:#a1afc0;display:inline-block;flex:none}
+.on .dot{background:var(--mint)}
+footer{margin-top:auto;padding:20px 10px 0;border-top:1px solid #33465a;font-size:13px}
+footer .dot{background:var(--mint);margin-right:7px}
+main{display:grid;min-width:0;grid-template-rows:65px 1fr}
+header{display:flex;align-items:center;gap:12px;padding:0 30px;background:white;border-bottom:1px solid var(--edge);font-size:13px}
+small,.muted{color:var(--dim);font-weight:400}
+small{font-size:12px}
+header .right{margin-left:auto}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}
+#conversation{min-width:0;display:flex;flex-direction:column;padding:30px clamp(24px,4vw,72px) 24px;background:white;overflow:auto}
+article,#composer{width:100%;max-width:800px;margin:0 auto}
+h1{font-size:clamp(23px,2vw,31px);letter-spacing:-.9px;margin:8px 0 6px;line-height:1.23}
+h2{font-size:16px;letter-spacing:-.3px;margin:0 0 14px}
+p{margin:8px 0 16px}
+.pill{display:inline-flex;gap:6px;align-items:center;background:#e4f6ef;color:#14705a;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.pill .dot{background:currentColor}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.bubble{background:#f0f4fb;border-radius:15px 15px 3px 15px;margin:30px 0 26px auto;padding:14px 18px;width:fit-content;max-width:88%}
+.avatar{background:#15314b;border-radius:9px;display:grid;place-items:center;width:32px;height:32px}
+.avatar svg{width:24px;height:24px}
+.reply{margin:0 0 28px 42px}
+details,.approval,#composer{border-radius:12px;border:1px solid var(--edge)}
+details{padding:11px 14px;font-size:13px;margin:10px 0}
+summary{cursor:pointer;font-weight:550}
+summary small{float:right}
+.approval{background:#fffbf2;border-color:#eddab6;padding:16px;margin:16px 0}
+.approval strong{color:#864e0e}
+code{font-size:12px;overflow-wrap:anywhere}
+pre{padding:10px;background:#fff;border:1px solid #eadfc9;border-radius:7px;white-space:pre-wrap}
+.primary{background:var(--blue);color:white}
+.primary:hover{background:#2649bf}
+.secondary{background:white;border:1px solid var(--edge)}
+#composer{margin-top:auto;box-shadow:0 4px 16px #1224380a;padding:12px;border-color:#cbd5e2}
+textarea{border:0;width:100%;resize:none;padding:4px 6px;display:block;background:transparent}
+#composer small{padding-left:6px}
+aside{padding:28px 23px;overflow:auto;border-left:1px solid var(--edge)}
+aside section{border-bottom:1px solid var(--edge);padding:0 0 20px;margin-bottom:22px}
+aside p{font-size:13px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:12px;font-size:13px}
+dt{color:var(--dim)}
+dd{margin:0;text-align:right;font-weight:550}
+.track{height:6px;border-radius:6px;background:#dfe7f2;margin:10px 0}
+.track div{height:100%;background:var(--blue);border-radius:6px}
+.task{display:flex;align-items:center;gap:10px;font-size:13px;margin:15px 0}
+.task svg{color:#18866c}
+.task.wait svg{color:#b67316}
+#menu{display:none}
+dialog{border:1px solid var(--edge);border-radius:18px;color:var(--ink);padding:26px;max-width:min(460px,92vw);width:100%}
+dialog::backdrop{background:#0c213f55}
+dialog button{margin-top:10px}
+dialog textarea{border:1px solid var(--edge);border-radius:8px;padding:12px}
+@media(max-width:1080px){#workspace{display:block;overflow:auto}#conversation{min-height:100%}aside{border-top:1px solid var(--edge)}}
+@media(max-width:740px){#app{display:block}main{height:100dvh;grid-template-rows:56px 1fr}nav{display:none}nav.open{display:flex;position:fixed;inset:0 auto 0 0;width:min(85vw,300px);z-index:2;box-shadow:0 0 0 100vw #11233655}#menu{display:flex}header{padding:0 10px;gap:6px}.wide{display:none}#conversation{padding:20px 16px}.reply{margin-left:0}.bubble{margin:20px 0 20px auto}summary small{float:none;display:block}.approval{padding:12px}}
+</style>
+<div id="app">
+<nav id="nav">
+  <div class="brand"><span data-ship></span>Argo <span class="tag">Demo</span></div>
+  <button class="new" id="new"><i data-icon="plus"></i>New session</button>
+  <button id="sessions"><i data-icon="chat"></i>Sessions</button>
+  <button id="approvals"><i data-icon="shield"></i>Approvals <span class="count">1</span></button>
+  <button id="people"><i data-icon="people"></i>Specialists</button>
+  <button id="memory"><i data-icon="book"></i>Memory</button>
+  <div class="label">Recent sessions</div>
+  <div id="recent"></div>
+  <footer><span class="dot"></span>Local workspace<br><span style="color:#9aadc1">Sample data only</span></footer>
+</nav>
+<main>
+<header><button id="menu" aria-label="Open menu"><i data-icon="menu"></i></button>
+<i data-icon="folder"></i><b>argo-harness</b><span class="wide muted"> / &nbsp; Sessions</span>
+<button class="secondary right" id="inspect"><i data-icon="panel"></i>Run details</button></header>
+<div id="workspace">
+<div id="conversation">
+<article>
+<div class="row between"><span class="label" id="category"></span><span class="pill" id="status"></span></div>
+<h1 id="title"></h1>
+<small id="subtitle"></small>
+<div id="thread"></div>
+</article>
+<form id="composer">
+<textarea id="message" aria-label="Draft a follow-up" rows="2" placeholder="Ask a follow-up…"></textarea>
+<div class="row between"><small>Local demo · No model calls</small><button class="primary" aria-label="Add to demo"><i data-icon="arrow"></i></button></div>
+</form>
+</div>
+<aside id="details"></aside>
+</div>
+</main>
+</div>
+<dialog id="dialog"><div class="row between"><b id="heading"></b><button id="close" aria-label="Close">✕</button></div><div id="body"></div></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const ship='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="white" aria-label="Argo sailboat">  <path d="M24 4C20 13 13 22 6 29h18zM27 9v20h13C34 24 30 17 27 9ZM3 32h42l-7 8H13c-4 0-7-4-10-8Z"/></svg>'
+const paths={
+ plus:'M12 5v14M5 12h14',chat:'M4 4h16v13H9l-5 4Z',shield:'M12 3 4 6v6q0 5 8 10 8-5 8-10V6ZM9 12l2 2 4-5',
+ people:'M4 20v-2q0-5 6-5t6 5v2M10 3a4 4 0 1 0 .01 0M17 5q6 4 0 6M18 14q4 1 3 6',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',folder:'M2 6h8l2 2h10v12H2Z',
+ panel:'M3 4h18v16H3ZM14 4v16',menu:'M4 6h16M4 12h16M4 18h16',arrow:'M12 20V4M5 11l7-7 7 7',
+ check:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 12l3 3 5-6',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 7v5l3 2'}
+const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+paths[name]+'"/></svg>'
+document.querySelector('[data-ship]').innerHTML=ship
+document.querySelectorAll('[data-icon]').forEach(node=>node.replaceWith(document.createRange().createContextualFragment(icon(node.dataset.icon))))
+const runs=[
+ {title:'Release readiness',role:'Reviewer',time:'10:42',prompt:'Review the release branch and run the regression suite before we tag it.',answer:'I checked the changes and found no blocking issues. The regression suite needs your approval before I can run it.',tasks:['Review changed files','Check memory boundaries','Run regression suite'],usage:28},
+ {title:'Memory isolation',role:'Researcher',time:'09:18',prompt:'Check whether private notes appear in another specialist’s results.',answer:'The reader could retrieve the published correction. The private note stayed with the writer.',tasks:['Seed private notes','Verify shared correction'],usage:12},
+ {title:'Provider comparison',role:'Engineer',time:'Yesterday',prompt:'Compare the routing pilot with the fixed provider.',answer:'The pilot had too many timeouts to recommend changing the default model. Keep routing opt-in.',tasks:['Inspect trial results','Compare completion rates'],usage:19}]
+let current=0,decision=''
+function text(parent,tag,value,cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=value;parent.append(e);return e
+}
+function modal(title,content){
+ $('heading').textContent=title;$('body').innerHTML=content;$('dialog').showModal()
+}
+function select(i){
+ current=i;const r=runs[i],pending=i===0&&!decision
+ $('nav').classList.remove('open');$('recent').replaceChildren()
+ runs.forEach((item,j)=>{const b=text($('recent'),'button',item.title,i===j?'on':'');b.insertAdjacentHTML('afterbegin','<span class="dot"></span>');b.onclick=()=>select(j)})
+ $('category').textContent='Session  /  '+String(runs.length-i).padStart(2,'0')
+ $('title').textContent=r.title;$('subtitle').textContent=r.role+'   ·   '+r.time
+ $('status').innerHTML='<span class="dot"></span>'+(pending?'Needs approval':i===0?decision:r.draft?'Draft':'Completed')
+ $('status').style.cssText=pending?'background:#fff1d8;color:#975711':''
+ $('thread').replaceChildren();text($('thread'),'div',r.prompt,'bubble')
+ $('thread').insertAdjacentHTML('beforeend','<div class="row"><span class="avatar">'+ship+'</span><b>Argo</b><small>'+r.role+'</small></div>')
+ const reply=text($('thread'),'div','','reply')
+ text(reply,'p',r.answer)
+ if(!r.draft)reply.insertAdjacentHTML('beforeend','<details><summary>'+r.tasks[0]+'<small>Completed</small></summary><p>Evidence saved in the local run trace. This example contains no live workspace data.</p></details>')
+ if(pending){
+ reply.insertAdjacentHTML('beforeend','<div class="approval"><strong class="row">'+icon('shield')+'Approve shell command?</strong><pre><code>python -m pytest -q</code></pre><p>Runs project code in argo-harness. Tests may write files.</p><div class="row"><button class="primary" id="yes">Approve once</button><button class="secondary" id="no">Deny</button></div></div>')
+ for(const [id,label] of [['yes','Approved'],['no','Denied']])$(id).onclick=()=>{decision=label;document.querySelector('.count').hidden=true;select(0)}
+ }else if(!i)text(reply,'p',decision+' in this demo. No command was executed.')
+ for(const note of r.notes||[])text($('thread'),'div',note,'bubble')
+ $('details').innerHTML='<section><h2>Run details</h2><dl><dt>Specialist</dt><dd>'+r.role+'</dd><dt>Model</dt><dd>DeepSeek Flash</dd><dt>Provider</dt><dd>Evren</dd></dl><div class="between row"><small>Context used</small><small>'+r.usage+'%</small></div><div class="track"><div style="width:'+r.usage+'%"></div></div></section><section><h2>Tasks</h2>'+r.tasks.map((t,j)=>'<div class="task '+(!i&&j===2?'wait':'')+'">'+icon(!i&&j===2?'clock':'check')+t+'</div>').join('')+'</section><h2>Memory</h2><p>Private · '+r.role+'</p><p class="muted">Shared notes are available by explicit lookup.</p>'
+ $('message').value='';$('conversation').scrollTop=0;$('workspace').scrollTop=0
+}
+$('menu').onclick=()=>$('nav').classList.add('open')
+$('close').onclick=()=>$('dialog').close()
+$('people').onclick=()=>modal('Specialists','<p><b>Reviewer</b> · Verify changes and tests</p><p><b>Researcher</b> · Gather evidence</p><p><b>Engineer</b> · Implement changes</p>')
+$('memory').onclick=()=>modal('Memory','<p>Private notes stay with the selected specialist.</p><h2>Shared notebook</h2><b>release.checks</b><p>Use the pinned test environment for release checks.</p><small>Reviewer · Revision 2</small>')
+$('approvals').onclick=()=>{select(0);if(decision)modal('Approvals','<p>No pending decisions.</p>');else document.querySelector('.approval').scrollIntoView({block:'center'})}
+$('inspect').onclick=()=>modal('Session inspector',$('details').innerHTML)
+$('sessions').onclick=()=>{modal('Sessions','');runs.forEach((r,i)=>{text($('body'),'button',r.title).onclick=()=>{$('dialog').close();select(i)}})}
+$('new').onclick=()=>{
+ modal('New local draft','<textarea rows="4" placeholder="Describe a task" aria-label="New task"></textarea><button id="create" class="primary">Create draft</button>')
+ $('create').onclick=()=>{const task=$('body').querySelector('textarea').value.trim();if(!task)return
+ runs.push({title:task.slice(0,22),role:'Engineer',time:'Just now',draft:true,prompt:task,answer:'Draft saved locally for this demo session.',usage:0,tasks:[]})
+ $('dialog').close();select(runs.length-1)}
+}
+$('composer').onsubmit=e=>{e.preventDefault();const note=$('message').value.trim();if(note){(runs[current].notes??=[]).push(note);select(current);$('composer').scrollIntoView()}}
+$('nav').addEventListener('click',e=>{if(e.target.closest('button'))$('nav').classList.remove('open')})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('nav').classList.remove('open')})
+select(0)
+</script>
+</html>

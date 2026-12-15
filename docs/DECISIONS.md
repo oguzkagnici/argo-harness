@@ -1574,3 +1574,26 @@ Opt in explicitly because children have independent budgets. A terminal
 failure is data for the parent. An uncertain tool effect remains interrupted.
 The delivery guarantee covers the local checkpoint. External services still
 need idempotency for retries. See the [crash trials](../benchmarks/README.md#durable-child-goals).
+
+## Persistent specialists and intentional sharing (2026-12-15)
+
+[LangGraph memory namespaces](https://docs.langchain.com/oss/python/langgraph/persistence)
+and [Turnstone](https://myturnstone.ai/facts) motivate stable identities beyond a
+single thread. Argo uses separate SQLite files per workspace and specialist.
+This keeps existing note lookup, prompt injection, transcript consolidation,
+file indexing and direct ID access inside the selected store. The operator
+selects the specialist. Tool arguments cannot choose a different private store.
+The workspace path, group and instructions are fingerprinted for queued jobs.
+Moving a workspace creates a new namespace. Changing instructions retains the
+specialist's prior private notes but invalidates work queued under the old profile.
+
+Use an explicit shared notebook instead of merging all memories into one retrieval
+pool. The author and expected revision must match in the same SQL update.
+This protects against stale overwrites. A group lookup returns current notes
+only. The design does not infer corrections from arbitrary conversation or
+isolate hostile code with filesystem access.
+
+The [paired retrieval check](../benchmarks/README.md#specialist-memory)
+preserved 385 evidence hits on 479 labeled cases and all local correction controls.
+A separate [GUI plan](gui/README.md) ties session, approval and specialist
+views to replay tests before enabling real actions.

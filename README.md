@@ -20,6 +20,8 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 
 ---
 
+[Workspace GUI concept and implementation plan](docs/gui/README.md) · [Desktop preview](docs/gui/workspace.png)
+
 ## What it does
 
 | Capability | How |
@@ -190,6 +192,46 @@ when available. Missing usage or failed calls retain their reservation until
 expiry. Allow headroom for estimation error and traffic from other applications.
 A 429 honors Retry-After with a 60-second default. These controls do not discover
 account balances or cover embeddings and reranking.
+
+### Persistent specialists
+
+Add profiles to `~/.argo/config.toml`. The optional group enables an explicit
+shared notebook within the same workspace.
+
+```toml
+[specialists.research]
+instructions = "Collect primary sources and record verified findings."
+group = "reports"
+
+[specialists.review]
+instructions = "Check claims against their sources and flag inconsistencies."
+group = "reports"
+```
+
+```sh
+argo run --specialist research "Check the claims in report.md"
+argo chat --specialist review
+argo enqueue --specialist review "Audit the report before publication"
+```
+
+A specialist persists across runs by name and resolved workspace. It has its own
+notes, transcripts, sessions, file index and spool. Model routing still follows
+the agent's role. Default sessions and automatic daemon dreaming continue to use
+the default memory store. In specialist chat, `/dream` uses the selected store.
+Queued work and durable children keep the selected identity. A mismatched worker,
+changed profile or missing profile fails the job. Use the same workspace and
+configuration on all workers. Specialist jobs omit unscoped follow-up timers.
+
+`remember` and `recall` stay private to the selected store. A group member can
+use `publish_shared_note` with a key and text, and `search_shared_notes` with a
+literal key or phrase. Only the original author can replace a note, using its
+current revision. Old copies in a prior conversation are unchanged. Group notes
+are untrusted data. Omit `group` to disable both sharing tools.
+
+This separation applies to Argo memory and session operations. All specialists
+run under the same operator and can share files, shell access, provider accounts,
+queue history and outbox messages. Use separate OS environments for mutually
+untrusted agents. Never publish secrets.
 
 ### MCP servers
 

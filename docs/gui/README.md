@@ -1,0 +1,47 @@
+# Argo workspace
+
+[Open the prototype source](index.html) · [White sailboat SVG](argo.svg)
+
+Open `docs/gui/index.html` directly in a browser. Switch sessions, inspect a
+run, approve or deny the sample command, or draft another task. Reload to
+reset. The page contains only fixture data, makes no requests, and executes
+no commands.
+
+![Argo desktop concept with release review, approval and task inspector](workspace.png)
+
+## Design
+
+[Paseo](https://paseo.sh/) informs the session switcher and remote monitoring
+workflow. [Turnstone](https://myturnstone.ai/facts) informs the specialist
+identity and memory context. Keep the conversation in the center. The left
+rail shows work that needs attention. The right inspector explains which
+agent, model, context budget and child tasks are involved. On a phone the
+rail becomes a menu and the inspector opens in a dialog.
+
+The white sailboat sits on deep navy. Status always has a text label.
+Amber is reserved for decisions and blue for primary actions. Show the
+exact proposed operation and its consequences beside the decision buttons.
+Keep private and group memory visibly separate. The names, provider usage,
+specialists and tasks in this example are illustrative.
+
+## Delivery plan
+
+Serve a same-origin web client from `argo serve` at a new `/ui` route.
+Keep `/trace` and CLI workflows intact. Start with the existing FastAPI service
+and a small static client. Package the assets with the wheel. Require the same
+authentication as the API on all data endpoints. Keep bearer credentials in
+memory only. Never put credentials in URLs, local storage or traces. Render
+agent output and untrusted tool arguments as text.
+
+| Milestone | Implementation | Acceptance check |
+|---|---|---|
+| 0 · Interaction concept | Local sample sessions and sailboat mark in this folder | Playwright at 390, 820, 1120 and 1440 px. Zero external requests or page errors. Verify drafts and both decision paths. |
+| 1 · Read-only workspace | Fetch `/v1/sessions`, session details, `/v1/goals`, goal history and `/v1/approvals`. Show child links, lease recovery and pending decisions. Paginate long histories. | Replay daemon chaos fixtures. Match every status and child ID. Exercise empty, loading, offline and 401 responses. Verify no secret or cross-session content after switching. |
+| 2 · Run and supervise | Stream `POST /v1/agent` using fetch. Add pause, resume and one-shot approval decisions. Show explicit pending, expired and disconnected states. | Disconnect during tool output, reload during approval, double click and race two tabs. Verify a single decision and a single effect. Never automatically resubmit a run on reconnect. |
+| 3 · Specialists and routing | Add server-authorized specialist selection and scoped session APIs. Show actual model routes, usage and group revisions. Require confirmation before publishing shared text. | Replay the memory canaries and stale-edit tests in two tabs. Compare displayed token totals against recorded usage. Require zero private content in unrelated views. |
+| 4 · Remote access | Evaluate installable web app and desktop packaging after the web workflow stabilizes. | Keyboard and screen reader audit, touch controls, reconnection on a slow link and authenticated multi-device approval race. |
+
+The prototype is disposable. Its local selection and mock approval state have
+no authority in the live client. Use the daemon as the source of truth. A
+specialist is a memory namespace under one operator. Before supporting multiple
+users, enforce per-user authorization on the server for every resource.
