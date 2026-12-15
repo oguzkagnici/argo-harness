@@ -4,6 +4,25 @@ Argo delivers small features alongside evaluation. Ship a useful workflow with a
 check, then use broader benchmark results to decide which settings to promote to defaults.
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
 
+## Harness and GUI delivery tracks · 2026-12-15
+
+The [orchestration stages](#multi-provider-orchestration-plan-2026-12-14)
+and [workspace phases](gui/README.md) advance independently. Only promote
+a default after its comparison passes. Record failures and timeouts with the
+same denominator as successful trials.
+
+| Priority | Harness | GUI | Evidence needed |
+|---|---|---|---|
+| Shipped for evaluation | Stages 1–6 cover named providers, shared budgets, explicit role routing, durable children and specialist memory. Stage 7 adds opt-in `argo compete` for selected files. | Phase 0 prototype and Phase 1 read-only `/ui` with session events, dependencies and pending approvals. | Provider failures, daemon crashes, memory isolation, worktree cancellation and desktop/mobile browser checks. |
+| Next | Finish Stage 7 validation. Compare single and multiple proposals across matched SWE-bench Lite IDs, charge every candidate and reviewer, and grade with held-out tests. | Phase 2 adds streaming runs, then pause/resume and one-time decisions. Include clear connection, expiry and retry states. | Improve verified resolution at matched cost before recommending competition. Kill and reconnect two clients around approval. Require one decision and one effect. |
+| Following | Stage 8 introduces external agent adapters, durable session identity and status reconciliation. | Phase 3 adds specialist selection, shared note revisions and provider usage. | Replay cancellations and disconnects across clients. Require role parity, zero unauthorized recall and correct token totals. |
+| Later | Stage 9 evaluates learned routing against fixed and rule-based choices. | Phase 4 evaluates secure remote access, installable web and desktop distribution. | Held-out GAIA, BFCL and research quality versus cost, keyboard navigation, mobile reconnection and multi-device authorization. |
+
+Open checks from earlier stages include repeated cross-model BFCL and reviewer
+trials and full-history LongMemEval correction accuracy. The new GUI respects
+the existing single-operator trust model. Per-user authorization is a
+prerequisite for a shared multi-user deployment.
+
 ## Current product roadmap
 
 | Horizon | Major features | Minor features and reliability | Benchmarks and release evidence |
@@ -193,9 +212,9 @@ with one bounded batch per parent. Stage 6 supports operator-selected specialist
 [Oracle retrieval and isolation checks](../benchmarks/README.md#specialist-memory)
 passed. Full-history answer quality and automatic correction need separate trials.
 
-The [GUI track](gui/README.md) can proceed alongside Stage 7. Its next milestone
-is a read-only session and goal inspector backed by existing APIs. Keep approval
-actions disabled until disconnect and duplicate-decision tests pass.
+Stage 7 is available for scoped edits. The [competition benchmark](../benchmarks/README.md#worktree-competition)
+does not yet establish a resolution-rate advantage. GUI Phase 1 is read-only.
+Keep approval actions disabled until disconnect and duplicate-decision tests pass.
 
 Design references include [Amp connections](https://ampcode.com/docs/customize/model-routing),
 [LiteLLM routing](https://docs.litellm.ai/docs/routing), [RouteLLM](https://arxiv.org/abs/2406.18665)

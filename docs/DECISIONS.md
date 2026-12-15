@@ -1597,3 +1597,30 @@ The [paired retrieval check](../benchmarks/README.md#specialist-memory)
 preserved 385 evidence hits on 479 labeled cases and all local correction controls.
 A separate [GUI plan](gui/README.md) ties session, approval and specialist
 views to replay tests before enabling real actions.
+
+## Competing repairs and a read-only workspace (2026-12-15)
+
+[Agentless](https://arxiv.org/abs/2407.01489) separates localization, repair and
+validation. [SWE-Gym](https://arxiv.org/abs/2412.21139) studies selection with
+verifiers. Argo starts with operator localization. This limits source disclosure,
+keeps the comparison reproducible and makes it possible to reject edits outside
+the declared files. The approach omits autonomous repository exploration.
+
+Candidate calls run concurrently from the same commit in detached worktrees.
+Only tracked regular files are editable. The optional check runs in bubblewrap
+before review. The reviewer receives the issue, source and surviving diffs in
+seeded order, without the candidates' conversations. A separate context can
+still share the same model and its blind spots. Require an explicit human
+decision to adopt a patch. Never merge on a model verdict alone.
+
+The [Flask replay](../benchmarks/README.md#worktree-competition) rejected the
+broken alternative. All four live arms timed out before review. Keep this
+workflow opt-in until graded comparisons establish a benefit.
+
+For the GUI, build on the existing authenticated HTTP surface. Keep the
+offline design study separate from the live monitor. The client issues GET
+requests only, renders text rather than interpreting model HTML, suppresses
+approval arguments and discards credentials on lock. Static assets ship in
+the wheel. The operator's white sail and hull are an SVG traced from the
+provided reference without the number or surrounding noise. See the
+[GUI plan](gui/README.md) for the next decision and reconnect tests.

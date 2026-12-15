@@ -20,7 +20,43 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 
 ---
 
-[Workspace GUI concept and implementation plan](docs/gui/README.md) · [Desktop preview](docs/gui/workspace.png)
+## Read-only workspace
+
+Run `argo serve --host 127.0.0.1 --port 3000` and open
+[http://127.0.0.1:3000/ui](http://127.0.0.1:3000/ui). Add `--api-key`
+to require a server key. The page keeps it in memory until lock or reload.
+Keep the server on loopback unless you have configured transport security
+and access controls. API keys share one operator workspace.
+
+Browse recent sessions, inspect tokens and tool results, follow child goals
+and view pending approvals. The UI sends only GET requests. Existing API and
+CLI clients remain responsible for decisions and execution.
+
+[Workspace screenshot](docs/gui/live.png) · [GUI plan](docs/gui/README.md) · [Roadmap](docs/ROADMAP.md)
+
+## Compare code changes
+
+```bash
+argo compete "Fix the empty-input case" --file src/parser.py --candidates 2 \\
+  --token-budget 64000 --output-budget 6000 --verify "python -m pytest -q tests/test_parser.py"
+```
+
+This opt-in command reads the named tracked files from Git HEAD and sends their
+contents to the configured engineer and reviewer models. Repeat `--file` for
+additional inputs. Choose only files those providers may see. Up to four
+independent proposals use detached worktrees. Each worker gets one generation.
+The verifier checks exact edits, Python syntax and Git whitespace. The optional
+operator command runs without a shell inside network-disabled Linux bubblewrap
+with a minimal environment and no fallback to the host. It requires
+`policy.shell = "auto"` and plan mode off. With no `--verify`, no tests run.
+
+A separate reviewer receives the valid diffs in seeded order without worker
+identities. It may reject all of them. JSON output contains the base commit,
+per-call usage and the selected patch. Exit status 1 means no recommendation.
+Review the patch before applying it. No branch is merged or parent file edited.
+The output-token ceiling includes review. The total token guard uses estimated
+input, then reconciles returned usage. Provider tokenization, retries and missing
+usage can make actual charges differ. See the [benchmark](benchmarks/README.md#worktree-competition).
 
 ## What it does
 
