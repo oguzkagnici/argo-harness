@@ -1,0 +1,15 @@
+{
+  "isolation": {
+    "negative_probes": 21,
+    "unauthorized_hits": 0,
+    "corrected": 2,
+    "preserved_controls": 2,
+    "private_reopen": true
+  },
+  "oracle_sha256": "821a2034d219ab45846873dd14c14f12cfe7776e73527a483f9dac095d38620c",
+  "oracle_cases": 500,
+  "labeled": 479,
+  "baseline_hit_at_3": 385,
+  "specialist_hit_at_3": 385,
+  "regressions": 0
+}

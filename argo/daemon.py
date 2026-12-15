@@ -119,6 +119,7 @@ class GoalQueue:
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
         for ddl in (
+            "ALTER TABLE goals ADD COLUMN specialist TEXT NOT NULL DEFAULT ''",
             "ALTER TABLE goals ADD COLUMN attempts INTEGER DEFAULT 0",
             "ALTER TABLE goals ADD COLUMN worker_id TEXT",
             "ALTER TABLE goals ADD COLUMN heartbeat_at REAL",
@@ -151,21 +152,23 @@ class GoalQueue:
             (gid, kind, time.time(), json.dumps(details), gid))
 
     def enqueue(self, goal: str, source: str = "manual", trigger_id: str | None = None,
-                priority: int = 5, dedupe_key: str | None = None) -> str | None:
+                priority: int = 5, dedupe_key: str | None = None, *, specialist: str = "") -> str | None:
         with self.db:
-            return self._enqueue(goal, source, trigger_id, priority, dedupe_key)
+            return self._enqueue(goal, source, trigger_id, priority, dedupe_key, specialist=specialist)
 
     def _enqueue(self, goal: str, source: str, trigger_id: str | None = None,
-                 priority: int = 5, dedupe_key: str | None = None) -> str | None:
+                 priority: int = 5, dedupe_key: str | None = None, *, specialist: str = "") -> str | None:
         key = dedupe_key or hashlib.sha1((goal.strip().lower() + (trigger_id or "")).encode()).hexdigest()
+        if specialist:
+            key = f"{specialist}:{key}"
         gid = f"g_{uuid.uuid4().hex[:10]}"
         now = time.time()
         cur = self.db.execute(
-            """INSERT INTO goals(id,goal,source,trigger_id,priority,status,dedupe_key,created_at,updated_at)
-               SELECT ?,?,?,?,?,'pending',?,?,? WHERE NOT EXISTS
+            """INSERT INTO goals(id,goal,source,trigger_id,priority,status,dedupe_key,created_at,updated_at,specialist)
+               SELECT ?,?,?,?,?,'pending',?,?,?,? WHERE NOT EXISTS
                    (SELECT 1 FROM goals WHERE dedupe_key=?
                     AND status IN ('pending','running','paused','awaiting_approval','waiting_children'))""",
-            (gid, goal, source, trigger_id, priority, key, now, now, key))
+            (gid, goal, source, trigger_id, priority, key, now, now, specialist, key))
         if not cur.rowcount:
             return None
         self._goal_event(gid, "queued")
@@ -191,7 +194,7 @@ class GoalQueue:
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             parent = self.db.execute(
-                "SELECT priority,tools_in_flight,pause_requested FROM goals WHERE id=? AND worker_id=? AND status='running'",
+                "SELECT priority,tools_in_flight,pause_requested,specialist FROM goals WHERE id=? AND worker_id=? AND status='running'",
                 (gid, worker)).fetchone()
             if not parent:
                 return "lease_lost"
@@ -204,7 +207,7 @@ class GoalQueue:
             children = []
             for position, task in enumerate(tasks):
                 child = self._enqueue(task, "child:" + gid, priority=parent["priority"],
-                                      dedupe_key=f"child:{gid}:{position}")
+                                      dedupe_key=f"child:{gid}:{position}", specialist=parent["specialist"])
                 if not child:
                     raise RuntimeError("Conflicting child goal")
                 self.db.execute("INSERT INTO goal_dependencies(parent_id,child_id,position) VALUES(?,?,?)",
@@ -439,7 +442,7 @@ class GoalQueue:
                    WHERE goal_id=:gid AND seq < COALESCE(:before, 9223372036854775807)
                    ORDER BY seq DESC LIMIT :window
                )
-               SELECT g.id,g.status,g.session_id,g.attempts,g.pause_requested,g.tools_in_flight,
+               SELECT g.id,g.status,g.session_id,g.specialist,g.attempts,g.pause_requested,g.tools_in_flight,
                       g.checkpoint_at,g.last_tool_result,r.seq,r.kind,r.at,r.details
                FROM goals g LEFT JOIN recent r ON 1=1 WHERE g.id=:gid ORDER BY r.seq DESC""",
             {"gid": gid, "before": before, "window": limit + 1}).fetchall()
@@ -447,6 +450,8 @@ class GoalQueue:
             return None
         latest = rows[0]
         goal = {key: latest[key] for key in ("id", "status", "session_id", "attempts", "checkpoint_at")}
+        if latest["specialist"]:
+            goal["specialist"] = latest["specialist"].partition(":")[0]
         goal["pause_requested"] = bool(latest["pause_requested"])
         goal["pause_waiting_for"] = (
             ("active_tools" if latest["tools_in_flight"] else "safe_boundary")
@@ -549,7 +554,7 @@ class GoalQueue:
                 ("approve" if approve else "deny", decided_at, approval_id))
             if cur.rowcount:
                 row = self.db.execute(
-                    """SELECT a.goal_id,a.tool,a.args,a.batch_id,g.goal FROM approvals a JOIN goals g ON a.goal_id=g.id
+                    """SELECT a.goal_id,a.tool,a.args,a.batch_id,g.goal,g.specialist FROM approvals a JOIN goals g ON a.goal_id=g.id
                        WHERE a.id=?""", (approval_id,)).fetchone()
                 if row is not None and row["batch_id"] is not None:
                     transition = self.db.execute(
@@ -562,7 +567,7 @@ class GoalQueue:
                                f"The operator approved a previously blocked action: {row['tool']}({row['args']}). "
                                "Perform it now if it is still appropriate, then continue the goal.")
                     resumed = self._enqueue(message, source=f"approval:{approval_id}",
-                                            dedupe_key=f"approval-resume:{approval_id}")
+                                            dedupe_key=f"approval-resume:{approval_id}", specialist=row["specialist"])
                     if resumed:
                         self._goal_event(resumed, "approval_linked", approval_id=approval_id, goal_id=row["goal_id"])
                 if row is not None:
@@ -866,6 +871,14 @@ class Daemon:
     async def _execute(self, goal: dict[str, Any]) -> None:
         console.print(f"\n[bold]goal[/] {goal['goal'][:160]}\n[dim]id={goal['id']} source={goal['source']}[/]")
         gid = goal["id"]
+        cfg = self.cfg
+        if scope := goal.get("specialist"):
+            name = scope.partition(":")[0]
+            if name not in cfg.specialists or cfg.for_specialist(name).specialist_scope != scope:
+                self.queue.finish(gid, error="Missing or changed specialist profile or workspace",
+                                  status="failed", worker_id=self.worker_id)
+                return
+            cfg = cfg.for_specialist(name)
         allow: set[str] | None = None
         if goal.get("trigger_id"):
             tr = self.queue.get_trigger(goal["trigger_id"])
@@ -876,7 +889,7 @@ class Daemon:
                          "update_plan", "which", "list_skills", "read_skill", "list_workflows", "show_workflow"}
         delegate = (self.durable_delegation and allow is None and self.queue.can_delegate(gid)
                     and not goal["source"].startswith("approval:"))
-        agent = Agent(self.cfg, approvals=self._approvals(goal["id"]), max_iterations=self.cfg.max_iterations,
+        agent = Agent(cfg, approvals=self._approvals(goal["id"]), max_iterations=self.cfg.max_iterations,
                       role="engineer" if goal["source"].startswith("child:") else "coordinator",
                       allow_tools=allow,
                       extra={"daemon_queue": self.queue, "goal_id": gid, "durable_delegation": delegate})
@@ -884,8 +897,8 @@ class Daemon:
         started = time.time()
         lease = asyncio.create_task(self._renew_lease(gid))
         try:
-            sess = (Session.load(self.cfg, goal["session_id"]) if goal.get("session_id")
-                    else Session.create(self.cfg))
+            sess = (Session.load(cfg, goal["session_id"]) if goal.get("session_id")
+                    else Session.create(cfg))
             restored = None
             if goal.get("checkpoint"):
                 restored = json.loads(goal["checkpoint"])

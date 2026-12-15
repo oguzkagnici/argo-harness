@@ -65,3 +65,12 @@ max_shell_timeout = 300
 # Allow fetch_url to reach loopback/private addresses (local dev/benchmarks). Default false.
 # [security]
 # allow_private_urls = false
+
+# Optional persistent identities. Omit group for private memory only.
+# [specialists.research]
+# instructions = "Collect primary sources and record verified findings."
+# group = "reports"
+#
+# [specialists.review]
+# instructions = "Check claims against their sources and flag inconsistencies."
+# group = "reports"

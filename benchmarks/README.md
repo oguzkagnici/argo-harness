@@ -2244,6 +2244,26 @@ pytest -q
 - HumanEval: `raw.githubusercontent.com/openai/human-eval/master/data/HumanEval.jsonl.gz`
 - SciFact: `huggingface.co/datasets/BeIR/scifact` and `huggingface.co/datasets/BeIR/scifact-qrels`
 
+## Specialist memory
+
+Run `python -m benchmarks.specialist_memory /path/to/longmemeval_oracle.json`
+with the [LongMemEval](https://github.com/xiaowu0162/LongMemEval) oracle file
+pinned by the existing pilot. The [2026-12-15 record](results/specialist_memory_20261215.json)
+contains aggregate counts and the input SHA-256. No provider calls are needed.
+
+For each question, insert the oracle conversation turns in fresh default and
+specialist stores. Search with lexical retrieval, no reranker or quality boost.
+A hit requires at least one labeled answer turn in the first three results.
+Of 500 cases, 479 had a positive turn label. Both arms hit **385/479** with
+zero baseline successes lost. This measures storage parity on oracle histories.
+It cannot establish full-history retrieval quality or answer accuracy.
+
+The local fixture reopens private memory and runs 21 negative probes across
+default memory, peers, different groups and another workspace. There were zero
+unauthorized hits. Two explicit revisions replaced the old facts while preserving
+both neighboring controls. The tests separately reject unauthorized authors,
+stale revisions and known credential patterns. See `tests/test_specialists.py`.
+
 ## Durable child goals
 
 Run `python benchmarks/daemon_chaos.py` on Linux. The

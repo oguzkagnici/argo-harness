@@ -129,10 +129,20 @@ def _printer(show_reasoning: bool):
     return on_delta
 
 
+def _select_specialist(cfg, specialist: str | None):
+    if specialist is None:
+        return cfg
+    try:
+        return cfg.for_specialist(specialist)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--specialist") from exc
+
+
 @app.command()
 def run(task: str = typer.Argument(..., help="Task for the agent."),
         model: Optional[str] = typer.Option(None, "--model", "-m"),
         base_url: Optional[str] = typer.Option(None, "--base-url"),
+        specialist: Optional[str] = typer.Option(None, "--specialist"),
         workspace: Optional[str] = typer.Option(None, "--workspace", "-w"),
         session: Optional[str] = typer.Option(None, "--session"),
         stream: bool = typer.Option(True, "--stream/--no-stream"),
@@ -158,6 +168,7 @@ def run(task: str = typer.Argument(..., help="Task for the agent."),
                                              help="manual|adaptive|always|off — automatic review policy.")) -> None:
     """Run one task to completion."""
     cfg = _cfg(model, base_url, workspace)
+    cfg = _select_specialist(cfg, specialist)
     if max_iterations:
         cfg.max_iterations = max_iterations
     if cheap_model:
@@ -201,6 +212,7 @@ async def _run_task(cfg, task: str, session_id: str | None, stream: bool, show_r
 @app.command()
 def chat(model: Optional[str] = typer.Option(None, "--model", "-m"),
          base_url: Optional[str] = typer.Option(None, "--base-url"),
+         specialist: Optional[str] = typer.Option(None, "--specialist"),
          workspace: Optional[str] = typer.Option(None, "--workspace", "-w"),
          resume: Optional[str] = typer.Option(None, "--resume"),
          show_reasoning: bool = typer.Option(False, "--reasoning"),
@@ -208,6 +220,7 @@ def chat(model: Optional[str] = typer.Option(None, "--model", "-m"),
          yolo: bool = typer.Option(False, "--yolo")) -> None:
     """Interactive multi-turn session."""
     cfg = _cfg(model, base_url, workspace)
+    cfg = _select_specialist(cfg, specialist)
     asyncio.run(_chat(cfg, resume, show_reasoning, stream, yolo))
 
 
@@ -970,12 +983,14 @@ def goal_history(goal_id: str, limit: int = typer.Option(50, "--limit", min=1, m
 
 @app.command("enqueue")
 def enqueue_cmd(goal: str = typer.Argument(...), priority: int = typer.Option(5, "--priority"),
+                specialist: Optional[str] = typer.Option(None, "--specialist"),
                 workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
     """Add a goal to the always-on queue."""
     from .daemon import GoalQueue
     cfg = _cfg(None, None, workspace)
+    cfg = _select_specialist(cfg, specialist)
     q = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
-    gid = q.enqueue(goal, source="cli", priority=priority)
+    gid = q.enqueue(goal, source="cli", priority=priority, specialist=cfg.specialist_scope)
     console.print(f"queued {gid}" if gid else "duplicate pending goal; not queued")
 
 

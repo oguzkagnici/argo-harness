@@ -74,6 +74,11 @@ def build_system_prompt(cfg: Any, memory_block: str = "", skill_index: str = "",
         parts.append("\n## Plan mode\nMutating tools are disabled until a plan is approved. Explore with "
                      "read-only tools, then call propose_plan(steps=[...], actions=[...]) once and wait for "
                      "approval before writing, running code, or changing state.")
+    if getattr(cfg, "specialist", ""):
+        profile = cfg.specialists[cfg.specialist]
+        parts.append(f"\n## Specialist {cfg.specialist}\n{profile.instructions}\n"
+                     "Remember and recall use your private workspace memory. "
+                     "Only publish verified, non-sensitive findings intended for the group.")
     if depth > 0:
         parts.append(f"\n## Subagent role\nYou are a focused subagent (depth {depth}). Complete the assigned "
                      "subtask autonomously and return a compact, information-dense result. Do not ask questions. "

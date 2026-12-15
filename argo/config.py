@@ -1,11 +1,12 @@
 """Configuration for Argo: BYOK, OpenAI-compatible endpoints, workspace + data dirs."""
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import tomllib
 from urllib.parse import urlsplit
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field, asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -207,8 +208,34 @@ class SecurityConfig:
     allow_private_urls: bool = False  # fetch_url may reach loopback/private/link-local (local dev & benchmarks)
 
 
+@dataclass(frozen=True, slots=True)
+class Specialist:
+    instructions: str
+    group: str = ""
+
+
+def _specialists(raw: Any) -> dict[str, Specialist]:
+    if not isinstance(raw, dict):
+        raise ValueError("Expected [specialists.NAME] tables")
+    result = {}
+    for name, settings in raw.items():
+        if (not re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", name) or not isinstance(settings, dict)
+                or set(settings) - {"instructions", "group"}):
+            raise ValueError("Invalid specialist name or settings")
+        instructions, group = settings.get("instructions"), settings.get("group", "")
+        if not isinstance(instructions, str) or not instructions.strip():
+            raise ValueError(f"Missing instructions for specialist {name}")
+        if not isinstance(group, str) or (group and not re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", group)):
+            raise ValueError(f"Invalid sharing group for specialist {name}")
+        result[name] = Specialist(instructions.strip(), group)
+    return result
+
+
 @dataclass(slots=True)
 class ArgoConfig:
+    specialists: dict[str, Specialist] = field(default_factory=dict, kw_only=True)
+    specialist: str = field(default="", kw_only=True)
+    specialist_root: Path | None = field(default=None, kw_only=True)
     roles: dict[str, list[str]] = field(default_factory=dict, kw_only=True)
     providers: dict[str, ProviderConfig] = field(default_factory=dict, kw_only=True)
     provider: ProviderConfig = field(default_factory=ProviderConfig)
@@ -266,6 +293,31 @@ class ArgoConfig:
     rrf_lexical_weight: float = 0.8        # BM25 weight in fusion
     rrf_dense_weight: float = 1.2          # dense weight in fusion
 
+    def for_specialist(self, name: str) -> "ArgoConfig":
+        if name not in self.specialists or not re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", name):
+            raise ValueError(f"Unknown specialist {name!r}")
+        workspace_id = hashlib.sha256(str(Path(self.workspace).resolve()).encode()).hexdigest()
+        root = self.data_dir / "specialists" / workspace_id
+        private = root / name
+        return replace(self, specialist=name, specialist_root=root, session_dir=private / "sessions",
+                       index_dir=private / "index", spool_dir=private / "spool")
+
+    @property
+    def specialist_scope(self) -> str:
+        if not self.specialist:
+            return ""
+        profile = self.specialists[self.specialist]
+        identity = f"{self.memory_root.parent.name}/{profile.group}/{profile.instructions}"
+        return self.specialist + ":" + hashlib.sha256(identity.encode()).hexdigest()
+
+    @property
+    def memory_root(self) -> Path:
+        if self.specialist:
+            if self.specialist_root is None:
+                raise ValueError("Select a configured specialist with for_specialist()")
+            return self.specialist_root / self.specialist
+        return self.data_dir
+
     def ensure_dirs(self) -> None:
         for d in (self.data_dir, self.session_dir, self.index_dir,
                   self.workflow_dir, self.skill_dir, self.spool_dir):
@@ -273,14 +325,15 @@ class ArgoConfig:
 
     @property
     def memory_db(self) -> Path:
-        return self.data_dir / "memory.sqlite"
+        return self.memory_root / "memory.sqlite"
 
     @property
     def sessions_db(self) -> Path:
-        return self.data_dir / "sessions.sqlite"
+        return self.memory_root / "sessions.sqlite"
 
     def public(self) -> dict[str, Any]:
         d = asdict(self)
+        d["specialists"] = sorted(self.specialists)
         d["provider"]["api_key"] = "***" if self.provider.api_key else ""
         for connection in d["providers"].values():
             connection["api_key"] = "***" if connection["api_key"] else ""
@@ -395,6 +448,7 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
     cfg = ArgoConfig(
         provider=primary,
         providers=providers,
+        specialists=_specialists(user.get("specialists", {})),
         roles=_roles(user.get("roles", {}), providers),
         models=models,
         search=search,

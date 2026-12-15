@@ -138,6 +138,8 @@ class Agent:
         self._turn_signal = TurnSignal()
         self._wrote = False
         self._owns_llm = llm is None
+        if cfg.specialist and memory is not None and memory.path.resolve() != cfg.memory_db.resolve():
+            raise ValueError("Memory store does not belong to this specialist")
         self._owns_memory = memory is None
         self.memory = memory
         self.events = events or EventBus()
@@ -758,6 +760,8 @@ class Agent:
                                                   "channel": {"type": "string", "default": "user"}},
                  "required": ["message"]},
                 notify, read_only=False)
+        if self.cfg.specialist:
+            return  # Timers currently create unscoped goals.
         reg.add("schedule_followup",
                 "Set a one-shot timer that wakes you later with a task (e.g. check whether a deployment "
                 "finished). Always-on mode only.",
@@ -810,6 +814,10 @@ class Agent:
                 self.session.memory = self.memory
         elif self.session is None:
             self.session = Session.create(self.cfg, self.memory)
+        if self.cfg.specialist:
+            if self.session.path.parent.resolve() != self.cfg.session_dir.resolve():
+                raise ValueError("Session does not belong to this specialist")
+            self.session.memory = self.memory
         self.session.meta["goal"] = task
 
         self.tool_ctx = ToolContext(cfg=self.cfg, memory=self.memory, session=self.session,

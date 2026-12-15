@@ -42,6 +42,8 @@ class Session:
     @classmethod
     def create(cls, cfg: Any, memory: Any = None, session_id: str | None = None) -> "Session":
         sid = session_id or time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
+        if "/" in sid or "\\" in sid:
+            raise ValueError("Expected a session ID without path separators")
         path = Path(cfg.session_dir) / f"{sid}.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)
         sess = cls(id=sid, path=path, cfg=cfg, memory=memory)
@@ -50,6 +52,8 @@ class Session:
 
     @classmethod
     def load(cls, cfg: Any, session_id: str, memory: Any = None) -> "Session":
+        if not session_id or "/" in session_id or "\\" in session_id:
+            raise ValueError("Expected a session ID without path separators")
         path = Path(cfg.session_dir) / f"{session_id}.jsonl"
         sess = cls(id=session_id, path=path, cfg=cfg, memory=memory)
         if path.exists():
