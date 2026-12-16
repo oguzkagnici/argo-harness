@@ -33,7 +33,10 @@ prerequisite for a shared multi-user deployment.
 [Context ownership and recovery under faults](HARNESS_RECOVERY.md) compares
 FreeHand, fx and corrected CMCA results. Next test fx-style source checks on
 compacted notes, then selective model-directed pruning with retained history.
-Keep both experiments separate from default policy changes.
+The [Oh My Pi source review](REFERENCES.md#oh-my-pi) adds a deterministic
+baseline for that pruning trial. Compare superseded reads with age-based
+retention before asking a model to select evidence to drop. Keep both
+experiments separate from default policy changes.
 
 ## Current product roadmap
 

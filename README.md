@@ -20,6 +20,8 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 
 ---
 
+[Harnesses, orchestration tools and benchmark index](docs/REFERENCES.md) · [Roadmap](docs/ROADMAP.md)
+
 ## Live workspace
 
 Run `argo serve --host 127.0.0.1 --port 3000` and open
@@ -516,6 +518,7 @@ Codex, DeepSeek Harness, OpenHands, Instinct, Hermes, and Anthropic's always-on 
 
 ## Docs
 
+- [Reference index](docs/REFERENCES.md) — systems reviewed, design comparisons, benchmark coverage and all evaluation scripts
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — components, data model, design decisions and tradeoffs
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — decision log with evidence and measured performance impact
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — next capabilities, deep-research plan, benchmarks and milestones

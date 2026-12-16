@@ -1,5 +1,7 @@
 # Workspace design and runtime references
 
+[Reference index · terminals and orchestration](../REFERENCES.md#terminals-and-orchestration)
+
 ## How the layers work
 
 The conversation is the brightest surface in light mode and a lifted blue-ash sheet in dark mode. The sidebar sits directly on the window background. A muted selection, spacing and a short shadow separate the inspector from the reading area. Only small controls and the toolbar need to stand out when content scrolls. Keep text opaque. Use navy for actions and a lighter blue for links on dark surfaces.

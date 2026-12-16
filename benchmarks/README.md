@@ -1,5 +1,7 @@
 # Benchmarks
 
+[Reference index · all benchmark scripts](../docs/REFERENCES.md#all-benchmark-scripts)
+
 Harness-level evals with published protocols. Each script prints a summary and writes a JSON record under
 `benchmarks/results/`. Numbers below were produced on 2026-11-24 against `deepseek-v4.1-flash` with
 `qwen3-embedding-8b` / `qwen3-reranker-8b`.

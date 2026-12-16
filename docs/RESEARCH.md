@@ -1,5 +1,7 @@
 # Research: harnesses, always-on agents, and what Argo adopts
 
+[Reference index · harnesses](REFERENCES.md#harnesses)
+
 **Scope.** This document records the evidence behind Argo's design. It distinguishes:
 - **Primary sources** — vendor docs/engineering posts, papers, official product pages.
 - **Secondary sources** — third-party benchmarks, teardowns, guides. Treated as weaker evidence.

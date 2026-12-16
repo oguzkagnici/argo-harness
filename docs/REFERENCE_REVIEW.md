@@ -1,5 +1,7 @@
 # Reference review: leaked Claude Code source tree
 
+[Reference index · harnesses](REFERENCES.md#harnesses)
+
 Reference: `https://github.com/codeaashu/claude-code` (repository claims to contain leaked Claude Code source,
 ~1,900 files / 512k lines of TypeScript, Bun + React/Ink). **This is unverified leaked proprietary code.** We
 read only the repository's documentation (`README.md`, `docs/architecture.md`, `docs/tools.md`,

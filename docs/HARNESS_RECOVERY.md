@@ -1,5 +1,7 @@
 # Context ownership and recovery under faults
 
+[Reference index · source review notes](REFERENCES.md#source-review-notes)
+
 ## What to test in Argo
 
 | Reference | Implementation difference | Proposed comparison |

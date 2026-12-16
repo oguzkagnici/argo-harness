@@ -1,5 +1,7 @@
 # Evaluation and verification
 
+[Reference index · benchmark coverage](REFERENCES.md#benchmark-coverage)
+
 This file records what was actually run, what passed, and what remains unproven. Claims in the README are
 backed by these checks, the benchmark suite, or cited literature.
 

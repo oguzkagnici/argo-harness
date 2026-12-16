@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-16. The offline suite passed **492 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-16. The offline suite passed **493 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
