@@ -2406,3 +2406,31 @@ projection. Temporary path lengths affect the baseline. This measures only
 result size on a deliberately compressible fixture. A model never wrote the
 projection or selected tools. Evaluate model accuracy and end-to-end usage
 before considering a runtime feature.
+
+## Public reproducer replay
+
+[Eight archived selections](results/competition_witness_20261216.json)
+were evaluated against the [Stage 7 pilot](#worktree-competition).
+Run `python -m benchmarks.competition_witness /path/to/flask` with both
+base commits available and Argo installed in the Python 3.12 environment
+described above. No new model calls or hidden tests run. The replay reads
+previously recorded grades for comparison. Both probes reproduce the bug
+on each unmodified base. The checkout stays read-only inside bubblewrap.
+
+| Probe | Accepted patches | Also passed held-out grading | Rejected held-out passes |
+|---|---:|---:|---:|
+| Literal public example | 4/7 | 0 | 1 |
+| Behavior across known argument variants | 7/7 | 1 | 0 |
+
+The eighth trial had no patch. All four blueprint patches reject a dotted
+name. The hidden endpoint check still failed. The config issue illustrates
+`mode="b"`, the passing prediction exposes `text=False`, and two others
+support `mode="rb"`. The behavior probe tries these variants after seeing
+the predictions. It is a sensitivity check with hindsight. It would give
+the same acceptance decision for all seven patches. Neither check justifies
+a stronger claim than satisfying its own contract.
+
+For a prospective trial, freeze each reproducer from public material before
+viewing patches, run both selection policies on the same candidate pool,
+charge verification time and reviewer tokens, and independently grade both
+winners. Record missing patches, abstentions and check errors.

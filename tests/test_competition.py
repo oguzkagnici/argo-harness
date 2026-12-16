@@ -105,3 +105,40 @@ async def test_shared_budget_rejects_before_dispatch(repo):
     report = await compete(repo, "solve", ["main.py"], Models([]), token_budget=100)
     assert not report["patch"] and not report["calls"]
     assert all(c["status"] == "BudgetExceeded" for c in report["candidates"])
+
+
+@pytest.mark.skipif(not shutil.which("bwrap"), reason="requires bubblewrap")
+async def test_reproducer_requires_actual_change_before_review(repo):
+    models = Models([41, 42])
+    source = """
+from main import answer
+from pathlib import Path
+try:
+    Path("main.py").write_text("answer = 42")
+except OSError:
+    pass
+else:
+    raise RuntimeError("writable checkout")
+raise SystemExit(0 if answer == 42 else 10)
+"""
+    report = await compete(repo, "solve", ["main.py"], models, reproducer=source, verify=["python", "check.py"])
+    assert report["baseline"] == "reproduced" and report["winner"] == 1
+    assert report["candidates"][0]["status"] == "reproduced"
+    assert "answer = 41" not in models.review
+    for bad in ("pass", "import missing_fixture_module", "raise SystemExit(1)"):
+        with pytest.raises(ValueError, match="HEAD"):
+            await compete(repo, "solve", ["main.py"], Models([]), reproducer=bad)
+    assert len((await _git(repo, "worktree", "list")).splitlines()) == 1
+
+
+@pytest.mark.skipif(not shutil.which("bwrap"), reason="requires bubblewrap")
+async def test_check_crash_does_not_reach_reviewer(repo):
+    models = Models([41, 42])
+    report = await compete(repo, "solve", ["main.py"], models, reproducer="""
+from main import answer
+if answer == 0:
+    raise SystemExit(10)
+raise RuntimeError("broken candidate")
+""")
+    assert [row["status"] for row in report["candidates"]] == ["check_error", "check_error"]
+    assert not models.review and not report["patch"]

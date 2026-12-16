@@ -145,6 +145,8 @@ def compete_cmd(task: str = typer.Argument(...), files: list[str] = typer.Option
                 output_budget: int = typer.Option(6000, "--output-budget"),
                 token_budget: int = typer.Option(64000, "--token-budget", min=1),
                 verify: Optional[str] = typer.Option(None, "--verify", help="Require a passing command in bubblewrap."),
+                reproduce: Optional[Path] = typer.Option(None, "--reproduce", exists=True, dir_okay=False,
+                                                        help="Python check, exit 10 on HEAD and 0 after repair."),
                 seed: int = typer.Option(0, "--seed")) -> None:
     """Compare edits to tracked files at HEAD. Print JSON with the reviewed patch, without applying it."""
     import shlex
@@ -156,10 +158,15 @@ def compete_cmd(task: str = typer.Argument(...), files: list[str] = typer.Option
     if verify is not None and (not command or cfg.policy.shell != "auto" or cfg.plan_mode):
         raise typer.BadParameter("Supply a command with shell policy auto and plan mode off", param_hint="--verify")
 
+    if reproduce is not None and (cfg.policy.shell != "auto" or cfg.plan_mode):
+        raise typer.BadParameter("Requires shell policy auto and plan mode off", param_hint="--reproduce")
+    source = reproduce.read_text(encoding="utf-8") if reproduce is not None else None
+
     async def execute():
         async with LLMClient(cfg) as llm:
             return await compete(cfg.workspace, task, files, llm, candidates=candidates,
-                                 output_budget=output_budget, seed=seed, verify=command, token_budget=token_budget)
+                                 output_budget=output_budget, seed=seed, verify=command, token_budget=token_budget,
+                                 reproducer=source)
     try:
         report = asyncio.run(execute())
     except (ValueError, RuntimeError) as exc:

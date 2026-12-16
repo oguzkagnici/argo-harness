@@ -1,0 +1,66 @@
+[
+  {
+    "issue": "pallets__flask-4045",
+    "seed": 1,
+    "candidates": 2,
+    "literal": "passed",
+    "behavior": "passed",
+    "held_out": "partial_failure"
+  },
+  {
+    "issue": "pallets__flask-4045",
+    "seed": 1,
+    "candidates": 1,
+    "literal": "passed",
+    "behavior": "passed",
+    "held_out": "partial_failure"
+  },
+  {
+    "issue": "pallets__flask-4045",
+    "seed": 0,
+    "candidates": 1,
+    "literal": "passed",
+    "behavior": "passed",
+    "held_out": "partial_failure"
+  },
+  {
+    "issue": "pallets__flask-4045",
+    "seed": 0,
+    "candidates": 2,
+    "literal": "passed",
+    "behavior": "passed",
+    "held_out": "partial_failure"
+  },
+  {
+    "issue": "pallets__flask-4992",
+    "seed": 0,
+    "candidates": 1,
+    "literal": "reproduced",
+    "behavior": "passed",
+    "held_out": "passed"
+  },
+  {
+    "issue": "pallets__flask-4992",
+    "seed": 0,
+    "candidates": 2,
+    "literal": "reproduced",
+    "behavior": "passed",
+    "held_out": "failed"
+  },
+  {
+    "issue": "pallets__flask-4992",
+    "seed": 1,
+    "candidates": 2,
+    "literal": "no_patch",
+    "behavior": "no_patch",
+    "held_out": "no_patch"
+  },
+  {
+    "issue": "pallets__flask-4992",
+    "seed": 1,
+    "candidates": 1,
+    "literal": "reproduced",
+    "behavior": "passed",
+    "held_out": "failed"
+  }
+]

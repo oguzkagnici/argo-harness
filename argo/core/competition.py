@@ -55,27 +55,39 @@ def _edit(root: Path, sources: dict[str, str], content: str) -> None:
             (root / name).write_bytes(text.encode())
 
 
-async def _verify(root: Path, command: list[str], timeout: float) -> bool:
+async def _verify(root: Path, command: list[str], timeout: float, *, readonly: bool = False) -> int:
     """Run only the operator's check, with no host environment or network."""
     from ..tools.shell import _wrap_command
 
     cfg = SimpleNamespace(sandbox="bwrap", sandbox_network=False, workspace=root)
-    cmd = _wrap_command(cfg, command, root)
+    cmd = _wrap_command(cfg, command, root, readonly_bwrap=readonly)
     proc = await asyncio.create_subprocess_exec(
         *cmd, cwd=root, env={"PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", "HOME": "/tmp"},
         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
     try:
         async with asyncio.timeout(timeout):
-            return await proc.wait() == 0
+            return await proc.wait()
     finally:
         if proc.returncode is None:
             proc.kill()
             await proc.wait()
 
 
+async def reproduce(root: Path, source: str, timeout: float) -> str:
+    """Run the operator's frozen Python witness in each checkout. Only exit 10 denotes the bug."""
+    if not source.strip() or len(source.encode()) > 64000 or "\0" in source:
+        raise ValueError("Expected a non-empty Python reproducer up to 64 KB")
+    command = [sys.executable, "-I", "-B", "-c",
+               "import sys; sys.path[:0] = ['src', '.']; exec(compile(sys.argv.pop(), '<reproducer>', 'exec'))",
+               source]
+    code = await _verify(root, command, timeout, readonly=True)
+    return {0: "passed", 10: "reproduced"}.get(code, "check_error")
+
+
 async def compete(repo: Path, task: str, files: list[str], llm, *, candidates: int = 2,
                   output_budget: int = 6000, seed: int = 0, timeout: float = 120,
-                  verify: list[str] | None = None, token_budget: int = 64000) -> dict:
+                  verify: list[str] | None = None, token_budget: int = 64000,
+                  reproducer: str | None = None) -> dict:
     """Return a reviewable unified diff. Only an explicit sandbox check executes code. Never merge."""
     if not 1 <= candidates <= len(STRATEGIES) or output_budget < 512 * (candidates + 1) or timeout <= 0:
         raise ValueError("Use 1–4 candidates, positive timeout and at least 512 output tokens per call")
@@ -130,6 +142,14 @@ async def compete(repo: Path, task: str, files: list[str], llm, *, candidates: i
             if sum(map(len, sources.values())) > 100_000:
                 raise ValueError("Source context exceeds 100,000 characters")
 
+            if reproducer is not None:
+                try:
+                    baseline = await reproduce(trees[0], reproducer, timeout)
+                except TimeoutError as exc:
+                    raise ValueError("Reproducer timed out on HEAD") from exc
+                if baseline != "reproduced":
+                    raise ValueError(f"Reproducer must exit 10 on HEAD, got {baseline}")
+
             async def solve(i, tree):
                 try:
                     answer = await ask("engineer", STRATEGIES[i] + """
@@ -145,7 +165,11 @@ Apply edits in sequence. Only edit supplied files. Do not change tests.""",
                     patch = output.read_bytes().decode()
                     if not patch or len(patch) > 40000:
                         raise ValueError("Empty or oversized patch")
-                    if verify and not await _verify(tree, verify, timeout):
+                    if reproducer is not None:
+                        outcome = await reproduce(tree, reproducer, timeout)
+                        if outcome != "passed":
+                            return {"candidate": i, "status": outcome}
+                    if verify and await _verify(tree, verify, timeout) != 0:
                         return {"candidate": i, "status": "check_failed"}
                     return {"candidate": i, "patch": patch, "status": "valid"}
                 except (LLMError, TimeoutError, ValueError, RuntimeError, SyntaxError, OSError) as exc:
@@ -176,5 +200,7 @@ if none is safe to recommend.""", {"task": task, "files": sources, "patches": [r
             verdict = type(exc).__name__
     if reserved > token_budget:
         winner, verdict = None, "BudgetExceeded"
-    return dict(base=base, token_budget=token_budget, charged_or_reserved=reserved, sandbox_check=bool(verify), winner=winner, verdict=verdict, candidates=rows, calls=costs,
+    return dict(base=base, token_budget=token_budget, charged_or_reserved=reserved, sandbox_check=bool(verify or reproducer),
+                baseline="reproduced" if reproducer is not None else None,
+                winner=winner, verdict=verdict, candidates=rows, calls=costs,
                 seed=seed, output_budget=output_budget, patch=rows[winner]["patch"] if winner is not None else "")

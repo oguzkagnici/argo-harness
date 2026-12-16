@@ -37,7 +37,7 @@ def _python_root() -> Path | None:
         return None
 
 
-def _wrap_command(cfg: Any, cmd: list[str], workdir: Path) -> list[str]:
+def _wrap_command(cfg: Any, cmd: list[str], workdir: Path, *, readonly_bwrap: bool = False) -> list[str]:
     """Return the command wrapped in the configured sandbox (or unchanged for "off").
 
     bwrap: user/pid/ipc/uts/cgroup namespaces, read-only /usr /bin /lib /etc, only the workspace writable, a
@@ -84,7 +84,7 @@ def _wrap_command(cfg: Any, cmd: list[str], workdir: Path) -> list[str]:
         args += ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/dev/shm"]
         for s in binds:
             args += ["--ro-bind", s, s]
-        args += ["--bind", str(ws), str(ws)]
+        args += ["--ro-bind" if readonly_bwrap else "--bind", str(ws), str(ws)]
         args += ["--chdir", str(work), "--"] + cmd
         return args
     if mode == "docker":
