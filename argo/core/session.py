@@ -56,6 +56,7 @@ class Session:
             raise ValueError("Expected a session ID without path separators")
         path = Path(cfg.session_dir) / f"{session_id}.jsonl"
         sess = cls(id=session_id, path=path, cfg=cfg, memory=memory)
+        seen_usage = set()
         if path.exists():
             for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
                 try:
@@ -71,6 +72,10 @@ class Session:
                     sess.plan_approved = False
                     sess.approved_actions = []
                 elif ev.get("type") == "usage":
+                    if attempt := ev.get("usage_id"):
+                        if attempt in seen_usage:
+                            continue
+                        seen_usage.add(attempt)
                     sess.usage.prompt_tokens += ev.get("prompt", 0)
                     sess.usage.completion_tokens += ev.get("completion", 0)
                     sess.usage.total_tokens += ev.get("total", 0)
@@ -120,9 +125,11 @@ class Session:
         self.approved_actions = []
         self.record("plan_revoked")
 
-    def add_usage(self, usage: Usage) -> None:
+    def add_usage(self, usage: Usage, model: str = "") -> str:
         self.usage.add(usage)
-        self.record("usage", **usage.as_dict())
+        attempt = uuid.uuid4().hex
+        self.record("usage", **usage.as_dict(), model=model, usage_id=attempt)
+        return attempt
 
     def touch_file(self, path: str) -> None:
         if path not in self.files_touched:

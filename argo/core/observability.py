@@ -42,8 +42,33 @@ def _price_for(model: str, prices: dict) -> tuple[float, float]:
     return best
 
 
+def usage_by_model(events: Iterable[dict], prices: dict) -> dict:
+    """Count distinct recorded responses. Preserve every legacy row without an ID."""
+    totals = {}
+    seen = set()
+    for event in events:
+        if event.get("type") != "usage":
+            continue
+        if attempt := event.get("usage_id"):
+            if attempt in seen:
+                continue
+            seen.add(attempt)
+        model = event.get("model") or "Unattributed"
+        row = totals.setdefault(model, {"calls": 0, "tokens": 0, "estimated_usd": 0.0})
+        prompt, completion, total = usage_fields(event)
+        row["calls"] += 1
+        row["tokens"] += total or prompt + completion
+        pin, pout = _price_for(event.get("model", ""), prices)
+        if not (pin or pout) or not (prompt or completion):
+            row["estimated_usd"] = None
+        elif row["estimated_usd"] is not None:
+            row["estimated_usd"] += (prompt * pin + completion * pout) / 1_000_000
+    return totals
+
+
 def summarize(paths: Iterable[str | Path], model_prices: dict | None = None,
               since: float | None = None) -> dict[str, Any]:
+    seen_usage = set()
     sessions = 0
     runs: list[float] = []
     prompt_tokens = completion_tokens = total_tokens = cached_tokens = 0
@@ -64,6 +89,10 @@ def summarize(paths: Iterable[str | Path], model_prices: dict | None = None,
                 continue
             etype = ev.get("type")
             if etype == "usage":
+                if attempt := ev.get("usage_id"):
+                    if attempt in seen_usage:
+                        continue
+                    seen_usage.add(attempt)
                 prompt, completion, total = usage_fields(ev)
                 prompt_tokens += prompt
                 completion_tokens += completion

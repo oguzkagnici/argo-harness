@@ -51,7 +51,7 @@ svg { width:18px; height:18px; flex:none }
 button,footer,.brand,.search,header,.meta,.tool-count { display:flex; align-items:center; gap:10px }
 nav { min-height:0; padding:25px 18px 21px; display:flex; flex-direction:column; gap:14px }
 .brand { font-size:24px; font-weight:650; letter-spacing:-1px; margin:0 10px 9px }
-img { width:35px; height:35px; padding:4px; border-radius:11px; background:var(--navy); box-shadow:0 3px 8px #112f511a }
+.ship { flex:none; width:35px; height:35px; background:light-dark(var(--navy),white); mask:url("argo.svg") center/contain no-repeat }
 .search { color:var(--dim); padding:9px 12px; border-radius:13px; background:var(--tint) }
 .search input { width:100%; padding:0; color:var(--ink); font-size:13px }
 .search input::placeholder { color:var(--dim) }
@@ -156,7 +156,7 @@ form p { color:var(--dim); font-size:13px }
   body { display:block; height:auto; min-height:100dvh }
   nav { padding:12px 16px 5px; gap:8px }
   .brand { font-size:20px; margin:0 6px }
-  img { width:29px; height:29px }
+  .ship { width:29px; height:29px }
   .tabs { display:flex; justify-content:space-between; gap:0 }
   .tabs button { padding:9px 8px; font-size:12px; gap:5px }
   .tabs svg { width:15px }
@@ -175,3 +175,13 @@ form p { color:var(--dim); font-size:13px }
   time { float:none; display:block; margin:0 0 4px }
 }
 @media(max-width:375px) { .tabs svg { display:none } }
+#new { width:auto; padding:8px; margin-left:auto; font-size:12px; color:var(--blue); background:var(--float); box-shadow:var(--lift); white-space:nowrap }
+#composer { display:flex; align-items:center; padding:12px 14px; margin:0 auto 26px; max-width:none; box-shadow:var(--shadow); border-radius:22px; background:var(--float) }
+textarea { resize:vertical; min-width:0; flex:1; color:inherit; background:transparent; border:none; font:inherit; padding:5px }
+#composer button { margin:0; width:38px; height:38px; border-radius:50%; font-size:20px }
+.action,#stop { display:inline-flex; padding:10px 16px; margin:10px 8px 0 0; background:var(--tint); color:var(--blue) }
+#events .action:first-of-type { background:var(--navy); color:white }
+button:disabled { opacity:.55; cursor:default }
+#live { padding:16px; margin:0 20px 16px; background:var(--tint); border-radius:18px }
+#live p { white-space:pre-wrap; overflow-wrap:anywhere; max-height:32vh; overflow:auto }
+textarea::placeholder { color:var(--dim) }

@@ -1,0 +1,488 @@
+{
+  "benchmark": "SWE-bench Lite targeted local fail-to-pass",
+  "provider": "Evren",
+  "model": "deepseek-v4.1-flash",
+  "reports": [
+    {
+      "instance_id": "pallets__flask-4045",
+      "files": [
+        "src/flask/blueprints.py"
+      ],
+      "rows": [
+        {
+          "base": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+          "token_budget": 64000,
+          "charged_or_reserved": 17892,
+          "sandbox_check": false,
+          "winner": 1,
+          "verdict": "recommended",
+          "candidates": [
+            {
+              "candidate": 0,
+              "status": "valid"
+            },
+            {
+              "candidate": 1,
+              "status": "valid"
+            }
+          ],
+          "calls": [
+            {
+              "role": "engineer",
+              "cap": 2250,
+              "estimated_input": 5830,
+              "tokens": 5910,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 5606,
+                "completion": 304,
+                "total": 5910,
+                "cached": 0,
+                "reasoning": 226
+              }
+            },
+            {
+              "role": "engineer",
+              "cap": 2250,
+              "estimated_input": 5835,
+              "tokens": 6043,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 5608,
+                "completion": 435,
+                "total": 6043,
+                "cached": 0,
+                "reasoning": 356
+              }
+            },
+            {
+              "role": "reviewer",
+              "cap": 1500,
+              "estimated_input": 6108,
+              "tokens": 5939,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 5914,
+                "completion": 25,
+                "total": 5939,
+                "cached": 0,
+                "reasoning": 18
+              }
+            }
+          ],
+          "seed": 1,
+          "output_budget": 6000,
+          "seconds": 74.3,
+          "prediction": "diff --git a/src/flask/blueprints.py b/src/flask/blueprints.py\nindex 5fb84d86..827cad22 100644\n--- a/src/flask/blueprints.py\n+++ b/src/flask/blueprints.py\n@@ -188,6 +188,9 @@ class Blueprint(Scaffold):\n             template_folder=template_folder,\n             root_path=root_path,\n         )\n+        if \".\" in name:\n+            raise ValueError(\"'name' may not contain a dot '.' character.\")\n+\n         self.name = name\n         self.url_prefix = url_prefix\n         self.subdomain = subdomain\n",
+          "held_out": "partial_failure"
+        },
+        {
+          "base": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+          "token_budget": 64000,
+          "charged_or_reserved": 11700,
+          "sandbox_check": false,
+          "winner": 0,
+          "verdict": "recommended",
+          "candidates": [
+            {
+              "candidate": 0,
+              "status": "valid"
+            }
+          ],
+          "calls": [
+            {
+              "role": "engineer",
+              "cap": 4500,
+              "estimated_input": 5830,
+              "tokens": 5897,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 5606,
+                "completion": 291,
+                "total": 5897,
+                "cached": 5568,
+                "reasoning": 212
+              }
+            },
+            {
+              "role": "reviewer",
+              "cap": 1500,
+              "estimated_input": 5976,
+              "tokens": 5803,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 5762,
+                "completion": 41,
+                "total": 5803,
+                "cached": 5696,
+                "reasoning": 34
+              }
+            }
+          ],
+          "seed": 1,
+          "output_budget": 6000,
+          "seconds": 38.59,
+          "prediction": "diff --git a/src/flask/blueprints.py b/src/flask/blueprints.py\nindex 5fb84d86..827cad22 100644\n--- a/src/flask/blueprints.py\n+++ b/src/flask/blueprints.py\n@@ -188,6 +188,9 @@ class Blueprint(Scaffold):\n             template_folder=template_folder,\n             root_path=root_path,\n         )\n+        if \".\" in name:\n+            raise ValueError(\"'name' may not contain a dot '.' character.\")\n+\n         self.name = name\n         self.url_prefix = url_prefix\n         self.subdomain = subdomain\n",
+          "held_out": "partial_failure"
+        },
+        {
+          "base": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+          "token_budget": 64000,
+          "charged_or_reserved": 11772,
+          "sandbox_check": false,
+          "winner": 0,
+          "verdict": "recommended",
+          "candidates": [
+            {
+              "candidate": 0,
+              "status": "valid"
+            }
+          ],
+          "calls": [
+            {
+              "role": "engineer",
+              "cap": 4500,
+              "estimated_input": 5830,
+              "tokens": 5933,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 5606,
+                "completion": 327,
+                "total": 5933,
+                "cached": 5568,
+                "reasoning": 248
+              }
+            },
+            {
+              "role": "reviewer",
+              "cap": 1500,
+              "estimated_input": 5976,
+              "tokens": 5839,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 5762,
+                "completion": 77,
+                "total": 5839,
+                "cached": 5760,
+                "reasoning": 70
+              }
+            }
+          ],
+          "seed": 0,
+          "output_budget": 6000,
+          "seconds": 21.15,
+          "prediction": "diff --git a/src/flask/blueprints.py b/src/flask/blueprints.py\nindex 5fb84d86..827cad22 100644\n--- a/src/flask/blueprints.py\n+++ b/src/flask/blueprints.py\n@@ -188,6 +188,9 @@ class Blueprint(Scaffold):\n             template_folder=template_folder,\n             root_path=root_path,\n         )\n+        if \".\" in name:\n+            raise ValueError(\"'name' may not contain a dot '.' character.\")\n+\n         self.name = name\n         self.url_prefix = url_prefix\n         self.subdomain = subdomain\n",
+          "held_out": "partial_failure"
+        },
+        {
+          "base": "d8c37f43724cd9fb0870f77877b7c4c7e38a19e0",
+          "token_budget": 64000,
+          "charged_or_reserved": 17935,
+          "sandbox_check": false,
+          "winner": 1,
+          "verdict": "recommended",
+          "candidates": [
+            {
+              "candidate": 0,
+              "status": "valid"
+            },
+            {
+              "candidate": 1,
+              "status": "valid"
+            }
+          ],
+          "calls": [
+            {
+              "role": "engineer",
+              "cap": 2250,
+              "estimated_input": 5830,
+              "tokens": 5889,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 5606,
+                "completion": 283,
+                "total": 5889,
+                "cached": 5568,
+                "reasoning": 213
+              }
+            },
+            {
+              "role": "engineer",
+              "cap": 2250,
+              "estimated_input": 5835,
+              "tokens": 6001,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 5608,
+                "completion": 393,
+                "total": 6001,
+                "cached": 5568,
+                "reasoning": 315
+              }
+            },
+            {
+              "role": "reviewer",
+              "cap": 1500,
+              "estimated_input": 6100,
+              "tokens": 6045,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 5905,
+                "completion": 140,
+                "total": 6045,
+                "cached": 5568,
+                "reasoning": 133
+              }
+            }
+          ],
+          "seed": 0,
+          "output_budget": 6000,
+          "seconds": 49.77,
+          "prediction": "diff --git a/src/flask/blueprints.py b/src/flask/blueprints.py\nindex 5fb84d86..fa6f43f8 100644\n--- a/src/flask/blueprints.py\n+++ b/src/flask/blueprints.py\n@@ -188,6 +188,8 @@ class Blueprint(Scaffold):\n             template_folder=template_folder,\n             root_path=root_path,\n         )\n+        if \".\" in name:\n+            raise ValueError(\"'name' may not contain a dot '.' character.\")\n         self.name = name\n         self.url_prefix = url_prefix\n         self.subdomain = subdomain\n",
+          "held_out": "partial_failure"
+        }
+      ],
+      "controls": {
+        "baseline": "failed",
+        "gold": "passed",
+        "tests": [
+          "tests/test_blueprints.py::test_dotted_name_not_allowed",
+          "tests/test_blueprints.py::test_route_decorator_custom_endpoint_with_dots"
+        ]
+      }
+    },
+    {
+      "instance_id": "pallets__flask-4992",
+      "files": [
+        "src/flask/config.py"
+      ],
+      "rows": [
+        {
+          "base": "4c288bc97ea371817199908d0d9b12de9dae327e",
+          "token_budget": 64000,
+          "charged_or_reserved": 11053,
+          "sandbox_check": false,
+          "winner": 0,
+          "verdict": "recommended",
+          "candidates": [
+            {
+              "candidate": 0,
+              "status": "valid"
+            }
+          ],
+          "calls": [
+            {
+              "role": "engineer",
+              "cap": 4500,
+              "estimated_input": 3767,
+              "tokens": 6213,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 3607,
+                "completion": 2606,
+                "total": 6213,
+                "cached": 0,
+                "reasoning": 2284
+              }
+            },
+            {
+              "role": "reviewer",
+              "cap": 1500,
+              "estimated_input": 4125,
+              "tokens": 4840,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 3999,
+                "completion": 841,
+                "total": 4840,
+                "cached": 0,
+                "reasoning": 834
+              }
+            }
+          ],
+          "seed": 0,
+          "output_budget": 6000,
+          "seconds": 129.49,
+          "prediction": "diff --git a/src/flask/config.py b/src/flask/config.py\nindex d4fc310f..77ceb6a4 100644\n--- a/src/flask/config.py\n+++ b/src/flask/config.py\n@@ -234,6 +234,7 @@ class Config(dict):\n         filename: str,\n         load: t.Callable[[t.IO[t.Any]], t.Mapping],\n         silent: bool = False,\n+        text: bool = True,\n     ) -> bool:\n         \"\"\"Update the values in the config from a file that is loaded\n         using the ``load`` parameter. The loaded data is passed to the\n@@ -254,14 +255,18 @@ class Config(dict):\n         :type load: ``Callable[[Reader], Mapping]`` where ``Reader``\n             implements a ``read`` method.\n         :param silent: Ignore the file if it doesn't exist.\n+        :param text: Open the file in text mode. If ``False``, the file is\n+            opened in binary mode.\n         :return: ``True`` if the file was loaded successfully.\n \n         .. versionadded:: 2.0\n+        .. versionchanged:: 3.0\n+            The ``text`` parameter was added.\n         \"\"\"\n         filename = os.path.join(self.root_path, filename)\n \n         try:\n-            with open(filename) as f:\n+            with open(filename, mode=\"r\" if text else \"rb\") as f:\n                 obj = load(f)\n         except OSError as e:\n             if silent and e.errno in (errno.ENOENT, errno.EISDIR):\n",
+          "held_out": "passed"
+        },
+        {
+          "base": "4c288bc97ea371817199908d0d9b12de9dae327e",
+          "token_budget": 64000,
+          "charged_or_reserved": 15257,
+          "sandbox_check": false,
+          "winner": 1,
+          "verdict": "recommended",
+          "candidates": [
+            {
+              "candidate": 0,
+              "status": "JSONDecodeError"
+            },
+            {
+              "candidate": 1,
+              "status": "valid"
+            }
+          ],
+          "calls": [
+            {
+              "role": "engineer",
+              "cap": 2250,
+              "estimated_input": 3767,
+              "tokens": 5857,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 3607,
+                "completion": 2250,
+                "total": 5857,
+                "cached": 3584,
+                "reasoning": 2250
+              }
+            },
+            {
+              "role": "engineer",
+              "cap": 2250,
+              "estimated_input": 3772,
+              "tokens": 4916,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 3609,
+                "completion": 1307,
+                "total": 4916,
+                "cached": 0,
+                "reasoning": 1033
+              }
+            },
+            {
+              "role": "reviewer",
+              "cap": 1500,
+              "estimated_input": 4096,
+              "tokens": 4484,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 3978,
+                "completion": 506,
+                "total": 4484,
+                "cached": 3584,
+                "reasoning": 499
+              }
+            }
+          ],
+          "seed": 0,
+          "output_budget": 6000,
+          "seconds": 115.68,
+          "prediction": "diff --git a/src/flask/config.py b/src/flask/config.py\nindex d4fc310f..baeb0a5b 100644\n--- a/src/flask/config.py\n+++ b/src/flask/config.py\n@@ -234,6 +234,7 @@ class Config(dict):\n         filename: str,\n         load: t.Callable[[t.IO[t.Any]], t.Mapping],\n         silent: bool = False,\n+        mode: str = \"r\",\n     ) -> bool:\n         \"\"\"Update the values in the config from a file that is loaded\n         using the ``load`` parameter. The loaded data is passed to the\n@@ -254,6 +255,7 @@ class Config(dict):\n         :type load: ``Callable[[Reader], Mapping]`` where ``Reader``\n             implements a ``read`` method.\n         :param silent: Ignore the file if it doesn't exist.\n+        :param mode: The mode in which to open the file. Defaults to ``\"r\"``.\n         :return: ``True`` if the file was loaded successfully.\n \n         .. versionadded:: 2.0\n@@ -261,7 +263,7 @@ class Config(dict):\n         filename = os.path.join(self.root_path, filename)\n \n         try:\n-            with open(filename) as f:\n+            with open(filename, mode=mode) as f:\n                 obj = load(f)\n         except OSError as e:\n             if silent and e.errno in (errno.ENOENT, errno.EISDIR):\n",
+          "held_out": "failed"
+        },
+        {
+          "base": "4c288bc97ea371817199908d0d9b12de9dae327e",
+          "token_budget": 64000,
+          "charged_or_reserved": 11716,
+          "sandbox_check": false,
+          "winner": null,
+          "verdict": "no_valid_candidates",
+          "candidates": [
+            {
+              "candidate": 0,
+              "status": "JSONDecodeError"
+            },
+            {
+              "candidate": 1,
+              "status": "JSONDecodeError"
+            }
+          ],
+          "calls": [
+            {
+              "role": "engineer",
+              "cap": 2250,
+              "estimated_input": 3767,
+              "tokens": 5857,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 3607,
+                "completion": 2250,
+                "total": 5857,
+                "cached": 3584,
+                "reasoning": 2250
+              }
+            },
+            {
+              "role": "engineer",
+              "cap": 2250,
+              "estimated_input": 3772,
+              "tokens": 5859,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 3609,
+                "completion": 2250,
+                "total": 5859,
+                "cached": 3584,
+                "reasoning": 1916
+              }
+            }
+          ],
+          "seed": 1,
+          "output_budget": 6000,
+          "seconds": 55.65,
+          "prediction": "",
+          "held_out": "no_patch"
+        },
+        {
+          "base": "4c288bc97ea371817199908d0d9b12de9dae327e",
+          "token_budget": 64000,
+          "charged_or_reserved": 10251,
+          "sandbox_check": false,
+          "winner": 0,
+          "verdict": "recommended",
+          "candidates": [
+            {
+              "candidate": 0,
+              "status": "valid"
+            }
+          ],
+          "calls": [
+            {
+              "role": "engineer",
+              "cap": 4500,
+              "estimated_input": 3767,
+              "tokens": 6000,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 3607,
+                "completion": 2393,
+                "total": 6000,
+                "cached": 3584,
+                "reasoning": 2122
+              }
+            },
+            {
+              "role": "reviewer",
+              "cap": 1500,
+              "estimated_input": 4094,
+              "tokens": 4251,
+              "model": "deepseek-v4.1-flash",
+              "usage": {
+                "prompt": 3975,
+                "completion": 276,
+                "total": 4251,
+                "cached": 3584,
+                "reasoning": 269
+              }
+            }
+          ],
+          "seed": 1,
+          "output_budget": 6000,
+          "seconds": 54.82,
+          "prediction": "diff --git a/src/flask/config.py b/src/flask/config.py\nindex d4fc310f..1d8afa8c 100644\n--- a/src/flask/config.py\n+++ b/src/flask/config.py\n@@ -234,6 +234,7 @@ class Config(dict):\n         filename: str,\n         load: t.Callable[[t.IO[t.Any]], t.Mapping],\n         silent: bool = False,\n+        mode: str = \"r\",\n     ) -> bool:\n         \"\"\"Update the values in the config from a file that is loaded\n         using the ``load`` parameter. The loaded data is passed to the\n@@ -254,6 +255,7 @@ class Config(dict):\n         :type load: ``Callable[[Reader], Mapping]`` where ``Reader``\n             implements a ``read`` method.\n         :param silent: Ignore the file if it doesn't exist.\n+        :param mode: The mode to open the file with. Defaults to ``\"r\"``.\n         :return: ``True`` if the file was loaded successfully.\n \n         .. versionadded:: 2.0\n@@ -261,7 +263,7 @@ class Config(dict):\n         filename = os.path.join(self.root_path, filename)\n \n         try:\n-            with open(filename) as f:\n+            with open(filename, mode) as f:\n                 obj = load(f)\n         except OSError as e:\n             if silent and e.errno in (errno.ENOENT, errno.EISDIR):\n",
+          "held_out": "failed"
+        }
+      ],
+      "controls": {
+        "baseline": "failed",
+        "gold": "passed",
+        "tests": [
+          "tests/test_config.py::test_config_from_file_toml"
+        ]
+      }
+    }
+  ]
+}

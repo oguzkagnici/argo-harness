@@ -4,25 +4,26 @@ Argo delivers small features alongside evaluation. Ship a useful workflow with a
 check, then use broader benchmark results to decide which settings to promote to defaults.
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
 
-## Harness and GUI delivery tracks · 2026-12-15
+## Harness and GUI delivery tracks · 2026-12-16
 
-The [orchestration stages](#multi-provider-orchestration-plan-2026-12-14)
-and [workspace phases](gui/README.md) advance independently. Only promote
-a default after its comparison passes. Record failures and timeouts with the
-same denominator as successful trials.
+Retain the [nine orchestration stages](#multi-provider-orchestration-plan-2026-12-14)
+and [five GUI phases](gui/README.md). The sequence below maps the new features
+to those milestones. Each stage can ship opt-in while its release checks run.
 
-| Priority | Harness | GUI | Evidence needed |
-|---|---|---|---|
-| Shipped for evaluation | Stages 1–6 cover named providers, shared budgets, explicit role routing, durable children and specialist memory. Stage 7 adds opt-in `argo compete` for selected files. | Phase 0 prototype and Phase 1 read-only `/ui` with session events, dependencies and pending approvals. | Provider failures, daemon crashes, memory isolation, worktree cancellation and desktop/mobile browser checks. |
-| Next | Finish Stage 7 validation. Compare single and multiple proposals across matched SWE-bench Lite IDs, charge every candidate and reviewer, and grade with held-out tests. | Phase 2 adds streaming runs, then pause/resume and one-time decisions. Include clear connection, expiry and retry states. | Improve verified resolution at matched cost before recommending competition. Kill and reconnect two clients around approval. Require one decision and one effect. |
-| Following | Stage 8 introduces external agent adapters, durable session identity and status reconciliation. | Phase 3 adds specialist selection, shared note revisions and provider usage. | Replay cancellations and disconnects across clients. Require role parity, zero unauthorized recall and correct token totals. |
-| Later | Stage 9 evaluates learned routing against fixed and rule-based choices. | Phase 4 evaluates secure remote access, installable web and desktop distribution. | Held-out GAIA, BFCL and research quality versus cost, keyboard navigation, mobile reconnection and multi-device authorization. |
+| Stage | GUI phase and current delivery | Next evidence or feature |
+|---|---|---|
+| 1–3 · Connections, capacity, budgets | Phase 0 design and Phase 1 monitor shipped. Phase 2 records model usage and estimates prices. | Phase 3 reconciles attempt IDs across parent, child, retry and reviewer sessions. Verify duplicate replay and unknown prices before showing team totals. |
+| 4 · Role routing | Phase 2 shows the model used for recorded responses. | Compare routed and fixed BFCL and reviewer accuracy across providers. |
+| 5 · Durable children | Phase 2 streams goal events, restores missed updates, surfaces blocked children first and supports pause, resume and decisions. | Measure p95 lag and bytes against polling. Restart a worker under two clients and compare time to find a blocked child in a compact tree. |
+| 6 · Specialists | Phase 1 protects specialist transcripts. Phase 2 keeps the same scope. | Phase 3 adds authorized specialist selection and revision-aware sharing. Test LongMemEval and cross-scope canaries. |
+| 7 · Competing repairs | Phase 2 streams real chat. Competition remains CLI-only and opt-in. [Paired local grading](../benchmarks/README.md#worktree-competition) found no advantage. | Test a verifier using public requirements, repeat on more IDs at matched spend and run official grading before any promotion. |
+| 8 · External adapters | Next major integration after Phase 2 recovery checks. Reuse the live view for remote agent identity, approval and cancellation. | Replay disconnects, duplicate decisions and restarts. Require consistent state and one effect. |
+| 9 · Learned routing | Phase 3 can expose route evidence. Phase 4 evaluates secure remote and desktop distribution independently. | Compare held-out GAIA, BFCL and research quality at fixed cost. Audit keyboard, touch and multi-device access. |
 
-The [workspace comparison and test plan](gui/REFERENCES.md) breaks down the
-next GUI work. Start Phase 2 with resumable goal updates and snapshot recovery.
-Then test a compact parent and child view that surfaces blocked work first.
-Before Phase 3 shows team costs, reconcile usage by billable attempt across
-retries and replays. Evaluate programmatic tool batches independently.
+**Independent experiment** · [Programmatic reads](../benchmarks/README.md#programmatic-reads)
+start with a local projection through the existing registry. Compare model
+accuracy and tokens on varied lookup tasks before exposing a tool. See
+[design references](gui/REFERENCES.md) for the NanoCode comparison.
 
 Open checks from earlier stages include repeated cross-model BFCL and reviewer
 trials and full-history LongMemEval correction accuracy. The new GUI respects
@@ -219,8 +220,9 @@ with one bounded batch per parent. Stage 6 supports operator-selected specialist
 passed. Full-history answer quality and automatic correction need separate trials.
 
 Stage 7 is available for scoped edits. The [competition benchmark](../benchmarks/README.md#worktree-competition)
-does not yet establish a resolution-rate advantage. GUI Phase 1 is read-only.
-Keep approval actions disabled until disconnect and duplicate-decision tests pass.
+does not yet establish a resolution-rate advantage. Phase 2 supports local
+supervision. The approval race and goal reconnect checks are separate from
+the remaining combined multi-client worker restart benchmark.
 
 Design references include [Amp connections](https://ampcode.com/docs/customize/model-routing),
 [LiteLLM routing](https://docs.litellm.ai/docs/routing), [RouteLLM](https://arxiv.org/abs/2406.18665)

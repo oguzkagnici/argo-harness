@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id);
 const tabs = [...document.querySelectorAll("[data-tab]")];
 let token = "", tab = "sessions", id = "", cursor = null, request, busy = false;
+let watch, run, reviewing = false, composing = false;
+const input = $("composer").querySelector("textarea");
 let lists = {sessions: [], goals: [], approvals: []};
 const title = row => row.goal || row.tool || row.id;
 const label = value => {
@@ -22,6 +24,8 @@ function notice(message = "") {
   $("notice").textContent = message;
 }
 function reset() {
+  watch?.abort();
+  reviewing = false;
   cursor = null;
   $("more").hidden = true;
   for (const key of ["summary", "events", "inspector"]) $(key).replaceChildren();
@@ -30,6 +34,13 @@ function lock() {
   request?.abort();
   request = null;
   busy = false;
+  run?.abort();
+  run = null;
+  $("new").disabled = false;
+  composing = false;
+  input.value = $("live").querySelector("p").textContent = "";
+  $("live").querySelector("strong").textContent = "Running…";
+  $("live").hidden = $("new").hidden = $("composer").hidden = true;
   token = id = $("key").value = $("search").value = "";
   lists = {sessions: [], goals: [], approvals: []};
   reset();
@@ -39,13 +50,17 @@ function lock() {
   $("sync").textContent = "Locked";
   $("key").focus();
 }
-async function get(path, signal) {
+async function api(path, signal, body) {
   const response = await fetch("/v1/" + path, {
-    headers: token ? {Authorization: "Bearer " + token} : {},
+    method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+    headers: {...(token ? {Authorization: "Bearer " + token} : {}), ...(body ? {"Content-Type": "application/json"} : {})},
     signal, cache: "no-store", redirect: "error"
   });
   if (!response.ok) throw new Error(String(response.status));
-  return response.json();
+  return response;
+}
+async function get(path, signal) {
+  return (await api(path, signal)).json();
 }
 function drawList() {
   $("list-label").textContent = tab === "approvals" ? "Pending approvals" : "Recent " + tab;
@@ -68,6 +83,9 @@ function drawList() {
   if (!$("items").children.length && query) add($("items"), "small", "No matches");
 }
 function select(next, key = "") {
+  composing = false;
+  input.value = "";
+  $("composer").hidden = true;
   tab = next;
   id = key;
   $("search").value = "";
@@ -75,8 +93,10 @@ function select(next, key = "") {
   drawList();
   refresh();
 }
-function show(row, state, metadata) {
-  reset();
+function show(row, state, metadata, update = false) {
+  if (!update) reset();
+  $("summary").replaceChildren();
+  $("inspector").replaceChildren();
   const mood = ["done", "final"].includes(state) ? "good" :
     ["failed", "error", "interrupted"].includes(state) ? "bad" :
     ["pending", "paused", "awaiting_approval"].includes(state) ? "warn" : "";
@@ -98,9 +118,10 @@ function link(name, kind, key) {
   button.onclick = () => select(kind, key);
   return button;
 }
-function events(page) {
+function events(page, prepend = false) {
+  const fragment = document.createDocumentFragment();
   for (const e of page.events) {
-    const block = add($("events"), "div", "", "entry");
+    const block = add(fragment, "div", "", "entry");
     block.dataset.kind = e.kind || e.role || e.type;
     add(block, "time", date(e.at || e.ts));
     add(block, "b", label(e.kind || e.role || e.type) + (e.name ? " · " + e.name : ""));
@@ -110,14 +131,46 @@ function events(page) {
       add(details, "summary", e.is_error ? "View error" : "View details");
       add(details, "pre", e.result || JSON.stringify(e.details, null, 2));
     } else {
-      const description = e.reason || e.model || e.stop_reason || e.task || e.total || e.total_tokens;
-      if (description) add(block, "p", e.type === "usage" ? Number(description).toLocaleString() + " tokens" :
+      const description = e.type === "usage" ? e.total ?? e.total_tokens :
+        e.reason || e.model || e.stop_reason || e.task;
+      if (description != null) add(block, "p", e.type === "usage" ? Number(description).toLocaleString() + " tokens" :
         e.stop_reason ? label(e.stop_reason) : description);
     }
   }
+  if (prepend) {
+    $("events").prepend(fragment);
+    return;
+  }
+  $("events").append(fragment);
   cursor = page.next_before;
   $("more").hidden = !cursor;
 }
+function renderGoal(page, row) {
+  const g = page.goal;
+  show(row || g, g.status, {Specialist: g.specialist, Retries: g.attempts,
+    "Pause waiting for": label(g.pause_waiting_for), Checkpoint: date(g.checkpoint_at),
+    "Last tool": g.last_tool_result?.name}, true);
+  if (g.parent_id) link("Parent · " + g.parent_id, "goals", g.parent_id);
+  if (g.session_id && !g.specialist) link("View session", "sessions", g.session_id);
+  if (g.children?.length) add($("inspector"), "h3", "Child goals");
+  const priority = child => child.status === "awaiting_approval" ? 0 : child.status === "done" ? 2 : 1;
+  for (const child of [...(g.children || [])].sort((a,b) => priority(a) - priority(b))) {
+    const brief = lists.goals.find(item => item.id === child.id)?.goal;
+    const button = link(brief || child.id, "goals", child.id);
+    button.className = "child";
+    button.dataset.state = child.status;
+    add(button, "small", label(child.status) + (brief ? " · " + child.id : ""));
+  }
+  if (g.status === "paused" || (g.status === "waiting_children" && g.pause_requested)) control("resume");
+  else if (["running","pending","waiting_children"].includes(g.status) && !g.pause_requested) control("pause");
+  if (g.status === "awaiting_approval") {
+    link("Review approvals", "approvals", lists.approvals.find(r => r.goal_id === g.id)?.id || "");
+  }
+  function control(verb) {
+    action($("inspector"), label(verb), () => submit("goals/" + encodeURIComponent(g.id) + "/" + verb, {}));
+  }
+}
+
 async function refresh(older = false) {
   request?.abort();
   const controller = request = new AbortController();
@@ -128,13 +181,15 @@ async function refresh(older = false) {
   notice();
   try {
     if (!older) {
+      watch?.abort();
       const [sessions, goals, approvals] = await Promise.all([
         get("sessions?monitor=true", signal), get("goals?monitor=true", signal), get("approvals?monitor=true", signal)
       ]);
       signal.throwIfAborted();
       lists = {sessions: sessions.data, goals: goals.goals, approvals: approvals.approvals};
       $("login").hidden = true;
-      $("view").hidden = false;
+      $("view").hidden = $("new").hidden = false;
+      $("composer").hidden = tab !== "sessions" || !!run;
       $("lock").hidden = !token;
       if (!id || (tab === "approvals" && !lists.approvals.some(r => r.id === id))) {
         id = lists[tab][0]?.id || "";
@@ -145,11 +200,11 @@ async function refresh(older = false) {
     if (!id) {
       reset();
       add($("summary"), "h1", "No " + tab + " yet");
-      add($("summary"), "p", "This read-only view updates when new activity arrives.");
+      add($("summary"), "p", "New activity will appear here.");
     } else if (tab === "approvals") {
       show(row, "awaiting_approval", {Source: row.source || "daemon", Requested: date(row.created_at)});
       add($("events"), "p", row.reason || "Operator approval required.");
-      add($("events"), "p", "Read-only view. Review the full request in the approval client.");
+      action($("events"), "Review request", () => review(row));
       if (row.goal_id) link("Related goal", "goals", row.goal_id);
     } else {
       const path = tab + "/" + encodeURIComponent(id) + (tab === "goals" ? "/history" : "");
@@ -157,7 +212,14 @@ async function refresh(older = false) {
       signal.throwIfAborted();
       if (!older && page.session) {
         const s = page.session;
+        input.placeholder = "Follow up in this session…";
         show(s, s.stop_reason, {Tokens: s.tokens.toLocaleString(), Iterations: s.iterations, "Tool calls": s.tool_calls, Errors: s.tool_errors});
+        if (Object.keys(s.usage_by_model).length) add($("inspector"), "h3", "Model usage");
+        for (const [model, usage] of Object.entries(s.usage_by_model)) {
+          add($("inspector"), "div", model);
+          const price = usage.estimated_usd === null ? "Price unknown" : "Est. $" + usage.estimated_usd.toFixed(5);
+          add($("inspector"), "small", usage.tokens.toLocaleString() + " tokens · " + price);
+        }
         if (Object.keys(s.tools).length) add($("inspector"), "h3", "Tools");
         for (const [name, data] of Object.entries(s.tools)) {
           const line = add($("inspector"), "div", "", "tool-count");
@@ -165,20 +227,9 @@ async function refresh(older = false) {
           add(line, "span", "× " + data.calls);
         }
       } else if (!older) {
-        const g = page.goal;
-        show(row || g, g.status, {Specialist: g.specialist, Retries: g.attempts,
-          "Pause waiting for": label(g.pause_waiting_for), Checkpoint: date(g.checkpoint_at),
-          "Last tool": g.last_tool_result?.name});
-        if (g.parent_id) link("Parent · " + g.parent_id, "goals", g.parent_id);
-        if (g.session_id && !g.specialist) link("View session", "sessions", g.session_id);
-        if (g.children?.length) add($("inspector"), "h3", "Child goals");
-        for (const child of g.children || []) {
-          const brief = lists.goals.find(item => item.id === child.id)?.goal;
-          const button = link(brief || child.id, "goals", child.id);
-          button.className = "child";
-          button.dataset.state = child.status;
-          add(button, "small", label(child.status) + (brief ? " · " + child.id : ""));
-        }
+        reset();
+        renderGoal(page, row);
+        follow(page.events[0]?.seq || 0);
       }
       if (page.session) page.events.reverse();
       events(page);
@@ -214,7 +265,10 @@ $("panel").onclick = () => {
 };
 for (const button of tabs) button.onclick = () => select(button.dataset.tab);
 $("search").oninput = drawList;
-$("refresh").onclick = () => refresh();
+$("refresh").onclick = () => {
+  composing = false;
+  refresh();
+};
 $("more").onclick = () => refresh(true);
 $("lock").onclick = lock;
 $("login").onsubmit = event => {
@@ -224,7 +278,174 @@ $("login").onsubmit = event => {
   refresh();
 };
 setInterval(() => {
-  if (!busy && $("login").hidden && !document.hidden && !document.querySelector("details[open]") &&
+  if (!busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !document.hidden && !document.querySelector("details[open]") &&
       $("events").childElementCount <= 50 && document.querySelector("main").scrollTop === 0 && !window.scrollY) refresh();
 }, 15000);
+
+// Both Argo streams use one JSON data line per event. Decode across TCP chunks.
+async function consume(response, handle) {
+  let buffer = "";
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  try {
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) return;
+      buffer += value;
+      let end;
+      while ((end = buffer.indexOf("\n\n")) >= 0) {
+        const [event, data] = buffer.slice(0, end).split("\n");
+        buffer = buffer.slice(end + 2);
+        if (event.startsWith("event: ") && data?.startsWith("data: ")) {
+          handle(event.slice(7), data.slice(6));
+        }
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+}
+
+async function follow(head) {
+  const controller = watch = new AbortController();
+  const {signal} = controller;
+  const goal = id;
+  while (!signal.aborted) {
+    try {
+      const response = await api("goals/" + encodeURIComponent(goal) + "/updates?after=" + head, signal);
+      await consume(response, (kind, data) => {
+        if (signal.aborted || kind !== "goal") return;
+        const frame = JSON.parse(data);
+        if (frame.goal.id !== goal || (frame.after !== null && frame.after !== head)) {
+          head = 0;
+          throw new Error("Gap");
+        }
+        head = frame.head;
+        const row = lists.goals.find(r => r.id === goal);
+        if (row) row.status = frame.goal.status;
+        drawList();
+        renderGoal(frame, row);
+        if (frame.after === null) $("events").replaceChildren();
+        events(frame, frame.after !== null);
+        $("sync").textContent = "Live";
+      });
+    } catch (error) {
+      if (signal.aborted) return;
+      if (error.message === "401") return lock();
+      if (error.message === "404") return refresh();
+    }
+    if (!signal.aborted) {
+      $("sync").textContent = "Reconnecting…";
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+  }
+}
+
+function action(parent, title, callback) {
+  const button = add(parent, "button", title, "action");
+  button.onclick = callback;
+  return button;
+}
+function failedAction(error) {
+  if (error.message === "401") return lock();
+  notice(error.message === "409" ? "Expired or already changed. Refresh to check the current state." :
+    "Connection lost. Check the current state before trying again.");
+}
+async function submit(path, body) {
+  const current = request;
+  for (const button of document.querySelectorAll(".action")) button.disabled = true;
+  try {
+    await api(path, current.signal, body);
+    if (current === request) await refresh();
+  } catch (error) {
+    if (current === request) failedAction(error);
+  }
+}
+async function review(row) {
+  reviewing = true;
+  const current = request;
+  const path = "approvals/" + encodeURIComponent(row.id);
+  try {
+    const detail = await get(path, current.signal);
+    if (current !== request || detail.id !== id) return;
+    const content = $("events");
+    content.replaceChildren();
+    add(content, "p", detail.reason);
+    add(content, "pre", detail.args);
+    if (detail.expires_at) add(content, "p", "Expires " + date(detail.expires_at));
+    add(content, "p", "Approving allows this tool call to run with the arguments above.");
+    action(content, "Approve once", () => submit(path, {approve: true}));
+    action(content, "Deny", () => submit(path, {approve: false}));
+  } catch (error) {
+    if (current === request) failedAction(error);
+  }
+}
+
+$("new").onclick = () => {
+  request?.abort();
+  request = null;
+  busy = false;
+  composing = true;
+  tab = "sessions";
+  id = input.value = $("search").value = "";
+  reset();
+  drawList();
+  notice();
+  $("composer").hidden = false;
+  add($("summary"), "h1", "New chat");
+  input.placeholder = "Ask Argo…";
+  input.focus();
+};
+$("stop").onclick = () => run?.abort();
+$("composer").onsubmit = async event => {
+  event.preventDefault();
+  const task = input.value.trim();
+  if (run || !task || tab !== "sessions" || busy) return;
+  const controller = run = new AbortController();
+  const output = $("live").querySelector("p");
+  const session = id;
+  $("composer").hidden = $("new").disabled = true;
+  $("live").hidden = false;
+  output.textContent = input.value = "";
+  notice();
+  const monitor = setInterval(async () => {
+    try {
+      const data = await get("approvals?monitor=true", controller.signal);
+      if (controller !== run) return;
+      lists.approvals = data.approvals;
+      tabs.find(b => b.dataset.tab === "approvals").querySelector("span").textContent = data.approvals.length;
+      $("live").querySelector("strong").textContent = data.approvals.length ?
+        "Pending decisions • Open Approvals" : "Running…";
+    } catch (error) {
+      if (controller === run && error.message === "401") lock();
+    }
+  }, 3000);
+  let result;
+  try {
+    const response = await api("agent", controller.signal, {task, stream: true, session_id: session || undefined});
+    await consume(response, (kind, data) => {
+      if (controller !== run) return;
+      if (kind === "delta") output.append(document.createTextNode(JSON.parse(data).text));
+      if (kind === "result") result = JSON.parse(data);
+      if (kind === "error") throw new Error("Run failed");
+    });
+    if (!result) throw new Error("Incomplete");
+    if (controller !== run) return;
+    if (tab === "sessions" && id === session) select("sessions", result.session_id);
+    else notice("Run finished. Open Sessions to view the result.");
+  } catch (error) {
+    if (controller !== run) return;
+    if (error.message === "401") return lock();
+    notice("Run stopped or disconnected. Check Sessions before retrying. No automatic retry.");
+  } finally {
+    clearInterval(monitor);
+    $("live").querySelector("strong").textContent = "Running…";
+    if (controller === run) {
+      run = null;
+      $("new").disabled = false;
+      $("live").hidden = true;
+      $("composer").hidden = tab !== "sessions";
+      output.textContent = "";
+    }
+  }
+};
 refresh();

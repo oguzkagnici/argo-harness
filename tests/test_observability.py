@@ -340,3 +340,18 @@ def test_cli_metrics_alerts_json_and_fail_gate(tmp_path):
     gated = subprocess.run(base + ["--fail-on-alert", "critical"], cwd=Path(__file__).resolve().parents[1],
                            env=env, capture_output=True, text=True, timeout=120)
     assert gated.returncode == 1, gated.stdout[-400:]
+
+
+def test_usage_rollup_counts_retries_and_deduplicates_replayed_events(tmp_path):
+    from argo.core.observability import usage_by_model
+
+    call = {"type": "usage", "model": "provider://a/model", "usage_id": "1",
+            "prompt": 8, "completion": 2, "total": 10}
+    events = [call, call.copy(), dict(call, usage_id="2"),
+              dict(call, usage_id="3", model="provider://b/model"), {"type": "usage", "total": 5}]
+    prices = {"provider://a/model": {"input": 1, "output": 2}}
+    usage = usage_by_model(events, prices)
+    assert usage["provider://a/model"] == {"calls": 2, "tokens": 20, "estimated_usd": 0.000024}
+    assert usage["provider://b/model"]["estimated_usd"] is None
+    assert usage["Unattributed"]["tokens"] == 5
+    assert summarize([write_session(tmp_path / "s.jsonl", events)])["tokens"]["total"] == 35

@@ -2246,6 +2246,45 @@ pytest -q
 
 ## Worktree competition
 
+### Paired local grading · 2026-12-16
+
+[Predictions, controls, calls and grades](results/worktree_competition_20261216.json)
+cover two SWE-bench Lite Flask issues with Evren DeepSeek V4.1 Flash.
+Both arms used the same source path, base revision and problem per issue,
+6,000 output tokens and a 64,000 total token ceiling. Seeds 0 and 1 reverse
+order and shuffle valid patches for review. They do not control provider sampling.
+
+| Proposals | Flask 4045 | Flask 4992 | All targeted tests passed | Reported tokens including review |
+|---|---|---|---|---|
+| One | 0/2 | 1/2 | 1/4 | 44,776 |
+| Two | 0/2 | 0/2 | 0/4 | 62,800 |
+
+All 12 generation and seven reviewer calls reported usage. Three two-arm
+candidate outputs failed JSON parsing. One trial had no patch and counts as
+unsolved. All four blueprint recommendations fixed the dotted blueprint
+name while missing the custom endpoint check. Two config recommendations
+added a mode argument where the held-out test expected `text=False`.
+The equal ceilings produced different actual costs. Two tasks cannot
+establish comparative quality. Keep competition opt-in.
+
+Reproduce generation using the command below with the matching base checkout
+and `src/flask/blueprints.py` for 4045 or `src/flask/config.py` for 4992.
+Use a separate output folder for each issue. Then run
+
+```sh
+python -m benchmarks.grade_competition /path/to/flask instance.json /tmp/paired /path/to/test-venv
+```
+
+Use a trusted test environment with Python 3.12, pytest 7.4.4, Werkzeug
+2.2.3, Jinja2 3.1.6, itsdangerous 2.1.2, click 8.1.8 and blinker 1.6.3.
+The grader checks out fresh worktrees, applies the instance test patch after
+generation and runs FAIL_TO_PASS under bubblewrap without network access.
+It ignores Python deprecation warnings for these older revisions. Every
+targeted test must fail on the base and pass with the gold patch. This
+local check excludes PASS_TO_PASS and official Docker evaluation.
+
+### Earlier pilot
+
 The [2026-12-15 live pilot](results/worktree_competition_20261215.json)
 uses SWE-bench Lite `pallets__flask-4992` at
 `4c288bc97ea371817199908d0d9b12de9dae327e`, with `src/flask/config.py`
@@ -2355,3 +2394,15 @@ distinct models before changing defaults.
 - SciFact sample is 100 queries over 1,000 docs, not the full corpus.
 - Workflow replay is deterministic and local; selector drift, CAPTCHAs, and cross-site flows are untested.
 - The injection suite, context benchmark, and citation set are local/synthetic and single-model; they show mechanism effects, not field performance.
+
+## Programmatic reads
+
+Run `python -m benchmarks.read_batch` for a deterministic registry check.
+Four fixture files contain a known amount and repeated filler. A Python
+projection returns just the amounts. Both paths sum to 10 and emit four
+start/end pairs. A denied write and external read must fail. The local run
+returned roughly 3,349 estimated tokens of full text versus 4 for the
+projection. Temporary path lengths affect the baseline. This measures only
+result size on a deliberately compressible fixture. A model never wrote the
+projection or selected tools. Evaluate model accuracy and end-to-end usage
+before considering a runtime feature.

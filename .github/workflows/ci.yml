@@ -27,7 +27,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Run tests
         run: python -m pytest -q -rs
-      - name: Check retrieval and repair benchmarks
+      - name: Check retrieval, repair and read batch benchmarks
         run: |
           python benchmarks/retrieval.py --self-check
           python benchmarks/repair.py --self-check
+          python -m benchmarks.read_batch

@@ -24,7 +24,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Streamin
 
 from .config import ArgoConfig
 from .core.agent import Agent
-from .core.observability import load_events, render_trace, usage_fields
+from .core.observability import load_events, render_trace, usage_by_model
 from .core.session import Session, list_sessions, _scrub
 from .daemon import GoalQueue
 from .llm.client import LLMClient
@@ -167,6 +167,16 @@ async def _cancel_task(task: asyncio.Task) -> None:
         await task
 
 
+def _goal_update(history: dict, after: int | None) -> dict:
+    """A cursor must occur in this goal's window. Global sequence IDs can skip."""
+    events = history["events"]
+    head = events[0]["seq"] if events else 0
+    for index, event in enumerate(events):
+        if event["seq"] == after:
+            return {"goal": history["goal"], "after": after, "head": head, "events": events[:index]}
+    return {**history, "after": None, "head": head}
+
+
 def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str = "dangerous",
                approval_timeout: float = 300.0, api_keys: dict[str, Any] | None = None,
                quota_path: str | Path | None = None) -> FastAPI:
@@ -203,7 +213,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             record = {"id": aid, "source": "serve", "tool": tool.name,
                       "args": {k: str(v)[:300] for k, v in (arguments or {}).items()},
                       "reason": danger or reason, "status": "pending", "created_at": time.time()}
-            pending[aid] = {"record": record, "future": fut}
+            pending[aid] = {"record": record, "future": fut, "arguments": json.dumps(arguments, default=str),
+                            "expires_at": record["created_at"] + approval_timeout}
             try:
                 return bool(await asyncio.wait_for(fut, timeout=approval_timeout))
             except asyncio.TimeoutError:
@@ -485,7 +496,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         return path
 
     def _summarize(session_id: str, events: list[dict[str, Any]]) -> dict[str, Any]:
-        tokens = sum(usage_fields(e)[2] for e in events if e.get("type") == "usage")
+        usage = usage_by_model(events, cfg.model_prices)
+        tokens = sum(row["tokens"] for row in usage.values())
         tools: dict[str, dict[str, float]] = {}
         errors = 0
         for ev in events:
@@ -500,7 +512,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                 errors += 1
         final = next((e for e in reversed(events) if e.get("type") == "run_end"), {})
         goal = next((e for e in events if e.get("type") == "run_start"), {}).get("task", "")
-        return {"id": session_id, "goal": goal, "tokens": tokens, "tool_calls": sum(r["calls"] for r in tools.values()),
+        return {"id": session_id, "goal": goal, "tokens": tokens, "usage_by_model": usage,
+                "tool_calls": sum(r["calls"] for r in tools.values()),
                 "tool_errors": errors, "stop_reason": final.get("stop_reason", ""),
                 "iterations": final.get("iterations", 0), "events": len(events),
                 "tools": {k: {**v, "seconds": round(v["seconds"], 2)} for k, v in sorted(tools.items())}}
@@ -638,7 +651,9 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         state = queue.set_paused(goal_id, paused)
         if state is None:
             raise HTTPException(404, "goal not found")
-        if state["status"] != ("paused" if paused else "pending") and not (paused and state["pause_requested"]):
+        resumed_children = not paused and state["status"] == "waiting_children" and not state["pause_requested"]
+        if (state["status"] != ("paused" if paused else "pending")
+                and not (paused and state["pause_requested"]) and not resumed_children):
             raise HTTPException(409, detail=state)
         return state
 
@@ -659,6 +674,45 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             raise HTTPException(404, "goal not found")
         return history
 
+    @app.get("/v1/goals/{goal_id}/updates")
+    async def updates(goal_id: str, request: Request, after: int | None = Query(None, ge=0)):
+        authorize(request)
+        if queue.goal_history(goal_id, 1) is None:
+            raise HTTPException(404, "goal not found")
+
+        async def stream():
+            cursor = after
+            last = None
+            heartbeat = time.monotonic()
+            while True:
+                history = queue.goal_history(goal_id)
+                if history is None:
+                    return
+                frame = _goal_update(history, cursor)
+                if frame["goal"] != last or frame["head"] != cursor:
+                    yield "event: goal\ndata: " + json.dumps(_scrub(frame)) + "\n\n"
+                    cursor, last = frame["head"], frame["goal"]
+                    heartbeat = time.monotonic()
+                elif time.monotonic() - heartbeat >= 15:
+                    yield ": keepalive\n\n"
+                    heartbeat = time.monotonic()
+                await asyncio.sleep(1)
+
+        return StreamingResponse(stream(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+    @app.get("/v1/approvals/{approval_id}")
+    async def review(approval_id: str, request: Request):
+        authorize(request)
+        entry = pending.get(approval_id)
+        if entry and not entry["future"].done():
+            data = {**entry["record"], "args": entry["arguments"], "expires_at": entry["expires_at"]}
+        else:
+            data = next((r for r in queue.pending_approvals() if r["id"] == approval_id), None)
+        if not data:
+            raise HTTPException(409, "Request expired or already decided")
+        return JSONResponse(data, headers={"Cache-Control": "no-store"})
+
     @app.get("/v1/approvals")
     async def approvals_list(request: Request, monitor: bool = False) -> dict[str, Any]:
         authorize(request)
@@ -673,14 +727,19 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     async def decide(approval_id: str, request: Request) -> dict[str, Any]:
         authorize(request)
         body = await request.json()
-        approve = bool(body.get("approve", False))
+        if not isinstance(body, dict) or type(body.get("approve")) is not bool:
+            raise HTTPException(400, "Expected a boolean decision")
+        approve = body["approve"]
         entry = pending.get(approval_id)
         if entry is not None:
+            if entry["future"].done() or time.time() >= entry["expires_at"]:
+                raise HTTPException(409, "Request expired or already decided")
             entry["record"]["status"] = "approved" if approve else "denied"
-            if not entry["future"].done():
-                entry["future"].set_result(approve)
+            entry["future"].set_result(approve)
             return {"ok": True, "approval_id": approval_id, "source": "serve", "approved": approve}
         res = queue.decide(approval_id, approve)
+        if not res["accepted"]:
+            raise HTTPException(409, "Request expired or already decided")
         return {"ok": True, "approval_id": approval_id, "source": "daemon", "approved": approve,
                 "resumed_goal": res.get("resumed_goal")}
 

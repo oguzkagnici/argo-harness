@@ -20,7 +20,7 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 
 ---
 
-## Read-only workspace
+## Live workspace
 
 Run `argo serve --host 127.0.0.1 --port 3000` and open
 [http://127.0.0.1:3000/ui](http://127.0.0.1:3000/ui). Add `--api-key`
@@ -28,9 +28,11 @@ to require a server key. The page keeps it in memory until lock or reload.
 Keep the server on loopback unless you have configured transport security
 and access controls. API keys share one operator workspace.
 
-Browse recent sessions, inspect tokens and tool results, follow child goals
-and view pending approvals. The UI sends only GET requests. Existing API and
-CLI clients remain responsible for decisions and execution.
+Start a chat or follow up in a session, monitor child goals, pause or resume
+daemon work, and review a tool call before approving or denying it. Use
+`--approvals all` to gate mutating tools in served runs. A chat stream is tied
+to the page. Closing it can interrupt the run. Daemon goal monitoring reconnects
+automatically. See the [operator guide](docs/gui/README.md).
 
 [Light workspace](docs/gui/live.png) · [Dark workspace](docs/gui/live-dark.png) · [GUI plan](docs/gui/README.md) · [Roadmap](docs/ROADMAP.md)
 

@@ -574,7 +574,7 @@ class GoalQueue:
                     self._goal_event(row["goal_id"], "approval_decided", approval_id=approval_id,
                                      decision="approve" if approve else "deny", followup_id=resumed,
                                      expires_at=decided_at + APPROVAL_GRANT_SECONDS if approve and resumed else None)
-        return {"id": approval_id, "approved": bool(approve), "resumed_goal": resumed}
+        return {"id": approval_id, "accepted": bool(cur.rowcount), "approved": bool(approve), "resumed_goal": resumed}
 
     # -------------------------------------------------------------- triggers
     def add_trigger(self, name: str, kind: str, spec: dict[str, Any], goal: str,

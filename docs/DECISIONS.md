@@ -1638,3 +1638,29 @@ visual choices to public examples and describe recovery checks for the next
 phase. Chromium tests switched appearance on both pages and exercised the
 inspector on desktop, tablet and phone. The offline suite passed 484 tests.
 These checks establish behavior. Visual preference still needs operator review.
+
+## Local supervision and paired repairs (2026-12-16)
+
+Keep [NanoCode's cursor recovery principle](gui/REFERENCES.md) scoped to the
+daemon event journal. The server checks the last 50 events each second and
+sends changes over authenticated fetch streams. Other goals consume sequence
+numbers, so a valid cursor must belong to the selected window. A missing
+cursor triggers a snapshot. Served chat has no equivalent durable cursor.
+Replaying a POST could repeat side effects. Show the interruption and keep
+retry manual.
+
+The browser fetches full arguments only on explicit review. A served future
+or the daemon's conditional database update determines which decision wins.
+The second client receives HTTP 409. Browser tests sever the stream socket,
+resume the goal and check for duplicate events. A real Evren chat smoke test
+returned the requested one-word answer with 7,170 reported tokens.
+
+Attribute usage to the recorded model or provider selector and store one ID
+per recorded response. Preserve legacy events lacking IDs. An estimate based
+on configured prices is only as complete as those events. Keep cross-session
+totals out of the inspector pending reconciliation.
+
+The [Stage 7 local pilot](../benchmarks/README.md#worktree-competition)
+found a shared blind spot in four independent review decisions on the
+blueprint issue. Test a requirement-derived public check before adding more
+proposals. Keep hidden tests out of generation and selection.

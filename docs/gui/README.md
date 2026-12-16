@@ -1,27 +1,41 @@
 # Argo workspace
 
-## Phase 1 · Live monitor
+## Phase 2 · Local chat and supervision
 
-Start `argo serve --host 127.0.0.1 --port 3000` and visit `/ui`.
-Use the server API key if prompted. This is a single-operator interface.
-The static shell contains no records. All data requests go through the API's
-existing authorization. An unlocked page retains its key in memory only.
-
-Use the monitor, sun or moon control to follow the system, choose warm white
-or switch to blue ash. Reloading restores the system setting. Hide Run details
-to give the timeline more room. The offline study uses the same palette.
-
-[Dark workspace](live-dark.png) · [Dark chat study](workspace-dark.png) · [Design sources and NanoCode comparison](REFERENCES.md)
+Run `argo serve --host 127.0.0.1 --port 3000 --approvals all` and visit
+`/ui`. Configure a server API key for access control. All clients share one
+operator workspace. The page keeps credentials in memory until lock or reload.
+The static shell contains no records.
 
 ![Live workspace with fixture session data](live.png)
 
-The monitor lists up to 30 recent default sessions, 50 goals, and pending
-approvals. Search filters the loaded list. The inspector shows usage, tools,
-checkpoint state, child links and retries. Event pages show newest first,
-50 at a time. The page refreshes every 15 seconds while visible and idle at
-the top. Use Refresh to return to the newest page. Decisions are disabled
-and approval arguments are omitted. Specialist sessions stay out of the
-default transcript view. Goal summaries are visible to the operator.
+[Dark workspace](live-dark.png) · [Dark chat study](workspace-dark.png) · [Design sources and NanoCode comparison](REFERENCES.md)
+
+Use the monitor, sun or moon to select system, light or dark appearance. The
+ship stands directly on the sidebar. Reload restores the system setting.
+
+- **Sessions** opens the latest session. Use **New chat** to start separately.
+  The composer sends a real task. While the response streams you can inspect
+  approvals in the same tab. Stop, lock, reload or a broken connection can
+  cancel the served run. Check the transcript before retrying. Effects already
+  performed may persist. The browser never automatically repeats a submission.
+- **Goals** follows the selected daemon goal, including child states and
+  pending pauses. A running worker pauses at a safe boundary. Resume puts
+  paused work back in the queue. Start a daemon worker separately to execute
+  queued work. The event stream reconnects with its last sequence and replaces
+  the timeline with a fresh page if the cursor falls outside the window.
+- **Approvals** lists summaries. Review request fetches the full arguments,
+  which may contain sensitive data. Check the tool, source and arguments before
+  selecting Approve once or Deny. Served requests have a timeout. Expired or
+  previously decided requests return a conflict. Refresh after an ambiguous
+  response. Keep this operator view private.
+- **Run details** shows recorded tokens by model and an estimate using configured
+  prices. Unknown prices stay unknown. Session figures exclude other sessions
+  and any usage the provider did not report. Specialist transcripts stay private.
+
+Search filters the loaded 30 sessions, 50 goals or pending approvals. History
+pages show 50 events, newest first. Refresh reloads the lists. Idle session
+and approval lists refresh every 15 seconds outside review or drafting.
 
 ## Phase 0 · Offline design study
 
@@ -46,7 +60,7 @@ rail becomes a menu and the inspector opens in a dialog.
 ![White sailboat at 152, 74, 37 and 24 pixels](sailboat-sizes.png)
 
 The approved white mark uses a curved, freestanding sail and a rising hull.
-The sidebar uses the 37 px mark and the conversation avatar uses 24 px. Status always has a text label.
+The sidebar uses a theme-aware mark and the conversation avatar uses 24 px. Status always has a text label.
 Amber is reserved for decisions and blue for primary actions. Show the
 exact proposed operation and its consequences beside the decision buttons.
 Keep private and group memory visibly separate. The names, provider usage,
@@ -65,7 +79,7 @@ agent output and untrusted tool arguments as text.
 |---|---|---|
 | 0 · Interaction concept (shipped) | Local sample sessions and sailboat mark in this folder | Playwright at 390, 820, 1120 and 1440 px. Zero external requests or page errors. Verify drafts and both decision paths. |
 | 1 · Read-only workspace (shipped) | Fetch `/v1/sessions`, session details, `/v1/goals`, goal history and `/v1/approvals`. Show child links, lease recovery and pending decisions. Paginate long histories. | Replay daemon chaos fixtures. Match every status and child ID. Exercise empty, loading, offline and 401 responses. Verify no secret or cross-session content after switching. |
-| 2 · Run and supervise | Stream `POST /v1/agent` using fetch. Add pause, resume and one-shot approval decisions. Show explicit pending, expired and disconnected states. | Disconnect during tool output, reload during approval, double click and race two tabs. Verify a single decision and a single effect. Never automatically resubmit a run on reconnect. |
+| 2 · Run and supervise (local delivery, hardening ongoing) | Stream `POST /v1/agent` using fetch. Add pause, resume and one-shot approval decisions. Show explicit pending, expired and disconnected states. | Disconnect during tool output, reload during approval, double click and race two tabs. Verify a single decision and a single effect. Never automatically resubmit a run on reconnect. |
 | 3 · Specialists and routing | Add server-authorized specialist selection and scoped session APIs. Show actual model routes, usage and group revisions. Require confirmation before publishing shared text. | Replay the memory canaries and stale-edit tests in two tabs. Compare displayed token totals against recorded usage. Require zero private content in unrelated views. |
 | 4 · Remote access | Evaluate installable web app and desktop packaging after the web workflow stabilizes. | Keyboard and screen reader audit, touch controls, reconnection on a slow link and authenticated multi-device approval race. |
 

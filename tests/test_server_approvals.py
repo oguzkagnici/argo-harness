@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 
 import pytest
 
@@ -131,3 +132,40 @@ async def test_served_agent_receives_the_gate(tmp_path, monkeypatch):
     async with client_for(off) as client:
         await client.post("/v1/agent", json={"task": "do it"})
     assert captured.get("approvals") is None
+
+
+async def test_exact_review_and_two_clients(tmp_path):
+    app = make_app(tmp_path, approvals="all", require_key="key")
+    command = "echo " + "x" * 400
+    gate = app.state.approval_gate
+    effects = []
+
+    async def action():
+        if await gate(FakeTool("bash"), {"command": command}, "Review"):
+            effects.append(command)
+
+    async with client_for(app) as first, client_for(app) as second:
+        task = asyncio.create_task(action())
+        await asyncio.sleep(0)
+        path = "/v1/approvals/" + next(iter(app.state.pending_approvals))
+        assert (await first.get(path)).status_code == 401
+        first.headers["Authorization"] = second.headers["Authorization"] = "Bearer key"
+        assert json.loads((await first.get(path)).json()["args"])["command"] == command
+        assert (await second.post(path, json={"approve": "false"})).status_code == 400
+        results = await asyncio.gather(first.post(path, json={"approve": True}),
+                                       second.post(path, json={"approve": True}))
+        assert sorted(r.status_code for r in results) == [200, 409]
+        await task
+        assert effects == [command]
+        assert (await first.get(path)).status_code == 409
+
+
+def test_goal_stream_snapshots_and_gaps():
+    from argo.server import _goal_update
+
+    # Other goals consume sequence numbers in the same database.
+    history = {"goal": {"id": "a"}, "events": [{"seq": 15}, {"seq": 12}], "next_before": 12}
+    for stale in (None, 4, 14, 99):
+        assert _goal_update(history, stale) == {**history, "head": 15, "after": None}
+    assert _goal_update(history, 12)["events"] == [{"seq": 15}]
+    assert _goal_update(history, 15)["events"] == []

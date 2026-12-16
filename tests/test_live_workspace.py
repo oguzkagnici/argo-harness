@@ -15,10 +15,46 @@ from argo.server import create_app
 pw = pytest.importorskip("playwright.async_api")
 
 
-async def test_live_workspace(tmp_path):
+async def test_live_workspace(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from argo.core.agent import RunResult
+    from argo.core.events import EventBus
+    from argo.core.session import Session
+    from argo.core.types import Usage
+    from argo.llm.client import StreamDelta
+
+    effects = []
+
+    class Chat:
+        def __init__(self, cfg, approvals, on_delta):
+            self.events = EventBus()
+            self.on_delta = on_delta
+            self.gate = approvals
+            self.memory = None
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+        async def run(self, task, session, stream):
+            assert stream and session is None
+            await self.on_delta(StreamDelta(text="Checking…"))
+            if await self.gate(SimpleNamespace(name="write_file"), {"path": "notes.txt"}, "Confirm write"):
+                effects.append(task)
+            sess = Session.create(cfg)
+            sess.record("run_start", task=task)
+            sess.record("message", role="assistant", content="Saved notes.")
+            sess.record("run_end", stop_reason="final", iterations=1)
+            return RunResult("Saved notes.", sess.id, 1, Usage())
+
+    monkeypatch.setattr("argo.server.Agent", Chat)
     cfg = ArgoConfig(workspace=tmp_path, data_dir=tmp_path, session_dir=tmp_path / "sessions")
     cfg.session_dir.mkdir()
     events = [{"type": "run_start", "task": "<img src=x> Verify report"}]
+    events.append({"type": "usage", "model": "demo", "total": 42})
     events += [{"type": "message", "role": "assistant", "content": f"answer {i}", "reasoning": "private"}
                for i in range(51)]
     (cfg.session_dir / "verify.jsonl").write_text("\n".join(map(json.dumps, events)))
@@ -29,7 +65,7 @@ async def test_live_workspace(tmp_path):
     q.delegate(parent, "owner", "verify", {"messages": [Message("assistant", tool_calls=[call])], "tool_calls": 0})
     child = q.claim_next("worker")["id"]
     q.request_approval(child, "write_file", {"secret": "do-not-show"}, "Confirm report output")
-    app = create_app(cfg, require_key="fixture-key")
+    app = create_app(cfg, require_key="fixture-key", approvals="all")
     server = uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="off"))
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -80,6 +116,7 @@ async def test_live_workspace(tmp_path):
                     await page.wait_for_selector("#notice", state="hidden")
                     await page.click("#more")
                     await page.get_by_text("answer 0", exact=True).wait_for()
+                    assert "42 tokens" in await page.inner_text("#events")
                     await page.click("[data-tab=goals]")
                     await page.get_by_text("Release checks", exact=False).first.click()
                     await page.locator("#inspector button", has_text=child).click()
@@ -94,11 +131,48 @@ async def test_live_workspace(tmp_path):
                     assert await page.is_visible("#key")
                     assert "Inspect files" not in await page.content()
                     await page.close()
+                await exercise_controls(browser, address, q, effects, server)
                 await browser.close()
         finally:
             server.should_exit = True
             await task
             q.db.close()
+
+
+async def exercise_controls(browser, address, q, effects, server):
+    page = await browser.new_page()
+    page.set_default_timeout(7000)
+    await page.goto(address + "/ui")
+    await page.fill("#key", "fixture-key")
+    await page.click("#login button")
+    goal = q.enqueue("Check live cursor")
+    await page.click("[data-tab=goals]")
+    await page.locator("h1", has_text="Check live cursor").wait_for()
+    await page.click("#inspector .action")
+    await page.get_by_role("button", name="Resume", exact=True).wait_for()
+    assert q.goal_history(goal)["goal"]["status"] == "paused"
+    await page.get_by_text("Live", exact=True).wait_for()
+    # Sever the actual SSE socket. Browser offline emulation can leave open streams alive.
+    for connection in list(server.server_state.connections):
+        connection.transport.abort()
+    await page.get_by_text("Reconnecting…", exact=True).wait_for()
+    q.set_paused(goal, False)
+    await page.locator("#summary .status", has_text="Pending").wait_for()
+    assert await page.locator("#events [data-kind=resumed]").count() == 1
+    await page.click("#new")
+    await page.fill("textarea", "Write notes")
+    await page.click("#composer button")
+    await page.get_by_text("Checking…", exact=True).wait_for()
+    await page.click("[data-tab=approvals]")
+    await page.get_by_text("Confirm write").wait_for()
+    await page.get_by_role("button", name="Review request").click()
+    await page.locator("pre", has_text="notes.txt").wait_for()
+    await page.get_by_role("button", name="Approve once").dblclick()
+    await page.wait_for_selector("#live", state="hidden")
+    await page.click("[data-tab=sessions]")
+    await page.get_by_text("Saved notes.").wait_for()
+    assert effects == ["Write notes"]
+    await page.close()
 
 
 def test_prototype_and_live_mark_match():
