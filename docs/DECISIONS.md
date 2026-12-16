@@ -1664,3 +1664,23 @@ The [Stage 7 local pilot](../benchmarks/README.md#worktree-competition)
 found a shared blind spot in four independent review decisions on the
 blueprint issue. Test a requirement-derived public check before adding more
 proposals. Keep hidden tests out of generation and selection.
+
+## Verifiable repairs and ambiguous decisions (2026-12-16)
+
+The [FreeHand, fx and CMCA review](HARNESS_RECOVERY.md) motivated two checks
+on the difference between a reported result and observable state.
+
+Stage 7 accepts an optional frozen Python reproducer. Exit 10 must demonstrate
+the bug on HEAD so a passing baseline, missing dependency or generic exception
+cannot qualify as evidence of a repair. The [retrospective Flask replay](../benchmarks/README.md#public-reproducer-replay)
+shows why the check and independent grading remain separate.
+
+The daemon now offers an authenticated read of decision state without tool
+arguments. After a lost POST response, the workspace reads that state and
+never automatically repeats the write. The winning decision, execution and
+external effect are distinct observations. Two Playwright contexts race the
+same approval against a real server. The test drops the winning response and
+kills a worker before or after a file append. Both clients see one decision,
+the external file has one line and the goal finishes or stops as interrupted,
+respectively. This fixture does not establish exactly-once behavior for
+arbitrary external services.

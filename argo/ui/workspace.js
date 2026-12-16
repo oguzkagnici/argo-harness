@@ -150,6 +150,9 @@ function renderGoal(page, row) {
   show(row || g, g.status, {Specialist: g.specialist, Retries: g.attempts,
     "Pause waiting for": label(g.pause_waiting_for), Checkpoint: date(g.checkpoint_at),
     "Last tool": g.last_tool_result?.name}, true);
+  if (g.status === "interrupted") {
+    add($("summary"), "p", "A tool may have already run. Check its effect before retrying.", "warn");
+  }
   if (g.parent_id) link("Parent · " + g.parent_id, "goals", g.parent_id);
   if (g.session_id && !g.specialist) link("View session", "sessions", g.session_id);
   if (g.children?.length) add($("inspector"), "h3", "Child goals");
@@ -350,13 +353,44 @@ function failedAction(error) {
   notice(error.message === "409" ? "Expired or already changed. Refresh to check the current state." :
     "Connection lost. Check the current state before trying again.");
 }
-async function submit(path, body) {
+// A decision can commit even when the response never arrives. Only retry the read.
+async function reconcile(path, current) {
+  if (current !== request) return;
+  const content = $("events");
+  content.replaceChildren();
+  notice("Checking decision…");
+  try {
+    const receipt = await get(path + "/status", AbortSignal.any([current.signal, AbortSignal.timeout(8000)]));
+    if (current !== request || receipt.id !== id) return;
+    notice();
+    if (receipt.status === "decided" && ["approve", "deny"].includes(receipt.decision)) {
+      const approved = receipt.decision === "approve";
+      const status = $("summary").querySelector(".status");
+      status.className = "status";
+      status.textContent = approved ? "Approved" : "Denied";
+      add(content, "p", "Recorded " + date(receipt.decided_at) + ". Check goal history for execution status.");
+      lists.approvals = lists.approvals.filter(item => item.id !== id);
+      drawList();
+      return;
+    }
+    notice("Still pending. Refresh to review the request again.");
+  } catch (error) {
+    if (current !== request) return;
+    if (error.message === "401") return lock();
+    notice("Decision unconfirmed. No automatic resubmission.");
+    action(content, "Check status", () => reconcile(path, current));
+  }
+}
+
+async function submit(path, body, durable = false) {
   const current = request;
   for (const button of document.querySelectorAll(".action")) button.disabled = true;
   try {
-    await api(path, current.signal, body);
+    await api(path, AbortSignal.any([current.signal, AbortSignal.timeout(15000)]), body);
+    if (durable) return reconcile(path, current);
     if (current === request) await refresh();
   } catch (error) {
+    if (durable && error.message !== "401") return reconcile(path, current);
     if (current === request) failedAction(error);
   }
 }
@@ -373,8 +407,9 @@ async function review(row) {
     add(content, "pre", detail.args);
     if (detail.expires_at) add(content, "p", "Expires " + date(detail.expires_at));
     add(content, "p", "Approving allows this tool call to run with the arguments above.");
-    action(content, "Approve once", () => submit(path, {approve: true}));
-    action(content, "Deny", () => submit(path, {approve: false}));
+    const durable = detail.source !== "serve";
+    action(content, "Approve once", () => submit(path, {approve: true}, durable));
+    action(content, "Deny", () => submit(path, {approve: false}, durable));
   } catch (error) {
     if (current === request) failedAction(error);
   }

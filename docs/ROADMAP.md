@@ -14,9 +14,9 @@ to those milestones. Each stage can ship opt-in while its release checks run.
 |---|---|---|
 | 1–3 · Connections, capacity, budgets | Phase 0 design and Phase 1 monitor shipped. Phase 2 records model usage and estimates prices. | Phase 3 reconciles attempt IDs across parent, child, retry and reviewer sessions. Verify duplicate replay and unknown prices before showing team totals. |
 | 4 · Role routing | Phase 2 shows the model used for recorded responses. | Compare routed and fixed BFCL and reviewer accuracy across providers. |
-| 5 · Durable children | Phase 2 streams goal events, restores missed updates, surfaces blocked children first and supports pause, resume and decisions. | Measure p95 lag and bytes against polling. Restart a worker under two clients and compare time to find a blocked child in a compact tree. |
+| 5 · Durable children | Phase 2 streams goal events, restores missed updates, surfaces blocked children first and supports pause, resume and decisions. | Measure p95 lag and bytes against polling. Two clients now reconcile a dropped decision across worker crashes. Next compare time to find blocked work in a compact tree. |
 | 6 · Specialists | Phase 1 protects specialist transcripts. Phase 2 keeps the same scope. | Phase 3 adds authorized specialist selection and revision-aware sharing. Test LongMemEval and cross-scope canaries. |
-| 7 · Competing repairs | Phase 2 streams real chat. Competition remains CLI-only and opt-in. [Paired local grading](../benchmarks/README.md#worktree-competition) found no advantage. | Test a verifier using public requirements, repeat on more IDs at matched spend and run official grading before any promotion. |
+| 7 · Competing repairs | Phase 2 streams real chat. Competition remains CLI-only and opt-in. [Paired local grading](../benchmarks/README.md#worktree-competition) found no advantage. | The opt-in reproducer now checks HEAD and each patch. Freeze requirements before generation on fresh IDs, compare at matched spend and run official grading. |
 | 8 · External adapters | Next major integration after Phase 2 recovery checks. Reuse the live view for remote agent identity, approval and cancellation. | Replay disconnects, duplicate decisions and restarts. Require consistent state and one effect. |
 | 9 · Learned routing | Phase 3 can expose route evidence. Phase 4 evaluates secure remote and desktop distribution independently. | Compare held-out GAIA, BFCL and research quality at fixed cost. Audit keyboard, touch and multi-device access. |
 
@@ -29,6 +29,11 @@ Open checks from earlier stages include repeated cross-model BFCL and reviewer
 trials and full-history LongMemEval correction accuracy. The new GUI respects
 the existing single-operator trust model. Per-user authorization is a
 prerequisite for a shared multi-user deployment.
+
+[Context ownership and recovery under faults](HARNESS_RECOVERY.md) compares
+FreeHand, fx and corrected CMCA results. Next test fx-style source checks on
+compacted notes, then selective model-directed pruning with retained history.
+Keep both experiments separate from default policy changes.
 
 ## Current product roadmap
 
@@ -221,8 +226,9 @@ passed. Full-history answer quality and automatic correction need separate trial
 
 Stage 7 is available for scoped edits. The [competition benchmark](../benchmarks/README.md#worktree-competition)
 does not yet establish a resolution-rate advantage. Phase 2 supports local
-supervision. The approval race and goal reconnect checks are separate from
-the remaining combined multi-client worker restart benchmark.
+supervision. Two browser clients now reconcile a lost approval response with a worker killed
+before or after a durable test effect. The next reliability check is a full
+server restart during review with a stale browser reconnecting.
 
 Design references include [Amp connections](https://ampcode.com/docs/customize/model-routing),
 [LiteLLM routing](https://docs.litellm.ai/docs/routing), [RouteLLM](https://arxiv.org/abs/2406.18665)

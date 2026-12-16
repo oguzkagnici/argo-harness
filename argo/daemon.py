@@ -515,6 +515,13 @@ class GoalQueue:
                 self._goal_event(goal_id, "approval_requested", approval_id=aid, tool=tool)
         return aid
 
+    def approval_status(self, approval_id: str) -> dict[str, Any] | None:
+        """Reconcile a lost decision response without returning arguments or issuing a grant."""
+        row = self.db.execute(
+            "SELECT id,goal_id,status,decision,decided_at FROM approvals WHERE id=?", (approval_id,)
+        ).fetchone()
+        return dict(row) if row else None
+
     def pending_approvals(self) -> list[dict[str, Any]]:
         return [dict(r) for r in self.db.execute(
             "SELECT * FROM approvals WHERE status='pending' ORDER BY created_at").fetchall()]

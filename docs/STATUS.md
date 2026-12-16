@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-16. The offline suite passed **487 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-16. The offline suite passed **492 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -28,8 +28,8 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Cost-aware routing + per-run USD cap | Done | `argo/core/router.py`, `argo/core/agent.py`, `tests/test_cost_router.py` (5) |
 | Always-on chaos (claim contention, SIGKILL, concurrent recovery) | Done + measured | `benchmarks/daemon_chaos.py`, `tests/test_daemon_chaos.py` (5) |
 | Persistent specialists | Opt-in | Private sessions, scoped notebooks, 21 negative probes and [LongMemEval retrieval parity](../benchmarks/README.md#specialist-memory) |
-| Competing worktree edits | Opt-in | [Verifier replay](../benchmarks/README.md#worktree-competition) passed. The new paired pilot passed targeted tests in 1/4 single and 0/4 two-candidate trials. Keep competition opt-in. |
-| Web workspace | Phase 2 · local supervision | [Live GUI and roadmap](gui/README.md). `tests/test_live_workspace.py` exercises the real server at 390, 820 and 1440 px, with appearance controls, plus desktop streaming, reconnection and decisions. |
+| Competing worktree edits | Opt-in | [Verifier replay](../benchmarks/README.md#worktree-competition) passed. The new paired pilot passed targeted tests in 1/4 single and 0/4 two-candidate trials. [Public checks](../benchmarks/README.md#public-reproducer-replay) disagree with hidden grading. Keep competition opt-in. |
+| Web workspace | Phase 2 · local supervision | [Live GUI and roadmap](gui/README.md). `tests/test_live_workspace.py` exercises the real server at 390, 820 and 1440 px, with appearance controls, plus desktop streaming, reconnection and decisions. `tests/test_daemon.py` covers two browser clients, a lost response and worker death on either side of the effect. |
 | Durable child goals | Opt-in | `--durable-delegation` enables bounded child batches and transactional result delivery. See [restart tests](../benchmarks/README.md#durable-child-goals). |
 | Retrieval rerank-base selection (`--rerank-base rrf\|dense`) | Done + measured | `benchmarks/retrieval.py`, `tests/test_retrieval_rerank_base.py` (2) |
 | Provider stream recovery | Done | `argo/llm/client.py`; incomplete/dropped streams error on both wire APIs and release the slot (`tests/test_provider_limits.py`) |

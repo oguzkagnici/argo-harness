@@ -702,3 +702,91 @@ def test_daemon_delegation_across_fresh_workers(tmp_path, monkeypatch):
     assert q.goal_history(gid)["goal"]["status"] == "done"
     assert observed == [("coordinator", True), ("engineer", False), ("engineer", False), ("coordinator", False)]
     assert [r["message"] for r in q.outbox()] == ["combined"]
+
+
+@pytest.mark.parametrize("boundary", ["before_effect", "after_effect"])
+async def test_two_workspaces_reconcile_dropped_decision_and_worker_crash(tmp_path, boundary):
+    """Two independent browser contexts lose the winning response and observe recovery."""
+    import socket
+
+    import uvicorn
+    from argo.server import create_app
+
+    pw = pytest.importorskip("playwright.async_api")
+    cfg = make_cfg(tmp_path)
+    queue = Daemon(cfg).queue
+    goal = queue.enqueue("send the notification and do the approved action")
+    ctx = multiprocessing.get_context("spawn")
+    await asyncio.to_thread(_kill_at_approval_boundary, ctx, tmp_path, "park")
+    approval, = queue.pending_approvals()
+    path = "/v1/approvals/" + approval["id"]
+    app = create_app(cfg, require_key="fixture")
+    server = uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="off"))
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        base = f"http://127.0.0.1:{sock.getsockname()[1]}"
+        job = asyncio.create_task(server.serve(sockets=[sock]))
+        try:
+            async with asyncio.timeout(10):
+                while not server.started:
+                    await asyncio.sleep(0.01)
+            async with pw.async_playwright() as playwright:
+                browser = await playwright.chromium.launch()
+                pages = [await browser.new_page() for _ in range(2)]
+                decisions = []
+
+                async def intercept(route):
+                    response = await route.fetch(max_retries=0)
+                    decisions.append(response.status)
+                    if response.status == 200:
+                        await route.abort()
+                    else:
+                        await route.fulfill(response=response)
+
+                for page in pages:
+                    page.set_default_timeout(10000)
+                    await page.goto(base + "/ui")
+                    await page.fill("#key", "fixture")
+                    await page.click("#login button")
+                    await page.click("[data-tab=approvals]")
+                    await page.get_by_role("button", name="Review request").click()
+                    await page.locator("pre", has_text="sudo fixture-append").wait_for()
+                    await page.route(base + path, intercept)
+
+                await asyncio.gather(*(p.get_by_role("button", name="Approve once").click() for p in pages))
+                for page in pages:
+                    await page.locator("#summary .status", has_text="Approved").wait_for()
+                    assert "sudo fixture-append" not in await page.inner_text("#events")
+                    await page.get_by_role("button", name="Related goal").click()
+                    await page.get_by_text("Live", exact=True).wait_for()
+                assert sorted(decisions) == [200, 409]
+                await asyncio.to_thread(_kill_at_approval_boundary, ctx, tmp_path, boundary)
+                _age_goal(queue, goal)
+                recovered = queue.recover_stale()
+                if boundary == "before_effect":
+                    assert recovered == [goal]
+                    worker = ctx.Process(target=_approval_worker, args=(tmp_path, "resumed"))
+                    worker.start()
+                    try:
+                        await asyncio.to_thread(worker.join, 15)
+                        assert worker.exitcode == 0
+                    finally:
+                        if worker.is_alive():
+                            worker.kill()
+                            worker.join(10)
+                    expected = "Done"
+                else:
+                    assert not recovered and queue.claim_next("replacement") is None
+                    expected = "Interrupted"
+                for page in pages:
+                    await page.locator("#summary .status", has_text=expected).wait_for()
+                    assert await page.locator('[data-kind="approval_decided"]').count() == 1
+                    if expected == "Interrupted":
+                        assert "may have already run" in await page.inner_text("#summary")
+                assert (tmp_path / "external-effect").read_text().splitlines() == ["sudo fixture-append"]
+                assert len(decisions) == 2
+                await browser.close()
+        finally:
+            server.should_exit = True
+            await job
+            queue.db.close()

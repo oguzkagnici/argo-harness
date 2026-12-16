@@ -50,7 +50,25 @@ independent proposals use detached worktrees. Each worker gets one generation.
 The verifier checks exact edits, Python syntax and Git whitespace. The optional
 operator command runs without a shell inside network-disabled Linux bubblewrap
 with a minimal environment and no fallback to the host. It requires
-`policy.shell = "auto"` and plan mode off. With no `--verify`, no tests run.
+`policy.shell = "auto"` and plan mode off. The same policy applies to `--reproduce`.
+Without either option there is no behavioral test.
+
+Use `--reproduce /path/to/check.py` to require a change in behavior. Supply a
+trusted Python script that exits 10 specifically for the bug, 0 for correct
+behavior and any other code for a broken check. For a parser expected to
+return an empty list on empty input, a minimal script is
+
+```python
+from parser import parse
+raise SystemExit(0 if parse("") == [] else 10)
+```
+
+Argo reads the script once and runs it with the current Python interpreter
+in isolated mode, with `src` and the checkout on the import path. The checkout
+is read-only. Use temporary storage for fixtures. If HEAD fails to reproduce
+the bug, generation stops before model calls. Candidates must pass the script
+and any separate `--verify` command before review. A passing check covers only
+the specified behavior. See the [Flask replay](benchmarks/README.md#public-reproducer-replay).
 
 A separate reviewer receives the valid diffs in seeded order without worker
 identities. It may reject all of them. JSON output contains the base commit,
@@ -376,7 +394,9 @@ decision arrives:
 
 ```bash
 curl -s http://127.0.0.1:8000/v1/approvals                    # pending: [{id, tool, args, reason, source}]
-curl -s -X POST http://127.0.0.1:8000/v1/approvals/<id> \
+id="replace-with-reviewed-request-id"
+curl -s "http://127.0.0.1:8000/v1/approvals/$id/status"      # daemon only, no arguments
+curl -s -X POST "http://127.0.0.1:8000/v1/approvals/$id" \
      -H 'Content-Type: application/json' -d '{"approve": true}'
 ```
 

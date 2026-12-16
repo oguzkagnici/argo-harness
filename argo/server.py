@@ -701,6 +701,14 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         return StreamingResponse(stream(), media_type="text/event-stream",
                                  headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
+    @app.get("/v1/approvals/{approval_id}/status")
+    async def approval_status(approval_id: str, request: Request):
+        authorize(request)
+        receipt = queue.approval_status(approval_id)
+        if receipt is None:
+            raise HTTPException(404, "No durable approval record")
+        return JSONResponse(receipt, headers={"Cache-Control": "no-store"})
+
     @app.get("/v1/approvals/{approval_id}")
     async def review(approval_id: str, request: Request):
         authorize(request)

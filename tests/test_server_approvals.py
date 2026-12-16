@@ -169,3 +169,27 @@ def test_goal_stream_snapshots_and_gaps():
         assert _goal_update(history, stale) == {**history, "head": 15, "after": None}
     assert _goal_update(history, 12)["events"] == [{"seq": 15}]
     assert _goal_update(history, 15)["events"] == []
+
+
+async def test_daemon_receipt_is_authenticated_and_never_exposes_arguments(tmp_path):
+    from argo.daemon import GoalQueue
+
+    app = make_app(tmp_path, require_key="key")
+    queue = GoalQueue(tmp_path / "data/daemon.sqlite")
+    try:
+        gid = queue.enqueue("Prepare notes")
+        aid = queue.request_approval(gid, "write_file", {"content": "private"}, "check")
+        path = f"/v1/approvals/{aid}"
+        async with client_for(app) as client:
+            assert (await client.get(path + "/status")).status_code == 401
+            client.headers["Authorization"] = "Bearer key"
+            assert (await client.get(path + "/status")).json()["status"] == "pending"
+            assert (await client.post(path, json={"approve": False})).status_code == 200
+            assert (await client.post(path, json={"approve": True})).status_code == 409
+            receipt = await client.get(path + "/status")
+            assert receipt.headers["cache-control"] == "no-store"
+            assert receipt.json()["decision"] == "deny"
+            assert "private" not in receipt.text and "args" not in receipt.json()
+            assert (await client.get("/v1/approvals/unknown/status")).status_code == 404
+    finally:
+        queue.db.close()

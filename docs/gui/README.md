@@ -27,8 +27,13 @@ ship stands directly on the sidebar. Reload restores the system setting.
 - **Approvals** lists summaries. Review request fetches the full arguments,
   which may contain sensitive data. Check the tool, source and arguments before
   selecting Approve once or Deny. Served requests have a timeout. Expired or
-  previously decided requests return a conflict. Refresh after an ambiguous
-  response. Keep this operator view private.
+  previously decided requests return a conflict. For daemon approvals the
+  workspace reads the recorded decision after submission, including after a
+  lost response or conflict. If the decision is unconfirmed, Check status
+  repeats only the read. An approval permits work. Follow Related goal to see
+  whether it finished. If interrupted, inspect the external effect before a
+  manual retry. Served approvals are transient and have no durable receipt.
+  Keep this operator view private.
 - **Run details** shows recorded tokens by model and an estimate using configured
   prices. Unknown prices stay unknown. Session figures exclude other sessions
   and any usage the provider did not report. Specialist transcripts stay private.
