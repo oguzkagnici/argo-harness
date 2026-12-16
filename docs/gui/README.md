@@ -7,6 +7,12 @@ Use the server API key if prompted. This is a single-operator interface.
 The static shell contains no records. All data requests go through the API's
 existing authorization. An unlocked page retains its key in memory only.
 
+Use the monitor, sun or moon control to follow the system, choose warm white
+or switch to blue ash. Reloading restores the system setting. Hide Run details
+to give the timeline more room. The offline study uses the same palette.
+
+[Dark workspace](live-dark.png) · [Dark chat study](workspace-dark.png) · [Design sources and NanoCode comparison](REFERENCES.md)
+
 ![Live workspace with fixture session data](live.png)
 
 The monitor lists up to 30 recent default sessions, 50 goals, and pending
@@ -34,7 +40,7 @@ no commands.
 workflow. [Turnstone](https://myturnstone.ai/facts) informs the specialist
 identity and memory context. Keep the conversation in the center. The left
 rail shows work that needs attention. The right inspector explains which
-agent, model, context budget and child tasks are involved. On a phone the
+agent, model, context budget and child tasks are involved. In the offline study on a phone the
 rail becomes a menu and the inspector opens in a dialog.
 
 ![White sailboat at 152, 74, 37 and 24 pixels](sailboat-sizes.png)

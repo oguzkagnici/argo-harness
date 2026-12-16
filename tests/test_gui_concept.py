@@ -17,6 +17,16 @@ async def test_gui_concept():
             page.on("request", lambda req: external.append(req.url) if req.url != url else None)
             page.set_default_timeout(5000)
             await page.goto(url)
+            await page.emulate_media(color_scheme="dark")
+            ink = "getComputedStyle(document.body).color"
+            dark = await page.evaluate(ink)
+            await page.click("[data-theme=light]")
+            assert await page.evaluate(ink) != dark
+            await page.click("[data-theme=dark]")
+            assert await page.evaluate(ink) == dark
+            await page.click("[data-theme=system]")
+            assert await page.get_attribute("[data-theme=system]", "aria-pressed") == "true"
+            assert await page.evaluate(ink) == dark
             assert await page.evaluate("document.body.scrollWidth") <= width
             await page.click("#inspect")
             await page.click("#close")

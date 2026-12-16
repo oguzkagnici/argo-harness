@@ -48,6 +48,7 @@ async function get(path, signal) {
   return response.json();
 }
 function drawList() {
+  $("list-label").textContent = tab === "approvals" ? "Pending approvals" : "Recent " + tab;
   for (const button of tabs) {
     button.setAttribute("aria-current", String(button.dataset.tab === tab));
     button.querySelector("span").textContent = lists[button.dataset.tab].length;
@@ -57,7 +58,9 @@ function drawList() {
   $("items").replaceChildren();
   for (const row of lists[tab]) {
     if (!(title(row) + row.id).toLowerCase().includes(query)) continue;
-    const item = add($("items"), "button", title(row));
+    const item = add($("items"), "button", "");
+    add(item, "span", title(row));
+    item.title = title(row);
     item.setAttribute("aria-current", String(id === row.id));
     add(item, "small", label(row.status || row.stop_reason || row.source || row.id));
     item.onclick = () => select(tab, row.id);
@@ -77,9 +80,11 @@ function show(row, state, metadata) {
   const mood = ["done", "final"].includes(state) ? "good" :
     ["failed", "error", "interrupted"].includes(state) ? "bad" :
     ["pending", "paused", "awaiting_approval"].includes(state) ? "warn" : "";
-  add($("summary"), "span", label(state || "In progress or incomplete"), "status " + mood);
+  const meta = add($("summary"), "div", "", "meta");
+  add(meta, "span", label(state || "In progress or incomplete"), "status " + mood);
+  add(meta, "small", row.id);
   add($("summary"), "h1", title(row));
-  add($("summary"), "p", row.id);
+  add($("summary"), "h3", tab === "approvals" ? "Request" : "Activity");
   add($("inspector"), "h2", "Run details");
   const list = add($("inspector"), "dl", "");
   for (const [key, value] of Object.entries(metadata)) {
@@ -89,7 +94,9 @@ function show(row, state, metadata) {
   }
 }
 function link(name, kind, key) {
-  add($("inspector"), "button", name).onclick = () => select(kind, key);
+  const button = add($("inspector"), "button", name);
+  button.onclick = () => select(kind, key);
+  return button;
 }
 function events(page) {
   for (const e of page.events) {
@@ -151,7 +158,12 @@ async function refresh(older = false) {
       if (!older && page.session) {
         const s = page.session;
         show(s, s.stop_reason, {Tokens: s.tokens.toLocaleString(), Iterations: s.iterations, "Tool calls": s.tool_calls, Errors: s.tool_errors});
-        for (const [name, data] of Object.entries(s.tools)) add($("inspector"), "p", name + " × " + data.calls);
+        if (Object.keys(s.tools).length) add($("inspector"), "h3", "Tools");
+        for (const [name, data] of Object.entries(s.tools)) {
+          const line = add($("inspector"), "div", "", "tool-count");
+          add(line, "code", name);
+          add(line, "span", "× " + data.calls);
+        }
       } else if (!older) {
         const g = page.goal;
         show(row || g, g.status, {Specialist: g.specialist, Retries: g.attempts,
@@ -159,7 +171,14 @@ async function refresh(older = false) {
           "Last tool": g.last_tool_result?.name});
         if (g.parent_id) link("Parent · " + g.parent_id, "goals", g.parent_id);
         if (g.session_id && !g.specialist) link("View session", "sessions", g.session_id);
-        for (const child of g.children || []) link(child.id + " · " + label(child.status), "goals", child.id);
+        if (g.children?.length) add($("inspector"), "h3", "Child goals");
+        for (const child of g.children || []) {
+          const brief = lists.goals.find(item => item.id === child.id)?.goal;
+          const button = link(brief || child.id, "goals", child.id);
+          button.className = "child";
+          button.dataset.state = child.status;
+          add(button, "small", label(child.status) + (brief ? " · " + child.id : ""));
+        }
       }
       if (page.session) page.events.reverse();
       events(page);
@@ -181,6 +200,18 @@ async function refresh(older = false) {
     if (controller === request) busy = false;
   }
 }
+for (const button of document.querySelectorAll("[data-theme]")) {
+  button.onclick = () => {
+    document.documentElement.dataset.appearance = button.dataset.theme;
+    for (const option of document.querySelectorAll("[data-theme]")) {
+      option.setAttribute("aria-pressed", String(option === button));
+    }
+  };
+}
+$("panel").onclick = () => {
+  const hidden = $("view").classList.toggle("compact");
+  $("panel").setAttribute("aria-expanded", String(!hidden));
+};
 for (const button of tabs) button.onclick = () => select(button.dataset.tab);
 $("search").oninput = drawList;
 $("refresh").onclick = () => refresh();

@@ -1624,3 +1624,17 @@ approval arguments and discards credentials on lock. Static assets ship in
 the wheel. The operator's white sail and hull are an SVG traced from the
 provided reference without the number or surrounding noise. See the
 [GUI plan](gui/README.md) for the next decision and reconnect tests.
+
+## Workspace layers and appearance (2026-12-16)
+
+The operator found the panel boundaries too sharp. Give the conversation a
+single raised surface, keep navigation on the window background and make the
+inspector optional. Follow system appearance by default and keep overrides
+in page memory. Use reduced transparency when requested. The navy composer
+action remains in the offline study pending Phase 2.
+
+[Design references and NanoCode comparison](gui/REFERENCES.md) connect the
+visual choices to public examples and describe recovery checks for the next
+phase. Chromium tests switched appearance on both pages and exercised the
+inspector on desktop, tablet and phone. The offline suite passed 484 tests.
+These checks establish behavior. Visual preference still needs operator review.

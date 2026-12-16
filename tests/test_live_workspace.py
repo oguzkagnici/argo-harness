@@ -41,7 +41,7 @@ async def test_live_workspace(tmp_path):
             address = f"http://127.0.0.1:{sock.getsockname()[1]}"
             async with pw.async_playwright() as playwright:
                 browser = await playwright.chromium.launch()
-                for width in (1440, 390):
+                for width in (1440, 820, 390):
                     page = await browser.new_page(viewport={"width": width, "height": 850})
                     page.set_default_timeout(5000)
                     calls = []
@@ -56,6 +56,21 @@ async def test_live_workspace(tmp_path):
                     await page.wait_for_selector("#summary h1")
                     assert await page.inner_text("h1") == "<img src=x> Verify report"
                     assert not await page.locator("article img").count()
+                    await page.emulate_media(color_scheme="dark")
+                    ink = "getComputedStyle(document.body).color"
+                    dark = await page.evaluate(ink)
+                    await page.click("[data-theme=light]")
+                    assert await page.evaluate(ink) != dark
+                    await page.click("[data-theme=dark]")
+                    assert await page.evaluate(ink) == dark
+                    await page.click("[data-theme=system]")
+                    assert await page.get_attribute("[data-theme=system]", "aria-pressed") == "true"
+                    assert await page.evaluate(ink) == dark
+                    await page.click("#panel")
+                    assert not await page.is_visible("#inspector")
+                    assert await page.get_attribute("#panel", "aria-expanded") == "false"
+                    await page.click("#panel")
+                    assert await page.is_visible("#inspector")
                     assert await page.evaluate("document.body.scrollWidth") <= width
                     await page.context.set_offline(True)
                     await page.click("#refresh")

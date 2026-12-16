@@ -5,80 +5,120 @@
 <title>Argo · Workspace concept</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#172a3c;--dim:#677587;--edge:#dfe5eb;--blue:#345ee5;--mint:#47d5ae}
-body{margin:0;color:var(--ink);background:#f6f8fb;font:14px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#232b36, #edf1f7);
+  --dim: light-dark(#626975, #acb6c4);
+  --base: light-dark(#f3f1eb, #181e27);
+  --wash: light-dark(#e1e7eb, #263446);
+  --sheet: light-dark(rgb(255 255 253 / 86%), rgb(35 43 55 / 88%));
+  --solid: light-dark(#fffefd, #232b37);
+  --float: light-dark(rgb(255 255 255 / 80%), rgb(59 70 87 / 78%));
+  --tint: light-dark(rgb(40 57 82 / 5%), rgb(182 202 236 / 8%));
+  --hover: light-dark(rgb(35 55 87 / 8%), rgb(181 204 236 / 13%));
+  --hair: light-dark(rgb(24 44 70 / 9%), rgb(213 226 255 / 12%));
+  --edge: light-dark(rgb(255 255 255 / 72%), rgb(255 255 255 / 7%));
+  --navy: #19385e;
+  --blue: light-dark(#193f70, #aecaf2);
+  --good: light-dark(#25644e, #94ddc1);
+  --warn: light-dark(#885016, #ffd195);
+  --bad: light-dark(#943132, #ffada8);
+  --shadow: 0 8px 28px -9px light-dark(#24385022,#0006), 0 1px 4px #142d4510, inset 0 0 0 1px var(--edge);
+  --lift: 0 2px 7px #071d3510, 0 1px 2px #071d350b, inset 0 0 0 1px var(--edge);
+}
+:root[data-appearance="light"] { color-scheme: light }
+:root[data-appearance="dark"] { color-scheme: dark }
+.themes {
+  display:inline-flex; align-items:center; background:var(--tint);
+  padding:3px; border-radius:24px; gap:2px;
+}
+.themes button {
+  display:grid; place-items:center; padding:0; border:0;
+  width:32px; height:28px; color:var(--dim); background:transparent; border-radius:18px;
+}
+.themes button:hover { background:var(--hover) }
+.themes button[aria-pressed=true] { background:var(--float); color:var(--blue); box-shadow:var(--lift) }
+.themes svg { width:16px; height:16px }
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+  :root { --sheet:var(--solid); --float:light-dark(white,#374356); --dim:var(--ink) }
+}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 3% 105%,var(--wash),transparent 60%),var(--base);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
 button,textarea{font:inherit;color:inherit}
-button{border:0;background:none;cursor:pointer;border-radius:8px;padding:8px 12px;display:inline-flex;gap:9px;align-items:center;justify-content:center;font-weight:550}
-button:hover{background:#eaf0fb}
+button{border:0;background:none;cursor:pointer;border-radius:13px;padding:8px 12px;display:inline-flex;gap:9px;align-items:center;justify-content:center;font-weight:550}
+button:hover{background:var(--hover)}
 button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #71a4ff}
 svg{height:18px;width:18px;flex:none;vertical-align:middle}
-#app{display:grid;grid-template-columns:245px 1fr;height:100dvh}
-nav{background:#112336;color:#cad5e1;padding:22px 15px;display:flex;flex-direction:column;overflow:auto}
-.brand{display:flex;gap:10px;align-items:center;color:white;font-size:25px;font-weight:650;letter-spacing:-1px;margin:0 9px 26px}
-.brand svg{width:37px;height:37px}
-.tag{font:600 10px/1.5 monospace;letter-spacing:1px;text-transform:uppercase;padding:3px 7px;border:1px solid #47596a;border-radius:5px;color:#bdd0dc;margin-left:auto}
+#app{display:grid;grid-template-columns:clamp(245px,20vw,310px) minmax(0,1fr);height:100dvh}
+nav{padding:25px 18px;display:flex;flex-direction:column;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:24px;font-weight:650;letter-spacing:-1px;margin:0 9px 26px}
+.brand svg{width:35px;height:35px;background:var(--navy);border-radius:11px;padding:4px}
+.tag{font:600 10px/1.5 monospace;letter-spacing:1px;text-transform:uppercase;padding:3px 7px;background:var(--tint);border-radius:8px;color:var(--dim);margin-left:auto}
 nav button{width:100%;justify-content:start;text-align:left;font-size:13px;padding:10px 12px}
-nav button:hover,nav button.on{background:#243c54;color:white}
-nav .new{background:#fff;color:#15273b;justify-content:center;margin-bottom:22px}
-nav .new:hover{background:#daf8ef;color:#112336}
-.count{margin-left:auto;color:#ffd085;background:#614b36;min-width:20px;border-radius:6px;text-align:center}
+nav button:hover,nav button.on{background:var(--hover);color:var(--blue)}
+nav .new{background:var(--float);box-shadow:var(--lift);color:var(--blue);justify-content:center;margin-bottom:22px}
+nav .new:hover{background:var(--hover);color:var(--ink)}
+.count{margin-left:auto;color:var(--warn);background:color-mix(in srgb,currentColor 10%,transparent);min-width:20px;border-radius:6px;text-align:center}
 .label{font-size:11px;font-weight:650;color:var(--dim);text-transform:uppercase;letter-spacing:1.3px}
-nav .label{margin:24px 12px 9px;color:#8da5ba}
+nav .label{margin:24px 12px 9px;color:var(--dim)}
 .dot{width:7px;height:7px;border-radius:50%;background:#a1afc0;display:inline-block;flex:none}
-.on .dot{background:var(--mint)}
-footer{margin-top:auto;padding:20px 10px 0;border-top:1px solid #33465a;font-size:13px}
-footer .dot{background:var(--mint);margin-right:7px}
-main{display:grid;min-width:0;grid-template-rows:65px 1fr}
-header{display:flex;align-items:center;gap:12px;padding:0 30px;background:white;border-bottom:1px solid var(--edge);font-size:13px}
+.on .dot{background:var(--blue)}
+footer{margin-top:auto;padding:20px 10px 0;font-size:13px}
+footer .dot{background:var(--blue);margin-right:7px}
+main{margin:12px 12px 12px 0;background:var(--sheet);border-radius:25px;box-shadow:var(--shadow);overflow:hidden;display:grid;min-width:0;grid-template-rows:65px 1fr}
+header{display:flex;align-items:center;gap:12px;padding:0 30px;font-size:13px}
 small,.muted{color:var(--dim);font-weight:400}
 small{font-size:12px}
 header .right{margin-left:auto}
-#workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}
-#conversation{min-width:0;display:flex;flex-direction:column;padding:30px clamp(24px,4vw,72px) 24px;background:white;overflow:auto}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(235px,21vw,305px);min-height:0}
+#conversation{min-width:0;display:flex;flex-direction:column;padding:30px clamp(24px,4vw,72px) 24px;overflow:auto}
 article,#composer{width:100%;max-width:800px;margin:0 auto}
 h1{font-size:clamp(23px,2vw,31px);letter-spacing:-.9px;margin:8px 0 6px;line-height:1.23}
 h2{font-size:16px;letter-spacing:-.3px;margin:0 0 14px}
 p{margin:8px 0 16px}
-.pill{display:inline-flex;gap:6px;align-items:center;background:#e4f6ef;color:#14705a;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.pill{display:inline-flex;gap:6px;align-items:center;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--good);padding:4px 9px;border-radius:20px;font-size:12px;font-weight:600}
 .pill .dot{background:currentColor}
 .row{display:flex;align-items:center;gap:10px}
 .between{justify-content:space-between}
-.bubble{background:#f0f4fb;border-radius:15px 15px 3px 15px;margin:30px 0 26px auto;padding:14px 18px;width:fit-content;max-width:88%}
-.avatar{background:#15314b;border-radius:9px;display:grid;place-items:center;width:32px;height:32px}
+.bubble{background:var(--tint);border-radius:19px 19px 4px 19px;margin:30px 0 26px auto;padding:14px 18px;width:fit-content;max-width:88%}
+.avatar{background:var(--navy);border-radius:9px;display:grid;place-items:center;width:32px;height:32px}
 .avatar svg{width:24px;height:24px}
 .reply{margin:0 0 28px 42px}
-details,.approval,#composer{border-radius:12px;border:1px solid var(--edge)}
+details,.approval,#composer{border-radius:18px;background:var(--tint)}
 details{padding:11px 14px;font-size:13px;margin:10px 0}
 summary{cursor:pointer;font-weight:550}
 summary small{float:right}
-.approval{background:#fffbf2;border-color:#eddab6;padding:16px;margin:16px 0}
-.approval strong{color:#864e0e}
+.approval{background:color-mix(in srgb,var(--warn) 7%,transparent);padding:18px;margin:16px 0}
+.approval strong{color:var(--warn)}
 code{font-size:12px;overflow-wrap:anywhere}
-pre{padding:10px;background:#fff;border:1px solid #eadfc9;border-radius:7px;white-space:pre-wrap}
-.primary{background:var(--blue);color:white}
-.primary:hover{background:#2649bf}
-.secondary{background:white;border:1px solid var(--edge)}
-#composer{margin-top:auto;box-shadow:0 4px 16px #1224380a;padding:12px;border-color:#cbd5e2}
+pre{padding:10px;background:var(--float);border:0;border-radius:7px;white-space:pre-wrap}
+.primary{background:var(--navy);color:white;box-shadow:inset 0 0 0 1px #ffffff20}
+.primary:hover{background:#285485}
+.secondary{background:var(--float);box-shadow:var(--lift)}
+#composer{margin-top:auto;box-shadow:var(--shadow),0 0 0 1px var(--hair);background:var(--float);padding:12px;border-radius:24px}
 textarea{border:0;width:100%;resize:none;padding:4px 6px;display:block;background:transparent}
 #composer small{padding-left:6px}
-aside{padding:28px 23px;overflow:auto;border-left:1px solid var(--edge)}
-aside section{border-bottom:1px solid var(--edge);padding:0 0 20px;margin-bottom:22px}
+aside{padding:22px;margin:20px 24px 24px 0;align-self:start;max-height:calc(100% - 44px);overflow:auto;border-radius:21px;background:color-mix(in srgb,var(--base) 60%,var(--sheet));box-shadow:inset 0 1px 2px var(--edge),0 3px 14px #0b1b3010}
+aside section{padding:0;margin-bottom:28px}
 aside p{font-size:13px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:12px;font-size:13px}
 dt{color:var(--dim)}
 dd{margin:0;text-align:right;font-weight:550}
-.track{height:6px;border-radius:6px;background:#dfe7f2;margin:10px 0}
+.track{height:6px;border-radius:6px;background:var(--hair);margin:10px 0}
 .track div{height:100%;background:var(--blue);border-radius:6px}
 .task{display:flex;align-items:center;gap:10px;font-size:13px;margin:15px 0}
-.task svg{color:#18866c}
-.task.wait svg{color:#b67316}
+.task svg{color:var(--good)}
+.task.wait svg{color:var(--warn)}
 #menu{display:none}
-dialog{border:1px solid var(--edge);border-radius:18px;color:var(--ink);padding:26px;max-width:min(460px,92vw);width:100%}
+dialog{border:0;box-shadow:var(--shadow);background:var(--solid);border-radius:22px;color:var(--ink);padding:26px;max-width:min(460px,92vw);width:100%}
 dialog::backdrop{background:#0c213f55}
 dialog button{margin-top:10px}
-dialog textarea{border:1px solid var(--edge);border-radius:8px;padding:12px}
-@media(max-width:1080px){#workspace{display:block;overflow:auto}#conversation{min-height:100%}aside{border-top:1px solid var(--edge)}}
-@media(max-width:740px){#app{display:block}main{height:100dvh;grid-template-rows:56px 1fr}nav{display:none}nav.open{display:flex;position:fixed;inset:0 auto 0 0;width:min(85vw,300px);z-index:2;box-shadow:0 0 0 100vw #11233655}#menu{display:flex}header{padding:0 10px;gap:6px}.wide{display:none}#conversation{padding:20px 16px}.reply{margin-left:0}.bubble{margin:20px 0 20px auto}summary small{float:none;display:block}.approval{padding:12px}}
+dialog textarea{border:1px solid var(--edge);border-radius:13px;padding:12px}
+@media(max-width:1080px){#workspace{display:block;overflow:auto}#conversation{min-height:100%}aside{display:none}}
+@media(max-width:740px){#app{display:block}main{margin:0;height:100dvh;grid-template-rows:56px 1fr}nav{display:none}nav.open{display:flex;background:var(--solid);position:fixed;inset:0 auto 0 0;width:min(85vw,300px);z-index:2;box-shadow:0 0 0 100vw #11233655}#menu{display:flex}header{padding:0 10px;gap:6px}.wide{display:none}#conversation{padding:20px 16px}.reply{margin-left:0}.bubble{margin:20px 0 20px auto}summary small{float:none;display:block}.approval{padding:12px}}
+#composer button{border-radius:50%;height:36px;width:36px;padding:0}
+.pill.pending{color:var(--warn)}
+textarea::placeholder{color:var(--dim)}
+@media(max-width:740px){header{padding:0 14px}header>svg{display:none}header b{font-size:12px}#inspect{font-size:0;gap:0;padding:8px}.themes{margin-left:auto}.themes button{width:28px}#inspect.right{margin-left:0}}
 </style>
 <div id="app">
 <nav id="nav">
@@ -90,12 +130,16 @@ dialog textarea{border:1px solid var(--edge);border-radius:8px;padding:12px}
   <button id="memory"><i data-icon="book"></i>Memory</button>
   <div class="label">Recent sessions</div>
   <div id="recent"></div>
-  <footer><span class="dot"></span>Local workspace<br><span style="color:#9aadc1">Sample data only</span></footer>
+  <footer><span class="dot"></span>Local workspace<br><span class="muted">Sample data only</span></footer>
 </nav>
 <main>
 <header><button id="menu" aria-label="Open menu"><i data-icon="menu"></i></button>
 <i data-icon="folder"></i><b>argo-harness</b><span class="wide muted"> / &nbsp; Sessions</span>
-<button class="secondary right" id="inspect"><i data-icon="panel"></i>Run details</button></header>
+<div class="themes right" role="group" aria-label="Appearance">
+      <button type="button" data-theme="system" title="System appearance" aria-label="System appearance" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16q2 0 2 2v10q0 1-2 1H4q-2 0-2-1V6q0-2 2-2zm8 13v3m-5 0h10"/></svg></button>
+      <button type="button" data-theme="light" title="Light appearance" aria-label="Light appearance" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+      <button type="button" data-theme="dark" title="Dark appearance" aria-label="Dark appearance" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>
+    </div><button class="secondary" id="inspect"><i data-icon="panel"></i>Run details</button></header>
 <div id="workspace">
 <div id="conversation">
 <article>
@@ -115,6 +159,14 @@ dialog textarea{border:1px solid var(--edge);border-radius:8px;padding:12px}
 </div>
 <dialog id="dialog"><div class="row between"><b id="heading"></b><button id="close" aria-label="Close">✕</button></div><div id="body"></div></dialog>
 <script>
+for (const button of document.querySelectorAll("[data-theme]")) {
+  button.onclick = () => {
+    document.documentElement.dataset.appearance = button.dataset.theme;
+    for (const option of document.querySelectorAll("[data-theme]")) {
+      option.setAttribute("aria-pressed", String(option === button));
+    }
+  };
+}
 const $=id=>document.getElementById(id)
 const ship='<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 96 832 832" fill="white" aria-label="Argo sailboat">  <path d="M307 188C418 150 559 153 649 202C754 259 808 458 684 599Q672 614 653 609C535 565 382 613 321 640C295 650 274 626 292 602C371 507 374 326 292 231C279 215 285 196 307 188Z"/>  <path d="M166 660C351 718 622 716 853 584C875 572 896 589 889 615C863 751 765 859 650 859H339C248 859 168 789 136 695C128 672 144 654 166 660Z"/></svg>'
 const paths={
@@ -144,7 +196,7 @@ function select(i){
  $('category').textContent='Session  /  '+String(runs.length-i).padStart(2,'0')
  $('title').textContent=r.title;$('subtitle').textContent=r.role+'   ·   '+r.time
  $('status').innerHTML='<span class="dot"></span>'+(pending?'Needs approval':i===0?decision:r.draft?'Draft':'Completed')
- $('status').style.cssText=pending?'background:#fff1d8;color:#975711':''
+ $('status').classList.toggle('pending',pending)
  $('thread').replaceChildren();text($('thread'),'div',r.prompt,'bubble')
  $('thread').insertAdjacentHTML('beforeend','<div class="row"><span class="avatar">'+ship+'</span><b>Argo</b><small>'+r.role+'</small></div>')
  const reply=text($('thread'),'div','','reply')

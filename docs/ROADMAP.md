@@ -18,6 +18,12 @@ same denominator as successful trials.
 | Following | Stage 8 introduces external agent adapters, durable session identity and status reconciliation. | Phase 3 adds specialist selection, shared note revisions and provider usage. | Replay cancellations and disconnects across clients. Require role parity, zero unauthorized recall and correct token totals. |
 | Later | Stage 9 evaluates learned routing against fixed and rule-based choices. | Phase 4 evaluates secure remote access, installable web and desktop distribution. | Held-out GAIA, BFCL and research quality versus cost, keyboard navigation, mobile reconnection and multi-device authorization. |
 
+The [workspace comparison and test plan](gui/REFERENCES.md) breaks down the
+next GUI work. Start Phase 2 with resumable goal updates and snapshot recovery.
+Then test a compact parent and child view that surfaces blocked work first.
+Before Phase 3 shows team costs, reconcile usage by billable attempt across
+retries and replays. Evaluate programmatic tool batches independently.
+
 Open checks from earlier stages include repeated cross-model BFCL and reviewer
 trials and full-history LongMemEval correction accuracy. The new GUI respects
 the existing single-operator trust model. Per-user authorization is a

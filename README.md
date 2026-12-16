@@ -32,7 +32,7 @@ Browse recent sessions, inspect tokens and tool results, follow child goals
 and view pending approvals. The UI sends only GET requests. Existing API and
 CLI clients remain responsible for decisions and execution.
 
-[Workspace screenshot](docs/gui/live.png) · [GUI plan](docs/gui/README.md) · [Roadmap](docs/ROADMAP.md)
+[Light workspace](docs/gui/live.png) · [Dark workspace](docs/gui/live-dark.png) · [GUI plan](docs/gui/README.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Compare code changes
 

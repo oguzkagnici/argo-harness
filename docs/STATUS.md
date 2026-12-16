@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-15. The offline suite passed **484 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-16. The offline suite passed **484 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -29,7 +29,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Always-on chaos (claim contention, SIGKILL, concurrent recovery) | Done + measured | `benchmarks/daemon_chaos.py`, `tests/test_daemon_chaos.py` (5) |
 | Persistent specialists | Opt-in | Private sessions, scoped notebooks, 21 negative probes and [LongMemEval retrieval parity](../benchmarks/README.md#specialist-memory) |
 | Competing worktree edits | Opt-in | [Verifier replay](../benchmarks/README.md#worktree-competition) passed. Four live trials timed out. No comparative resolution score. |
-| Web workspace | Read-only Phase 1 | [Live GUI and roadmap](gui/README.md). `tests/test_live_workspace.py` exercises the real server on desktop and mobile. |
+| Web workspace | Read-only Phase 1 | [Live GUI and roadmap](gui/README.md). `tests/test_live_workspace.py` exercises the real server at 390, 820 and 1440 px, including system, light and dark appearance and the collapsible inspector. |
 | Durable child goals | Opt-in | `--durable-delegation` enables bounded child batches and transactional result delivery. See [restart tests](../benchmarks/README.md#durable-child-goals). |
 | Retrieval rerank-base selection (`--rerank-base rrf\|dense`) | Done + measured | `benchmarks/retrieval.py`, `tests/test_retrieval_rerank_base.py` (2) |
 | Provider stream recovery | Done | `argo/llm/client.py`; incomplete/dropped streams error on both wire APIs and release the slot (`tests/test_provider_limits.py`) |
