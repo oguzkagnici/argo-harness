@@ -35,11 +35,31 @@ session_app = typer.Typer(help="Inspect sessions and traces.")
 app.add_typer(memory_app, name="memory")
 app.add_typer(workflow_app, name="workflow")
 app.add_typer(session_app, name="session")
+subscription_app = typer.Typer(help="Interactive subscriptions, separate from API-key providers.")
+app.add_typer(subscription_app, name="subscription")
 goal_app = typer.Typer(help="Control durable daemon goals.")
 app.add_typer(goal_app, name="goal")
 
 console = Console()
 err_console = Console(stderr=True)
+
+
+@subscription_app.command("chat")
+def subscription_chat(profile: str = typer.Option("default", help="Local label for one ChatGPT registration.")):
+    """Chat using an eligible ChatGPT plan in a local browser session (preview)."""
+    from .llm.chatgpt_plan import PlanError, chat
+
+    try:
+        chat(profile)
+    except PlanError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+    except (EOFError, KeyboardInterrupt):
+        raise typer.Exit(130) from None
+    except Exception:
+        # Provider errors and HTTP exceptions can contain sensitive response bodies.
+        typer.echo("ChatGPT connection or identity validation failed. No automatic retry.", err=True)
+        raise typer.Exit(1) from None
 
 
 def _cfg(model: Optional[str], base_url: Optional[str], workspace: Optional[str]):

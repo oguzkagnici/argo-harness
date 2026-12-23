@@ -1,0 +1,93 @@
+# Subscription access and external agents
+
+## Local ChatGPT preview
+
+Run `argo subscription chat` in a local interactive terminal with a desktop browser.
+Choose **Continue with ChatGPT**, review the consent screen and select a model
+from the signed-in account's list. Type a message on one line. Use `/exit`
+to end the session. Use `argo subscription chat --profile work` to register
+a separate account or workspace. Reuse that label for later sign-ins.
+
+This command is for an eligible locally hosted installation using OpenAI's
+[ChatGPT plan usage preview](https://developers.openai.com/siwc/token-sharing-open-source).
+Requests can consume plan allowance or credits. [Manage usage and disconnect apps](https://chatgpt.com/settings/usage).
+Availability depends on the account, workspace and current provider policy.
+A displayed model is only a choice. A completed request verifies access for that turn.
+Hosted or paid distribution requires a separate eligibility review.
+
+- The browser and CLI must run on the same machine. No token pasting or API key is needed.
+- Chat is text only. It sends the current conversation to OpenAI on each turn.
+  It has no tools, agent delegation, memory retrieval, daemon jobs, server API or GUI.
+  Argo keeps this chat in process memory. OpenAI's own data policies still apply.
+- The command ignores API provider configuration. It stops on missing consent,
+  expiry, denied access, exhausted quota or an incomplete response. It never retries
+  inference on an API key or another account. Start a fresh session to reauthorize.
+- A stable opaque host ID, issued client ID, digest of the verified account subject
+  and consent flag live under `~/.config/argo/chatgpt/`. Keep that directory private
+  and do not copy it to other machines. Argo does not save access, ID or refresh tokens.
+  On normal exit Argo attempts to revoke the renewable session, keeping the
+  registration for later sign-in. After a crash or failed revocation, review access
+  in ChatGPT settings. Closing this chat does not log you out of ChatGPT in the browser.
+
+[Implementation](../argo/llm/chatgpt_plan.py) · [Offline protocol tests](../tests/test_chatgpt_plan.py)
+
+The preview uses a loopback listener on 127.0.0.1, state, nonce, PKCE and
+a dynamic client registration. It verifies signed identity claims against
+the issuer's keys and checks plan scopes separately. Requests use a fixed
+public origin with redirects disabled. Responses carry the full text history
+with `store=false` and `stream=true`. Argo displays the answer only after
+a successful completion event. The test provider signs fixture identities and
+sends real loopback callbacks. Live account authorization and inference remain
+unverified. The tests do not establish subscription eligibility or performance.
+
+Protocol sources · [Sign-in](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) ·
+[Account lifecycle](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions) ·
+[Model selection and requests](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference) ·
+[Preview limits](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) ·
+[Error handling](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery)
+
+## Which plans could work?
+
+| Provider | Integration path | Argo decision |
+|---|---|---|
+| ChatGPT | Direct, user-authorized Responses requests through Sign in with ChatGPT. [Codex app-server](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server) is a separate external-agent path. | Local text preview now. Verify a consenting account before promoting support. Never import Codex credentials. |
+| GitHub Copilot | The [SDK authentication guide](https://github.com/github/copilot-sdk/blob/main/docs/auth/authenticate.md) documents signed-in CLI users and OAuth apps with a Copilot subscription. | Next Stage 8 adapter candidate. Explicitly select user billing, check organization policy and isolate the SDK's own tool execution. |
+| Claude | [Anthropic's SDK guidance](https://code.claude.com/docs/en/agent-sdk/overview) requires prior approval to offer Claude.ai login or rate limits to third-party users. | Keep supported API access. No Claude subscription login planned without permission. |
+| GLM Coding Plan | [Z.ai](https://docs.z.ai/devpack/tool/others) limits plan benefits to supported tools and environments. | A compatible wire protocol alone does not grant access. Defer until Argo is supported. |
+
+## What T3 Code and Oh My Pi contribute
+
+[T3 Code](https://github.com/pingdotgg/t3code/tree/5af8b66ed9dac8aebff33296b86fed2af09971b7)
+is a control plane for coding agents. These findings come from a targeted source review.
+
+| Mechanism | Proposed Argo use | Test |
+|---|---|---|
+| [Provider adapter registry](https://github.com/pingdotgg/t3code/blob/5af8b66ed9dac8aebff33296b86fed2af09971b7/apps/server/src/orchestration-v2/ProviderAdapterRegistry.ts) and [Codex CLI authentication](https://github.com/pingdotgg/t3code/blob/5af8b66ed9dac8aebff33296b86fed2af09971b7/apps/server/src/provider/CodexCliAuth.ts) | Keep the external runtime, account identity and model selection distinct. T3's CLI path lets app-server own sign-in. Use a capability check before choosing an adapter. | Run two instances of the same provider. Log one out while the other is streaming. No cross-account delivery or fallback. |
+| [Turn usage checkpoints](https://github.com/pingdotgg/t3code/blob/5af8b66ed9dac8aebff33296b86fed2af09971b7/apps/server/src/orchestration-v2/turnUsageCheckpoints.ts) and [Codex usage](https://github.com/pingdotgg/t3code/blob/5af8b66ed9dac8aebff33296b86fed2af09971b7/apps/server/src/provider/Drivers/codexUsage.ts) | Track the root attempt separately from independent children. Treat stale snapshots and counter rewinds explicitly. | Replay duplicated, out-of-order and interrupted usage snapshots. Count known attempts once and keep gaps visible. |
+| [Restore safety](https://github.com/pingdotgg/t3code/blob/5af8b66ed9dac8aebff33296b86fed2af09971b7/apps/server/src/orchestration-v2/CheckpointRestoreSafety.ts) | Check worktree isolation at admission and again immediately before restoring files. Offer conversation-only rewind when another thread may have changed the checkout. | Start a second writer after admission. Refuse file restoration and preserve the unrelated changes. |
+
+[Oh My Pi's provider catalog](https://github.com/can1357/oh-my-pi/blob/8eca0a42e7a72b444b1a8700d10cbc3249660643/README.md)
+distinguishes OAuth login, coding-plan endpoints, developer keys and local models.
+Its [credential affinity](https://github.com/can1357/oh-my-pi/blob/8eca0a42e7a72b444b1a8700d10cbc3249660643/packages/ai/src/auth/affinity.ts)
+associates sessions with credential identities. Its [broker and gateway](https://github.com/can1357/oh-my-pi/blob/8eca0a42e7a72b444b1a8700d10cbc3249660643/docs/auth-broker-gateway.md)
+separate refresh ownership from request forwarding. For Argo, pin each conversation to the
+chosen registration. If persistent sign-in is added, serialize renewal and give workers
+a request interface without distributing credentials. Do not infer third-party permission
+from a provider appearing in another application's catalog.
+
+## Delivery gates
+
+1. **Stages 1–3, local preview.** Verify login, account-specific model discovery,
+   one completed text turn and sign-out with a consenting user. Record only redacted
+   success states. Login alone does not establish usable quota.
+2. **Stage 4, native harness.** Map Argo tools to the supported Responses namespace
+   format. Validate streamed arguments, full-history continuation and approval parity
+   on fixed BFCL traces. Reject incompatible output caps or tools ahead of dispatch.
+   Keep existing API-key providers unchanged. Never silently discard a budget.
+3. **GUI Phase 3.** Show active account label, billing source, usage link and
+   last known provider limits. Keep unknown quota distinct from zero. Test account
+   switches, expired grants, two tabs and cancellation. Make pay-as-you-go fallback
+   a separate explicit choice.
+4. **Stage 8.** Compare Copilot SDK and Codex app-server adapters. Preserve the
+   provider's own session and tool boundaries. Test duplicate delivery, permission
+   prompts, child usage and worktree rollback before enabling delegated tasks.

@@ -22,6 +22,14 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 
 [Harnesses, orchestration tools and benchmark index](docs/REFERENCES.md) · [Roadmap](docs/ROADMAP.md)
 
+## ChatGPT plan preview
+
+Run `argo subscription chat` on your local desktop to sign in with ChatGPT,
+select an eligible model and chat using your plan or credits. This text-only
+preview is separate from `argo run`, tools and the web workspace. It keeps
+tokens in memory and never falls back to paid API requests. See
+[subscription setup, eligibility and limitations](docs/SUBSCRIPTIONS.md).
+
 ## Live workspace
 
 Run `argo serve --host 127.0.0.1 --port 3000` and open

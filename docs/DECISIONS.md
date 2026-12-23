@@ -1684,3 +1684,16 @@ kills a worker before or after a file append. Both clients see one decision,
 the external file has one line and the goal finishes or stops as interrupted,
 respectively. This fixture does not establish exactly-once behavior for
 arbitrary external services.
+
+## Local subscription access (2026-12-23)
+
+A successful login establishes identity. The requested scopes, available
+models and a completed inference turn establish separate parts of plan access.
+Keep [ChatGPT plan chat](SUBSCRIPTIONS.md) outside the API-key router so
+a quota failure stops the session without incurring pay-as-you-go charges.
+Keep grants in memory and require a new browser sign-in after exit. This
+trades unattended operation for a smaller credential storage surface.
+
+Offline tests cover the callback, identity checks, plan permission, error
+handling and billing isolation. Require a consenting live turn and replay
+tool and approval traces before adding subscription routing to the agent.

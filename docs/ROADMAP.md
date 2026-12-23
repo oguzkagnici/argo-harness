@@ -4,7 +4,7 @@ Argo delivers small features alongside evaluation. Ship a useful workflow with a
 check, then use broader benchmark results to decide which settings to promote to defaults.
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
 
-## Harness and GUI delivery tracks · 2026-12-16
+## Harness and GUI delivery tracks · 2026-12-23
 
 Retain the [nine orchestration stages](#multi-provider-orchestration-plan-2026-12-14)
 and [five GUI phases](gui/README.md). The sequence below maps the new features
@@ -24,6 +24,18 @@ to those milestones. Each stage can ship opt-in while its release checks run.
 start with a local projection through the existing registry. Compare model
 accuracy and tokens on varied lookup tasks before exposing a tool. See
 [design references](gui/REFERENCES.md) for the NanoCode comparison.
+
+### Subscription access across existing stages
+
+The [subscription plan](SUBSCRIPTIONS.md#delivery-gates) starts with local,
+explicit ChatGPT sign-in and text chat. Verify live eligibility and a completed
+turn before wiring it into Stage 4 tool routing. Phase 3 adds billing and
+account visibility. Stage 8 evaluates Copilot SDK and Codex app-server sessions.
+The [T3 Code and Oh My Pi review](SUBSCRIPTIONS.md#what-t3-code-and-oh-my-pi-contribute)
+covers account affinity, usage reconciliation and safe worktree restoration.
+Never switch an exhausted plan to an API key without explicit consent.
+
+### Remaining evaluation and deployment work
 
 Open checks from earlier stages include repeated cross-model BFCL and reviewer
 trials and full-history LongMemEval correction accuracy. The new GUI respects

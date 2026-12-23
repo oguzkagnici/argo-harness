@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-16. The offline suite passed **493 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-23. The offline suite passed **508 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -10,6 +10,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 |---|---|---|
 | ReAct control loop + typed tools + code execution | Done | HumanEval 20/20 pass@1 |
 | Git tools (status/diff/log/show/branches + approval-gated commit) | Done | `tests/test_git_tools.py` (5, real temp repos) |
+| ChatGPT plan access | Interactive text preview | [Local setup](SUBSCRIPTIONS.md). Loopback and mock-provider coverage in `tests/test_chatgpt_plan.py`. Live entitlement and tool access unverified. |
 | OpenAI-compatible endpoints, BYOK, chat + responses wire APIs | Done | `tests/test_responses_api.py`, provider parity runs |
 | Context: microcompact → structured compaction → reset + handoff + fact ledger | Measured | live 36-step: autocompact 3/3 @275,722 tok, 0 resets; paired isolated 24-step: both 7/7, clean pair −10.0% tok @4.5× wall |
 | Chat context usage | Done | `/context` estimates system, schema, conversation, and tool-result tokens. `tests/test_context.py` checks the breakdown against a known transcript. |
