@@ -35,6 +35,12 @@ The [T3 Code and Oh My Pi review](SUBSCRIPTIONS.md#what-t3-code-and-oh-my-pi-con
 covers account affinity, usage reconciliation and safe worktree restoration.
 Never switch an exhausted plan to an API key without explicit consent.
 
+### Projects and Captains
+
+The [project proposal](PROJECTS.md) connects Settings, scoped chats, repository
+status and an optional persistent coordinator. Its [delivery sequence](PROJECTS.md#delivery-order-and-checks)
+maps the work to the existing stages and GUI phases.
+
 ### Capy orchestration experiments
 
 These proposals come from Capy's public documentation. We have no comparative

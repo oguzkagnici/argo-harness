@@ -71,6 +71,9 @@ exact proposed operation and its consequences beside the decision buttons.
 Keep private and group memory visibly separate. The names, provider usage,
 specialists and tasks in this example are illustrative.
 
+See [Projects and Captains](../PROJECTS.md) for the proposed Settings, project
+picker, thread overview and decision inbox across Phases 3 and 4.
+
 ## Delivery plan
 
 The live client ships with `argo serve` at `/ui`.

@@ -26,6 +26,7 @@ Start here to find the systems Argo has studied, what we learned and which evalu
 
 | Reference | Evidence | Relevant design |
 |---|---|---|
+| [Claude Code Projects](https://code.claude.com/docs/en/claude-projects) | [Projects and Captains comparison](PROJECTS.md#what-to-borrow) · public beta | Answer in place, reuse a worker or start a parallel thread. Keep project context separate from worker transcripts. |
 | [Claude Code](https://code.claude.com/docs/en/overview) | Docs · [historical review and provenance](REFERENCE_REVIEW.md) | Proprietary harness. Plan mode, subagents, tool permissions, memory and compaction. Earlier third-party descriptions are unverified. |
 | [Amp Code](https://ampcode.com/docs/customize/model-routing) | Docs · [routing plan](ROADMAP.md#multi-provider-orchestration-plan-2026-12-14) | Role-specific model choice and fallback. Compare [Argo connections](../argo/llm/client.py). |
 | [Muse Code](https://dev.meta.ai/products/muse-code) and [ZCode](https://zcode.z.ai/en) | Product descriptions · [landscape](RESEARCH.md#2-codinggeneral-harness-landscape) | Parallel workers and reviewers, skills and browser delegation. No independent comparison of vendor performance. |
