@@ -55,6 +55,21 @@ Protocol sources · [Sign-in](https://developers.openai.com/siwc/token-sharing-o
 | Claude | [Anthropic's SDK guidance](https://code.claude.com/docs/en/agent-sdk/overview) requires prior approval to offer Claude.ai login or rate limits to third-party users. | Keep supported API access. No Claude subscription login planned without permission. |
 | GLM Coding Plan | [Z.ai](https://docs.z.ai/devpack/tool/others) limits plan benefits to supported tools and environments. | A compatible wire protocol alone does not grant access. Defer until Argo is supported. |
 
+## Capy and Claude subscriptions
+
+[Capy documents Claude Pro and Max](https://docs.capy.ai/models-and-pricing#subscriptions)
+through the Claude Agent SDK using a user-provided Claude setup token.
+Eligible model usage counts against the plan. Cloud machine time remains
+separately billable. Capy also lists Codex, GitHub Copilot and SuperGrok
+subscriptions, and distinguishes them from coding plans and custom endpoints.
+
+[Anthropic's SDK guidance](https://code.claude.com/docs/en/agent-sdk/overview)
+explicitly includes SDK agents in its prior approval requirement for offering
+Claude.ai login or rate limits. Capy's public setup instructions do not establish
+its approval status or confer permission on Argo. Keep Claude API access separate.
+If approved, evaluate a Stage 8 SDK adapter with account isolation, cancellation,
+tool approvals and a quota exhaustion test that verifies zero paid retries.
+
 ## What T3 Code and Oh My Pi contribute
 
 [T3 Code](https://github.com/pingdotgg/t3code/tree/5af8b66ed9dac8aebff33296b86fed2af09971b7)

@@ -35,6 +35,20 @@ The [T3 Code and Oh My Pi review](SUBSCRIPTIONS.md#what-t3-code-and-oh-my-pi-con
 covers account affinity, usage reconciliation and safe worktree restoration.
 Never switch an exhausted plan to an API key without explicit consent.
 
+### Capy orchestration experiments
+
+These proposals come from Capy's public documentation. We have no comparative
+performance measurements. Start with the first two using existing durable goals
+and approval events. Track repository state only once a connector can verify it.
+
+| Stage | Proposed Argo change | Evaluation |
+|---|---|---|
+| 5 · GUI Phase 3 | Keep the chat title. Show execution state, PR state and a separate [Needs you](https://docs.capy.ai/threads#needs-you) flag. Collect decisions across children and link each to its source. | Compare time to find a blocked child with Phase 2. Replay simultaneous CI waits and approvals across reconnects. Require correct routing and one effect. |
+| 1–5 · GUI Phase 3 | Use [Settings → Models](https://docs.capy.ai/models-and-pricing#connections) for named subscriptions, keys and custom endpoints. Show the selected billing source, reported limits and separate machine cost. | Simulate unknown, stale and exhausted quota. Require zero unapproved account switches or paid retries. |
+| 5–7 | Give a persistent [coordinator](https://docs.capy.ai/captains) a goal, proof of success, allowed models, concurrency and spending ceiling. Ask before increasing limits. Batch nearby child completions into one update. | Replay burst completions and crashes. Measure coordinator calls, cost and p95 decision delay. Require no lost results or budget overruns. |
+| 7 | Compare [parallel strategies](https://docs.capy.ai/captains) for optimizing a metric, processing independent items and assembling disjoint changes. | Compare each with serial execution on matched tasks and budgets. Grade held-out success, time and merge conflicts. |
+| 8 · shared sessions | Explore [crew sharing](https://docs.capy.ai/captains#share-a-captain) after per-user authorization. Separate permission to view work from permission to spend or merge. | Revoke access mid-stream. Verify child access closes and collaborators cannot use the owner's credentials through a queued action. |
+
 ### Remaining evaluation and deployment work
 
 Open checks from earlier stages include repeated cross-model BFCL and reviewer

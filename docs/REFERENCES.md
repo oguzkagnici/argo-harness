@@ -37,6 +37,7 @@ These tools operate at different layers. A terminal can keep a process reachable
 
 | Reference | Review and role | Argo connection or test |
 |---|---|---|
+| [Capy](https://capy.ai/) | [Product documentation review](ROADMAP.md#capy-orchestration-experiments) · parallel agents | Group child completions, separate attention from thread state, approve swarm budgets and distinguish [subscription billing](SUBSCRIPTIONS.md#capy-and-claude-subscriptions) from compute. |
 | [T3 Code](https://github.com/pingdotgg/t3code) | [Source review](SUBSCRIPTIONS.md#what-t3-code-and-oh-my-pi-contribute) · external agent control plane | Distinguish provider instances and sign-in methods. Keep child accounting separate and recheck worktree isolation before rollback. |
 | [Paseo](https://paseo.sh/) | [Source](https://github.com/getpaseo/paseo/blob/863401de4767b849767d1d8146b12f0a7b2548eb/packages/server/src/server/agent-attention-policy.ts) and [workspace design](gui/REFERENCES.md) · multi-machine agent supervision | Focus and recent activity inform notification delivery. Try two clients focused on different goals. Suppress duplicate alerts without hiding a pending decision. |
 | [Turnstone](https://myturnstone.ai/facts) | Product docs · specialist identity, individual memory and shared Brain | [Argo specialists](../benchmarks/specialist_memory.py) have explicit sharing and scoped notes. Keep private recall canaries and stale-edit checks when adding a GUI for sharing. |
