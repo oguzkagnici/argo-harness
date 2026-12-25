@@ -90,7 +90,7 @@ class Session:
             pass
 
     def log_message(self, msg: Message) -> None:
-        self.record("message", role=msg.role, content=(msg.content or "")[:20000],
+        self.record("message", role=msg.role, internal=msg.internal, content=(msg.content or "")[:20000],
                     reasoning=(msg.reasoning or "")[:8000] if msg.reasoning else "",
                     tool_calls=[{"name": t.name, "arguments": t.arguments[:2000]} for t in msg.tool_calls],
                     tool_call_id=msg.tool_call_id, name=msg.name)

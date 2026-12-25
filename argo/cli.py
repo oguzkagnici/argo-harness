@@ -1221,6 +1221,54 @@ def _parse_since(value: Optional[str]) -> Optional[float]:
     raise typer.BadParameter(f"cannot parse --since {value!r} (use 90m, 24h, 7d, or YYYY-MM-DD)")
 
 
+@app.command("external")
+def external_turn(kind: str, prompt: str, workspace: Path = typer.Option(Path("."), "--workspace", exists=True, file_okay=False),
+                  program: Optional[str] = typer.Option(None, "--program"),
+                  arg: Optional[list[str]] = typer.Option(None, "--arg"),
+                  timeout: int = typer.Option(180, "--timeout", min=1)):
+    """Run one turn in a trusted local claude, codex or acp CLI using its own account and permissions."""
+    from .external import ExternalError, run_external
+    try:
+        typer.echo(asyncio.run(run_external(kind, prompt, workspace, program=program, args=arg or [], timeout=timeout)))
+    except ExternalError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+
+@app.command("captain")
+def captain_batch(name: str, task: Optional[list[str]] = typer.Option(None, "--task"),
+                  jobs: int = typer.Option(2, "--jobs", min=1, max=4),
+                  tokens: int = typer.Option(16000, "--tokens", min=1),
+                  workspace: Optional[str] = typer.Option(None, "--workspace"),
+                  run: bool = typer.Option(False, "--run")):
+    """Preview a named read-only batch. Repeat with --run to dispatch, or omit tasks for status."""
+    from .captain import Captain
+    try:
+        captain = Captain(_cfg(None, None, workspace), name)
+        with closing(captain.queue.db):
+            if not task:
+                typer.echo(json.dumps(captain.report(), indent=2))
+                return
+            plan = captain.plan(task, jobs, tokens)
+            typer.echo(json.dumps(asyncio.run(captain.run(plan)) if run else plan, indent=2))
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from None
+
+
+@app.command("share")
+def share_session(session: str, access: Path = typer.Option(..., "--access", exists=True, dir_okay=False),
+                  project: str = typer.Option("", "--project"), port: int = typer.Option(3001, "--port"),
+                  workspace: Optional[str] = typer.Option(None, "--workspace")):
+    """Serve one live conversation for authorized viewers and commenters on loopback."""
+    import uvicorn
+    from .share import share_app
+    try:
+        application = share_app(_cfg(None, None, workspace), session, access, project)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from None
+    uvicorn.run(application, host="127.0.0.1", port=port, proxy_headers=False)
+
+
 def main() -> None:
     app()
 

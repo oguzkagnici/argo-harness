@@ -204,6 +204,19 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     pending: dict[str, dict[str, Any]] = {}
 
     projects = Projects(cfg)
+    observations = {}
+    queue.db.execute("""CREATE TABLE IF NOT EXISTS workspace_settings (
+        scope TEXT, item TEXT, value TEXT, PRIMARY KEY(scope, item))""")
+
+    def setting(scoped, item, *write):
+        scope = str(scoped.session_dir.resolve())
+        if write:
+            with queue.db:
+                queue.db.execute("INSERT OR REPLACE INTO workspace_settings VALUES (?,?,?)",
+                                 (scope, item, json.dumps(write[0])))
+        row = queue.db.execute("SELECT value FROM workspace_settings WHERE scope=? AND item=?",
+                               (scope, item)).fetchone()
+        return json.loads(row[0]) if row else None
 
     def _approval_gate(project_id: str = ""):
         if approvals == "off":
@@ -440,12 +453,62 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             raise HTTPException(409, str(exc)) from None
         return {"ok": True}
 
+    @app.post("/v1/project-route")
+    async def project_route(request: Request, project_id: str):
+        authorize(request)
+        if not operator(request) or not project_id:
+            raise HTTPException(403, "Select a named project as local operator")
+        from .connections import managed_turn
+        scoped = projects.scope(project_id)
+        body = await request.json()
+        if not isinstance(body, dict) or "connection" not in body:
+            raise HTTPException(400, "Missing preference")
+        value = body["connection"]
+        if value is not None:
+            managed_turn(scoped, value, {})
+        setting(scoped, "route", value)
+        return {"ok": True}
+
+    @app.post("/v1/review-status")
+    async def review_status(request: Request, project_id: str = ""):
+        authorize(request)
+        if not operator(request):
+            raise HTTPException(403, "Local operator required")
+        from .reviews import review_status as check
+        scoped = projects.scope(project_id)
+        body = await request.json()
+        sid = body.get("session") if isinstance(body, dict) else None
+        _session_path(sid, scoped)
+        item = "review:" + sid
+        if body.get("url") == "":
+            setting(scoped, item, None)
+            return {"review": None}
+        review = await check(body.get("url"))
+        review["checked_at"] = time.time()
+        setting(scoped, item, review)
+        return {"review": review}
+
+    @app.get("/v1/inbox")
+    async def inbox(request: Request):
+        authorize(request)
+        names = {p["id"]: p["name"] for p in projects.list()}
+        rows = [dict(p["record"], project=p["project_id"]) for p in pending.values()]
+        rows.extend(queue.pending_approvals())
+        return {"items": _scrub([{"id": row["id"], "tool": row["tool"],
+                                  "project": row.get("project", ""),
+                                  "name": names.get(row.get("project"), "Standalone")} for row in rows])}
+
     @app.get("/v1/projects")
-    async def project_list(request: Request):
+    async def project_list(request: Request, project_id: str = ""):
         authorize(request)
         from .connections import inventory
+        management = inventory(cfg) if operator(request) else None
+        if management is not None:
+            management.update(saved=setting(projects.scope(project_id), "route") if project_id else None,
+                              rates=[dict(name=name, model=model, **values) for (name, model), values
+                                     in observations.items() if values], prices=cfg.model_prices)
         return JSONResponse({
-            "management": inventory(cfg) if operator(request) else None,
+            "management": management,
             "projects": projects.list(), "model": cfg.provider.model,
             "protocol": cfg.provider.wire_api, "connectors": [m.name for m in cfg.mcp_servers],
         }, headers={"Cache-Control": "no-store"})
@@ -469,8 +532,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         if "connection" in body:
             if not operator(request):
                 raise HTTPException(403, "Local connection management required")
-            from .connections import select
-            scoped = select(scoped, body["connection"])
+            from .connections import managed_turn
+            scoped = managed_turn(scoped, body["connection"], observations)
         if session_id:
             _session_path(session_id, scoped)
         scoped_gate = _approval_gate(project_id) if project_id else gate
@@ -600,7 +663,10 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                 events = load_events(_session_path(meta["id"], scoped))
             except HTTPException:
                 continue
-            rows.append(_summarize(meta["id"], events))
+            summary = _summarize(meta["id"], events)
+            if operator(request):
+                summary["review"] = setting(scoped, "review:" + meta["id"])
+            rows.append(summary)
         return {"object": "list", "data": _scrub(rows) if monitor else rows}
 
     @app.get("/v1/sessions/{session_id}")
@@ -618,6 +684,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                       "duration_s", "content", "result", "task", "total", "total_tokens", "status"}
             page = _scrub([{k: v for k, v in e.items() if k in fields} for e in page])
         summary = _summarize(session_id, events)
+        if operator(request):
+            summary["review"] = setting(scoped, "review:" + session_id)
         return {"session": _scrub(summary) if monitor else summary, "events": page, "next_before": start or None}
 
     def _valid_token(token: str) -> bool:

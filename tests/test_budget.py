@@ -79,3 +79,13 @@ def test_summarize_reports_cost(tmp_path):
     stats = summarize([p], model_prices={"m-x": {"input": 2.0, "output": 8.0}})
     assert stats["cost"]["usd"] == 2.0 and stats["cost"]["priced"] is True
     assert summarize([p])["cost"]["usd"] == 0.0
+
+
+def test_concurrent_agents_merge_daily_usage(tmp_path):
+    from argo.config import ArgoConfig
+    cfg = ArgoConfig(data_dir=tmp_path)
+    a, b = Budget(cfg), Budget(cfg)
+    a.add(Usage(total_tokens=3))
+    b.add(Usage(total_tokens=7))
+    day = Budget(cfg).data[a.today]
+    assert day["tokens"] == 10 and day["calls"] == 2

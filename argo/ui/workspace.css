@@ -233,3 +233,15 @@ dialog .themes button { display:flex; flex:1; width:auto; justify-content:center
 #connections summary { color:var(--blue); cursor:pointer; font-weight:550 }
 #connections pre { white-space:pre-wrap; overflow-wrap:anywhere; user-select:all }
 #connections a { color:var(--blue) }
+#persist { display:flex; align-items:center; gap:8px; margin-top:12px }
+#persist input { width:auto; margin:0 }
+#inbox { color:var(--blue); background:var(--tint); font-size:13px }
+#decisions button { width:100%; text-align:left; overflow-wrap:anywhere; color:var(--blue); padding:12px }
+#inspector details { margin-top:12px; font-size:13px }
+#inspector input { width:100%; padding:8px; background:var(--tint); border-radius:10px }
+#inspector summary { color:var(--blue); cursor:pointer }
+body.shared { display:block; padding:12px }
+.shared main { height:100%; margin:0 auto; max-width:1200px }
+.shared p { white-space:pre-wrap; overflow-wrap:anywhere }
+#reply { margin:12px 0; padding:0 }
+#reply textarea { width:100%; padding:10px; background:var(--tint); border-radius:12px }

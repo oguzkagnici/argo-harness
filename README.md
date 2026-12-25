@@ -30,6 +30,12 @@ preview is separate from `argo run`, tools and the web workspace. It keeps
 tokens in memory and never falls back to paid API requests. See
 [subscription setup, eligibility and limitations](docs/SUBSCRIPTIONS.md).
 
+## Operator previews
+
+[Supervise pull requests and decisions, run external agents, dispatch parallel
+read-only Captain tasks and share a session](docs/OPERATIONS.md).
+[Private VM deployment](deploy/README.md) uses an existing Docker host.
+
 ## Live workspace
 
 Run `argo serve --host 127.0.0.1 --port 3000` and open

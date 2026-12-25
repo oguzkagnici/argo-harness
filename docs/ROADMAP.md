@@ -4,7 +4,29 @@ Argo delivers small features alongside evaluation. Ship a useful workflow with a
 check, then use broader benchmark results to decide which settings to promote to defaults.
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
 
-## Harness and GUI delivery tracks · 2026-12-23
+## How the delivery queue fits the roadmap
+
+The [pre-subscription plan at 370d3ce](https://github.com/oguzkagnici/argo-harness/blob/370d3ce/docs/ROADMAP.md)
+already contained the [nine orchestration stages](#multi-provider-orchestration-plan-2026-12-14),
+[five GUI phases](gui/README.md), [benchmark queue](#benchmark-queue),
+[research](#2-deep-research-track) and [engineering](#3-engineering-track-ordered)
+tracks. Subscription access adds identity and billing checks to stages 1–4
+and 8. The following nine deliveries are a separate work queue. In particular,
+stage 9 remains learned routing. The numbered deliveries do not replace the stages.
+
+| Delivery | Original track | Available now | Next acceptance check |
+|---|---|---|---|
+| 1 · Limits and pricing | 1–3, GUI 3 | [Reported rate headers, configured prices and recorded session costs](CONNECTIONS.md) | Reconcile late usage across children. Verify provider-specific reset windows and unknown subscription allowance. |
+| 2 · Preferences | 3–4, GUI 3 | Saved project routes and optional rate-limit fallback | Compare fixed and routed BFCL across providers and test concurrent preference edits. |
+| 3 · Forge status | GUI 3 | [Public PR/MR checks](OPERATIONS.md#supervise-work) with head and timestamp | Recheck changed heads, add scoped private credentials and CI evidence. |
+| 4 · Needs you | 5, GUI 3 | Cross-project approval inbox | Measure decision time and add other blocker types. |
+| 5 · External programs | 8 | [Claude Code and Codex one-shot CLI adapters](OPERATIONS.md#external-turns) | Consenting live tests with provider-owned sign-in and billing verification. |
+| 6 · ACP | 8 | Stdio v1 initialization, session, text and permission refusal | Real-agent interoperability, cancellation acknowledgments and reconnect. |
+| 7 · Captains | 5–7 | [Named read-only sweeps](OPERATIONS.md#captain-sweeps), leases, parallel dispatch and replay | Evaluate model-planned splits and synthesis against serial work at matched spend. |
+| 8 · Collaboration | GUI 4 | [Single-session viewing and comments](OPERATIONS.md#collaborate-on-a-single-session) with revocation | Identity-bound invitations and authorized handoff before allowing steering. |
+| 9 · Optional VM | GUI 4 | [Private Compose service](../deploy/README.md) with local restart check | External host recovery drill. Managed infrastructure and paid offerings remain proposals. |
+
+## Harness and GUI delivery tracks · 2026-12-25
 
 Retain the [nine orchestration stages](#multi-provider-orchestration-plan-2026-12-14)
 and [five GUI phases](gui/README.md). The sequence below maps the new features
@@ -17,7 +39,7 @@ to those milestones. Each stage can ship opt-in while its release checks run.
 | 5 · Durable children | Phase 2 streams goal events, restores missed updates, surfaces blocked children first and supports pause, resume and decisions. | Measure p95 lag and bytes against polling. Two clients now reconcile a dropped decision across worker crashes. Next compare time to find blocked work in a compact tree. |
 | 6 · Specialists | Phase 1 protects specialist transcripts. Phase 2 keeps the same scope. | Phase 3 adds authorized specialist selection and revision-aware sharing. Test LongMemEval and cross-scope canaries. |
 | 7 · Competing repairs | Phase 2 streams real chat. Competition remains CLI-only and opt-in. [Paired local grading](../benchmarks/README.md#worktree-competition) found no advantage. | The opt-in reproducer now checks HEAD and each patch. Freeze requirements before generation on fresh IDs, compare at matched spend and run official grading. |
-| 8 · External adapters | Next major integration after Phase 2 recovery checks. Reuse the live view for remote agent identity, approval and cancellation. | Replay disconnects, duplicate decisions and restarts. Require consistent state and one effect. |
+| 8 · External adapters | One-shot CLI previews available. Reuse the live view for remote agent identity, approval and cancellation. | Replay disconnects, duplicate decisions and restarts. Require consistent state and one effect. |
 | 9 · Learned routing | Phase 3 can expose route evidence. Phase 4 evaluates secure remote and desktop distribution independently. | Compare held-out GAIA, BFCL and research quality at fixed cost. Audit keyboard, touch and multi-device access. |
 
 **Independent experiment** · [Programmatic reads](../benchmarks/README.md#programmatic-reads)
@@ -29,11 +51,11 @@ accuracy and tokens on varied lookup tasks before exposing a tool. See
 
 [Local connection management](CONNECTIONS.md) adds per-project, tab-scoped
 model selection, a compatible endpoint configuration form and ChatGPT
-registration checks. Next distinguish provider-reported quota, observed usage
-and stale or unknown limits. Require consent for any change to the payer.
-[Pi Roam collaboration](PROJECTS.md#pi-roam-and-collaborative-sessions) stays
-in Phase 4. Evaluate [unmodified Claude Code](SUBSCRIPTIONS.md#claude-code-as-an-external-runtime)
-as a Stage 8 external runtime after reviewing commercial terms.
+registration checks. The operator can now save project preferences, opt in to
+an alternate payer on rate limits and inspect the last observed headers.
+[Pi Roam collaboration](PROJECTS.md#pi-roam-and-collaborative-sessions) informs
+the separate guest listener. [Claude Code](SUBSCRIPTIONS.md#claude-code-as-an-external-runtime)
+runs externally with provider-owned billing.
 
 ### Subscription access across existing stages
 
@@ -48,7 +70,7 @@ Never switch an exhausted plan to an API key without explicit consent.
 ### Projects and Captains
 
 The [local project workspace](PROJECTS.md) ships Settings and scoped chats.
-Repository status and an optional persistent coordinator are planned. Its [delivery sequence](PROJECTS.md#delivery-order-and-checks)
+Public review checks and read-only Captain sweeps are available. Its [delivery sequence](PROJECTS.md#delivery-order-and-checks)
 maps the work to the existing stages and GUI phases.
 
 ### Capy orchestration experiments

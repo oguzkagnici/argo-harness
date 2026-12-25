@@ -1,0 +1,8 @@
+**
+!README.md
+!pyproject.toml
+!argo/
+!argo/**
+!deploy/serve.py
+**/__pycache__/
+**/*.pyc

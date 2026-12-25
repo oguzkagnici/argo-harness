@@ -234,7 +234,15 @@ async def exercise_controls(browser, address, q, effects, server):
     assert "private-account" not in await page.content()
     await page.select_option("#provider", "DeepSeek")
     await page.fill("#route-model", "model-one")
+    assert "unknown" in await page.inner_text("#quota")
+    await page.evaluate("""() => {
+        management.rates = [{name:"DeepSeek", model:"model-one", requests:0, observed_at:1}];
+        limits();
+    }""")
+    assert "Rate limits stale" in await page.inner_text("#quota")
+    await page.check("#remember")
     await page.click("#route-form button")
+    await page.wait_for_selector("#preferences", state="hidden")
     assert "model-one" in await page.inner_text("#billing")
     assert "test-deepseek-key" not in await page.content()
     await page.fill("textarea", "Release notes")
@@ -247,9 +255,9 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.click("[data-tab=approvals]")
     await page.get_by_text("Confirm report output").wait_for()
     assert "Confirm write" not in await page.content()
-    await page.click("#return-run")
+    await page.click("#inbox")
+    await page.locator("#decisions button", has_text="Argo release").click()
     assert "model-one" in await page.inner_text("#billing")
-    await page.click("[data-tab=approvals]")
     await page.get_by_text("Confirm write").wait_for()
     await page.get_by_role("button", name="Review request").click()
     await page.get_by_role("button", name="Approve once").click()
@@ -263,6 +271,7 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.click("#login button")
     await page.select_option("#project", project)
     await page.locator("h1", has_text="Release notes").wait_for()
+    assert "model-one" in await page.inner_text("#billing")
     assert await page.evaluate("localStorage.length + sessionStorage.length") == 0
     await page.close()
 

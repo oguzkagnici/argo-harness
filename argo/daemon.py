@@ -250,7 +250,7 @@ class GoalQueue:
         self._goal_event(parent, "children_delivered", children=[row["id"] for row in rows], ok=last["ok"])
         return True
 
-    def claim_next(self, worker_id: str | None = None) -> dict[str, Any] | None:
+    def claim_next(self, worker_id: str | None = None, *, batch: str | None = None, maximum: int = 1) -> dict[str, Any] | None:
         """Atomically claim one pending goal.
 
         Uses ``BEGIN IMMEDIATE`` so concurrent workers serialise on the write lock
@@ -260,9 +260,14 @@ class GoalQueue:
         now = time.time()
         self.db.execute("BEGIN IMMEDIATE")
         try:
+            if batch is not None and self.db.execute(
+                    "SELECT count(*) FROM goals WHERE source=? AND status='running'", (batch,)).fetchone()[0] >= maximum:
+                self.db.rollback()
+                return None
             row = self.db.execute(
-                "SELECT * FROM goals WHERE status='pending' ORDER BY priority DESC, created_at ASC "
-                "LIMIT 1").fetchone()
+                "SELECT * FROM goals WHERE status='pending' AND "
+                "((? IS NULL AND coalesce(source,'') NOT LIKE 'captain:%') OR source=?) "
+                "ORDER BY priority DESC, created_at ASC LIMIT 1", (batch, batch)).fetchone()
             if not row:
                 self.db.rollback()
                 return None
@@ -290,7 +295,7 @@ class GoalQueue:
         self.db.commit()
         return cur.rowcount > 0
 
-    def recover_stale(self, stale_after: float = 1800.0, max_attempts: int = 3) -> list[str]:
+    def recover_stale(self, stale_after: float = 1800.0, max_attempts: int = 3, *, batch: str | None = None) -> list[str]:
         """Requeue goals whose worker lease expired; give up after ``max_attempts``.
 
         Liveness is keyed on ``heartbeat_at`` (falling back to ``updated_at`` for
@@ -306,7 +311,8 @@ class GoalQueue:
             rows = self.db.execute(
                 "SELECT id,attempts,pause_requested,tools_in_flight,checkpoint IS NOT NULL AS has_checkpoint "
                 "FROM goals WHERE status='running' "
-                "AND COALESCE(heartbeat_at, updated_at) < ?", (cutoff,)).fetchall()
+                "AND COALESCE(heartbeat_at, updated_at) < ? AND (? IS NULL OR source=?)",
+                (cutoff, batch, batch)).fetchall()
             for row in rows:
                 attempts = int(row["attempts"] or 0) + 1
                 if row["tools_in_flight"]:
@@ -887,6 +893,8 @@ class Daemon:
                 return
             cfg = cfg.for_specialist(name)
         allow: set[str] | None = None
+        if goal["source"].startswith("captain:"):
+            allow = {"read_file", "list_dir", "glob_files", "grep_files"}
         if goal.get("trigger_id"):
             tr = self.queue.get_trigger(goal["trigger_id"])
             spec = json.loads((tr or {}).get("spec") or "{}")

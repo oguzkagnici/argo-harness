@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argo · Shared session</title><link rel="stylesheet" href="/workspace.css"><script defer src="/share.js"></script></head>
+<body class="shared">
+<main>
+<header><strong>Shared session</strong><span id="sync" role="status">Locked</span><button hidden id="lock">Lock</button></header>
+<form id="login"><label for="key">Guest key</label><input required id="key" type="password" autocomplete="off"><button>Join</button></form>
+<div hidden id="view">
+<article><h2>Conversation</h2><section id="messages"></section></article>
+<aside><h2>Discussion</h2><section id="comments"></section>
+<form id="reply" hidden><textarea aria-label="Comment" placeholder="Leave a comment" maxlength="2000" required></textarea><button>Post comment</button></form></aside>
+</div>
+</main></body></html>

@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import re
 import time
 import uuid
@@ -112,14 +113,33 @@ class Budget:
         return (usage.prompt_tokens * pin + usage.completion_tokens * pout) / 1_000_000
 
     def add(self, usage: Usage, model: str | None = None) -> None:
+        recorded = False
+        # Concurrent Captain workers construct their agents before any of them
+        # finish. Merge each response against the latest committed ledger.
+        try:
+            with self.path.with_suffix(".lock").open("a") as guard:
+                if os.name == "posix":
+                    import fcntl
+                    fcntl.flock(guard, fcntl.LOCK_EX)
+                if self.path.exists():
+                    self.data = json.loads(self.path.read_text(encoding="utf-8"))
+                self._record(usage, model)
+                recorded = True
+                temp = self.path.with_name(f".usage-{uuid.uuid4().hex}.tmp")
+                try:
+                    temp.write_text(json.dumps(self.data, indent=2), encoding="utf-8")
+                    temp.replace(self.path)
+                finally:
+                    temp.unlink(missing_ok=True)
+        except (OSError, ValueError):
+            if not recorded:
+                self._record(usage, model)
+
+    def _record(self, usage: Usage, model: str | None) -> None:
         day = self.data.setdefault(self.today, {"tokens": 0, "calls": 0, "cost": 0.0})
         day["tokens"] += usage.total_tokens
         day["calls"] += 1
         day["cost"] = round(float(day.get("cost", 0.0)) + self.cost(usage, model), 6)
-        try:
-            self.path.write_text(json.dumps(self.data, indent=2), encoding="utf-8")
-        except OSError:
-            pass
 
 
 class Agent:

@@ -1,8 +1,13 @@
 # Implementation status
 
-Snapshot for 2026-12-25. The offline suite passed **517 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-25. The offline suite passed **529 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
+
+[Nine delivery previews](ROADMAP.md#how-the-delivery-queue-fits-the-roadmap)
+include explicit route fallback, public review checks, a decision inbox,
+external adapters, parallel read-only goals, guest comments and VM packaging.
+[Operator guide](OPERATIONS.md) lists scope and remaining live checks.
 
 ## Core harness
 

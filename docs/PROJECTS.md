@@ -1,8 +1,9 @@
 # Projects and Captains
 
 The [local workspace](gui/README.md) now supports milestone 1 and the first
-[connection controls](CONNECTIONS.md) from milestone 2. Captains,
-thread delegation, importing existing chats and shared access remain proposals.
+[connection controls](CONNECTIONS.md) from milestone 2. [Public review links, operator-planned
+Captain batches and a separate guest listener](OPERATIONS.md) are available.
+Autonomous decomposition, importing existing chats and shared control remain proposals.
 See the [orchestration experiments](ROADMAP.md#capy-orchestration-experiments).
 
 ## Local project API
@@ -120,5 +121,5 @@ Exposing today's Argo server through a tunnel would give users operator access.
 | Worker per active session with idle shutdown | Crash one worker and resume others. Measure isolation, wake latency and memory per idle session against today's daemon. |
 | Connectors scoped to a project or session | Repeat a request after membership removal. Never inherit the owner's secrets or subscription implicitly. |
 
-These are Phase 4 research items. Local provider management remains restricted
+Viewer and commenter roles have a local preview. Broader sharing stays in Phase 4. Local provider management remains restricted
 to the single operator. No Pi Roam service or hosted relay was deployed.

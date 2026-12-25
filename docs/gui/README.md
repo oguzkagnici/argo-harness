@@ -16,7 +16,9 @@ mode and reduced transparency in this browser. Connections shows the server's
 default model, wire protocol and configured MCP server names. The default
 inventory is read-only. For provider selection, custom endpoint setup and
 ChatGPT account checks, see [local connection management](../CONNECTIONS.md).
-Explicit model choices last until lock or reload and stay in the current tab.
+Save a named project preference explicitly to restore it after reload.
+See [operator previews](../OPERATIONS.md) for the cross-project decision
+inbox, public review links, Captain sweeps and guest sessions.
 
 Choose **+** beside Standalone or **Settings → Projects** to create a named
 project. Switch with the folder picker. Reload opens Standalone and existing

@@ -52,3 +52,29 @@ def select(cfg: ArgoConfig, selection: dict) -> ArgoConfig:
     return replace(cfg, provider=replace(provider, api_key=key, model=model),
                    providers={}, roles={}, router_policy="off", cheap_model="",
                    models=replace(cfg.models, embedding_model="", rerank_model="", embedding_dim=0))
+
+
+def managed_turn(cfg, choice, observations):
+    """Only an explicitly named alternate can receive a pre-output rate-limit retry."""
+    if not isinstance(choice, dict):
+        raise HTTPException(400, "Invalid selection")
+    primary = dict(choice)
+    alternate = primary.pop("fallback", None)
+
+    def resolve(item):
+        selected = select(cfg, item)
+        key = (item["name"], item["model"])
+        selected.provider.rate_snapshot = observations.setdefault(key, {})
+        return selected
+
+    active = resolve(primary)
+    if alternate is None:
+        return active
+    if primary == alternate:
+        raise HTTPException(400, "Duplicate fallback")
+    other = resolve(alternate)
+    active.providers = {"alternate": other.provider}
+    models = [primary["model"], "provider://alternate/" + alternate["model"]]
+    active.roles = {role: models for role in ("coordinator", "engineer", "researcher", "reviewer", "utility")}
+    active.rate_only_fallback = True
+    return active

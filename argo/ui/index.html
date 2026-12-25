@@ -19,6 +19,7 @@
     <button id="add-project" title="New project" aria-label="New project">+</button>
   </div>
   <button id="new" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5H6q-2 0-2 2v11q0 2 2 2h11q2 0 2-2v-6M10 11l9-9 3 3-9 9-4 1z"/></svg>New chat</button>
+  <button hidden id="inbox">Needs you · All projects</button>
   <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M15 15l5 5"/></svg><input id="search" type="search" aria-label="Filter by name or ID" placeholder="Search workspace"></label>
   <div class="tabs">
     <button data-tab="sessions"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H9l-5 4z M8 9h8M8 13h5"/></svg>Sessions <span></span></button>
@@ -60,6 +61,10 @@
     <aside id="inspector"></aside>
   </div>
 </main>
+<dialog id="attention" aria-label="Needs you">
+  <div class="dialog-head"><h2>Needs you</h2><button id="dismiss">Close</button></div>
+  <p>Pending tool decisions across all projects</p><div id="decisions"></div>
+</dialog>
 <dialog id="preferences" aria-labelledby="settings-title">
   <div class="dialog-head"><h2 id="settings-title">Settings</h2><button id="close-settings" aria-label="Close settings">×</button></div>
   <div class="choices">
@@ -86,7 +91,15 @@
         <select id="provider"></select>
         <input id="route-model" aria-label="Model ID" placeholder="Model ID" maxlength="200" autocomplete="off" hidden>
         <p id="route-hint"></p>
-        <button>Apply to this tab</button>
+        <p id="quota"></p>
+        <div id="alternate" hidden>
+          <label for="fallback">On a rate limit before output</label>
+          <select id="fallback"></select>
+          <input id="backup-model" aria-label="Fallback model ID" placeholder="Fallback model ID" hidden>
+          <p id="payer" hidden>Allow this alternate to receive context and bill requests on rate limits. No task replay.</p>
+        </div>
+        <label id="persist" hidden><input id="remember" type="checkbox"> Save as project preference</label>
+        <button>Apply selection</button>
       </form>
       <details>
         <summary>Set up a custom endpoint</summary>

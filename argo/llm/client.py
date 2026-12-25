@@ -263,6 +263,19 @@ class LLMClient:
         if delay > 0:
             await asyncio.sleep(delay)
 
+    def _observe_limits(self, response: httpx.Response) -> None:
+        snapshot = self.cfg.provider.rate_snapshot
+        if snapshot is None:
+            return
+        values = {}
+        for unit in ("tokens", "requests"):
+            raw = response.headers.get("x-ratelimit-remaining-" + unit, "")
+            if raw.isascii() and raw.isdigit() and len(raw) <= 18:
+                values[unit] = int(raw)
+        if values:
+            snapshot.clear()
+            snapshot.update(values, observed_at=time.time())
+
     async def _post(self, path: str, payload: dict[str, Any], retries: int = 6, *,
                     ticket: Reservation | None = None) -> dict[str, Any]:
         if ticket:
@@ -276,6 +289,7 @@ class LLMClient:
                     if ticket:
                         await asyncio.to_thread(ticket.acquire)
                     resp = await self.client.post(url, headers=self._headers(), json=payload)
+                    self._observe_limits(resp)
                     if ticket and resp.status_code == 429:
                         await self._cooldown(ticket, resp)
                 if resp.status_code in (429, 500, 502, 503, 504) and attempt < retries - 1:
@@ -343,6 +357,8 @@ class LLMClient:
             connection, selector = self._resolve_chat(options)
             provider = connection.cfg.provider
             if not required.issubset(provider.capabilities):
+                if self.cfg.rate_only_fallback:
+                    raise LLMError("Provider lacks required capabilities")
                 last = LLMError("Provider lacks required capabilities")
                 if events:
                     events.emit("model_route", role=role, model=choice, reason="missing capability")
@@ -377,6 +393,8 @@ class LLMClient:
                     events.emit("model_route", role=role, model=choice, reason=str(exc), status=429)
                 continue
             except LLMError as exc:
+                if self.cfg.rate_only_fallback and exc.status != 429:
+                    raise
                 if delivered or (exc.status not in (429, 500, 502, 503, 504)
                                  and not isinstance(exc.__cause__, httpx.TransportError)):
                     raise
@@ -460,6 +478,7 @@ class LLMClient:
                     if ticket:
                         await asyncio.to_thread(ticket.acquire)
                     async with self.client.stream("POST", url, headers=self._headers(), json=payload) as resp:
+                        self._observe_limits(resp)
                         if ticket and resp.status_code == 429:
                             await self._cooldown(ticket, resp)
                         if resp.status_code >= 400:

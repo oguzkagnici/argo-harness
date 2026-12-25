@@ -1724,3 +1724,25 @@ calls. Registration checks send no prompts and grant no agent access.
 
 Exa Lite joins Tavily as an optional backend. DuckDuckGo remains the default
 pending a [matched source quality and credit comparison](CONNECTIONS.md#web-search).
+
+## Incremental delivery across the original stages (2026-12-25)
+
+Keep the original nine orchestration stages independent of product release order.
+The [mapping](ROADMAP.md#how-the-delivery-queue-fits-the-roadmap) preserves
+benchmark obligations for memory, competition and learned routing. A provider
+header is a timestamped observation. A saved alternate is consent for a
+specific rate-limit route. Neither authorizes replay after streamed output.
+
+Use [CLI-owned authentication](SUBSCRIPTIONS.md#claude-code-as-an-external-runtime)
+for one-shot external agents. The ACP client denies permission requests
+until a human decision can be routed to an exact turn. Keep both on the CLI.
+Private projects and guests cannot start an external program through these
+adapters. The guest listener has its own session membership and no operator API.
+
+Start with independent read-only Captain tasks. Bound concurrent claims
+inside the same SQLite transaction and preserve existing lease semantics.
+A batch name cannot silently acquire a different set of tasks. The local
+[scheduling comparison](../benchmarks/README.md#captain-scheduling-control)
+measures overlap only. Require matched quality and cost before enabling
+model-planned batches. Run the [VM preview](../deploy/README.md) as a
+single-operator service while identity and worker isolation are evaluated.

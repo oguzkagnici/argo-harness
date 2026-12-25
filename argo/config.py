@@ -50,6 +50,7 @@ def _env(name: str) -> str | None:
 
 @dataclass(slots=True)
 class ProviderConfig:
+    rate_snapshot: dict | None = field(default=None, kw_only=True, repr=False, compare=False)
     base_url: str = DEFAULT_BASE_URL
     api_key: str = ""
     model: str = DEFAULT_MODEL
@@ -234,6 +235,7 @@ def _specialists(raw: Any) -> dict[str, Specialist]:
 
 @dataclass(slots=True)
 class ArgoConfig:
+    rate_only_fallback: bool = field(default=False, kw_only=True)
     specialists: dict[str, Specialist] = field(default_factory=dict, kw_only=True)
     specialist: str = field(default="", kw_only=True)
     specialist_root: Path | None = field(default=None, kw_only=True)

@@ -117,3 +117,79 @@ def test_cost_cap_needs_prices(config):
     assert err.value.status_code == 409
     config.model_prices["chosen"] = {"input": 1, "output": 2}
     assert select(config, selection).max_run_cost_usd == 1
+
+
+async def test_rate_headers_and_explicit_alternate(config, monkeypatch):
+    from argo.connections import managed_turn
+    from argo.llm.client import LLMError
+
+    observations = {}
+    primary = {"name": "DeepSeek", "model": "chosen"}
+    alternate = {"name": "custom:local", "model": "backup"}
+    cfg = managed_turn(config, dict(primary, fallback=alternate), observations)
+    seen = []
+
+    async def chat(self, messages, tools, **kwargs):
+        seen.append(kwargs["model"])
+        if len(seen) == 1:
+            raise LLMError("limited", 429)
+        from argo.core.types import LLMResponse, Usage
+        return LLMResponse(message=Message("assistant", "ok"), usage=Usage())
+
+    monkeypatch.setattr(LLMClient, "_chat", chat)
+    async with LLMClient(cfg) as client:
+        client._observe_limits(httpx.Response(429, headers={"x-ratelimit-remaining-requests": "0",
+                                                           "x-ratelimit-remaining-tokens": "broken",
+                                                           "authorization": "private"}))
+        sample = observations["DeepSeek", "chosen"]
+        assert sample["requests"] == 0 and set(sample) == {"observed_at", "requests"}
+        await client.chat([Message("user", "hi")], role="coordinator")
+        assert seen == ["chosen", "backup"]
+
+        async def partial(self, messages, tools, **kwargs):
+            from argo.llm.client import StreamDelta
+            seen.append(kwargs["model"])
+            yield StreamDelta(text="in progress")
+            raise LLMError("late", 429)
+
+        monkeypatch.setattr(LLMClient, "_stream_chat", partial)
+        with pytest.raises(LLMError):
+            async for _ in client._route([], [], {"role": "coordinator"}, streaming=True):
+                pass
+        assert seen == ["chosen", "backup", "chosen"]
+
+
+def test_saved_selection_and_review(config, monkeypatch):
+    from argo.projects import Projects
+    from argo.core.session import Session
+    from argo.reviews import review_api
+
+    def desktop():
+        return TestClient(create_app(config, require_key="secret", manage_connections=True),
+                          client=("127.0.0.1", 1), headers={"Authorization": "Bearer secret"})
+
+    root = Projects(config)
+    project = root.create("A")["id"]
+    sid = Session.create(root.scope(project)).id
+    other = root.create("B")["id"]
+    conn = {"name": "DeepSeek", "model": "chosen"}
+    local = desktop()
+    assert local.post("/v1/project-route?project_id=" + project, json={"connection": conn}).is_success
+    local = desktop()
+    assert local.get("/v1/projects?project_id=" + project).json()["management"]["saved"] == conn
+    assert local.get("/v1/projects?project_id=" + other).json()["management"]["saved"] is None
+    for url in ("https://github.com.evil/a/b/pull/1", "https://gitlab.com/../x/-/merge_requests/2"):
+        with pytest.raises(HTTPException):
+            review_api(url)
+    assert "group%2Fteam%2Frepo" in review_api("https://gitlab.com/group/team/repo/-/merge_requests/2")[1]
+
+    async def fake(self, url):
+        assert url == "https://api.github.com/repos/org/repo/pulls/1"
+        return httpx.Response(200, request=httpx.Request("GET", url),
+                              json={"state": "open", "head": {"sha": "abcdef1"}})
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", fake)
+    result = local.post("/v1/review-status?project_id=" + project,
+                        json={"session": sid, "url": "https://github.com/org/repo/pull/1"})
+    assert result.json()["review"]["state"] == "Merge pending"
+    assert local.get("/v1/sessions/" + sid + "?project_id=" + project).json()["session"]["review"]["head"] == "abcdef1"

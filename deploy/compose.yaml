@@ -1,0 +1,36 @@
+services:
+  argo:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      ARGO_MODEL: ${ARGO_MODEL:?Set the model ID}
+      ARGO_BASE_URL: ${ARGO_BASE_URL:?Set the provider base URL}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - workspace:/workspace
+      - state:/state
+    secrets: [operator, provider]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 128
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/healthz',timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+secrets:
+  operator:
+    file: ${ARGO_OPERATOR_FILE:?Set operator secret file path}
+  provider:
+    file: ${ARGO_PROVIDER_FILE:?Set provider secret file path}
+volumes:
+  workspace:
+  state:

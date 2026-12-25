@@ -1,0 +1,127 @@
+# Project and runtime previews
+
+These local controls extend the [original roadmap](ROADMAP.md#multi-provider-orchestration-plan-2026-12-14).
+The [connection guide](CONNECTIONS.md) covers credentials and billing.
+All examples assume a trusted operator. Use a disposable workspace for evaluation.
+
+## Supervise work
+
+Open **Needs you** to list pending tool decisions across projects and Standalone.
+Pick a row to switch to its source, inspect the arguments and approve once or
+deny. Opening a row never submits a decision. Switching clears unsent drafts.
+An expired decision can disappear before review. This inbox covers served
+and daemon tool approvals. It does not aggregate PR comments or CI failures.
+
+With local connection management enabled, open a session's **Run details →
+Link PR or MR**. Paste a public GitHub PR or GitLab.com MR URL and choose
+**Check status**. This sends a read to the corresponding public API, without
+login, redirects or repository tokens. Argo saves the head SHA, state and
+check time per session. Check again to update or unlink to remove it.
+“Merge pending” means an open non-draft request. It says nothing about CI,
+conflicts or permission to merge. Old timestamps always identify cached data.
+Private repositories, self-hosted instances and merge actions remain future work.
+
+Sources · [GitHub pull requests](https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request)
+and [GitLab merge requests](https://docs.gitlab.com/api/merge_requests/#retrieve-a-merge-request).
+
+## External turns
+
+Run a single trusted program in your current working directory. Complete
+login in the provider's own application and check its billing source first.
+Each process inherits your normal environment. Configured API keys can take
+precedence over a subscription. Argo neither sets nor reads the CLI's login
+tokens. These processes are separate from Argo's agent loop, tool approvals,
+model budgets and session recovery. Review applicable terms before use.
+
+```sh
+argo external claude "Explain the difference between a retry and a replay."
+argo external codex "Summarize the repository layout."
+argo external acp "Summarize the project" --program /path/to/trusted-agent --arg=--acp
+```
+
+The [adapter](../argo/external.py) pipes the prompt on stdin and accepts one
+completed answer. The prompt argument itself can appear in shell history.
+Claude Code uses print mode and disables built-in tools. Codex uses ephemeral
+read-only execution. Hooks, plugins and external executables can still run code.
+Use only trusted projects, binaries and configurations. On timeout (default
+180 seconds) Argo stops the process without replay. Provider charges or work
+already started may persist.
+
+The ACP client implements [v1 initialization](https://agentclientprotocol.com/protocol/v1/initialization),
+[new sessions](https://agentclientprotocol.com/protocol/v1/session-setup) and
+[text prompts](https://agentclientprotocol.com/protocol/v1/prompt-turn) over
+stdio. It advertises no filesystem or terminal capabilities, cancels permission
+requests and rejects mismatched session updates. The agent can still act with
+its own OS permissions. No session resumption, GUI delegation or shared billing.
+See [Claude terms and rationale](SUBSCRIPTIONS.md#claude-code-as-an-external-runtime),
+[Codex non-interactive mode](https://developers.openai.com/codex/noninteractive/)
+and [subprocess fixtures](../tests/test_external.py).
+
+## Captain sweeps
+
+A Captain runs an operator-defined batch of independent file reviews. Preview
+the plan first. Repeat the same command with `--run` to approve dispatch.
+
+```sh
+argo captain release --task "Review README.md" --task "Review docs/STATUS.md" --jobs 2 --tokens 16000
+argo captain release --task "Review README.md" --task "Review docs/STATUS.md" --jobs 2 --tokens 16000 --run
+argo captain release
+```
+
+The last command reads the durable results. One batch name identifies an
+immutable plan in this data directory. Each task gets a daemon goal, lease,
+session and per-task token stop threshold. Thresholds are checked around
+model calls, so the last call can exceed one. Use one worker with a daily
+budget. This preview allows 1–4 concurrent workers and up to 32 distinct tasks.
+It uses the configured model and restricts tools to reading, listing and
+searching files. Sessions still share the operator workspace and memory.
+Choose tasks whose data may be sent to that model.
+
+Reissuing the same approved batch claims only pending work. After lease expiry
+a crashed worker can be recovered. An unresolved tool effect requires inspection.
+Existing daemon controls can pause or resume a goal. Rerun the Captain command
+to drain pending tasks. Regular workers skip Captain jobs. This version has
+no autonomous planning, write access, worktree merges or model-driven synthesis.
+See the [scheduling control](../benchmarks/README.md#captain-scheduling-control).
+
+## Collaborate on a single session
+
+Run a separate loopback-only listener. Review the transcript before sharing.
+The guest page shows the last 100 user and assistant messages including future
+messages, plus the latest 100 comments. Ordinary message text may contain
+sensitive information. Tool records, reasoning fields and other sessions are
+excluded. Comments never enter model context or authorize tools.
+
+Create an owner-only JSON file outside the workspace with one distinct random
+token per person (for example, generate each with `openssl rand -hex 32`).
+Replace the placeholders. Set mode 0600 on POSIX. Use the project ID from
+`GET /v1/projects` for named projects, or an empty string for Standalone.
+
+```json
+{
+  "session": "your-session-id",
+  "project": "",
+  "members": [
+    {"name": "alice", "role": "viewer", "token": "REPLACE"},
+    {"name": "bob", "role": "commenter", "token": "REPLACE"}
+  ]
+}
+```
+
+```sh
+argo share your-session-id --access ~/.config/argo/release-guests.json
+```
+
+Add `--project PROJECT_ID` when appropriate. Give each guest only their own
+key via a secure channel. Open http://127.0.0.1:3001/ locally or forward that
+port through an authenticated private tunnel. Membership is reread on every
+request. Remove a member to revoke future access. The guest UI clears on the
+next failed poll. Already delivered text cannot be recalled. Anyone with a
+guest key can act under its label. Keep the key file unique to this server
+and session. Do not give guests shell access or the operator port.
+See [two-browser verification](../tests/test_share.py) and [Pi Roam notes](PROJECTS.md#pi-roam-and-collaborative-sessions).
+
+## Private VM deployment
+
+[Compose package](../deploy/README.md) for a single operator on an existing host.
+Managed provisioning, team billing and cross-host leasing remain outside this preview.

@@ -26,18 +26,39 @@ the read-only inventory. The page never requests model API keys.
 Choose a provider, enter a model ID and apply. The label above the composer
 shows the selection for the next message. Selection applies to this project's
 chats in this tab. Switching projects restores the tab's previous choice for
-that project. Lock or reload restores server defaults. Existing runs continue
+that project. Use **Save as project preference** in a named project
+to restore a selection on future opens. Save Server default to clear it.
+The server stores names and models in its workspace settings. Already open
+tabs retain their choice until lock or reload. This applies to the managed
+UI only. A CLI or API client must choose a route explicitly. Existing runs continue
 on their original route. A follow-up can send prior conversation context and
 tool results to the newly selected provider.
 
 Presets use Argo's existing compatible transports. Credential presence does
 not verify a model, plan, credit balance or quota. Choose a model supporting
 streaming and tool calls with suitable server context and output limits.
-Explicit selection bypasses role fallback and cheap-model substitution.
+Explicit selection bypasses default role fallback and cheap-model substitution.
+The default action on rate limits is to stop. You may explicitly select one
+alternate provider and model. After same-route retries, a capacity refusal
+or HTTP 429 before output can send the same context to this alternate.
+A new model call starts on the primary again. This can charge both accounts.
+Transport errors, 5xx responses and partial output do not trigger this switch.
 It disables embedding and reranking calls for the turn. Existing budgets
 still apply. Cost-capped runs require a matching pricing entry. For rate
 limits and capacity groups use a named connection. The default retains its
 existing routing, memory and billing behavior.
+
+## Usage indicators
+
+For a selected route, Settings matches the model ID against configured
+prices per million input and output tokens. Run details shows recorded
+usage and estimated cost. The provider panel reads only numeric
+`x-ratelimit-remaining-requests` and `x-ratelimit-remaining-tokens` from
+managed turns in this server process. Missing values are unknown. A zero
+is a real observation. After 60 seconds the UI marks the sample stale.
+The sample is shared by route and model across projects and disappears
+on restart. These short-window values cannot establish subscription balance,
+credit, reset time or Argo server-key quota.
 
 ## Custom endpoints
 

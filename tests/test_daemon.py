@@ -790,3 +790,41 @@ async def test_two_workspaces_reconcile_dropped_decision_and_worker_crash(tmp_pa
             server.should_exit = True
             await job
             queue.db.close()
+
+
+async def test_captain_parallel_replay_and_bound(tmp_path, monkeypatch):
+    from argo.captain import Captain
+    import asyncio
+
+    active, peak, calls = 0, 0, []
+
+    class Worker(CaptureAgent):
+        async def run(self, task, **kwargs):
+            nonlocal active, peak
+            assert self.cfg.max_run_tokens == 1000
+            assert self.cfg.policy.read_outside_workspace == "deny"
+            assert self.kwargs["allow_tools"] == {"read_file", "list_dir", "glob_files", "grep_files"}
+            calls.append(task)
+            active += 1
+            peak = max(peak, active)
+            await asyncio.sleep(0.02)
+            active -= 1
+            return await super().run(task, **kwargs)
+
+    monkeypatch.setattr(daemon_mod, "Agent", Worker)
+    cfg = make_cfg(tmp_path)
+    captain = Captain(cfg, "release")
+    tasks = ["check docs", "check tests", "check cli"]
+    plan = captain.plan(tasks, 2, 1000)
+    captain.admit(plan)
+    assert captain.queue.claim_next() is None
+    report = await captain.run(plan)
+    assert len(report) == 3 and all(row["status"] == "done" for row in report)
+    other = Captain(cfg, "release")
+    assert await other.run(plan) == report
+    assert peak == 2 and sorted(calls) == sorted(tasks)
+    import pytest
+    with pytest.raises(ValueError):
+        other.admit(other.plan(["changed"], 2, 1000))
+    for worker in (captain, other):
+        worker.queue.db.close()

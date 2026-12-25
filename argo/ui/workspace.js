@@ -32,6 +32,11 @@ function reset() {
 }
 function lock() {
   preferences.close();
+  $("attention").close();
+  $("inbox").hidden = true;
+  $("decisions").replaceChildren();
+  $("quota").textContent = "";
+  $("fallback").replaceChildren();
   resetConnections();
   creating?.abort();
   project = "";
@@ -84,7 +89,7 @@ function drawList() {
     add(item, "span", title(row));
     item.title = title(row);
     item.setAttribute("aria-current", String(id === row.id));
-    add(item, "small", label(row.status || row.stop_reason || row.source || row.id));
+    add(item, "small", row.review ? row.review.state + " · " + date(row.review.checked_at) : label(row.status || row.stop_reason || row.source || row.id));
     item.onclick = () => select(tab, row.id);
   }
   if (!$("items").children.length && query) add($("items"), "small", "No matches");
@@ -195,7 +200,7 @@ async function refresh(older = false) {
       const [sessions, goals, approvals, catalog] = await Promise.all([
         get(scoped("sessions?monitor=true"), signal),
         project ? {goals: []} : get("goals?monitor=true", signal),
-        get(scoped("approvals?monitor=true"), signal), get("projects", signal)
+        get(scoped("approvals?monitor=true"), signal), get(scoped("projects"), signal)
       ]);
       signal.throwIfAborted();
       loadProjects(catalog);
@@ -229,6 +234,7 @@ async function refresh(older = false) {
         const s = page.session;
         input.placeholder = "Follow up in this session…";
         show(s, s.stop_reason, {Tokens: s.tokens.toLocaleString(), Iterations: s.iterations, "Tool calls": s.tool_calls, Errors: s.tool_errors});
+        if (management) reviewLink(s);
         if (Object.keys(s.usage_by_model).length) add($("inspector"), "h3", "Model usage");
         for (const [model, usage] of Object.entries(s.usage_by_model)) {
           add($("inspector"), "div", model);
@@ -269,13 +275,78 @@ async function refresh(older = false) {
 let project = "", creating;
 const scoped = path => path + (path.includes("?") ? "&" : "?") + "project_id=" + project;
 
-// Choices live only in this unlocked page. Credentials stay on the server.
+// Cache choices per tab. Only an explicit save persists a named project preference.
 const choices = new Map();
+function reviewLink(session) {
+  const container = add($("inspector"), "details", "");
+  const saved = session.review;
+  add(container, "summary", saved ? saved.forge + " · " + saved.state : "Link PR or MR");
+  if (saved) add(container, "p", saved.head.slice(0, 10) + " · Last checked " + date(saved.checked_at));
+  const link = add(container, "input", "");
+  link.setAttribute("aria-label", "Public review URL");
+  link.placeholder = "Public GitHub or GitLab URL";
+  link.value = saved?.url || "";
+  const current = request;
+  async function check(url) {
+    try {
+      await api(scoped("review-status"), current.signal, {session: session.id, url});
+      if (request === current) refresh();
+    } catch (error) {
+      if (current !== request) return;
+      if (error.message === "401") return lock();
+      notice("Review unavailable. Any previous status is stale.");
+    }
+  }
+  action(container, "Check status", () => link.value.trim() && check(link.value.trim()));
+  if (saved) action(container, "Unlink", () => check(""));
+}
+$("dismiss").onclick = () => $("attention").close();
+$("inbox").onclick = async () => {
+  const current = request;
+  const panel = $("decisions");
+  panel.textContent = "Loading…";
+  $("attention").showModal();
+  try {
+    const {items} = await get("inbox", AbortSignal.timeout(10000));
+    if (!$("attention").open || current !== request) return;
+    panel.textContent = items.length ? "" : "All caught up";
+    for (const row of items) {
+      const button = add(panel, "button", row.name + " · " + row.tool + " · " + row.id);
+      button.onclick = () => {
+        $("attention").close();
+        switchProject(row.project, "approvals", row.id);
+      };
+    }
+  } catch (error) {
+    if (current !== request) return;
+    if (error.message === "401") return lock();
+    panel.textContent = "Inbox unavailable";
+  }
+};
+function limits() {
+  const model = $("route-model").value.trim();
+  const name = $("provider").value;
+  const rates = management?.rates?.find(r => r.name === name && r.model === model);
+  const price = Object.entries(management?.prices || {}).filter(([key]) =>
+    model.toLowerCase().includes(key.toLowerCase())).sort((a,b) => b[0].length - a[0].length)[0]?.[1];
+  const age = rates ? Date.now()/1000 - rates.observed_at : Infinity;
+  const fresh = age >= 0 && age < 60;
+  const status = !rates ? "Rate limits unknown" : !fresh ? "Rate limits stale" :
+    "Remaining · requests " + (rates.requests ?? "unknown") + " · tokens " + (rates.tokens ?? "unknown");
+  $("quota").textContent = !name ? "" : status + (rates ? " · provider headers " + date(rates.observed_at) : "") +
+    (price ? " · $/M input " + (price.input ?? "?") + " / output " + (price.output ?? "?") : " · Price unknown");
+}
+$("route-model").oninput = limits;
+setInterval(() => { if (preferences.open && !$("connections").hidden) limits(); }, 5000);
+$("fallback").onchange = () => {
+  $("backup-model").hidden = $("payer").hidden = !$("fallback").value;
+  $("backup-model").required = !!$("fallback").value;
+};
 let management, renaming, connecting;
 function showRoute() {
   const choice = choices.get(project);
   $("billing").hidden = !management && !choice;
-  $("billing").textContent = choice ? choice.name + " · " + choice.model : "Server default · " + $("model").textContent;
+  $("billing").textContent = choice ? choice.name + " · " + choice.model + (choice.fallback ? " → " + choice.fallback.name + " · " + choice.fallback.model : "") : "Server default · " + $("model").textContent;
 }
 function resetConnections() {
   choices.clear();
@@ -301,6 +372,12 @@ function showConnections() {
     option.disabled = !row.ready;
     provider.add(option);
   }
+  $("persist").hidden = !project;
+  $("remember").checked = false;
+  $("fallback").replaceChildren(new Option("Stop without switching", ""));
+  for (const option of [...provider.options].slice(1)) $("fallback").add(option.cloneNode(true));
+  $("fallback").value = choice?.fallback?.name || "";
+  $("backup-model").value = choice?.fallback?.model || "";
   provider.value = choice?.name || "";
   $("route-model").value = choice?.model || "";
   updateRoute();
@@ -315,26 +392,49 @@ function showConnections() {
 }
 function updateRoute() {
   const route = management.providers.find(r => r.name === $("provider").value);
+  $("alternate").hidden = !route;
+  if (!route) $("fallback").value = "";
+  $("fallback").onchange();
+  limits();
   $("route-model").hidden = !route;
   $("route-model").required = !!route;
   $("route-hint").textContent = route ?
     (route.protocol === "responses" ? "Responses" : "Chat Completions") +
-    " · This provider receives chat context and tool results. Uses its own billing with no role fallback. Resets on lock or reload." :
+    " · This provider receives chat context and tool results. Uses its own billing. Unsaved changes reset on lock or reload." :
     "Use the server’s configured models and routing policy.";
 }
 $("provider").onchange = () => {
-  $("route-model").value = "";
+  $("route-model").value = $("fallback").value = $("backup-model").value = "";
   updateRoute();
 };
-$("route-form").onsubmit = event => {
+$("route-form").onsubmit = async event => {
   event.preventDefault();
   const name = $("provider").value, model = $("route-model").value.trim();
   if (name && (!/^[a-zA-Z0-9][a-zA-Z0-9_./:+@-]{0,199}$/.test(model) || model.includes("://"))) {
     $("route-hint").textContent = "Enter a model ID without a provider URL.";
     return;
   }
-  if (name) choices.set(project, {name, model});
-  else choices.delete(project);
+  const choice = name ? {name, model} : null;
+  if (choice && $("fallback").value) {
+    choice.fallback = {name: $("fallback").value, model: $("backup-model").value.trim()};
+    if (!choice.fallback.model || (choice.fallback.name === name && choice.fallback.model === model)) {
+      $("route-hint").textContent = "Choose a different fallback model.";
+      return;
+    }
+  }
+  if (project && $("remember").checked) {
+    const current = request;
+    try {
+      await api(scoped("project-route"), AbortSignal.timeout(10000), {connection: choice});
+      if (current !== request) return;
+    } catch (error) {
+      if (current !== request) return;
+      if (error.message === "401") return lock();
+      $("route-hint").textContent = "Save unconfirmed. Check your configuration and reload.";
+      return;
+    }
+  }
+  choices.set(project, choice);
   showRoute();
   preferences.close();
 };
@@ -364,7 +464,7 @@ $("connect-form").onsubmit = async event => {
     const signal = AbortSignal.any([current.signal, AbortSignal.timeout(300000)]);
     const profile = $("connect-label").value;
     const result = await (await api("subscriptions/connect", signal, {profile})).json();
-    const catalog = await get("projects", signal);
+    const catalog = await get(scoped("projects"), signal);
     if (current !== connecting) return;
     management = catalog.management;
     $("connect-status").textContent = "ChatGPT plan checked · " + result.models +
@@ -388,7 +488,7 @@ $("rename-form").onsubmit = async event => {
   try {
     const signal = AbortSignal.any([current.signal, AbortSignal.timeout(10000)]);
     await api("subscriptions/rename", signal, {old: $("registration").value, new: $("rename").value});
-    const catalog = await get("projects", signal);
+    const catalog = await get(scoped("projects"), signal);
     if (current !== renaming) return;
     management = catalog.management;
     $("rename").value = "";
@@ -403,7 +503,7 @@ $("rename-form").onsubmit = async event => {
   }
 };
 
-function switchProject(key) {
+function switchProject(key, next = "sessions", record = "") {
   project = key;
   showRoute();
   $("project").value = key;
@@ -413,7 +513,7 @@ function switchProject(key) {
   $("live").querySelector("p").textContent = $("live").hidden ? "" : run.text;
   $("live").querySelector("strong").textContent = "Running…";
   input.placeholder = "Ask Argo…";
-  select("sessions");
+  select(next, record);
 }
 function loadProjects(data) {
   const picker = $("project");
@@ -424,6 +524,8 @@ function loadProjects(data) {
   $("model").textContent = data.model;
   $("protocol").textContent = data.protocol === "responses" ? "Responses API" : "Chat Completions API";
   management = data.management;
+  $("inbox").hidden = false;
+  if (!choices.has(project) && management) choices.set(project, management.saved || null);
   showRoute();
   $("connectors").replaceChildren();
   for (const name of data.connectors) add($("connectors"), "li", name);
@@ -521,7 +623,7 @@ $("login").onsubmit = event => {
   refresh();
 };
 setInterval(() => {
-  if (!busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !document.hidden && !document.querySelector("details[open]") &&
+  if (!busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !document.hidden && !document.querySelector("details[open]") &&
       $("events").childElementCount <= 50 && document.querySelector("main").scrollTop === 0 && !window.scrollY) refresh();
 }, 15000);
 
@@ -702,7 +804,7 @@ $("composer").onsubmit = async event => {
   }, 3000);
   let result;
   try {
-    const response = await api(scoped("agent"), controller.signal, {task, stream: true, session_id: session || undefined, connection: choices.get(project)});
+    const response = await api(scoped("agent"), controller.signal, {task, stream: true, session_id: session || undefined, connection: choices.get(project) || undefined});
     await consume(response, (kind, data) => {
       if (controller !== run) return;
       if (kind === "delta") {
@@ -721,7 +823,7 @@ $("composer").onsubmit = async event => {
     if (controller !== run) return;
     if (error.message === "401") return lock();
     if (controller.project !== project) return;
-    if (choices.has(project) && ["400", "403", "409"].includes(error.message)) {
+    if (choices.get(project) && ["400", "403", "409"].includes(error.message)) {
       return notice("Connection rejected. Check the model, server key, pricing and provider settings. No fallback.");
     }
     notice("Run stopped or disconnected. Check Sessions before retrying. No automatic retry.");

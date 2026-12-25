@@ -2436,3 +2436,13 @@ For a prospective trial, freeze each reproducer from public material before
 viewing patches, run both selection policies on the same candidate pool,
 charge verification time and reviewer tokens, and independently grade both
 winners. Record missing patches, abstentions and check errors.
+
+## Captain scheduling control
+
+`python -m benchmarks.captain` runs six alternating pairs with eight independent
+25 ms waits per arm. Real SQLite claims and finishes surround a simulated worker.
+The test checks peak concurrency, exact result coverage and a second dispatch
+of the same plan. On the local Linux runner, one worker took 218.1 ms median
+and two took 111.7 ms. Each arm completed all 48 scheduled jobs once, with
+zero extra calls on replay. No model, network or live repair was involved.
+Next compare held-out task success at matched spend before raising defaults.

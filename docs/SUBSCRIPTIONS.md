@@ -125,13 +125,19 @@ Do not collect session tokens, resell usage or intermediate billing. The
 [Agent SDK restriction](https://code.claude.com/docs/en/agent-sdk/overview)
 still applies to offering Claude.ai login or plan limits in our own harness.
 
-**Stage 8 proposal.** Start with the user's installed Claude Code and its
-own interactive sign-in, retaining the official application's identity and
-permission prompts. Test sign-out, revoked access, cancellation, workspace
+**Stage 8 preview.** [TanneriteStuffedDog's comment](https://www.reddit.com/r/Anthropic/comments/1w9vpue/claude_in_other_harnesses/p8e87gj/)
+(reviewed through a public archive) suggested delegating to print mode.
+[Anthropic documents this interface](https://code.claude.com/docs/en/headless).
+The [local adapter](OPERATIONS.md#external-turns) uses the installed binary,
+stdin and JSON output. We did not adopt the comment's token management advice
+or its interpretation that restrictions only cover resale. Argo leaves
+[authentication precedence](https://code.claude.com/docs/en/authentication)
+to the CLI. Interactive login and checking the account remain the user's
+responsibility. Test sign-out, revoked access, cancellation, workspace
 confinement and zero automatic paid retries. A smaller experiment can expose
 read-only Argo project status to Claude Code through a user-configured
 [local MCP server](https://code.claude.com/docs/en/mcp). That would put
-Claude Code in charge of inference. Neither experiment is shipped.
+Claude Code in charge of inference. The MCP experiment remains a proposal.
 
 For the current ChatGPT registration controls see the
 [operator guide](CONNECTIONS.md#subscription-accounts).
