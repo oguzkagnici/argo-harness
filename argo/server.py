@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 
 from .config import ArgoConfig
+from .projects import Projects
 from .core.agent import Agent
 from .core.observability import load_events, render_trace, usage_by_model
 from .core.session import Session, list_sessions, _scrub
@@ -200,7 +201,9 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     semaphore = asyncio.Semaphore(2)
     pending: dict[str, dict[str, Any]] = {}
 
-    def _approval_gate():
+    projects = Projects(cfg)
+
+    def _approval_gate(project_id: str = ""):
         if approvals == "off":
             return None
 
@@ -213,7 +216,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             record = {"id": aid, "source": "serve", "tool": tool.name,
                       "args": {k: str(v)[:300] for k, v in (arguments or {}).items()},
                       "reason": danger or reason, "status": "pending", "created_at": time.time()}
-            pending[aid] = {"record": record, "future": fut, "arguments": json.dumps(arguments, default=str),
+            pending[aid] = {"project_id": project_id, "record": record, "future": fut, "arguments": json.dumps(arguments, default=str),
                             "expires_at": record["created_at"] + approval_timeout}
             try:
                 return bool(await asyncio.wait_for(fut, timeout=approval_timeout))
@@ -393,8 +396,20 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     # --------------------------------------------------------------- native
+    @app.get("/v1/projects")
+    async def project_list(request: Request):
+        authorize(request)
+        return {"projects": projects.list(), "model": cfg.provider.model,
+                "protocol": cfg.provider.wire_api, "connectors": [m.name for m in cfg.mcp_servers]}
+
+    @app.post("/v1/projects")
+    async def create_project(request: Request):
+        authorize(request)
+        body = await request.json()
+        return projects.create(body.get("name") if isinstance(body, dict) else None)
+
     @app.post("/v1/agent")
-    async def native_agent(request: Request) -> Any:
+    async def native_agent(request: Request, project_id: str = "") -> Any:
         key = authorize(request)
         body = await request.json()
         task = body.get("task") or body.get("input") or ""
@@ -402,13 +417,17 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             raise HTTPException(400, "task is required")
         stream = bool(body.get("stream"))
         session_id = body.get("session_id")
+        scoped = projects.scope(project_id)
+        if session_id:
+            _session_path(session_id, scoped)
+        scoped_gate = _approval_gate(project_id) if project_id else gate
         on_event = body.get("events", False) or stream
         quota_check(key)
 
         if not stream:
             async with semaphore:
-                async with Agent(cfg, approvals=gate) as agent:
-                    sess = Session.load(cfg, session_id, agent.memory) if session_id else None
+                async with Agent(scoped, approvals=scoped_gate) as agent:
+                    sess = Session.load(scoped, session_id, agent.memory) if session_id else None
                     result = await agent.run(task, session=sess)
             quota_charge(key, result)
             return {"output": result.output, "session_id": result.session_id,
@@ -417,7 +436,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
 
         async def sse() -> AsyncIterator[str]:
             q: asyncio.Queue = asyncio.Queue()
-            agent = Agent(cfg, approvals=gate,
+            agent = Agent(scoped, approvals=scoped_gate,
                           on_delta=lambda d: q.put(("delta", d)) if d.text else _noop())
 
             def listener(ev) -> None:
@@ -430,7 +449,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                 try:
                     async with semaphore:
                         async with agent:
-                            sess = Session.load(cfg, session_id, agent.memory) if session_id else None
+                            sess = Session.load(scoped, session_id, agent.memory) if session_id else None
                             result = await agent.run(task, session=sess, stream=True)
                             quota_charge(key, result)
                             await q.put(("result", result))
@@ -487,10 +506,10 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     app.mount("/ui/static", StaticFiles(directory=assets), name="workspace-assets")
 
     # ----------------------------------------------------------------- traces
-    def _session_path(session_id: str) -> Path:
-        if "/" in session_id or "\\" in session_id or session_id.startswith("."):
+    def _session_path(session_id: str, scoped: ArgoConfig = cfg) -> Path:
+        if not isinstance(session_id, str) or "/" in session_id or "\\" in session_id or session_id.startswith("."):
             raise HTTPException(400, "invalid session id")
-        path = Path(cfg.session_dir) / f"{session_id}.jsonl"
+        path = Path(scoped.session_dir) / f"{session_id}.jsonl"
         if path.is_symlink() or not path.is_file():
             raise HTTPException(404, "unknown session")
         return path
@@ -519,12 +538,13 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                 "tools": {k: {**v, "seconds": round(v["seconds"], 2)} for k, v in sorted(tools.items())}}
 
     @app.get("/v1/sessions")
-    async def sessions(request: Request, limit: int = 30, monitor: bool = False) -> dict[str, Any]:
+    async def sessions(request: Request, limit: int = 30, monitor: bool = False, project_id: str = "") -> dict[str, Any]:
         authorize(request)
+        scoped = projects.scope(project_id)
         rows = []
-        for meta in list_sessions(cfg, limit=limit):
+        for meta in list_sessions(scoped, limit=limit):
             try:
-                events = load_events(_session_path(meta["id"]))
+                events = load_events(_session_path(meta["id"], scoped))
             except HTTPException:
                 continue
             rows.append(_summarize(meta["id"], events))
@@ -532,9 +552,11 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
 
     @app.get("/v1/sessions/{session_id}")
     async def session_detail(session_id: str, request: Request, limit: int = Query(500, ge=1),
-                             before: int | None = Query(None, ge=1), monitor: bool = False) -> dict[str, Any]:
+                             before: int | None = Query(None, ge=1), monitor: bool = False,
+                             project_id: str = "") -> dict[str, Any]:
         authorize(request)
-        events = load_events(_session_path(session_id))
+        scoped = projects.scope(project_id)
+        events = load_events(_session_path(session_id, scoped))
         end = min(before or len(events), len(events))
         start = max(0, end - limit)
         page = events[start:end]
@@ -722,10 +744,11 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         return JSONResponse(data, headers={"Cache-Control": "no-store"})
 
     @app.get("/v1/approvals")
-    async def approvals_list(request: Request, monitor: bool = False) -> dict[str, Any]:
+    async def approvals_list(request: Request, monitor: bool = False, project_id: str | None = None) -> dict[str, Any]:
         authorize(request)
-        served = [p["record"] for p in pending.values()]
-        rows = served + queue.pending_approvals()
+        served = [p["record"] for p in pending.values()
+                  if project_id is None or p["project_id"] == project_id]
+        rows = served if project_id else served + queue.pending_approvals()
         if monitor:
             rows = _scrub([{k: row.get(k) for k in ("id", "source", "goal_id", "tool", "reason", "created_at")}
                            for row in rows])

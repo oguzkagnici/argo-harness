@@ -1,6 +1,6 @@
 # Argo workspace
 
-## Phase 2 · Local chat and supervision
+## Local chat, projects and supervision
 
 Run `argo serve --host 127.0.0.1 --port 3000 --approvals all` and visit
 `/ui`. Configure a server API key for access control. All clients share one
@@ -11,8 +11,24 @@ The static shell contains no records.
 
 [Dark workspace](live-dark.png) · [Dark chat study](workspace-dark.png) · [Design sources and NanoCode comparison](REFERENCES.md)
 
-Use the monitor, sun or moon to select system, light or dark appearance. The
-ship stands directly on the sidebar. Reload restores the system setting.
+Open **Settings** beside the sail. Appearance saves system, light or dark
+mode and reduced transparency in this browser. Connections shows the server's
+default model, wire protocol and configured MCP server names. This read-only
+inventory does not probe availability or expose keys, endpoints or arguments.
+
+Choose **+** beside Standalone or **Settings → Projects** to create a named
+project. Switch with the folder picker. Reload opens Standalone and existing
+projects stay available. Switching clears unsent text and search. One chat can
+stream per tab. Switch back with **Return to active run** to see its output,
+stop it or review a decision.
+
+Each project has its own session history, memory database, index and spool.
+All projects share workspace files, tools, credentials, spending limits and
+operator access. They provide organization within a trusted local workspace.
+Use separate servers and filesystem permissions for mutually untrusted users.
+Standalone retains the original history, daemon goals and their approvals.
+Project chat sessions currently appear in the live UI and scoped native API.
+The CLI and trace viewer continue to show standalone history.
 
 - **Sessions** opens the latest session. Use **New chat** to start separately.
   The composer sends a real task. While the response streams you can inspect
@@ -71,8 +87,8 @@ exact proposed operation and its consequences beside the decision buttons.
 Keep private and group memory visibly separate. The names, provider usage,
 specialists and tasks in this example are illustrative.
 
-See [Projects and Captains](../PROJECTS.md) for the proposed Settings, project
-picker, thread overview and decision inbox across Phases 3 and 4.
+See [Projects and Captains](../PROJECTS.md) for the remaining thread overview,
+coordinator and decision inbox work across Phases 3 and 4.
 
 ## Delivery plan
 
@@ -88,7 +104,7 @@ agent output and untrusted tool arguments as text.
 | 0 · Interaction concept (shipped) | Local sample sessions and sailboat mark in this folder | Playwright at 390, 820, 1120 and 1440 px. Zero external requests or page errors. Verify drafts and both decision paths. |
 | 1 · Read-only workspace (shipped) | Fetch `/v1/sessions`, session details, `/v1/goals`, goal history and `/v1/approvals`. Show child links, lease recovery and pending decisions. Paginate long histories. | Replay daemon chaos fixtures. Match every status and child ID. Exercise empty, loading, offline and 401 responses. Verify no secret or cross-session content after switching. |
 | 2 · Run and supervise (local delivery, hardening ongoing) | Stream `POST /v1/agent` using fetch. Add pause, resume and one-shot approval decisions. Show explicit pending, expired and disconnected states. | Disconnect during tool output, reload during approval, double click and race two tabs. Verify a single decision and a single effect. Never automatically resubmit a run on reconnect. |
-| 3 · Specialists and routing | Add server-authorized specialist selection and scoped session APIs. Show actual model routes, usage and group revisions. Require confirmation before publishing shared text. | Replay the memory canaries and stale-edit tests in two tabs. Compare displayed token totals against recorded usage. Require zero private content in unrelated views. |
+| 3 · Local projects shipped, specialists and routing planned | Add server-authorized specialist selection and scoped session APIs. Show actual model routes, usage and group revisions. Require confirmation before publishing shared text. | Replay the memory canaries and stale-edit tests in two tabs. Compare displayed token totals against recorded usage. Require zero private content in unrelated views. |
 | 4 · Remote access | Evaluate installable web app and desktop packaging after the web workflow stabilizes. | Keyboard and screen reader audit, touch controls, reconnection on a slow link and authenticated multi-device approval race. |
 
 The prototype is disposable. Its local selection and mock approval state have

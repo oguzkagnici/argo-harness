@@ -37,8 +37,8 @@ Never switch an exhausted plan to an API key without explicit consent.
 
 ### Projects and Captains
 
-The [project proposal](PROJECTS.md) connects Settings, scoped chats, repository
-status and an optional persistent coordinator. Its [delivery sequence](PROJECTS.md#delivery-order-and-checks)
+The [local project workspace](PROJECTS.md) ships Settings and scoped chats.
+Repository status and an optional persistent coordinator are planned. Its [delivery sequence](PROJECTS.md#delivery-order-and-checks)
 maps the work to the existing stages and GUI phases.
 
 ### Capy orchestration experiments

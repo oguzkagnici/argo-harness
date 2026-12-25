@@ -31,6 +31,11 @@ function reset() {
   for (const key of ["summary", "events", "inspector"]) $(key).replaceChildren();
 }
 function lock() {
+  preferences.close();
+  creating?.abort();
+  project = "";
+  $("projects").hidden = $("settings").hidden = true;
+  for (const key of ["project", "model", "protocol", "connectors"]) $(key).replaceChildren();
   request?.abort();
   request = null;
   busy = false;
@@ -40,7 +45,7 @@ function lock() {
   composing = false;
   input.value = $("live").querySelector("p").textContent = "";
   $("live").querySelector("strong").textContent = "Running…";
-  $("live").hidden = $("new").hidden = $("composer").hidden = true;
+  $("return-run").hidden = $("live").hidden = $("new").hidden = $("composer").hidden = true;
   token = id = $("key").value = $("search").value = "";
   lists = {sessions: [], goals: [], approvals: []};
   reset();
@@ -65,6 +70,7 @@ async function get(path, signal) {
 function drawList() {
   $("list-label").textContent = tab === "approvals" ? "Pending approvals" : "Recent " + tab;
   for (const button of tabs) {
+    button.hidden = !!project && button.dataset.tab === "goals";
     button.setAttribute("aria-current", String(button.dataset.tab === tab));
     button.querySelector("span").textContent = lists[button.dataset.tab].length;
   }
@@ -185,10 +191,13 @@ async function refresh(older = false) {
   try {
     if (!older) {
       watch?.abort();
-      const [sessions, goals, approvals] = await Promise.all([
-        get("sessions?monitor=true", signal), get("goals?monitor=true", signal), get("approvals?monitor=true", signal)
+      const [sessions, goals, approvals, catalog] = await Promise.all([
+        get(scoped("sessions?monitor=true"), signal),
+        project ? {goals: []} : get("goals?monitor=true", signal),
+        get(scoped("approvals?monitor=true"), signal), get("projects", signal)
       ]);
       signal.throwIfAborted();
+      loadProjects(catalog);
       lists = {sessions: sessions.data, goals: goals.goals, approvals: approvals.approvals};
       $("login").hidden = true;
       $("view").hidden = $("new").hidden = false;
@@ -203,7 +212,8 @@ async function refresh(older = false) {
     if (!id) {
       reset();
       add($("summary"), "h1", "No " + tab + " yet");
-      add($("summary"), "p", "New activity will appear here.");
+      if (tab === "sessions") input.placeholder = "Ask Argo…";
+      add($("summary"), "p", tab === "sessions" ? "Send a message to start a chat." : "New activity will appear here.");
     } else if (tab === "approvals") {
       show(row, "awaiting_approval", {Source: row.source || "daemon", Requested: date(row.created_at)});
       add($("events"), "p", row.reason || "Operator approval required.");
@@ -211,7 +221,8 @@ async function refresh(older = false) {
       if (row.goal_id) link("Related goal", "goals", row.goal_id);
     } else {
       const path = tab + "/" + encodeURIComponent(id) + (tab === "goals" ? "/history" : "");
-      const page = await get(path + "?limit=50&monitor=true" + (older ? "&before=" + cursor : ""), signal);
+      const url = path + "?limit=50&monitor=true" + (older ? "&before=" + cursor : "");
+      const page = await get(tab === "sessions" ? scoped(url) : url, signal);
       signal.throwIfAborted();
       if (!older && page.session) {
         const s = page.session;
@@ -254,14 +265,104 @@ async function refresh(older = false) {
     if (controller === request) busy = false;
   }
 }
-for (const button of document.querySelectorAll("[data-theme]")) {
-  button.onclick = () => {
-    document.documentElement.dataset.appearance = button.dataset.theme;
-    for (const option of document.querySelectorAll("[data-theme]")) {
-      option.setAttribute("aria-pressed", String(option === button));
-    }
-  };
+let project = "", creating;
+const scoped = path => path + (path.includes("?") ? "&" : "?") + "project_id=" + project;
+
+function switchProject(key) {
+  project = key;
+  $("project").value = key;
+  lists = {sessions: [], goals: [], approvals: []};
+  $("return-run").hidden = !run || run.project === project;
+  $("live").hidden = !run || run.project !== project;
+  $("live").querySelector("p").textContent = $("live").hidden ? "" : run.text;
+  $("live").querySelector("strong").textContent = "Running…";
+  input.placeholder = "Ask Argo…";
+  select("sessions");
 }
+function loadProjects(data) {
+  const picker = $("project");
+  picker.replaceChildren(new Option("Standalone", ""));
+  for (const row of data.projects) picker.add(new Option(row.name, row.id));
+  picker.value = project;
+  $("settings").hidden = $("projects").hidden = false;
+  $("model").textContent = data.model;
+  $("protocol").textContent = data.protocol === "responses" ? "Responses API" : "Chat Completions API";
+  $("connectors").replaceChildren();
+  for (const name of data.connectors) add($("connectors"), "li", name);
+  if (!data.connectors.length) add($("connectors"), "li", "None configured");
+}
+$("project").onchange = event => switchProject(event.target.value);
+
+const preferences = $("preferences");
+function pane(name) {
+  for (const button of preferences.querySelectorAll("[data-pane]")) {
+    const selected = button.dataset.pane === name;
+    button.setAttribute("aria-pressed", String(selected));
+    $(button.dataset.pane).hidden = !selected;
+  }
+  if (!preferences.open) preferences.showModal();
+  if (name === "project-form") $("project-name").focus();
+}
+$("settings").onclick = () => pane("appearance");
+$("add-project").onclick = () => pane("project-form");
+$("close-settings").onclick = () => preferences.close();
+for (const button of preferences.querySelectorAll("[data-pane]")) button.onclick = () => pane(button.dataset.pane);
+preferences.onclose = () => {
+  creating?.abort();
+  creating = null;
+  $("project-form").reset();
+  $("project-form").querySelector("button").disabled = false;
+  $("project-error").textContent = "";
+};
+$("project-form").onsubmit = async event => {
+  event.preventDefault();
+  if (creating) return;
+  const current = creating = new AbortController();
+  const button = $("project-form").querySelector("button");
+  button.disabled = true;
+  try {
+    const response = await api("projects", AbortSignal.any([current.signal, AbortSignal.timeout(15000)]),
+      {name: $("project-name").value.trim()});
+    const row = await response.json();
+    if (creating !== current) return;
+    preferences.close();
+    $("project").add(new Option(row.name, row.id));
+    $("project").value = row.id;
+    switchProject(row.id);
+  } catch (error) {
+    if (creating !== current) return;
+    if (error.message === "401") return lock();
+    $("project-error").textContent = error.message === "409" ? "Try another name or check project storage." :
+      error.message === "400" ? "Enter a valid project name." : "Creation unconfirmed. Refresh before retrying.";
+  } finally {
+    if (creating === current) {
+      button.disabled = false;
+      creating = null;
+    }
+  }
+};
+
+function appearance(theme, reduce) {
+  document.documentElement.dataset.appearance = theme;
+  document.documentElement.toggleAttribute("data-reduce", reduce);
+  $("reduce").checked = reduce;
+  for (const option of document.querySelectorAll("[data-theme]")) {
+    option.setAttribute("aria-pressed", String(option.dataset.theme === theme));
+  }
+  try {
+    if (theme === "system" && !reduce) localStorage.removeItem("argo.appearance");
+    else localStorage.setItem("argo.appearance", JSON.stringify({theme, reduce}));
+  } catch { /* Private browsing can disable storage. */ }
+}
+for (const button of document.querySelectorAll("[data-theme]")) {
+  button.append(label(button.dataset.theme));
+  button.onclick = () => appearance(button.dataset.theme, $("reduce").checked);
+}
+$("reduce").onchange = () => appearance(document.documentElement.dataset.appearance || "system", $("reduce").checked);
+try {
+  const saved = JSON.parse(localStorage.getItem("argo.appearance"));
+  if (saved && ["light", "dark", "system"].includes(saved.theme)) appearance(saved.theme, saved.reduce === true);
+} catch { /* Use system defaults. */ }
 $("panel").onclick = () => {
   const hidden = $("view").classList.toggle("compact");
   $("panel").setAttribute("aria-expanded", String(!hidden));
@@ -430,22 +531,28 @@ $("new").onclick = () => {
   input.placeholder = "Ask Argo…";
   input.focus();
 };
+$("return-run").onclick = () => {
+  if (run) switchProject(run.project);
+};
 $("stop").onclick = () => run?.abort();
 $("composer").onsubmit = async event => {
   event.preventDefault();
   const task = input.value.trim();
   if (run || !task || tab !== "sessions" || busy) return;
   const controller = run = new AbortController();
+  controller.project = project;
+  controller.text = "";
   const output = $("live").querySelector("p");
   const session = id;
   $("composer").hidden = $("new").disabled = true;
   $("live").hidden = false;
   output.textContent = input.value = "";
   notice();
+  const approvalPath = scoped("approvals?monitor=true");
   const monitor = setInterval(async () => {
     try {
-      const data = await get("approvals?monitor=true", controller.signal);
-      if (controller !== run) return;
+      const data = await get(approvalPath, controller.signal);
+      if (controller !== run || controller.project !== project) return;
       lists.approvals = data.approvals;
       tabs.find(b => b.dataset.tab === "approvals").querySelector("span").textContent = data.approvals.length;
       $("live").querySelector("strong").textContent = data.approvals.length ?
@@ -456,20 +563,25 @@ $("composer").onsubmit = async event => {
   }, 3000);
   let result;
   try {
-    const response = await api("agent", controller.signal, {task, stream: true, session_id: session || undefined});
+    const response = await api(scoped("agent"), controller.signal, {task, stream: true, session_id: session || undefined});
     await consume(response, (kind, data) => {
       if (controller !== run) return;
-      if (kind === "delta") output.append(document.createTextNode(JSON.parse(data).text));
+      if (kind === "delta") {
+        const text = JSON.parse(data).text;
+        controller.text += text;
+        if (controller.project === project) output.append(document.createTextNode(text));
+      }
       if (kind === "result") result = JSON.parse(data);
       if (kind === "error") throw new Error("Run failed");
     });
     if (!result) throw new Error("Incomplete");
-    if (controller !== run) return;
+    if (controller !== run || controller.project !== project) return;
     if (tab === "sessions" && id === session) select("sessions", result.session_id);
     else notice("Run finished. Open Sessions to view the result.");
   } catch (error) {
     if (controller !== run) return;
     if (error.message === "401") return lock();
+    if (controller.project !== project) return;
     notice("Run stopped or disconnected. Check Sessions before retrying. No automatic retry.");
   } finally {
     clearInterval(monitor);
@@ -477,7 +589,7 @@ $("composer").onsubmit = async event => {
     if (controller === run) {
       run = null;
       $("new").disabled = false;
-      $("live").hidden = true;
+      $("return-run").hidden = $("live").hidden = true;
       $("composer").hidden = tab !== "sessions";
       output.textContent = "";
     }

@@ -1,7 +1,23 @@
 # Projects and Captains
 
-Product proposal · No new runtime behavior. See [current delivery](STATUS.md)
-and the [orchestration experiments](ROADMAP.md#capy-orchestration-experiments).
+The [local workspace](gui/README.md) now supports milestone 1. Captains,
+thread delegation, importing existing chats and shared access remain proposals.
+See the [orchestration experiments](ROADMAP.md#capy-orchestration-experiments).
+
+## Local project API
+
+Use the existing server authorization. `POST /v1/projects` accepts
+`{"name":"Argo release"}` and returns a generated ID and display name.
+`GET /v1/projects` lists projects for the resolved workspace and the server's
+read-only model and MCP inventory. Names are labels, never paths.
+
+Pass `?project_id=<id>` on `POST /v1/agent`, `GET /v1/sessions`,
+`GET /v1/sessions/{session_id}` and `GET /v1/approvals`. Follow-ups must
+use an existing session in the selected scope. The UI uses an empty ID for
+Standalone. Omitting the approval filter preserves the operator-wide inbox.
+Project data lives under `<data_dir>/projects/<workspace hash>/<id>/`.
+These filters do not grant or restrict operator permissions.
+See [API tests](../tests/test_projects.py) and [browser checks](../tests/test_live_workspace.py).
 
 ## What to borrow
 

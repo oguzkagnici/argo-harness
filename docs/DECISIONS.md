@@ -1697,3 +1697,18 @@ trades unattended operation for a smaller credential storage surface.
 Offline tests cover the callback, identity checks, plan permission, error
 handling and billing isolation. Require a consenting live turn and replay
 tool and approval traces before adding subscription routing to the agent.
+
+## Local projects and appearance (2026-12-25)
+
+[Claude Code Projects and Capy](PROJECTS.md) both coordinate independent
+threads. First give those threads a stable home. Keep Standalone compatible
+with existing sessions and daemon goals. Derive project storage from the
+server workspace and a generated ID. A name never selects a filesystem path.
+Separate transcripts and recall while retaining the shared usage ledger so
+creating a project cannot reset the operator's daily budget.
+
+Only theme and transparency preferences persist in browser storage. The
+project picker resets to Standalone on reload. Switching hides live text and
+filters pending requests by project, while the original run remains attached
+to the tab. This is a single-operator feature. Team access requires separate
+authorization of reads, tools and decisions.

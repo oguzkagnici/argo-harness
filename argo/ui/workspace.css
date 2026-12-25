@@ -145,7 +145,7 @@ form p { color:var(--dim); font-size:13px }
 @media(max-width:1050px) {
   #view { display:flex; flex-direction:column; align-items:stretch; padding:6px 20px 30px }
   aside { order:-1; padding:16px 20px; margin-bottom:20px }
-  aside dl { display:flex; gap:6px 12px; flex-wrap:wrap }
+  aside dl { gap:6px 12px }
   aside h2 { margin-bottom:8px }
   aside h3 { margin:10px 0 4px }
   .tool-count { display:inline-flex; margin-right:16px }
@@ -171,17 +171,55 @@ form p { color:var(--dim); font-size:13px }
   #sync { margin:0 auto 0 0; font-size:11px }
   .themes button { width:30px; height:32px }
   #view { padding:12px 10px 30px }
+  aside { order:0; margin-top:16px }
   .compact article { padding-right:18px }
   time { float:none; display:block; margin:0 0 4px }
 }
 @media(max-width:375px) { .tabs svg { display:none } }
-#new { width:auto; padding:8px; margin-left:auto; font-size:12px; color:var(--blue); background:var(--float); box-shadow:var(--lift); white-space:nowrap }
 #composer { display:flex; align-items:center; padding:12px 14px; margin:0 auto 26px; max-width:none; box-shadow:var(--shadow); border-radius:22px; background:var(--float) }
 textarea { resize:vertical; min-width:0; flex:1; color:inherit; background:transparent; border:none; font:inherit; padding:5px }
 #composer button { margin:0; width:38px; height:38px; border-radius:50%; font-size:20px }
-.action,#stop { display:inline-flex; padding:10px 16px; margin:10px 8px 0 0; background:var(--tint); color:var(--blue) }
+.action,#stop,#return-run { display:inline-flex; padding:10px 16px; margin:10px 8px 0 0; background:var(--tint); color:var(--blue) }
 #events .action:first-of-type { background:var(--navy); color:white }
 button:disabled { opacity:.55; cursor:default }
 #live { padding:16px; margin:0 20px 16px; background:var(--tint); border-radius:18px }
 #live p { white-space:pre-wrap; overflow-wrap:anywhere; max-height:32vh; overflow:auto }
 textarea::placeholder { color:var(--dim) }
+
+/* The sail itself carries the highlights, with no surrounding tile. */
+.ship {
+  background:radial-gradient(ellipse at 15% 0%,#ffffff90,transparent 50%),
+    linear-gradient(150deg,light-dark(#194577,#fff) 12%,light-dark(#6896bf,#9cbde5) 46%,
+      light-dark(#244874,#e5f1ff) 62%,light-dark(#122f52,#90a9c5) 92%);
+}
+#settings,#add-project,#close-settings { margin-left:auto; width:auto; color:var(--dim); padding:7px; border-radius:50% }
+#projects { display:flex; align-items:center; gap:6px; padding:0 6px 0 12px; color:var(--blue); min-width:0 }
+#project { flex:1; font:inherit; font-weight:580; color:inherit; background:transparent; border:0; min-width:0; cursor:pointer; text-overflow:ellipsis }
+#project option { background:var(--solid); color:var(--ink) }
+#add-project,#close-settings { font-size:21px; line-height:1; padding:5px 8px }
+#new { padding:11px 14px; font-size:14px; font-weight:580; border-radius:15px; background:linear-gradient(135deg,#325881,#183761); box-shadow:0 4px 12px -6px #16305483,inset 0 1px 1px #fff4; color:#fff }
+#new:hover { filter:brightness(1.15) }
+dialog { color:var(--ink); background:var(--sheet); backdrop-filter:blur(32px); border:0; border-radius:26px; width:min(430px,92vw); padding:24px; box-shadow:var(--shadow); overflow-wrap:anywhere }
+dialog::backdrop { background:#0a203644; backdrop-filter:blur(5px) }
+.dialog-head,.choices,.reduce { display:flex; align-items:center; gap:8px }
+.dialog-head h2 { margin:0; font-size:21px }
+.choices { margin:20px 0; gap:2px; padding:4px; border-radius:16px; background:var(--tint) }
+.choices button { flex:1; justify-content:center; padding:8px 3px; font-size:clamp(11px,3vw,13px) }
+.choices button[aria-pressed=true] { background:var(--float); box-shadow:var(--lift); color:var(--blue) }
+dialog h3, #project-form label { color:var(--ink); font-size:14px; font-weight:600; margin:18px 0 8px; text-transform:none; letter-spacing:0 }
+dialog p { color:var(--dim); font-size:13px }
+dialog section, #project-form { padding:0 3px; margin:0; max-width:none }
+dialog .themes { width:100%; border-radius:16px }
+dialog .themes button { display:flex; flex:1; width:auto; justify-content:center; border-radius:13px; gap:6px; font-size:12px }
+.reduce { margin-top:22px }
+#project-error { color:var(--bad) }
+:root[data-reduce] { --sheet:var(--solid); --float:light-dark(white,#374356) }
+:root[data-reduce] .ship { background:var(--blue) }
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) { .ship { background:var(--blue) } }
+@media(max-width:740px) {
+  nav { display:grid; grid-template-columns:minmax(0,1fr) auto }
+  nav > * { grid-column:1/-1; min-width:0 }
+  #projects { grid-column:1; padding-left:4px }
+  #new { grid-column:2; padding:8px 12px; font-size:13px }
+  dialog { padding:18px }
+}

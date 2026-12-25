@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-23. The offline suite passed **508 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-25. The offline suite passed **509 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -30,6 +30,7 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 | Always-on chaos (claim contention, SIGKILL, concurrent recovery) | Done + measured | `benchmarks/daemon_chaos.py`, `tests/test_daemon_chaos.py` (5) |
 | Persistent specialists | Opt-in | Private sessions, scoped notebooks, 21 negative probes and [LongMemEval retrieval parity](../benchmarks/README.md#specialist-memory) |
 | Competing worktree edits | Opt-in | [Verifier replay](../benchmarks/README.md#worktree-competition) passed. The new paired pilot passed targeted tests in 1/4 single and 0/4 two-candidate trials. [Public checks](../benchmarks/README.md#public-reproducer-replay) disagree with hidden grading. Keep competition opt-in. |
+| Local projects and Settings | Phase 3 · initial delivery | [Operator guide](gui/README.md). Project sessions and memory share the operator's files and spending limits. Connections is read-only. `tests/test_projects.py` covers authorization and scoped reads. Browser tests switch during an approval and return to the original stream. |
 | Web workspace | Phase 2 · local supervision | [Live GUI and roadmap](gui/README.md). `tests/test_live_workspace.py` exercises the real server at 390, 820 and 1440 px, with appearance controls, plus desktop streaming, reconnection and decisions. `tests/test_daemon.py` covers two browser clients, a lost response and worker death on either side of the effect. |
 | Durable child goals | Opt-in | `--durable-delegation` enables bounded child batches and transactional result delivery. See [restart tests](../benchmarks/README.md#durable-child-goals). |
 | Retrieval rerank-base selection (`--rerank-base rrf\|dense`) | Done + measured | `benchmarks/retrieval.py`, `tests/test_retrieval_rerank_base.py` (2) |

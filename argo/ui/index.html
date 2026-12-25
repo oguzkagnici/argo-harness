@@ -10,7 +10,15 @@
 </head>
 <body>
 <nav aria-label="Workspace">
-  <div class="brand"><span class="ship" aria-hidden="true"></span>Argo<button id="new" hidden>＋ New chat</button></div>
+  <div class="brand"><span class="ship" aria-hidden="true"></span>Argo<button id="settings" aria-label="Settings" title="Settings" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+  </button></div>
+  <div id="projects" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7q0-2 2-2h5l2 2h7q2 0 2 2v8q0 2-2 2H5q-2 0-2-2z"/></svg>
+    <select id="project" aria-label="Active project"></select>
+    <button id="add-project" title="New project" aria-label="New project">+</button>
+  </div>
+  <button id="new" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5H6q-2 0-2 2v11q0 2 2 2h11q2 0 2-2v-6M10 11l9-9 3 3-9 9-4 1z"/></svg>New chat</button>
   <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M15 15l5 5"/></svg><input id="search" type="search" aria-label="Filter by name or ID" placeholder="Search workspace"></label>
   <div class="tabs">
     <button data-tab="sessions"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H9l-5 4z M8 9h8M8 13h5"/></svg>Sessions <span></span></button>
@@ -25,13 +33,9 @@
   <header><strong id="section">Sessions</strong>
     <span id="sync" role="status">Connecting…</span>
     <button aria-label="Refresh" title="Refresh" id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10A8 8 0 1 0 18 17M20 4v6h-6"/></svg></button>
-    <div class="themes" role="group" aria-label="Appearance">
-      <button type="button" data-theme="system" title="System appearance" aria-label="System appearance" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16q2 0 2 2v10q0 1-2 1H4q-2 0-2-1V6q0-2 2-2zm8 13v3m-5 0h10"/></svg></button>
-      <button type="button" data-theme="light" title="Light appearance" aria-label="Light appearance" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
-      <button type="button" data-theme="dark" title="Dark appearance" aria-label="Dark appearance" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>
-    </div>
     <button id="panel" title="Run details" aria-label="Run details" aria-controls="inspector" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM15 4v16"/></svg></button><button id="lock" hidden>Lock</button>
   </header>
+  <button id="return-run" hidden>Return to active run</button>
   <section id="live" hidden><strong>Running…</strong><p></p><button id="stop">Stop run</button></section>
   <div id="notice" role="alert" hidden></div>
   <form hidden id="login">
@@ -55,5 +59,35 @@
     <aside id="inspector"></aside>
   </div>
 </main>
+<dialog id="preferences" aria-labelledby="settings-title">
+  <div class="dialog-head"><h2 id="settings-title">Settings</h2><button id="close-settings" aria-label="Close settings">×</button></div>
+  <div class="choices">
+    <button data-pane="appearance">Appearance</button>
+    <button data-pane="connections">Connections</button>
+    <button data-pane="project-form">Projects</button>
+  </div>
+  <section id="appearance">
+    <h3>Theme</h3>
+    <div class="themes" role="group" aria-label="Appearance">
+      <button type="button" data-theme="system" title="System appearance" aria-label="System appearance" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16q2 0 2 2v10q0 1-2 1H4q-2 0-2-1V6q0-2 2-2zm8 13v3m-5 0h10"/></svg></button>
+      <button type="button" data-theme="light" title="Light appearance" aria-label="Light appearance" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+      <button type="button" data-theme="dark" title="Dark appearance" aria-label="Dark appearance" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>
+    </div>
+    <label class="reduce"><input type="checkbox" id="reduce"> Reduce transparency</label>
+    <p>Appearance preferences are saved in this browser.</p>
+  </section>
+  <section id="connections" hidden>
+    <h3>Default model</h3><strong id="model"></strong><p id="protocol"></p>
+    <h3>MCP connectors</h3><ul id="connectors"></ul>
+    <p>Managed by the local server. Restart it after editing the configuration.</p>
+  </section>
+  <form id="project-form" hidden>
+    <label for="project-name">New project</label>
+    <input id="project-name" placeholder="Project name" maxlength="60" required autocomplete="off">
+    <p>Projects keep chats and memory separate. They share workspace files, tools and spending limits. Daemon goals stay in Standalone.</p>
+    <p role="alert" id="project-error"></p>
+    <button>Create project</button>
+  </form>
+</dialog>
 </body>
 </html>

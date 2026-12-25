@@ -38,6 +38,10 @@ to require a server key. The page keeps it in memory until lock or reload.
 Keep the server on loopback unless you have configured transport security
 and access controls. API keys share one operator workspace.
 
+Open **Settings** to change appearance, inspect connections or create a
+[local project](docs/PROJECTS.md). Each project has its own chats and memory.
+Workspace files, tools and budgets are shared. Choose Standalone for daemon goals.
+
 Start a chat or follow up in a session, monitor child goals, pause or resume
 daemon work, and review a tool call before approving or denying it. Use
 `--approvals all` to gate mutating tools in served runs. A chat stream is tied

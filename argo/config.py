@@ -293,11 +293,13 @@ class ArgoConfig:
     rrf_lexical_weight: float = 0.8        # BM25 weight in fusion
     rrf_dense_weight: float = 1.2          # dense weight in fusion
 
+    project_root: Path | None = None
+
     def for_specialist(self, name: str) -> "ArgoConfig":
         if name not in self.specialists or not re.fullmatch(r"[a-z][a-z0-9_-]{0,47}", name):
             raise ValueError(f"Unknown specialist {name!r}")
         workspace_id = hashlib.sha256(str(Path(self.workspace).resolve()).encode()).hexdigest()
-        root = self.data_dir / "specialists" / workspace_id
+        root = (self.project_root or self.data_dir) / "specialists" / workspace_id
         private = root / name
         return replace(self, specialist=name, specialist_root=root, session_dir=private / "sessions",
                        index_dir=private / "index", spool_dir=private / "spool")
@@ -316,7 +318,7 @@ class ArgoConfig:
             if self.specialist_root is None:
                 raise ValueError("Select a configured specialist with for_specialist()")
             return self.specialist_root / self.specialist
-        return self.data_dir
+        return self.project_root or self.data_dir
 
     def ensure_dirs(self) -> None:
         for d in (self.data_dir, self.session_dir, self.index_dir,

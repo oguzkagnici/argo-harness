@@ -28,6 +28,7 @@ async def test_live_workspace(tmp_path, monkeypatch):
 
     class Chat:
         def __init__(self, cfg, approvals, on_delta):
+            self.cfg = cfg
             self.events = EventBus()
             self.on_delta = on_delta
             self.gate = approvals
@@ -44,7 +45,7 @@ async def test_live_workspace(tmp_path, monkeypatch):
             await self.on_delta(StreamDelta(text="Checking…"))
             if await self.gate(SimpleNamespace(name="write_file"), {"path": "notes.txt"}, "Confirm write"):
                 effects.append(task)
-            sess = Session.create(cfg)
+            sess = Session.create(self.cfg)
             sess.record("run_start", task=task)
             sess.record("message", role="assistant", content="Saved notes.")
             sess.record("run_end", stop_reason="final", iterations=1)
@@ -95,13 +96,21 @@ async def test_live_workspace(tmp_path, monkeypatch):
                     await page.emulate_media(color_scheme="dark")
                     ink = "getComputedStyle(document.body).color"
                     dark = await page.evaluate(ink)
+                    await page.click("#settings")
                     await page.click("[data-theme=light]")
+                    await page.check("#reduce")
+                    assert await page.locator("html").get_attribute("data-reduce") == ""
+                    await page.uncheck("#reduce")
                     assert await page.evaluate(ink) != dark
                     await page.click("[data-theme=dark]")
                     assert await page.evaluate(ink) == dark
                     await page.click("[data-theme=system]")
                     assert await page.get_attribute("[data-theme=system]", "aria-pressed") == "true"
                     assert await page.evaluate(ink) == dark
+                    await page.click("[data-pane=connections]")
+                    assert await page.inner_text("#model") == cfg.provider.model
+                    assert await page.evaluate("document.querySelector('dialog').scrollWidth <= document.querySelector('dialog').clientWidth")
+                    await page.keyboard.press("Escape")
                     await page.click("#panel")
                     assert not await page.is_visible("#inspector")
                     assert await page.get_attribute("#panel", "aria-expanded") == "false"
@@ -127,6 +136,23 @@ async def test_live_workspace(tmp_path, monkeypatch):
                     assert "do-not-show" not in await page.content()
                     assert await page.evaluate("localStorage.length + sessionStorage.length") == 0
                     assert all(method == "GET" and "fixture-key" not in url for method, url in calls)
+                    if width == 390:
+                        await page.click("#add-project")
+                        await page.fill("#project-name", "Mobile project")
+                        await page.click("#project-form button")
+                        await page.get_by_text("No sessions yet").wait_for()
+                        assert await page.evaluate("document.body.scrollWidth") <= width
+                        await page.click("#settings")
+                        await page.click("[data-theme=light]")
+                        await page.reload()
+                        await page.wait_for_selector("#key")
+                        assert await page.evaluate(ink) != dark
+                        assert "fixture-key" not in await page.evaluate("JSON.stringify(localStorage)")
+                        await page.fill("#key", "fixture-key")
+                        await page.click("#login button")
+                        await page.wait_for_selector("#summary h1")
+                        await page.select_option("#project", label="Mobile project")
+                        await page.get_by_text("No sessions yet").wait_for()
                     await page.click("#lock")
                     assert await page.is_visible("#key")
                     assert "Inspect files" not in await page.content()
@@ -172,6 +198,41 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.click("[data-tab=sessions]")
     await page.get_by_text("Saved notes.").wait_for()
     assert effects == ["Write notes"]
+    await page.fill("textarea", "private draft")
+    await page.fill("#search", "private query")
+    await page.click("#add-project")
+    await page.fill("#project-name", "Argo release")
+    await page.click("#project-form button")
+    await page.get_by_text("No sessions yet").wait_for()
+    project = await page.input_value("#project")
+    assert project and not await page.is_visible("[data-tab=goals]")
+    assert not await page.input_value("textarea") and not await page.input_value("#search")
+    assert "Write notes" not in await page.content()
+    await page.fill("textarea", "Release notes")
+    await page.click("#composer button")
+    await page.get_by_text("Checking…", exact=True).wait_for()
+    await page.select_option("#project", "")
+    await page.get_by_text("Saved notes.").wait_for()
+    assert "Checking…" not in await page.content()
+    await page.click("[data-tab=approvals]")
+    await page.get_by_text("Confirm report output").wait_for()
+    assert "Confirm write" not in await page.content()
+    await page.click("#return-run")
+    await page.click("[data-tab=approvals]")
+    await page.get_by_text("Confirm write").wait_for()
+    await page.get_by_role("button", name="Review request").click()
+    await page.get_by_role("button", name="Approve once").click()
+    await page.wait_for_selector("#live", state="hidden")
+    await page.click("[data-tab=sessions]")
+    await page.locator("h1", has_text="Release notes").wait_for()
+    assert effects == ["Write notes", "Release notes"]
+    await page.click("#lock")
+    assert "Argo release" not in await page.content()
+    await page.fill("#key", "fixture-key")
+    await page.click("#login button")
+    await page.select_option("#project", project)
+    await page.locator("h1", has_text="Release notes").wait_for()
+    assert await page.evaluate("localStorage.length + sessionStorage.length") == 0
     await page.close()
 
 
