@@ -25,6 +25,12 @@ async def test_live_workspace(tmp_path, monkeypatch):
     from argo.llm.client import StreamDelta
 
     effects = []
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr("argo.llm.chatgpt_plan.check_registration", lambda label: 3)
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-deepseek-key")
+    from argo.llm.chatgpt_plan import profile_dir
+    profile_dir().mkdir(parents=True)
+    (profile_dir() / "old.json").write_text(json.dumps({"client_id": "identifier", "subject": "private-account"}))
 
     class Chat:
         def __init__(self, cfg, approvals, on_delta):
@@ -42,6 +48,9 @@ async def test_live_workspace(tmp_path, monkeypatch):
 
         async def run(self, task, session, stream):
             assert stream and session is None
+            if task == "Release notes":
+                assert self.cfg.provider.api_key == "test-deepseek-key"
+                assert self.cfg.provider.model == "model-one"
             await self.on_delta(StreamDelta(text="Checking…"))
             if await self.gate(SimpleNamespace(name="write_file"), {"path": "notes.txt"}, "Confirm write"):
                 effects.append(task)
@@ -66,7 +75,7 @@ async def test_live_workspace(tmp_path, monkeypatch):
     q.delegate(parent, "owner", "verify", {"messages": [Message("assistant", tool_calls=[call])], "tool_calls": 0})
     child = q.claim_next("worker")["id"]
     q.request_approval(child, "write_file", {"secret": "do-not-show"}, "Confirm report output")
-    app = create_app(cfg, require_key="fixture-key", approvals="all")
+    app = create_app(cfg, require_key="fixture-key", approvals="all", manage_connections=True)
     server = uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="off"))
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -208,16 +217,38 @@ async def exercise_controls(browser, address, q, effects, server):
     assert project and not await page.is_visible("[data-tab=goals]")
     assert not await page.input_value("textarea") and not await page.input_value("#search")
     assert "Write notes" not in await page.content()
+    await page.click("#billing")
+    await page.locator("#connections summary").first.click()
+    await page.fill("#alias", "office")
+    await page.fill("#endpoint", "https://office.example/v1")
+    await page.fill("#variable", "OFFICE_KEY")
+    await page.click("#custom-form button")
+    assert "[providers.office]" in await page.inner_text("#snippet")
+    await page.locator("#connections summary").last.click()
+    await page.fill("#connect-label", "old")
+    await page.click("#connect-form button")
+    await page.locator("#connect-status", has_text="3 models listed").wait_for()
+    await page.fill("#rename", "work")
+    await page.click("#rename-form button")
+    await page.get_by_text("Registration renamed.").wait_for()
+    assert "private-account" not in await page.content()
+    await page.select_option("#provider", "DeepSeek")
+    await page.fill("#route-model", "model-one")
+    await page.click("#route-form button")
+    assert "model-one" in await page.inner_text("#billing")
+    assert "test-deepseek-key" not in await page.content()
     await page.fill("textarea", "Release notes")
     await page.click("#composer button")
     await page.get_by_text("Checking…", exact=True).wait_for()
     await page.select_option("#project", "")
     await page.get_by_text("Saved notes.").wait_for()
     assert "Checking…" not in await page.content()
+    assert "Server default" in await page.inner_text("#billing")
     await page.click("[data-tab=approvals]")
     await page.get_by_text("Confirm report output").wait_for()
     assert "Confirm write" not in await page.content()
     await page.click("#return-run")
+    assert "model-one" in await page.inner_text("#billing")
     await page.click("[data-tab=approvals]")
     await page.get_by_text("Confirm write").wait_for()
     await page.get_by_role("button", name="Review request").click()

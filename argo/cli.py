@@ -47,10 +47,41 @@ err_console = Console(stderr=True)
 @subscription_app.command("chat")
 def subscription_chat(profile: str = typer.Option("default", help="Local label for one ChatGPT registration.")):
     """Chat using an eligible ChatGPT plan in a local browser session (preview)."""
+    _plan(profile)
+
+
+@subscription_app.command("connect")
+def subscription_connect(profile: str = typer.Option("default", help="Local ChatGPT registration label.")):
+    """Register or check an account and list eligible models without sending a prompt."""
+    _plan(profile, connect_only=True)
+
+
+@subscription_app.command("list")
+def subscription_list():
+    """Show local registration labels. This does not check current entitlement."""
+    from .llm.chatgpt_plan import profiles
+    rows = profiles()
+    if not rows:
+        typer.echo("No local ChatGPT registrations.")
+    for row in rows:
+        typer.echo(row["profile"] + (" (previously granted)" if row["enabled"] else " (consent needed)"))
+
+
+@subscription_app.command("rename")
+def subscription_rename(old: str, new: str):
+    """Change the label of a saved ChatGPT registration."""
+    from .llm.chatgpt_plan import PlanError, rename_profile
+    try:
+        rename_profile(old, new)
+    except PlanError as exc:
+        raise typer.BadParameter(str(exc)) from None
+
+
+def _plan(profile: str, *, connect_only: bool = False):
     from .llm.chatgpt_plan import PlanError, chat
 
     try:
-        chat(profile)
+        chat(profile, connect_only=connect_only)
     except PlanError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
@@ -401,6 +432,8 @@ def serve(host: str = typer.Option("127.0.0.1", "--host"), port: int = typer.Opt
                                                       help="Per-key quotas: token[,max_tokens[,max_requests[,max_tool_calls]]] per line."),
           quota_file: Optional[str] = typer.Option(None, "--quota-file",
                                                    help="Where per-key usage persists (default: <data_dir>/serve_quota.json)."),
+          manage_connections: bool = typer.Option(False, "--manage-connections",
+                                                  help="Enable local operator model selection and subscription labels."),
           allow_anonymous: bool = typer.Option(False, "--allow-anonymous",
                                                help="Permit a non-loopback bind without an API key (not recommended).")) -> None:
     """Serve an OpenAI-compatible API plus native agent endpoints."""
@@ -413,7 +446,9 @@ def serve(host: str = typer.Option("127.0.0.1", "--host"), port: int = typer.Opt
     if problem:
         err_console.print(f"[red]{problem}[/]")
         raise typer.Exit(2)
-    application = create_app(cfg, require_key=None if keys else api_key, approvals=approvals,
+    if manage_connections and (host not in ("127.0.0.1", "::1") or keys or not api_key):
+        raise typer.BadParameter("--manage-connections needs a loopback IP and one --api-key")
+    application = create_app(cfg, manage_connections=manage_connections, require_key=None if keys else api_key, approvals=approvals,
                              approval_timeout=approval_timeout, api_keys=keys,
                              quota_path=quota_file or (Path(cfg.data_dir) / "serve_quota.json"))
     console.print(f"[bold]Argo server[/] → http://{host}:{port}  (model: {cfg.provider.model}, "

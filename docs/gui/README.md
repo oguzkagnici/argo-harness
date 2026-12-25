@@ -13,8 +13,10 @@ The static shell contains no records.
 
 Open **Settings** beside the sail. Appearance saves system, light or dark
 mode and reduced transparency in this browser. Connections shows the server's
-default model, wire protocol and configured MCP server names. This read-only
-inventory does not probe availability or expose keys, endpoints or arguments.
+default model, wire protocol and configured MCP server names. The default
+inventory is read-only. For provider selection, custom endpoint setup and
+ChatGPT account checks, see [local connection management](../CONNECTIONS.md).
+Explicit model choices last until lock or reload and stay in the current tab.
 
 Choose **+** beside Standalone or **Settings → Projects** to create a named
 project. Switch with the folder picker. Reload opens Standalone and existing

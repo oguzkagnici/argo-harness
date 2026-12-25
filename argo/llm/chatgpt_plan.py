@@ -153,11 +153,13 @@ def _revoke(http: httpx.Client, refresh: str, client_id: str) -> bool:
 
 
 @contextmanager
-def signed_in(http: httpx.Client, root: Path, profile: str):
-    if not re.fullmatch(r"[a-z0-9_-]{1,48}", profile):
+def signed_in(http: httpx.Client, root: Path, profile: str, *, strict_logout: bool = False):
+    if not isinstance(profile, str) or not re.fullmatch(r"[a-z0-9_-]{1,48}", profile):
         raise PlanError("Use 1–48 lowercase letters, numbers, underscores or hyphens for the profile.")
     host = _host(root)
     path = root / f"{profile}.json"
+    if path.is_symlink():
+        raise PlanError("Invalid local registration.")
     saved = json.loads(path.read_text()) if path.exists() else None
     nonce, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(64)
     code, client_id, redirect = _authorize(host, saved["client_id"] if saved else None, nonce, verifier,
@@ -183,6 +185,8 @@ def signed_in(http: httpx.Client, root: Path, profile: str):
         yield grant["access_token"], first
     finally:
         if grant.get("refresh_token") and not _revoke(http, grant["refresh_token"], client_id):
+            if strict_logout:
+                raise PlanError("Session revocation unconfirmed. Review ChatGPT usage settings.")
             print(f"Could not confirm session revocation. Review access at {USAGE}")
 
 
@@ -220,7 +224,46 @@ def _terminal(text: str) -> str:
     return "".join(c for c in text if c.isprintable() or c in "\n\t")
 
 
-def chat(profile: str) -> None:
+def profile_dir() -> Path:
+    return Path.home() / ".config" / "argo" / "chatgpt"
+
+
+def check_registration(profile: str) -> int:
+    """Local operator action. Return no bearer, provider identity or model data to the page."""
+    with httpx.Client(timeout=20, trust_env=False, follow_redirects=False) as http:
+        with signed_in(http, profile_dir(), profile, strict_logout=True) as (token, _):
+            return len(models(http, token))
+
+
+def profiles() -> list[dict]:
+    """Only public local labels and historical consent, never IDs or credentials."""
+    rows = []
+    for path in sorted(profile_dir().glob("*.json")):
+        if path.is_symlink() or not path.is_file() or not re.fullmatch(r"[a-z0-9_-]{1,48}", path.stem):
+            continue
+        try:
+            record = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if isinstance(record, dict) and record.get("client_id") and record.get("subject"):
+            rows.append({"profile": path.stem, "enabled": record.get("enabled", True) is True})
+    return rows
+
+
+def rename_profile(old: str, new: str) -> None:
+    if not all(isinstance(n, str) and re.fullmatch(r"[a-z0-9_-]{1,48}", n) for n in (old, new)):
+        raise PlanError("Invalid profile label.")
+    source, dest = (profile_dir() / f"{n}.json" for n in (old, new))
+    if source.is_symlink() or not source.is_file():
+        raise PlanError("Unknown registration.")
+    try:
+        os.link(source, dest)  # Never overwrite another account.
+        source.unlink()
+    except OSError:
+        raise PlanError("Could not rename registration. Check both labels.") from None
+
+
+def chat(profile: str, *, connect_only: bool = False) -> None:
     """Keep conversation and grants in this process. No agent tools or workspace inputs."""
     print("Eligible requests use your ChatGPT plan or credits. Text only. /exit ends the session.")
     print(f"Manage usage: {USAGE}")
@@ -228,7 +271,7 @@ def chat(profile: str) -> None:
         return
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         raise PlanError("Use a local interactive terminal for ChatGPT sign-in.")
-    root = Path.home() / ".config" / "argo" / "chatgpt"
+    root = profile_dir()
     with httpx.Client(timeout=90, trust_env=False, follow_redirects=False) as http:
         with signed_in(http, root, profile) as (token, first):
             if first:
@@ -238,6 +281,9 @@ def chat(profile: str) -> None:
                 raise PlanError("No eligible ChatGPT models found.")
             for i, name in enumerate(catalog.values(), 1):
                 print(f"{i}. {_terminal(name)}")
+            if connect_only:
+                print("Registration checked. Sign in again to chat. No inference requested.")
+                return
             choice = input("Choose model number: ").strip()
             if not choice.isdecimal() or not 1 <= int(choice) <= len(catalog):
                 raise PlanError("Invalid model selection.")

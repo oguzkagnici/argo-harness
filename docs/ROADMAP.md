@@ -25,6 +25,16 @@ start with a local projection through the existing registry. Compare model
 accuracy and tokens on varied lookup tasks before exposing a tool. See
 [design references](gui/REFERENCES.md) for the NanoCode comparison.
 
+### Phase 3 connection controls
+
+[Local connection management](CONNECTIONS.md) adds per-project, tab-scoped
+model selection, a compatible endpoint configuration form and ChatGPT
+registration checks. Next distinguish provider-reported quota, observed usage
+and stale or unknown limits. Require consent for any change to the payer.
+[Pi Roam collaboration](PROJECTS.md#pi-roam-and-collaborative-sessions) stays
+in Phase 4. Evaluate [unmodified Claude Code](SUBSCRIPTIONS.md#claude-code-as-an-external-runtime)
+as a Stage 8 external runtime after reviewing commercial terms.
+
 ### Subscription access across existing stages
 
 The [subscription plan](SUBSCRIPTIONS.md#delivery-gates) starts with local,
@@ -173,7 +183,7 @@ management, citation accuracy, and long-form synthesis under a budget.
 
 1. **Research planner.** Decompose a question into sub-questions, set a source/time budget, and decide when to
    stop. Re-plan after each evidence round; keep the plan in the session state.
-2. **Source acquisition.** Provider chain (Tavily/Brave/SearXNG, then keyless fallbacks), arXiv/Wikipedia,
+2. **Source acquisition.** Provider chain (Tavily/Exa/Brave/SearXNG, then keyless fallbacks), arXiv/Wikipedia,
    direct fetch, and a Playwright fallback for JS-heavy pages. Cache pages with timestamps and content hashes.
 3. **Evidence ledger.** Store claim → supporting quote → source URL/timestamp/span outside the context window.
    Retrieve evidence per report section instead of keeping all pages in context.

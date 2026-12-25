@@ -48,6 +48,7 @@
   </form>
   <div id="view">
     <article>
+      <button hidden id="billing" title="Model connection"></button>
       <form id="composer" hidden>
         <textarea required maxlength="32000" rows="2" aria-label="Message" placeholder="Ask Argo…"></textarea>
         <button aria-label="Send message">↑</button>
@@ -78,6 +79,45 @@
   </section>
   <section id="connections" hidden>
     <h3>Default model</h3><strong id="model"></strong><p id="protocol"></p>
+    <p id="operator-note">Start the local server with --manage-connections and a single --api-key to choose providers and manage registrations.</p>
+    <div id="operator" hidden>
+      <form id="route-form">
+        <label for="provider">Provider for this project</label>
+        <select id="provider"></select>
+        <input id="route-model" aria-label="Model ID" placeholder="Model ID" maxlength="200" autocomplete="off" hidden>
+        <p id="route-hint"></p>
+        <button>Apply to this tab</button>
+      </form>
+      <details>
+        <summary>Set up a custom endpoint</summary>
+        <form id="custom-form">
+          <input aria-label="Connection name" id="alias" required pattern="[A-Za-z0-9_\-]{1,48}" placeholder="Connection name">
+          <input aria-label="API base URL" id="endpoint" required type="url" placeholder="https://example.com/v1">
+          <select aria-label="Protocol" id="wire"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select>
+          <input aria-label="API key variable" id="variable" pattern="[A-Z_][A-Z0-9_]*" placeholder="Environment variable name (optional)">
+          <button>Generate server configuration</button>
+          <p>Never enter a key. Add this block to ~/.argo/config.toml, set the variable on the server and restart Argo.</p>
+          <pre id="snippet"></pre>
+        </form>
+      </details>
+      <details>
+        <summary>ChatGPT registrations</summary>
+        <p>Open the server desktop browser to register or check an account. No prompts are sent. Close the sign-in page to decline. Past consent does not establish current quota.</p>
+        <form id="connect-form">
+          <input id="connect-label" aria-label="Profile label" pattern="[a-z0-9_\-]{1,48}" required placeholder="Profile label, e.g. work" autocomplete="off">
+          <button>Continue with ChatGPT</button>
+        </form>
+        <p id="connect-status" role="status"></p>
+        <ul id="accounts"></ul>
+        <form id="rename-form" hidden>
+          <select aria-label="Registration" id="registration"></select>
+          <input id="rename" aria-label="New label" pattern="[a-z0-9_\-]{1,48}" required placeholder="New label" autocomplete="off">
+          <button>Rename registration</button>
+        </form>
+        <p id="rename-status" role="status"></p>
+        <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">Manage usage and access</a>
+      </details>
+    </div>
     <h3>MCP connectors</h3><ul id="connectors"></ul>
     <p>Managed by the local server. Restart it after editing the configuration.</p>
   </section>

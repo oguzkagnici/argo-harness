@@ -195,3 +195,49 @@ def test_interactive_chat_isolated_from_keys_and_workspace(provider, monkeypatch
     assert "Hello back" in output and "test-access" not in output
     assert provider.requests[-1].endswith("/oauth/revoke")
     assert {p.name for p in tmp_path.rglob("*") if p.is_file()} == {"host", "test.json"}
+
+
+def test_registration_management(provider, tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    with httpx.Client(transport=httpx.MockTransport(provider.respond)) as client:
+        with plan.signed_in(client, plan.profile_dir(), "home"):
+            pass
+        runner = CliRunner()
+        listing = runner.invoke(app, ["subscription", "list"])
+        assert listing.exit_code == 0 and listing.stdout.strip() == "home (previously granted)"
+        assert runner.invoke(app, ["subscription", "rename", "home", "work"]).exit_code == 0
+        with plan.signed_in(client, plan.profile_dir(), "work"):
+            assert provider.attempts[-1]["client_id"] == ["issued"]
+        for dest in ("../bad", "work", ""):
+            with pytest.raises(plan.PlanError):
+                plan.rename_profile("work", dest)
+        assert plan.profiles() == [{"profile": "work", "enabled": True}]
+
+
+def test_desktop_registration_no_inference(provider, tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from argo.config import ArgoConfig
+    from argo.server import create_app
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    cfg = ArgoConfig(data_dir=tmp_path, workspace=tmp_path)
+    local = TestClient(create_app(cfg, require_key="secret", manage_connections=True), client=("127.0.0.1", 11))
+    url = "/v1/subscriptions/connect"
+    assert local.post(url, json={"profile": "test"}).status_code == 401
+    local.headers["Authorization"] = "Bearer secret"
+    assert local.post(url, json={"profile": "test", "token": "ignored"}).status_code == 400
+    original = httpx.Client.send
+
+    def route(self, request, **kwargs):
+        if request.url.host in ("auth.openai.com", "api.openai.com"):
+            return provider.respond(request)
+        return original(self, request, **kwargs)
+
+    monkeypatch.setattr(httpx.Client, "send", route)
+    response = local.post(url, json={"profile": "test"})
+    assert response.json() == {"models": 1}
+    assert provider.requests[-1].endswith("/oauth/revoke")
+    assert not any(path.endswith("/responses") for path in provider.requests)
+    assert local.get("/v1/projects").json()["management"]["profiles"] == [{"profile": "test", "enabled": True}]
+    provider.fault = "denied"
+    assert local.post(url, json={"profile": "test"}).status_code == 409

@@ -32,6 +32,7 @@ function reset() {
 }
 function lock() {
   preferences.close();
+  resetConnections();
   creating?.abort();
   project = "";
   $("projects").hidden = $("settings").hidden = true;
@@ -268,8 +269,143 @@ async function refresh(older = false) {
 let project = "", creating;
 const scoped = path => path + (path.includes("?") ? "&" : "?") + "project_id=" + project;
 
+// Choices live only in this unlocked page. Credentials stay on the server.
+const choices = new Map();
+let management, renaming, connecting;
+function showRoute() {
+  const choice = choices.get(project);
+  $("billing").hidden = !management && !choice;
+  $("billing").textContent = choice ? choice.name + " · " + choice.model : "Server default · " + $("model").textContent;
+}
+function resetConnections() {
+  choices.clear();
+  management = null;
+  connecting?.abort();
+  connecting = null;
+  $("connect-form").querySelector("button").disabled = false;
+  renaming?.abort();
+  renaming = null;
+  for (const name of ["accounts", "registration", "provider", "billing", "connect-status", "rename-status", "snippet"]) $(name).replaceChildren();
+  for (const name of ["custom-form", "connect-form", "rename-form", "route-form"]) $(name).reset();
+  $("operator").hidden = $("billing").hidden = true;
+}
+function showConnections() {
+  $("operator").hidden = !management;
+  $("operator-note").hidden = !!management;
+  if (!management) return;
+  const provider = $("provider");
+  const choice = choices.get(project);
+  provider.replaceChildren(new Option("Server default", ""));
+  for (const row of management.providers) {
+    const option = new Option(row.name + (row.ready ? "" : " · key missing"), row.name);
+    option.disabled = !row.ready;
+    provider.add(option);
+  }
+  provider.value = choice?.name || "";
+  $("route-model").value = choice?.model || "";
+  updateRoute();
+  $("accounts").replaceChildren();
+  $("registration").replaceChildren();
+  for (const row of management.profiles) {
+    add($("accounts"), "li", row.profile + (row.enabled ? " · previously granted" : " · consent needed"));
+    $("registration").add(new Option(row.profile, row.profile));
+  }
+  $("rename-form").hidden = !management.profiles.length;
+  if (!management.profiles.length) add($("accounts"), "li", "No registrations");
+}
+function updateRoute() {
+  const route = management.providers.find(r => r.name === $("provider").value);
+  $("route-model").hidden = !route;
+  $("route-model").required = !!route;
+  $("route-hint").textContent = route ?
+    (route.protocol === "responses" ? "Responses" : "Chat Completions") +
+    " · This provider receives chat context and tool results. Uses its own billing with no role fallback. Resets on lock or reload." :
+    "Use the server’s configured models and routing policy.";
+}
+$("provider").onchange = () => {
+  $("route-model").value = "";
+  updateRoute();
+};
+$("route-form").onsubmit = event => {
+  event.preventDefault();
+  const name = $("provider").value, model = $("route-model").value.trim();
+  if (name && (!/^[a-zA-Z0-9][a-zA-Z0-9_./:+@-]{0,199}$/.test(model) || model.includes("://"))) {
+    $("route-hint").textContent = "Enter a model ID without a provider URL.";
+    return;
+  }
+  if (name) choices.set(project, {name, model});
+  else choices.delete(project);
+  showRoute();
+  preferences.close();
+};
+$("billing").onclick = () => pane("connections");
+$("custom-form").oninput = () => $("snippet").textContent = "";
+$("custom-form").onsubmit = event => {
+  event.preventDefault();
+  const url = new URL($("endpoint").value);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if ((url.protocol !== "https:" && !(local && url.protocol === "http:")) ||
+      url.username || url.password || url.search || url.hash) {
+    $("snippet").textContent = "Use HTTPS or local HTTP without credentials, query or fragment.";
+    return;
+  }
+  const key = $("variable").value;
+  $("snippet").textContent = "[providers." + $("alias").value + "]\nbase_url = " + JSON.stringify(url.href) +
+    "\nwire_api = " + JSON.stringify($("wire").value) + (key ? "\nenv_key = " + JSON.stringify(key) : "");
+};
+$("connect-form").onsubmit = async event => {
+  event.preventDefault();
+  if (connecting || renaming) return;
+  const current = connecting = new AbortController();
+  const button = $("connect-form").querySelector("button");
+  button.disabled = true;
+  $("connect-status").textContent = "Finish sign-in on this computer. This may take up to three minutes.";
+  try {
+    const signal = AbortSignal.any([current.signal, AbortSignal.timeout(300000)]);
+    const profile = $("connect-label").value;
+    const result = await (await api("subscriptions/connect", signal, {profile})).json();
+    const catalog = await get("projects", signal);
+    if (current !== connecting) return;
+    management = catalog.management;
+    $("connect-status").textContent = "ChatGPT plan checked · " + result.models +
+      " models listed. To chat, run argo subscription chat --profile " + profile + " in your terminal.";
+    showConnections();
+  } catch (error) {
+    if (current !== connecting) return;
+    if (error.message === "401") return lock();
+    $("connect-status").textContent = "Registration unconfirmed. Check ChatGPT access and usage settings before retrying.";
+  } finally {
+    if (current === connecting) {
+      button.disabled = false;
+      connecting = null;
+    }
+  }
+};
+$("rename-form").onsubmit = async event => {
+  event.preventDefault();
+  if (renaming || connecting) return;
+  const current = renaming = new AbortController();
+  try {
+    const signal = AbortSignal.any([current.signal, AbortSignal.timeout(10000)]);
+    await api("subscriptions/rename", signal, {old: $("registration").value, new: $("rename").value});
+    const catalog = await get("projects", signal);
+    if (current !== renaming) return;
+    management = catalog.management;
+    $("rename").value = "";
+    $("rename-status").textContent = "Registration renamed.";
+    showConnections();
+  } catch (error) {
+    if (current !== renaming) return;
+    if (error.message === "401") return lock();
+    $("rename-status").textContent = "Rename unconfirmed. Refresh and check both labels.";
+  } finally {
+    if (renaming === current) renaming = null;
+  }
+};
+
 function switchProject(key) {
   project = key;
+  showRoute();
   $("project").value = key;
   lists = {sessions: [], goals: [], approvals: []};
   $("return-run").hidden = !run || run.project === project;
@@ -287,6 +423,8 @@ function loadProjects(data) {
   $("settings").hidden = $("projects").hidden = false;
   $("model").textContent = data.model;
   $("protocol").textContent = data.protocol === "responses" ? "Responses API" : "Chat Completions API";
+  management = data.management;
+  showRoute();
   $("connectors").replaceChildren();
   for (const name of data.connectors) add($("connectors"), "li", name);
   if (!data.connectors.length) add($("connectors"), "li", "None configured");
@@ -295,6 +433,7 @@ $("project").onchange = event => switchProject(event.target.value);
 
 const preferences = $("preferences");
 function pane(name) {
+  if (name === "connections") showConnections();
   for (const button of preferences.querySelectorAll("[data-pane]")) {
     const selected = button.dataset.pane === name;
     button.setAttribute("aria-pressed", String(selected));
@@ -563,7 +702,7 @@ $("composer").onsubmit = async event => {
   }, 3000);
   let result;
   try {
-    const response = await api(scoped("agent"), controller.signal, {task, stream: true, session_id: session || undefined});
+    const response = await api(scoped("agent"), controller.signal, {task, stream: true, session_id: session || undefined, connection: choices.get(project)});
     await consume(response, (kind, data) => {
       if (controller !== run) return;
       if (kind === "delta") {
@@ -582,6 +721,9 @@ $("composer").onsubmit = async event => {
     if (controller !== run) return;
     if (error.message === "401") return lock();
     if (controller.project !== project) return;
+    if (choices.has(project) && ["400", "403", "409"].includes(error.message)) {
+      return notice("Connection rejected. Check the model, server key, pricing and provider settings. No fallback.");
+    }
     notice("Run stopped or disconnected. Check Sessions before retrying. No automatic retry.");
   } finally {
     clearInterval(monitor);

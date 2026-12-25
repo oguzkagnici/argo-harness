@@ -1,6 +1,7 @@
 # Projects and Captains
 
-The [local workspace](gui/README.md) now supports milestone 1. Captains,
+The [local workspace](gui/README.md) now supports milestone 1 and the first
+[connection controls](CONNECTIONS.md) from milestone 2. Captains,
 thread delegation, importing existing chats and shared access remain proposals.
 See the [orchestration experiments](ROADMAP.md#capy-orchestration-experiments).
 
@@ -95,3 +96,29 @@ repository status. Show stale or unknown state when disconnected.
 - Profile startup, event processing and indexing before selecting a Rust
   migration candidate. Compare one component against the Python implementation
   using identical fixtures, memory measurements and distribution checks.
+
+## Pi Roam and collaborative sessions
+
+[Pi Roam](https://pi.dev/roam) is an open-source alpha. Its
+[pinned server guide](https://github.com/earendil-works/pi/blob/0c50accd938800fe941538d0ba5caec73be183a5/apps/roam/README.md#session-workers)
+describes a server per owner, session workers started on demand, permission
+checks and idle shutdown. A shared session can involve multiple people and
+agents. Capy's coordinator addresses the separate question of how to split
+and supervise tasks. Both patterns could coexist in one Argo project.
+
+**Hosting decision.** Prototype locally with two browser contexts and separate
+identities. No paid hosting is necessary. A desktop or home server can serve
+other devices while it stays reachable. Pi also offers optional Radius access
+or a user-managed tunnel. Continuous remote work needs an always-on machine.
+Defer a hosted relay and managed workers until access control is verified.
+Exposing today's Argo server through a tunnel would give users operator access.
+
+| Proposed increment | Check before remote use |
+|---|---|
+| Project invitations, per-session membership, viewer and contributor roles | Race revocation with reconnect, search and queued approvals. Require zero unauthorized reads, tool calls or billing actions. |
+| Shared activity with author identity, comments and explicit handoff | Two users steer one thread. Replay out-of-order comments and competing decisions. Each effect has one authorized actor and payer. |
+| Worker per active session with idle shutdown | Crash one worker and resume others. Measure isolation, wake latency and memory per idle session against today's daemon. |
+| Connectors scoped to a project or session | Repeat a request after membership removal. Never inherit the owner's secrets or subscription implicitly. |
+
+These are Phase 4 research items. Local provider management remains restricted
+to the single operator. No Pi Roam service or hosted relay was deployed.

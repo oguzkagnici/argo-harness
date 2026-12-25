@@ -38,7 +38,7 @@ to require a server key. The page keeps it in memory until lock or reload.
 Keep the server on loopback unless you have configured transport security
 and access controls. API keys share one operator workspace.
 
-Open **Settings** to change appearance, inspect connections or create a
+Open **Settings** to change appearance, [manage local connections](docs/CONNECTIONS.md) or create a
 [local project](docs/PROJECTS.md). Each project has its own chats and memory.
 Workspace files, tools and budgets are shared. Choose Standalone for daemon goals.
 
@@ -96,7 +96,7 @@ usage can make actual charges differ. See the [benchmark](benchmarks/README.md#w
 
 | Capability | How |
 |---|---|
-| Web research | `web_search` (DuckDuckGo/Tavily/Brave/SearxNG) + `fetch_url` (HTML→markdown, PDF, JSON), `wikipedia_search`, `arxiv_search` |
+| Web research | `web_search` (DuckDuckGo/Tavily/Exa/Brave/SearxNG) + `fetch_url` (HTML→markdown, PDF, JSON), `wikipedia_search`, `arxiv_search` |
 | Files & code | `read/write/edit/apply_patch`, `glob/grep`, `run_code` (Python/Node/bash), `bash` |
 | Git | `git_status/diff/log/show/branches` (read-only) and approval-gated `git_commit`; no remote or history-rewriting operations |
 | Documents | `create_document` → DOCX, PPTX, XLSX, PDF, MD, HTML, CSV from one structured spec; `read_document` verifies |
@@ -178,8 +178,8 @@ embedding_model = "qwen3-embedding-8b"   # optional; enables dense retrieval
 rerank_model = "qwen3-reranker-8b"       # optional; enables cross-encoder rerank
 
 [search]
-provider = "duckduckgo"                   # duckduckgo | tavily | brave | searxng
-# tavily_api_key = "tvly-..."             # strongly recommended on cloud IPs
+provider = "duckduckgo"                   # duckduckgo | tavily | exa | brave | searxng
+# Set TAVILY_API_KEY or EXA_API_KEY on the server for the selected backend.
 ```
 
 ### Named model providers
@@ -570,7 +570,7 @@ Next steps and open defects are tracked in [`docs/NEXT.md`](docs/NEXT.md).
 
 ## Known limitations
 
-- Keyless web search is rate-limited from many cloud IPs; configure Tavily/Brave for reliability.
+- Keyless web search is rate-limited from many cloud IPs; configure Tavily/Exa/Brave for reliability.
 - Workflow extraction is LLM-induced: replay validates it, but DOM selectors remain brittle; expectations and
   retries are your friend.
 - Dreaming can still hallucinate; evidence grounding and non-destructive generations reduce, not eliminate, risk.

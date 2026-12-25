@@ -150,7 +150,8 @@ class ModelConfig:
 
 @dataclass(slots=True)
 class SearchConfig:
-    provider: str = "duckduckgo"      # duckduckgo | tavily | brave | searxng
+    provider: str = "duckduckgo"      # duckduckgo | tavily | exa | brave | searxng
+    exa_api_key: str = field(default="", kw_only=True)
     tavily_api_key: str = ""
     brave_api_key: str = ""
     searxng_url: str = ""
@@ -336,6 +337,8 @@ class ArgoConfig:
     def public(self) -> dict[str, Any]:
         d = asdict(self)
         d["specialists"] = sorted(self.specialists)
+        for name in ("exa_api_key", "tavily_api_key", "brave_api_key"):
+            d["search"][name] = "***" if d["search"][name] else ""
         d["provider"]["api_key"] = "***" if self.provider.api_key else ""
         for connection in d["providers"].values():
             connection["api_key"] = "***" if connection["api_key"] else ""
@@ -416,6 +419,7 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
     search_raw = user.get("search", {})
     search = SearchConfig(
         provider=_env("ARGO_SEARCH_PROVIDER") or search_raw.get("provider", "duckduckgo"),
+        exa_api_key=_env("EXA_API_KEY") or search_raw.get("exa_api_key", ""),
         tavily_api_key=_env("TAVILY_API_KEY") or search_raw.get("tavily_api_key", ""),
         brave_api_key=_env("BRAVE_API_KEY") or search_raw.get("brave_api_key", ""),
         searxng_url=_env("SEARXNG_URL") or search_raw.get("searxng_url", ""),

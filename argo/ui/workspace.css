@@ -223,3 +223,13 @@ dialog .themes button { display:flex; flex:1; width:auto; justify-content:center
   #new { grid-column:2; padding:8px 12px; font-size:13px }
   dialog { padding:18px }
 }
+
+#billing { color:var(--blue); margin:0 0 8px; font-size:12px; overflow-wrap:anywhere; text-align:left }
+#billing::after { content:"⌄" }
+#connections form { margin:12px 0; padding:0 }
+#connections select { font:inherit; color:inherit; border:0; border-radius:12px; background:var(--tint); padding:10px; width:100%; margin-top:8px }
+#connections option { background:var(--solid) }
+#connections details { padding:10px 0; border-top:1px solid var(--hair) }
+#connections summary { color:var(--blue); cursor:pointer; font-weight:550 }
+#connections pre { white-space:pre-wrap; overflow-wrap:anywhere; user-select:all }
+#connections a { color:var(--blue) }

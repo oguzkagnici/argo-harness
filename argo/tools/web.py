@@ -1,4 +1,4 @@
-"""Web tools: pluggable search (DuckDuckGo/Tavily/Brave/SearxNG) and content fetching."""
+"""Web tools: pluggable search (DuckDuckGo/Tavily/Exa/Brave/SearxNG) and content fetching."""
 from __future__ import annotations
 
 import asyncio
@@ -156,7 +156,7 @@ async def _bing(query: str, n: int) -> list[dict]:
 
 
 async def _tavily(query: str, n: int, key: str) -> list[dict]:
-    async with _client(30) as c:
+    async with _client(30, follow=False) as c:
         resp = await c.post("https://api.tavily.com/search",
                             json={"api_key": key, "query": query, "max_results": n,
                                   "include_answer": False, "search_depth": "advanced"})
@@ -164,6 +164,17 @@ async def _tavily(query: str, n: int, key: str) -> list[dict]:
         data = resp.json()
         return [{"title": r.get("title", ""), "url": r.get("url", ""),
                  "snippet": r.get("content", "")} for r in data.get("results", [])]
+
+
+async def _exa(query: str, n: int, key: str) -> list[dict]:
+    async with _client(30, follow=False) as c:
+        resp = await c.post("https://api.exa.ai/search", headers={"x-api-key": key},
+                            json={"query": query, "numResults": n, "type": "lite",
+                                  "contents": {"highlights": True}})
+        resp.raise_for_status()
+        return [{"title": r.get("title") or r["url"], "url": r["url"],
+                 "snippet": " ".join(r.get("highlights") or [])[:500]}
+                for r in resp.json().get("results", [])[:n] if r.get("url")]
 
 
 async def _brave(query: str, n: int, key: str) -> list[dict]:
@@ -209,6 +220,11 @@ async def _web_search(ctx: ToolContext, query: str, max_results: int = 8,
                     errors.append("tavily: no api key configured")
                     continue
                 results = await _tavily(query, n, ctx.cfg.search.tavily_api_key)
+            elif attempt == "exa":
+                if not ctx.cfg.search.exa_api_key:
+                    errors.append("exa: no api key configured")
+                    continue
+                results = await _exa(query, n, ctx.cfg.search.exa_api_key)
             elif attempt == "brave":
                 if not ctx.cfg.search.brave_api_key:
                     errors.append("brave: no api key configured")
@@ -357,7 +373,7 @@ def register(reg: ToolRegistry) -> None:
 
     reg.add("web_search",
             "Search the web. Returns titles, URLs and snippets. Use fetch_url to read a result. "
-            "Providers: duckduckgo (keyless, default), tavily, brave, searxng.",
+            "Providers: duckduckgo (keyless, default), tavily, exa, brave, searxng.",
             params({"query": {"type": "string"}, "max_results": {"type": "integer", "default": 8},
                     "provider": {"type": "string"}}, ["query"]),
             _web_search, read_only=True, parallel_safe=True, timeout=60, category="network")

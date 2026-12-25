@@ -180,7 +180,7 @@ def _goal_update(history: dict, after: int | None) -> dict:
 
 def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str = "dangerous",
                approval_timeout: float = 300.0, api_keys: dict[str, Any] | None = None,
-               quota_path: str | Path | None = None) -> FastAPI:
+               quota_path: str | Path | None = None, manage_connections: bool = False) -> FastAPI:
     """Build the HTTP app.
 
     ``approvals`` controls mutating tools in *served* runs:
@@ -196,6 +196,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     from .core.quota import KeyLimit, QuotaExceeded, QuotaTracker, key_id
     from .daemon import danger_check
 
+    if manage_connections and (not require_key or api_keys is not None):
+        raise ValueError("Connection management needs a single operator key")
     app = FastAPI(title="Argo Harness", version="0.1.0")
     queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
     semaphore = asyncio.Semaphore(2)
@@ -396,11 +398,57 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     # --------------------------------------------------------------- native
+    def operator(request: Request) -> bool:
+        return bool(manage_connections and request.client and request.client.host in ("127.0.0.1", "::1"))
+
+    registration_lock = asyncio.Lock()
+
+    @app.post("/v1/subscriptions/connect")
+    async def connect_subscription(request: Request):
+        authorize(request)
+        if not operator(request):
+            raise HTTPException(403, "Local connection management required")
+        from .llm.chatgpt_plan import PlanError, check_registration
+        body = await request.json()
+        if not isinstance(body, dict) or set(body) != {"profile"}:
+            raise HTTPException(400, "Expected a local profile label")
+        if registration_lock.locked():
+            raise HTTPException(409, "A sign-in is already running")
+        async with registration_lock:
+            try:
+                count = await asyncio.to_thread(check_registration, body["profile"])
+            except PlanError as exc:
+                raise HTTPException(409, str(exc)) from None
+            except Exception:
+                raise HTTPException(502, "Could not verify registration") from None
+        return JSONResponse({"models": count}, headers={"Cache-Control": "no-store"})
+
+    @app.post("/v1/subscriptions/rename")
+    async def rename_subscription(request: Request):
+        authorize(request)
+        if not operator(request):
+            raise HTTPException(403, "Local connection management required")
+        from .llm.chatgpt_plan import PlanError, rename_profile
+        body = await request.json()
+        if registration_lock.locked():
+            raise HTTPException(409, "Wait for sign-in to finish")
+        if not isinstance(body, dict):
+            raise HTTPException(400, "Expected profile labels")
+        try:
+            rename_profile(body.get("old"), body.get("new"))
+        except PlanError as exc:
+            raise HTTPException(409, str(exc)) from None
+        return {"ok": True}
+
     @app.get("/v1/projects")
     async def project_list(request: Request):
         authorize(request)
-        return {"projects": projects.list(), "model": cfg.provider.model,
-                "protocol": cfg.provider.wire_api, "connectors": [m.name for m in cfg.mcp_servers]}
+        from .connections import inventory
+        return JSONResponse({
+            "management": inventory(cfg) if operator(request) else None,
+            "projects": projects.list(), "model": cfg.provider.model,
+            "protocol": cfg.provider.wire_api, "connectors": [m.name for m in cfg.mcp_servers],
+        }, headers={"Cache-Control": "no-store"})
 
     @app.post("/v1/projects")
     async def create_project(request: Request):
@@ -418,6 +466,11 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         stream = bool(body.get("stream"))
         session_id = body.get("session_id")
         scoped = projects.scope(project_id)
+        if "connection" in body:
+            if not operator(request):
+                raise HTTPException(403, "Local connection management required")
+            from .connections import select
+            scoped = select(scoped, body["connection"])
         if session_id:
             _session_path(session_id, scoped)
         scoped_gate = _approval_gate(project_id) if project_id else gate

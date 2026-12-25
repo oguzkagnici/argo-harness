@@ -1712,3 +1712,15 @@ project picker resets to Standalone on reload. Switching hides live text and
 filters pending requests by project, while the original run remains attached
 to the tab. This is a single-operator feature. Team access requires separate
 authorization of reads, tools and decisions.
+
+## Operator connections and search (2026-12-25)
+
+Keep destinations and credential references together on the server. A local
+operator selects a preset or configured name and model for one project in
+one tab. Custom configuration requires reviewing TOML and restarting the
+server. This keeps untrusted HTTP payloads from pairing arbitrary secrets
+with new destinations. An override disables fallback and secondary model
+calls. Registration checks send no prompts and grant no agent access.
+
+Exa Lite joins Tavily as an optional backend. DuckDuckGo remains the default
+pending a [matched source quality and credit comparison](CONNECTIONS.md#web-search).

@@ -106,3 +106,32 @@ from a provider appearing in another application's catalog.
 4. **Stage 8.** Compare Copilot SDK and Codex app-server adapters. Preserve the
    provider's own session and tool boundaries. Test duplicate delivery, permission
    prompts, child usage and worktree rollback before enabling delegated tasks.
+
+## Claude Code as an external runtime
+
+Public integration code cannot establish another developer's private approval
+status. [Oh My Pi](https://github.com/can1357/oh-my-pi/blob/8eca0a42e7a72b444b1a8700d10cbc3249660643/README.md)
+lists Anthropic OAuth. Capy documents a setup token and SDK.
+[T3 Code's authentication adapter](https://github.com/pingdotgg/t3code/blob/5af8b66ed9dac8aebff33296b86fed2af09971b7/apps/server/src/provider/ClaudeAuth.ts)
+delegates login and status checks to the Claude CLI. None establishes a
+general permission to reuse subscription credentials in Argo's model router.
+
+[Anthropic's published conditions](https://code.claude.com/docs/en/legal-and-compliance#can-customers-offer-claude-code-in-their-products)
+describe a separate route for running the unmodified Claude Code binary.
+Review and accept the applicable commercial terms before distribution or
+hosting. Keep every authentication method available, leave authentication to
+Anthropic and require each end user to pay their own provider directly.
+Do not collect session tokens, resell usage or intermediate billing. The
+[Agent SDK restriction](https://code.claude.com/docs/en/agent-sdk/overview)
+still applies to offering Claude.ai login or plan limits in our own harness.
+
+**Stage 8 proposal.** Start with the user's installed Claude Code and its
+own interactive sign-in, retaining the official application's identity and
+permission prompts. Test sign-out, revoked access, cancellation, workspace
+confinement and zero automatic paid retries. A smaller experiment can expose
+read-only Argo project status to Claude Code through a user-configured
+[local MCP server](https://code.claude.com/docs/en/mcp). That would put
+Claude Code in charge of inference. Neither experiment is shipped.
+
+For the current ChatGPT registration controls see the
+[operator guide](CONNECTIONS.md#subscription-accounts).
