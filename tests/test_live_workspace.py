@@ -25,7 +25,7 @@ async def test_live_workspace(tmp_path, monkeypatch):
     from argo.llm.client import StreamDelta
 
     effects = []
-    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr("argo.llm.chatgpt_plan.profile_dir", lambda: tmp_path / "chatgpt")
     monkeypatch.setattr("argo.llm.chatgpt_plan.check_registration", lambda label: 3)
     monkeypatch.setenv("DEEPSEEK_API_KEY", "test-deepseek-key")
     from argo.llm.chatgpt_plan import profile_dir
