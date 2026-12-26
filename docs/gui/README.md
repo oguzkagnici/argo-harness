@@ -118,3 +118,12 @@ The prototype is disposable. Its local selection and mock approval state have
 no authority in the live client. Use the daemon as the source of truth. A
 specialist is a memory namespace under one operator. Before supporting multiple
 users, enforce per-user authorization on the server for every resource.
+
+### Session attention
+
+The original task stays visible. An amber dot and **Needs input** identify
+a pending tool approval. Hover or focus for its reason. Touch layouts expose
+the explanation directly. Open the row to inspect the exact request before
+deciding. The sidebar does not display its argument payload. Other rows can
+show a bounded preview of the latest task on hover or focus. Free-text
+questions are not inferred from assistant output.

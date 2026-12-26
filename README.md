@@ -36,6 +36,8 @@ tokens in memory and never falls back to paid API requests. See
 read-only Captain tasks and share a session](docs/OPERATIONS.md).
 [Inspect provider catalogs and set a three-level routing policy](docs/CONNECTIONS.md),
 or [generate a Captain plan and follow its live task graph](docs/OPERATIONS.md#generate-and-review-a-plan).
+[Use Argo in an ACP editor](docs/ACP.md), [check Claude Code sign-in](docs/SUBSCRIPTIONS.md#oh-my-pi-claude-source-review)
+or [recover omitted details after a handoff](docs/OPERATIONS.md#supervisor-continuity).
 [Private VM deployment](deploy/README.md) uses an existing Docker host.
 
 ## Live workspace

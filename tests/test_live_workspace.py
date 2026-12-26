@@ -51,11 +51,11 @@ async def test_live_workspace(tmp_path, monkeypatch):
             if task == "Release notes":
                 assert self.cfg.provider.api_key == "test-deepseek-key"
                 assert self.cfg.provider.model == "model-one"
+            self.session = sess = Session.create(self.cfg)
+            sess.record("run_start", task=task)
             await self.on_delta(StreamDelta(text="Checking…"))
             if await self.gate(SimpleNamespace(name="write_file"), {"path": "notes.txt"}, "Confirm write"):
                 effects.append(task)
-            sess = Session.create(self.cfg)
-            sess.record("run_start", task=task)
             sess.record("message", role="assistant", content="Saved notes.")
             sess.record("run_end", stop_reason="final", iterations=1)
             return RunResult("Saved notes.", sess.id, 1, Usage())
@@ -202,7 +202,13 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.fill("textarea", "Write notes")
     await page.click("#composer button")
     await page.get_by_text("Checking…", exact=True).wait_for()
-    await page.click("[data-tab=approvals]")
+    waiting = page.locator("#items .needs-input", has_text="Write notes")
+    await waiting.wait_for()
+    await waiting.focus()
+    assert await waiting.locator(".peek").is_visible()
+    assert "Confirm write" in await waiting.inner_text()
+    assert "notes.txt" not in await waiting.inner_text()
+    await waiting.click()
     await page.get_by_text("Confirm write").wait_for()
     await page.get_by_role("button", name="Review request").click()
     await page.locator("pre", has_text="notes.txt").wait_for()

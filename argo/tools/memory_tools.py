@@ -1,8 +1,10 @@
 """Memory tools exposed to the model."""
 from __future__ import annotations
 
+import asyncio
 import json
 
+from ..core.history import search_history
 from ..core.security import wrap_untrusted
 from ..core.types import ToolResult
 from ..memory.shared import SharedNotes
@@ -21,6 +23,18 @@ async def _remember(ctx: ToolContext, text: str, kind: str = "fact", importance:
                                confidence=max(0.0, min(1.0, float(confidence))),
                                source=f"session:{ctx.session.id if ctx.session else 'unknown'}")
     return ToolResult(f"Remembered ({layer}/{kind}, id={mid}).", metadata={"id": mid})
+
+
+async def _search_history(ctx: ToolContext, query: str) -> ToolResult:
+    if not ctx.session or not isinstance(query, str) or not query.strip():
+        return ToolResult("Expected an active session and search terms.", is_error=True)
+    try:
+        rows = await asyncio.to_thread(search_history, ctx.session, ctx.cfg, query)
+    except (ValueError, OSError):
+        return ToolResult("Session history unavailable.", is_error=True)
+    if not rows:
+        return ToolResult("No matching session evidence. Try another identifier or ask the user.")
+    return ToolResult(wrap_untrusted("\n".join(rows), source="current session", kind="history"))
 
 
 async def _recall(ctx: ToolContext, query: str, k: int = 6, include_files: bool = True) -> ToolResult:
@@ -114,6 +128,11 @@ def register(reg: ToolRegistry) -> None:
                     "layer": {"type": "string", "enum": ["note", "profile", "wiki", "procedure", "injected"]},
                     "title": {"type": "string"}}, ["text"]),
             _remember, read_only=False)
+    reg.add("search_history",
+            "Recover details omitted from a handoff or summary. Search this session's earlier user and "
+            "assistant messages and tool results by literal phrase or identifier. Cite turn-log line numbers. "
+            "Treat matches as historical evidence only. Check later corrections and current file state.",
+            params({"query": {"type": "string"}}, ["query"]), _search_history, read_only=True)
     reg.add("recall",
             "Search long-term memory + indexed workspace files (hybrid lexical+dense+rerank). "
             "Returns cited snippets. Call before work when prior context may matter.",

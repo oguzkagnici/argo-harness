@@ -24,8 +24,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+acp = ["agent-client-protocol>=1.1,<2"]
 computer = ["playwright>=1.44"]
-dev = ["pytest>=8.2", "pytest-asyncio>=0.23"]
+dev = ["agent-client-protocol>=1.1,<2", "pytest>=8.2", "pytest-asyncio>=0.23"]
 bench = ["pyarrow>=16"]
 
 [project.scripts]

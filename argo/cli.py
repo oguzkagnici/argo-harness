@@ -1221,14 +1221,41 @@ def _parse_since(value: Optional[str]) -> Optional[float]:
     raise typer.BadParameter(f"cannot parse --since {value!r} (use 90m, 24h, 7d, or YYYY-MM-DD)")
 
 
+@app.command("acp")
+def acp_stdio(workspace: Path = typer.Option(..., "--workspace", exists=True, file_okay=False)):
+    """Serve a trusted local ACP editor over stdio with read-only workspace tools."""
+    try:
+        from .acp_agent import serve
+    except ModuleNotFoundError as exc:
+        if exc.name != "acp":
+            raise
+        raise typer.BadParameter("Install Argo with the acp extra.") from None
+    asyncio.run(serve(_cfg(None, None, str(workspace.resolve()))))
+
+
+@app.command("claude-status")
+def claude_status(workspace: Path = typer.Option(Path("."), "--workspace", exists=True, file_okay=False)):
+    """Check the Claude CLI authentication method without sending a prompt."""
+    from .external import ExternalError, claude_auth_method
+    try:
+        typer.echo(json.dumps({"auth_method": claude_auth_method(workspace), "allowance": None}))
+    except ExternalError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+
 @app.command("external")
 def external_turn(kind: str, prompt: str, workspace: Path = typer.Option(Path("."), "--workspace", exists=True, file_okay=False),
                   program: Optional[str] = typer.Option(None, "--program"),
                   arg: Optional[list[str]] = typer.Option(None, "--arg"),
+                  require_claude_login: bool = typer.Option(False, "--require-claude-login",
+                      help="Stop unless the installed Claude CLI reports a claude.ai login. Cannot verify allowance."),
                   timeout: int = typer.Option(180, "--timeout", min=1)):
     """Run one turn in a trusted local claude, codex or acp CLI using its own account and permissions."""
-    from .external import ExternalError, run_external
+    from .external import ExternalError, claude_auth_method, run_external
     try:
+        if require_claude_login and (kind != "claude" or claude_auth_method(workspace) != "claude.ai"):
+            raise ExternalError("Expected Claude Code with a claude.ai login. No prompt sent.")
         typer.echo(asyncio.run(run_external(kind, prompt, workspace, program=program, args=arg or [], timeout=timeout)))
     except ExternalError as exc:
         typer.echo(str(exc), err=True)

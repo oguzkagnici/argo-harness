@@ -153,3 +153,19 @@ See [two-browser verification](../tests/test_share.py) and [Pi Roam notes](PROJE
 
 [Compose package](../deploy/README.md) for a single operator on an existing host.
 Managed provisioning, team billing and cross-host leasing remain outside this preview.
+
+## Supervisor continuity
+
+Continue in the same chat or use `argo run --session SESSION_ID "Check the original deployment port"`.
+After compaction, reset or a fresh agent on that session, the model can call
+`search_history` with an identifier or phrase. It returns up to four excerpts
+of 800 characters each with 1-based JSONL line references. Exact phrases rank
+first, then distinct matching terms, then recency. Compare corrections and
+check current files before acting. Historical content is untrusted.
+
+Search is limited to the active session's logged user and assistant text and
+tool results. It excludes reasoning fields, system messages, internal messages,
+tool arguments and previous lookup results. Persisted text may already be
+redacted or truncated. A different chat has no lookup access to this session.
+No old model process or extra inference call is required for the search itself.
+See the [long-session control](../benchmarks/README.md#handoff-lookup).

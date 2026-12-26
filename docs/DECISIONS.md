@@ -1762,3 +1762,21 @@ explicit constraints. Use a reviewed topological order and the existing
 SQLite lease transaction. Keep these edges separate from parent-child
 delegation, which can wake a parent after failures. Synthesis here requires
 successful prerequisites. See [controls](../benchmarks/README.md#managed-routing-control).
+
+## Supervisor evidence and editor sessions (2026-12-26)
+
+Keep the title anchored to the original request. A moving title would
+make it harder to find a conversation and would require a motion preference.
+Surface explicit approval events instead. Associate decisions through the
+active request's session or a durable goal, never by matching task text.
+
+Start with [same-session evidence](OPERATIONS.md#supervisor-continuity).
+The existing [handoff](../argo/core/context.py) compresses a subset of the
+history. The session log survives that reset. Fetching a bounded quote can
+recover a literal without restoring old tool permissions or paying for a
+second supervisor turn. The [control](../benchmarks/README.md#handoff-lookup)
+does not test whether the model knows when to search.
+
+Use the optional ACP SDK for editor sessions. Keep model credentials and
+workspace selection with the operator. [Oh My Pi's implementation](SUBSCRIPTIONS.md#oh-my-pi-claude-source-review)
+motivates account checks while leaving provider login with Claude Code.

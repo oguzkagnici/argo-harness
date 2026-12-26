@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+from contextvars import ContextVar
 import html
 import json
 import time
@@ -218,6 +219,15 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                                (scope, item)).fetchone()
         return json.loads(row[0]) if row else None
 
+    current_agent = ContextVar("current_agent", default=None)
+
+    async def run_scoped(agent, task, **kwargs):
+        token = current_agent.set(agent)
+        try:
+            return await agent.run(task, **kwargs)
+        finally:
+            current_agent.reset(token)
+
     def _approval_gate(project_id: str = ""):
         if approvals == "off":
             return None
@@ -231,6 +241,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             record = {"id": aid, "source": "serve", "tool": tool.name,
                       "args": {k: str(v)[:300] for k, v in (arguments or {}).items()},
                       "reason": danger or reason, "status": "pending", "created_at": time.time()}
+            if sid := getattr(getattr(current_agent.get(), "session", None), "id", None):
+                record["session_id"] = sid
             pending[aid] = {"project_id": project_id, "record": record, "future": fut, "arguments": json.dumps(arguments, default=str),
                             "expires_at": record["created_at"] + approval_timeout}
             try:
@@ -338,7 +350,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             try:
                 async with agent:
                     sess = Session.load(cfg, session_id, agent.memory) if session_id else None
-                    return await agent.run(task, session=sess, stream=bool(on_delta))
+                    return await run_scoped(agent, task, session=sess, stream=bool(on_delta))
             finally:
                 await agent.close()
 
@@ -553,7 +565,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             async with semaphore:
                 async with Agent(scoped, approvals=scoped_gate) as agent:
                     sess = Session.load(scoped, session_id, agent.memory) if session_id else None
-                    result = await agent.run(task, session=sess)
+                    result = await run_scoped(agent, task, session=sess)
             quota_charge(key, result)
             return {"output": result.output, "session_id": result.session_id,
                     "stop_reason": result.stop_reason, "iterations": result.iterations,
@@ -575,7 +587,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                     async with semaphore:
                         async with agent:
                             sess = Session.load(scoped, session_id, agent.memory) if session_id else None
-                            result = await agent.run(task, session=sess, stream=True)
+                            result = await run_scoped(agent, task, session=sess, stream=True)
                             quota_charge(key, result)
                             await q.put(("result", result))
                 except Exception as exc:  # noqa: BLE001
@@ -673,6 +685,9 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             except HTTPException:
                 continue
             summary = _summarize(meta["id"], events)
+            if monitor:
+                latest = next((e for e in reversed(events) if e.get("type") == "run_start"), {})
+                summary["latest_task"] = str(latest.get("task", ""))[:240]
             if operator(request):
                 summary["review"] = setting(scoped, "review:" + meta["id"])
             rows.append(summary)
@@ -880,7 +895,11 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                   if project_id is None or p["project_id"] == project_id]
         rows = served if project_id else served + queue.pending_approvals()
         if monitor:
-            rows = _scrub([{k: row.get(k) for k in ("id", "source", "goal_id", "tool", "reason", "created_at")}
+            sessions = {r["id"]: r["session_id"] for r in queue.db.execute(
+                "SELECT g.id,g.session_id FROM goals g JOIN approvals a ON g.id=a.goal_id "
+                "WHERE a.status='pending' AND coalesce(g.specialist,'')=''")} if not project_id else {}
+            rows = _scrub([dict({k: row.get(k) for k in ("id", "source", "goal_id", "tool", "reason", "created_at")},
+                                session_id=row.get("session_id") or sessions.get(row.get("goal_id")))
                            for row in rows])
         return {"approvals": rows}
 

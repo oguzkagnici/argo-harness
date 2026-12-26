@@ -89,7 +89,20 @@ function drawList() {
     add(item, "span", title(row));
     item.title = title(row);
     item.setAttribute("aria-current", String(id === row.id));
-    add(item, "small", row.review ? row.review.state + " · " + date(row.review.checked_at) : label(row.status || row.stop_reason || row.source || row.id));
+    const decision = tab === "sessions" && lists.approvals.find(a => a.session_id === row.id);
+    if (decision) {
+      item.classList.add("needs-input");
+      add(item, "small", "Needs input · " + decision.tool);
+      add(item, "span", "Review " + decision.tool + (decision.reason ? " · " + decision.reason.slice(0, 140) : ""), "peek");
+      item.title = "Open approval request";
+      item.onclick = () => select("approvals", decision.id);
+      continue;
+    }
+    const running = tab === "sessions" && run?.project === project && run.session === row.id;
+    const status = running ? "Running" : row.review ? row.review.state + " · " + date(row.review.checked_at) :
+      label(row.status || row.stop_reason || row.source || row.id);
+    add(item, "small", status);
+    if (row.latest_task && row.latest_task !== row.goal) add(item, "span", row.latest_task, "peek");
     item.onclick = () => select(tab, row.id);
   }
   if (!$("items").children.length && query) add($("items"), "small", "No matches");
@@ -893,15 +906,27 @@ $("composer").onsubmit = async event => {
   controller.text = "";
   const output = $("live").querySelector("p");
   const session = id;
+  controller.session = session;
   $("composer").hidden = $("new").disabled = true;
   $("live").hidden = false;
   output.textContent = input.value = "";
   notice();
   const approvalPath = scoped("approvals?monitor=true");
+  const sessionPath = scoped("sessions?monitor=true");
+  let previous = "";
   const monitor = setInterval(async () => {
     try {
       const data = await get(approvalPath, controller.signal);
       if (controller !== run || controller.project !== project) return;
+      const signature = data.approvals.map(a => a.id).join(",");
+      if (signature !== previous && tab === "sessions") {
+        const rows = await get(sessionPath, controller.signal);
+        if (controller !== run || controller.project !== project || tab !== "sessions") return;
+        lists.sessions = rows.data;
+        previous = signature;
+        lists.approvals = data.approvals;
+        drawList();
+      }
       lists.approvals = data.approvals;
       tabs.find(b => b.dataset.tab === "approvals").querySelector("span").textContent = data.approvals.length;
       $("live").querySelector("strong").textContent = data.approvals.length ?

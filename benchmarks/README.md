@@ -2463,3 +2463,13 @@ with `deepseek-v4.1-flash` reported 795 tokens and proposed two independent
 tasks followed by a dependent synthesis. No workers were admitted. This
 checks compatibility only. The next comparison needs held-out tasks,
 matched budgets, independent grading and both policy orders.
+
+## Handoff lookup
+
+Run `python -m benchmarks.handoff_lookup`. On 2026-12-26, eight identifier
+queries recovered eight seeded values after reopening a session containing
+418,800 estimated filler tokens. The largest result was 58 characters.
+Mean lookup took 14.69 ms on the test host. This is an offline retrieval
+control with known keys and a simulated reset marker. It does not measure
+autonomous query generation, actual summary loss or end-to-end accuracy.
+The [history tests](../tests/test_history.py) check corrections and scope.

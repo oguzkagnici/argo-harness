@@ -264,3 +264,11 @@ body.shared { display:block; padding:12px }
 #mission [data-state=running] small:first-child { color:var(--blue); font-weight:650 }
 #mission [data-state=done] small:first-child { color:var(--good) }
 #mission [data-state=failed] small:first-child { color:var(--bad) }
+
+#items .needs-input small { color:var(--warn); font-weight:600 }
+#items .needs-input small::before { content:""; display:inline-block; width:7px; height:7px; margin-right:7px;
+  border-radius:50%; background:currentColor; box-shadow:0 0 0 3px color-mix(in srgb,currentColor 10%,transparent) }
+#items button .peek { display:none; margin-top:7px; color:var(--dim); white-space:normal;
+  overflow-wrap:anywhere; line-height:1.45; font-size:12px; font-weight:400 }
+#items button:is(:hover,:focus) .peek { display:block }
+@media (hover:none) { #items .needs-input .peek { display:block } }

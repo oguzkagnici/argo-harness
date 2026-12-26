@@ -141,3 +141,34 @@ Claude Code in charge of inference. The MCP experiment remains a proposal.
 
 For the current ChatGPT registration controls see the
 [operator guide](CONNECTIONS.md#subscription-accounts).
+
+## Oh My Pi Claude source review
+
+Reviewed upstream revision `2a0fec02ce591f3eb2bb69856051840082350a38`.
+The [Pro/Max rule](https://github.com/can1357/oh-my-pi/blob/2a0fec02ce591f3eb2bb69856051840082350a38/packages/catalog/src/compat/rules/auth/anthropic.kdl)
+and [account and organization lookup](https://github.com/can1357/oh-my-pi/blob/2a0fec02ce591f3eb2bb69856051840082350a38/packages/ai/src/registry/oauth/anthropic.ts)
+implement a direct subscription login path. The
+[provider headers](https://github.com/can1357/oh-my-pi/blob/2a0fec02ce591f3eb2bb69856051840082350a38/packages/ai/src/providers/anthropic-headers.ts)
+use [Claude Code client identifiers](https://github.com/can1357/oh-my-pi/blob/2a0fec02ce591f3eb2bb69856051840082350a38/packages/ai/src/providers/claude-code-fingerprint.ts).
+Source establishes implementation only. No entitlement, current success
+or private approval status was independently confirmed.
+
+[Anthropic's credential policy](https://code.claude.com/docs/en/legal-and-compliance)
+restricts third-party Claude.ai login, token handling and routing plan usage
+for users. Being noncommercial does not establish an exception. Argo leaves
+sign-in and inference to the unmodified local Claude Code executable.
+Useful independent patterns include [keeping a session on one account](https://github.com/can1357/oh-my-pi/blob/2a0fec02ce591f3eb2bb69856051840082350a38/packages/ai/src/auth/affinity.ts)
+and [backing off when refreshing usage windows](https://github.com/can1357/oh-my-pi/blob/2a0fec02ce591f3eb2bb69856051840082350a38/packages/ai/src/usage/claude.ts).
+
+```sh
+argo claude-status
+argo external claude "Summarize this short question." --require-claude-login
+```
+
+The first command runs [claude auth status](https://code.claude.com/docs/en/cli-reference)
+without a prompt. Argo prints only the recognized authentication method
+and an unknown allowance. The second checks for `claude.ai` immediately
+before launching print mode. It stops on an API key, another method or an
+unverifiable result. The check cannot guarantee a plan balance or rule out
+extra usage charges. Check provider settings before use. Only fixture
+accounts were tested.

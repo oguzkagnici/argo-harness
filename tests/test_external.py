@@ -55,3 +55,29 @@ send(id=3,result={"stopReason":"end_turn"})
     else:
         with pytest.raises(ExternalError):
             await run
+
+
+@pytest.mark.parametrize("method", ["api_key", "claude.ai", "oauth_token", "unrecognized"])
+def test_claude_preflight(tmp_path, monkeypatch, method):
+    from typer.testing import CliRunner
+    from argo.cli import app
+
+    stub = tmp_path / "claude"
+    stub.write_text(f"#!{sys.executable}\n" + '''
+import sys,json
+from pathlib import Path
+if sys.argv[1:] == ["auth", "status"]:
+    print(json.dumps({"authMethod": METHOD, "email": "private@example.com", "id": "private-id"}))
+else:
+    Path("sent").write_text(sys.stdin.read())
+    print(json.dumps({"subtype":"success","result":"ok"}))
+'''.replace("METHOD", repr(method)))
+    stub.chmod(0o700)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    runner = CliRunner()
+    status = runner.invoke(app, ["claude-status", "--workspace", str(tmp_path)])
+    assert "private" not in status.output
+    assert (status.exit_code == 0) == (method != "unrecognized")
+    result = runner.invoke(app, ["external", "claude", "hello", "--workspace", str(tmp_path), "--require-claude-login"])
+    assert (result.exit_code == 0) == (method == "claude.ai")
+    assert (tmp_path / "sent").exists() == (method == "claude.ai")

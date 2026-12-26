@@ -1,8 +1,8 @@
 # Roadmap
 
 Argo is a noncommercial project. Account controls help users track their own
-plan allowances and API expenses. Selling access and collecting payments
-are outside the roadmap.
+plan allowances and API expenses. [Optional hosting ideas](#hosting-brainstorm)
+are recorded for future discussion only.
 
 Argo delivers small features alongside evaluation. Ship a useful workflow with a reproducible
 check, then use broader benchmark results to decide which settings to promote to defaults.
@@ -25,7 +25,7 @@ stage 9 remains learned routing. The numbered deliveries do not replace the stag
 | 3 · Forge status | GUI 3 | [Public PR/MR checks](OPERATIONS.md#supervise-work) with head and timestamp | Recheck changed heads, add scoped private credentials and CI evidence. |
 | 4 · Needs you | 5, GUI 3 | Cross-project approval inbox | Measure decision time and add other blocker types. |
 | 5 · External programs | 8 | [Claude Code and Codex one-shot CLI adapters](OPERATIONS.md#external-turns) | Consenting live tests with provider-owned sign-in and allowance verification. |
-| 6 · ACP | 8 | [ACP v1 client preview](ACP.md) with text and permission refusal | Test Argo as a local JetBrains agent, version negotiation, cancellation and reconnect. |
+| 6 · ACP | 8 | [ACP v1 client and local editor agent](ACP.md) with read-only tools | Test Argo as a local JetBrains agent, version negotiation, cancellation and reconnect. |
 | 7 · Captains | 5–7 | [Named read-only sweeps](OPERATIONS.md#captain-sweeps), leases, parallel dispatch and replay | Evaluate model-planned splits and synthesis against serial work at matched spend. |
 | 8 · Collaboration | GUI 4 | [Single-session viewing and comments](OPERATIONS.md#collaborate-on-a-single-session) with revocation | Identity-bound invitations and authorized handoff before allowing steering. |
 | 9 · Optional VM | GUI 4 | [Private Compose service](../deploy/README.md) with local restart check | Recovery drill on a private host. |
@@ -323,3 +323,24 @@ Design references include [Amp connections](https://ampcode.com/docs/customize/m
 and [FrugalGPT](https://arxiv.org/abs/2305.05176). [Herdr](https://herdr.dev/),
 [Rex](https://www.superlogical.com/rex), [Paseo](https://paseo.sh/) and [Orca](https://orca.dev/)
 inform session control and delegation. [Turnstone](https://myturnstone.ai/facts) informs specialist memory.
+
+## Hosting brainstorm
+
+The primary goal remains a local, noncommercial, provider-independent harness.
+If operating costs ever become relevant, explore optional paid cloud sessions,
+cost recovery for dedicated workers, or a free model backed by a local runtime
+or a sponsor with explicit redistribution rights. Preserve a fully local path.
+These ideas have no delivery date, payment integration or infrastructure
+commitment. Before any hosted experiment, review isolation, resource limits,
+privacy, retention, abuse prevention and provider terms. Personal subscription
+credentials must never fund a shared pool.
+
+## Supervisor continuity
+
+Keep one logical conversation across model context resets. The read-only
+`search_history` tool can [retrieve cited prior evidence](OPERATIONS.md#supervisor-continuity).
+Next compare summary-only, evidence lookup and a read-only historical
+question-answering agent at matched spend. Score identifiers, corrections,
+abstention when evidence is absent, and leakage into unrelated sessions.
+Consider a live supervisor only if it improves verified answers beyond
+the recorded evidence. Use model-specific context thresholds.

@@ -11,33 +11,48 @@ selects inference providers. Each interface solves a different problem.
 | Client | Agent | Status |
 |---|---|---|
 | Argo CLI | An installed ACP executable | [One-turn v1 preview](../argo/external.py). Initializes a session, sends text, collects answer chunks and declines permission requests. No client file or terminal capabilities. |
-| JetBrains AI Chat or another compatible editor | Argo | Proposed local `argo acp` command. The editor could use Argo's configured models, tools and context management directly. |
+| JetBrains AI Chat or another compatible editor | Argo | [Local v1 preview](../argo/acp_agent.py) with streaming text, cancellation and multiple turns per session. JetBrains compatibility awaits a real IDE test. |
 | Argo workspace | External coding agents | Future persistent sessions with progress, cancellation and explicit permission decisions. Captain would still schedule tasks and verify results. |
 
 The [current tests](../tests/test_external.py) use a subprocess fixture.
 They cover completion, permission refusal, session mismatch, timeout and
 disconnect. They do not establish compatibility with a particular IDE.
 
-## First experiment
+## Local editor preview
 
-1. Evaluate the [Python SDK](https://agentclientprotocol.com/libraries/python)
-   against the [v1 and v2 migration guide](https://agentclientprotocol.com/protocol/v2/migration).
-   Keep the existing v1 client working. Negotiate only supported versions and
-   features. Keep diagnostics off stdout.
-2. Expose a local read-only Argo agent over stdio. Bind each session to an
-   operator-approved workspace, stream text and tool progress, and propagate
-   cancellation. Reject unsupported operations. Keep credentials in Argo's
-   existing local configuration.
-3. Use [JetBrains AI Chat](https://www.jetbrains.com/acp/) → Add Custom Agent.
-   [JetBrains documents](https://www.jetbrains.com/help/ai-assistant/acp.html#add-custom-agent)
-   a local command in `~/.jetbrains/acp.json`. No public registry entry,
-   hosted service or JetBrains AI subscription is required. An organization's
-   IDE policy may restrict custom agents.
-4. Compare the same two-turn task in the CLI and IDE with a deterministic
-   provider. Check session continuity, time to first text, tool events,
-   cancellation during generation, process cleanup and one execution per
-   authorized call. Test denial, cross-workspace access and disconnects
-   before allowing writes. Verify against a real IDE before claiming support.
+Install with `python -m pip install '.[acp]'` from the repository. Configure
+your provider through the normal Argo configuration. Run
+`argo acp --workspace /absolute/path/to/project` from an ACP client.
+In [JetBrains AI Chat](https://www.jetbrains.com/acp/) use Add Custom Agent.
+Merge the following entry into the existing
+[agent configuration](https://www.jetbrains.com/help/ai-assistant/acp.html#add-custom-agent),
+replacing both paths. No hosted service or JetBrains AI subscription is required.
+
+```json
+{
+  "agent_servers": {
+    "Argo": {
+      "command": "/absolute/path/to/argo",
+      "args": ["acp", "--workspace", "/absolute/path/to/project"]
+    }
+  }
+}
+```
+
+Use a trusted editor and repository. The requested directory must match
+the configured root. Only text, file reads, directory listings and current
+session history are supported. Client-supplied MCP servers and extra roots
+are rejected. The agent writes local logs, memory and usage records and
+can send file contents to the configured provider. A session ID is valid
+only on its original connection. Logs persist after disconnect.
+
+The [Python SDK](https://agentclientprotocol.com/libraries/python) 1.1.0 uses v1.
+The [stdio test](../tests/test_acp_agent.py) verifies v1 selection, rejection
+of another root, two-turn continuity, visible text and cancellation using
+deterministic inference. The Argo client also completed one synthetic live
+turn against the Argo agent and Evren DeepSeek V4.1 Flash. A real IDE,
+tool progress, reconnect and [v2](https://agentclientprotocol.com/protocol/v2/migration)
+remain follow-up work.
 
 ## Account and security boundaries
 

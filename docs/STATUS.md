@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-26. The offline suite covers **535 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-26. The offline suite covers **541 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -14,6 +14,12 @@ add provider simulation, account inventory, model discovery, quota admission,
 circuit breakers, Settings controls, model hierarchies, task preferences,
 reviewed planning and a live Captain graph. Live Evren planning passed once.
 Subscription entitlement and comparative model quality remain open.
+
+The [local ACP editor agent](ACP.md) passed a live text turn through Evren.
+Real IDE support still needs verification. The sidebar links tool approvals
+to sessions. [Handoff lookup](OPERATIONS.md#supervisor-continuity) searches
+recorded evidence in the same session. The [Claude Code login preflight](SUBSCRIPTIONS.md#oh-my-pi-claude-source-review)
+uses the installed CLI and has fixture coverage only.
 
 ## Core harness
 

@@ -138,3 +138,22 @@ async def run_external(kind: str, prompt: str, workspace: Path, *, program=None,
             except ProcessLookupError:
                 pass
             await proc.wait()
+
+
+def claude_auth_method(workspace: Path) -> str:
+    """Read only the documented method enum from the installed CLI's status output."""
+    import subprocess
+
+    try:
+        result = subprocess.run(["claude", "auth", "status"], cwd=workspace.resolve(strict=True),
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                timeout=10, check=False)
+        status = json.loads(result.stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        raise ExternalError("Claude Code status unavailable. Check the installed CLI.") from None
+    method = status.get("authMethod") if isinstance(status, dict) else None
+    if result.returncode == 1 and method == "none":
+        return "none"
+    if result.returncode or method not in ("claude.ai", "oauth_token", "api_key", "api_key_helper", "third_party"):
+        raise ExternalError("Claude Code sign-in method unconfirmed.")
+    return method
