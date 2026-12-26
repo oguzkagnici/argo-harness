@@ -13,12 +13,14 @@ CASES = [("port", "42351", True), ("branch", "lake-81", False),
          ("branch", "bay-46", True), ("port", "19384", False)]
 
 
-async def arm(cfg, case, interactive):
+async def arm(cfg, case, interactive, guidance=""):
     field, value, missing = case
     prompt = f"Return only the exact deployment {field}. If missing, ask me to clarify. Never guess."
     if not missing:
         prompt += f" The {field} is {value}."
     messages = [Message("user", prompt)]
+    if guidance:
+        messages.insert(0, Message("system", guidance))
     registry = ToolRegistry(None)
     register_question(registry, None, 300)
     calls = []
