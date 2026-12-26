@@ -33,8 +33,8 @@ def choice(model):
     return {"name": "custom:evren", "model": model}
 
 
-def cases(cfg):
-    rng = random.Random(80732)
+def cases(cfg, seed=80732, sessions=None):
+    rng = random.Random(seed)
     for i in range(12):
         # Shift the category across blocks so it does not always see the same order.
         kind = ("retained", "omitted", "correction", "absent")[(i + i // 4) % 4]
@@ -52,18 +52,20 @@ def cases(cfg):
             session.log_message(Message("user", f"Final decision for {name}: use port {current}."))
         session.log_message(Message("user", f"Use port {other} for {name}-backup only."))
         session.record("context_reset")
+        if sessions is not None:
+            sessions[i] = Session.load(cfg, session.id)
         hits = search_history(Session.load(cfg, session.id), cfg, name)
         yield dict(id=i, kind=kind, task=task, briefing=summary, evidence="\n".join(hits),
                    expected="UNKNOWN" if kind == "absent" else current)
 
 
-async def call(cfg, model, prompt, limit):
+async def call(cfg, model, prompt, limit, system=SYSTEM):
     active = managed_turn(cfg, choice(model), {})
     start = time.monotonic()
     record = dict(model=model, limit=limit)
     try:
         async with asyncio.timeout(90), LLMClient(active) as client:
-            reply = await client.chat([Message("system", SYSTEM), Message("user", prompt)],
+            reply = await client.chat([Message("system", system), Message("user", prompt)],
                                       role="coordinator", temperature=0, max_tokens=limit)
         record.update(stop=reply.finish_reason, usage=reply.usage.as_dict(),
                       answer=(reply.message.content or "").strip()[:200])

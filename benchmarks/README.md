@@ -2586,3 +2586,91 @@ automatically submitted. The candidate reached the right request in 5/5 live
 trials and substituted none in 5/5 stale trials. The UI now retains the
 selected ID and asks the operator to choose again. Browser automation with
 a known target cannot establish human discovery time or title preference.
+
+## Paired orchestration
+
+See the [prespecified comparisons](orchestration_protocol.md). Both live
+scripts use synthetic data on Evren with LLM_API_KEY. Use new output paths.
+They consume provider usage. The third script uses local HTTP fixtures.
+
+    python -m benchmarks.captain_pairs --live /tmp/captain.json
+    python -m benchmarks.supervisor_pairs --live /tmp/supervisor.json
+    python -m benchmarks.fallback_bursts
+
+### Captain pairs
+
+[Saved plans and answers](results/captain_pairs_20261226.json). Three of four
+plans matched the required exact names. The other plan had correct edges but
+added task descriptions, so neither arm ran for it. Each completed pair
+charges the same measured planning turn twice for comparison. Actual reported
+usage across all calls was 6,081 tokens including the rejected plan.
+
+| Pair | Serial seconds | Parallel seconds | Serial exact | Parallel exact |
+|---|---:|---:|---|---|
+| 1 | 36.286 | 27.013 | yes | yes |
+| 2 | 50.924 | 65.405 | no | yes |
+| 4 | 53.318 | 18.536 | yes | no |
+
+The median paired reduction was 25.6% and tokens increased from 3,159 to
+3,433 (+8.7%). Both scored 2/3. In pair 2 the serial worker returned 112
+instead of 57 (55 + 57). In pair 4 the parallel worker returned 128
+instead of 79 (49 + 79). Both synthesis calls summed the supplied results
+correctly, propagating the errors. The missing pair and regression on pair
+4 fail the criteria. Keep concurrency explicit. This tested real planning,
+queueing and dependency delivery with one controlled call per node. It
+does not measure full tool loops. The supervisor run overlapped part of
+the measurement, so provider load is a timing confound.
+
+### Concurrent fallback
+
+[Managed client replay](results/fallback_bursts_20261226.json) uses separate
+capacity pools and a healthy alternate. Each scenario has 16 turns.
+
+| Initial HTTP status | Completed alone | Completed with fallback | Primary attempts per policy | Alternate attempts with fallback |
+|---|---:|---:|---:|---:|
+| 200 | 16 | 16 | 16 | 0 |
+| 429 | 8 | 16 | 12 | 8 |
+| 503 | 5 | 12 | 9 | 7 |
+| 401 | 12 | 12 | 16 | 0 |
+
+A 503 failed the original turns. Only subsequent circuit rejections took
+the alternate. The recovery burst sent one primary probe after 503 but
+four after Retry-After expired on 429. All active reservations cleared.
+The full single-probe criterion therefore failed. A follow-up simulated
+a local single probe for 429. It saved three attempts when the limit
+recurred, but healthy recovery dropped from 8 to 5 completions without
+fallback and used 11 instead of 8 alternate calls with fallback. Reject
+that change. These are admission counts, with no claim about live quotas,
+token prices or response quality.
+
+### Supervisor pairs
+
+[Fresh synthetic handovers](results/supervisor_pairs_20261226.json) used
+the same evidence generator as the earlier screen with new service names
+and ports. Direct excerpts scored 11/12 (3,103 reported tokens, one timeout).
+The helper was asked for a user quote with a turn ID. Only exact matches
+to a user line in the retrieved evidence were passed on, with UNKNOWN
+otherwise. This scored 9/12 (6,531 reported tokens, two length limits and
+one timeout). It handled all three corrections, but the previous bare-answer
+experiment used different cases, so we cannot attribute the change to
+citations alone. Timeout usage is unknown.
+
+The optional arm requested tools on all 12 cases but no response met the
+one-search contract (6,191 tokens). It scored 0/12 under the preset rule.
+This is a benchmark limitation. The prompt omitted the one-search constraint
+and the runner rejected batches before executing any search. That result
+cannot measure answer quality after a successful voluntary lookup. The
+original trace retained stop reasons only. Neither alternative met the
+adoption criteria.
+
+The [four-case diagnostic](results/supervisor_limit_20261226.json)
+recorded tool counts for the original prompt and an explicit one-call
+instruction asking for a service identifier. On every case the original
+requested two searches and was rejected (2,055 tokens combined). The
+explicit prompt requested one search each time and answered 4/4 correctly
+(3,511 tokens combined). This passes the replication threshold. It does
+not isolate the effect of naming the query field from explaining the limit,
+and the rejected arm never paid for a second turn. Repeat on longer tasks
+before changing any runtime prompts. Reproduce with a new output file.
+
+    python -m benchmarks.supervisor_pairs --live --diagnostic /tmp/limit.json

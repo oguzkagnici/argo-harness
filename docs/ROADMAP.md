@@ -12,11 +12,13 @@ wait reasons as candidates for evaluation.
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
 
 The [retrospective audit](DECISIONS.md#retrospective-audit--2026-12-26)
-tracks missing comparisons for shipped features. After the [continuity and
-navigation comparisons](../benchmarks/README.md#continuity-routing-and-approval-navigation),
-prioritize Captain planning. Compare serial and parallel execution on identical
-tasks under a shared budget, including planner and synthesis calls. Score
-correctness, elapsed time and total tokens before expanding orchestration.
+tracks missing comparisons for shipped features. The [paired orchestration
+screens](../benchmarks/README.md#paired-orchestration) leave worker count,
+retrieval and fallback defaults unchanged. Next compare grounded worker
+reports with numeric answers before synthesis, measure explicit search limits
+on longer histories and prototype [questions in the attention queue](OPENBOT.md).
+Keep real editor interoperability and signed-in CLI checks separate from
+offline fixtures.
 
 ## How the delivery queue fits the roadmap
 

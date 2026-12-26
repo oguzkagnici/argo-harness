@@ -170,5 +170,10 @@ without a prompt. Argo prints only the recognized authentication method
 and an unknown allowance. The second checks for `claude.ai` immediately
 before launching print mode. It stops on an API key, another method or an
 unverifiable result. The check cannot guarantee a plan balance or rule out
-extra usage charges. Check provider settings before use. Only fixture
-accounts were tested.
+extra usage charges. Check provider settings before use. Local integration check on 2026-12-26 used the official
+Claude Code 2.1.358 Linux x64 executable in an empty HOME with an isolated
+workspace. With no credentials, Argo reported `none`. With a synthetic
+ANTHROPIC_API_KEY it reported `api_key`. Both returned a null allowance and
+the guarded external command exited 1 before sending the synthetic prompt.
+The positive `claude.ai` path remains fixture-only. No signed-in subscription
+or real balance was tested.

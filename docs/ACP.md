@@ -49,9 +49,11 @@ only on its original connection. Logs persist after disconnect.
 The [Python SDK](https://agentclientprotocol.com/libraries/python) 1.1.0 uses v1.
 The [stdio test](../tests/test_acp_agent.py) verifies v1 selection, rejection
 of another root, two-turn continuity, visible text and cancellation using
-deterministic inference. The Argo client also completed one synthetic live
+deterministic inference. After cancellation the next prompt sees only completed
+turns. Closing stdin mid-stream exits the process. A new agent using the same
+data directory rejects the old ID and starts a clean session. The Argo client also completed one synthetic live
 turn against the Argo agent and Evren DeepSeek V4.1 Flash. A real IDE,
-tool progress, reconnect and [v2](https://agentclientprotocol.com/protocol/v2/migration)
+tool progress, durable session reattachment and [v2](https://agentclientprotocol.com/protocol/v2/migration)
 remain follow-up work.
 
 ## Account and security boundaries
