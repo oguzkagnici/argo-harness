@@ -35,3 +35,13 @@ not an authorization to promote a setting.
   requests and post-outage delay. Require fewer failed attempts than
   production without more skipped healthy requests or worse maximum delay.
   Report any tradeoffs. Use a deterministic clock and check production parity.
+
+### Run correction before restart
+
+The original seed 80731 run stopped after the first recorded response
+(140 tokens, two other requests in flight with usage unknown). The summary
+arm name overwrote its input field. Discard the whole incomplete run, rename
+the input to briefing, and use fresh seed 80732 for all twelve cases. No
+prompt or outcome from the discarded run enters the comparison. Keep the
+same thresholds, category rotation and model choices, with four simultaneous
+cases, one request at a time per case. No retries on incomplete responses.
