@@ -59,12 +59,51 @@ def subscription_connect(profile: str = typer.Option("default", help="Local Chat
 @subscription_app.command("list")
 def subscription_list():
     """Show local registration labels. This does not check current entitlement."""
+    from .llm import accounts as local_accounts
     from .llm.chatgpt_plan import profiles
     rows = profiles()
-    if not rows:
-        typer.echo("No local ChatGPT registrations.")
+    saved = local_accounts.profiles()
+    if not rows and not saved:
+        typer.echo("No local account or ChatGPT registrations.")
     for row in rows:
         typer.echo(row["profile"] + (" (previously granted)" if row["enabled"] else " (consent needed)"))
+    for row in saved:
+        state = " (expired)" if row["expired"] else " (saved)"
+        typer.echo(f"{row['provider']}:{row['profile']}{state}")
+
+
+@subscription_app.command("login")
+def subscription_login(
+    provider: str = typer.Argument(..., help="Account provider: openrouter or kilo."),
+    profile: str = typer.Option("default", help="Local label for this account."),
+):
+    """Sign in via a supported public browser PKCE or device-code flow."""
+    from .llm.accounts import AccountError, connect
+    try:
+        connect(provider, profile)
+        typer.echo(f"Saved {provider.strip().lower()} profile '{profile}'.")
+    except AccountError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+    except (EOFError, KeyboardInterrupt):
+        raise typer.Exit(130) from None
+    except Exception:
+        typer.echo("Account sign-in failed. No automatic retry.", err=True)
+        raise typer.Exit(1) from None
+
+
+@subscription_app.command("logout")
+def subscription_logout(
+    provider: str = typer.Argument(..., help="Account provider: openrouter or kilo."),
+    profile: str = typer.Option("default", help="Local label for this account."),
+):
+    """Remove a saved local account key."""
+    from .llm.accounts import AccountError, remove_profile
+    try:
+        remove_profile(provider, profile)
+        typer.echo(f"Removed {provider.strip().lower()} profile '{profile}'.")
+    except AccountError as exc:
+        raise typer.BadParameter(str(exc)) from None
 
 
 @subscription_app.command("rename")

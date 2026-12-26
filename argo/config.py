@@ -54,7 +54,7 @@ class ProviderConfig:
     base_url: str = DEFAULT_BASE_URL
     api_key: str = ""
     model: str = DEFAULT_MODEL
-    wire_api: str = "chat"          # "chat" (OpenAI-compatible) or "responses"
+    wire_api: str = "chat"          # "chat" (OpenAI-compatible), "responses", or "anthropic"
     env_key: str = ""
     capacity_group: str = ""
     max_concurrency: int | None = None
@@ -65,6 +65,9 @@ class ProviderConfig:
 
     @property
     def headers(self) -> dict[str, str]:
+        if self.wire_api == "anthropic":
+            from .llm.anthropic import anthropic_headers
+            return anthropic_headers(self.api_key)
         h = {"Content-Type": "application/json"}
         if self.api_key:
             h["Authorization"] = f"Bearer {self.api_key}"
@@ -119,7 +122,7 @@ def _connections(raw: dict[str, Any], primary: ProviderConfig) -> dict[str, Prov
         if url.scheme not in ("http", "https") or not url.hostname or url.username is not None or url.query or url.fragment:
             raise ValueError(f"Invalid base_url for provider {name}")
         wire = settings.get("wire_api", "chat")
-        if wire not in ("chat", "responses"):
+        if wire not in ("chat", "responses", "anthropic"):
             raise ValueError(f"Invalid wire_api for provider {name}")
         if "api_key" in settings:
             raise ValueError(f"Use env_key for provider {name}")
@@ -393,11 +396,13 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
         or inferred.get("model")
         or DEFAULT_MODEL
     )
+    wire_api = (overrides.get("wire_api") or provider_raw.get("wire_api") or inferred.get("wire_api") or "chat")
     env_key = provider_raw.get("env_key") or inferred.get("env_key") or ""
     api_key = (
         overrides.get("api_key")
         or _env("ARGO_API_KEY")
         or (_env(env_key) if env_key else None)
+        or (_env("ANTHROPIC_API_KEY") if wire_api == "anthropic" else None)
         or _env("OPENAI_API_KEY")
         or _env("LLM_API_KEY")
         or provider_raw.get("api_key", "")
@@ -446,7 +451,7 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
 
     primary = ProviderConfig(
         base_url=base_url.rstrip("/"), api_key=api_key, model=model, env_key=env_key,
-        wire_api=(overrides.get("wire_api") or provider_raw.get("wire_api") or inferred.get("wire_api") or "chat"),
+        wire_api=wire_api,
         capacity_group=provider_raw.get("capacity_group", ""),
         **_limits(provider_raw),
     )

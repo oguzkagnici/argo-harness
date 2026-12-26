@@ -21,6 +21,14 @@ import httpx
 from ..config import ArgoConfig, ProviderConfig
 from ..core.tokens import estimate_payload
 from ..core.types import LLMResponse, Message, ToolCall, Usage
+from .anthropic import (
+    anthropic_tool_choice,
+    anthropic_tools,
+    map_stop_reason,
+    messages_to_anthropic,
+    parse_anthropic,
+    usage_from_anthropic,
+)
 from .health import admission, succeeded
 from .capacity import CapacityExceeded, Reservation
 
@@ -271,6 +279,8 @@ class LLMClient:
         values = {}
         for unit in ("tokens", "requests"):
             raw = response.headers.get("x-ratelimit-remaining-" + unit, "")
+            if not raw and self.cfg.provider.wire_api == "anthropic":
+                raw = response.headers.get(f"anthropic-ratelimit-{unit}-remaining", "")
             if raw.isascii() and raw.isdigit() and len(raw) <= 18:
                 values[unit] = int(raw)
         for field in ("tokens", "requests", "observed_at"):
@@ -420,6 +430,8 @@ class LLMClient:
                     **kwargs: Any) -> LLMResponse:
         if self.cfg.provider.wire_api == "responses":
             return await self._chat_responses(messages, tools, **kwargs)
+        if self.cfg.provider.wire_api == "anthropic":
+            return await self._chat_anthropic(messages, tools, **kwargs)
         payload = self._base_payload(messages, tools, **kwargs)
         started = time.monotonic()
         data = await self._post("/chat/completions", payload, ticket=kwargs.get("ticket"))
@@ -567,6 +579,127 @@ class LLMClient:
         done.final = final  # type: ignore[attr-defined]
         yield done
 
+    def _anthropic_payload(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None,
+                           **kwargs: Any) -> dict[str, Any]:
+        system_prompt, items = messages_to_anthropic(messages)
+        max_out = int(kwargs.get("max_tokens") or self.cfg.models.max_output_tokens or 4096)
+        payload: dict[str, Any] = {
+            "model": kwargs.get("model") or self.cfg.provider.model,
+            "messages": items,
+            "max_tokens": max_out,
+        }
+        if system_prompt:
+            payload["system"] = system_prompt
+        converted = anthropic_tools(tools)
+        if converted:
+            payload["tools"] = converted
+            choice = anthropic_tool_choice(kwargs.get("tool_choice", "auto"))
+            if choice is not None:
+                payload["tool_choice"] = choice
+        temp = kwargs.get("temperature", self.cfg.models.temperature)
+        if temp is not None:
+            payload["temperature"] = temp
+        if kwargs.get("top_p") is not None:
+            payload["top_p"] = kwargs["top_p"]
+        if kwargs.get("stop") is not None:
+            stop = kwargs["stop"]
+            payload["stop_sequences"] = [stop] if isinstance(stop, str) else list(stop)
+        return payload
+
+    async def _chat_anthropic(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None,
+                              **kwargs: Any) -> LLMResponse:
+        payload = self._anthropic_payload(messages, tools, **kwargs)
+        started = time.monotonic()
+        data = await self._post("/messages", payload, ticket=kwargs.get("ticket"))
+        msg, finish = parse_anthropic(data)
+        return LLMResponse(
+            message=msg,
+            usage=usage_from_anthropic(data.get("usage")),
+            finish_reason=finish,
+            raw=data,
+            latency_s=time.monotonic() - started,
+            model=data.get("model", payload["model"]),
+        )
+
+    async def _stream_anthropic(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None,
+                                **kwargs: Any) -> AsyncIterator[StreamDelta]:
+        payload = self._anthropic_payload(messages, tools, **kwargs)
+        payload["stream"] = True
+        started = time.monotonic()
+        text_parts: list[str] = []
+        reason_parts: list[str] = []
+        calls: dict[int, dict[str, str]] = {}
+        usage = Usage()
+        finish: str | None = None
+        model = payload["model"]
+
+        async with aclosing(self._stream_frames("/messages", payload, kwargs.get("ticket"))) as frames:
+            async for event in frames:
+                kind = event.get("type", "")
+                if kind == "error":
+                    raise LLMError("provider reported a failed Anthropic stream",
+                                   body=json.dumps(event.get("error", event)))
+                elif kind == "message_start":
+                    msg_obj = event.get("message") or {}
+                    model = msg_obj.get("model") or model
+                    if msg_obj.get("usage"):
+                        usage = usage_from_anthropic(msg_obj["usage"])
+                elif kind == "content_block_start":
+                    block = event.get("content_block") or {}
+                    if block.get("type") == "tool_use":
+                        idx = int(event.get("index", len(calls)))
+                        initial = block.get("input")
+                        args = "" if not initial else json.dumps(initial)
+                        calls[idx] = {
+                            "id": block.get("id") or f"toolu_{uuid.uuid4().hex[:8]}",
+                            "name": block.get("name") or "",
+                            "arguments": args,
+                        }
+                        yield StreamDelta(tool_call={"index": idx, **calls[idx]})
+                elif kind == "content_block_delta":
+                    delta = event.get("delta") or {}
+                    dtype = delta.get("type")
+                    if dtype == "text_delta" and delta.get("text"):
+                        text_parts.append(delta["text"])
+                        yield StreamDelta(text=delta["text"])
+                    elif dtype == "thinking_delta" and delta.get("thinking"):
+                        reason_parts.append(delta["thinking"])
+                        yield StreamDelta(reasoning=delta["thinking"])
+                    elif dtype == "input_json_delta" and delta.get("partial_json") is not None:
+                        idx = int(event.get("index", 0))
+                        slot = calls.setdefault(idx, {"id": "", "name": "", "arguments": ""})
+                        slot["arguments"] += delta["partial_json"]
+                        yield StreamDelta(tool_call={"index": idx, **slot})
+                elif kind == "message_delta":
+                    delta = event.get("delta") or {}
+                    if delta.get("stop_reason") is not None:
+                        finish = map_stop_reason(delta["stop_reason"])
+                    if event.get("usage"):
+                        out_tokens = int(event["usage"].get("output_tokens") or 0)
+                        usage.completion_tokens = max(usage.completion_tokens, out_tokens)
+                        usage.total_tokens = usage.prompt_tokens + usage.completion_tokens
+                elif kind == "message_stop":
+                    finish = finish or ("tool_calls" if calls else "stop")
+                    break
+
+        if finish is None:
+            raise LLMError("Anthropic stream ended without a terminal event")
+        tool_calls = [
+            ToolCall(id=c["id"] or f"toolu_{uuid.uuid4().hex[:8]}", name=c["name"],
+                     arguments=c["arguments"] or "{}")
+            for _, c in sorted(calls.items())
+        ]
+        if tool_calls and finish == "stop":
+            finish = "tool_calls"
+        msg = Message(role="assistant", content="".join(text_parts) or None,
+                      tool_calls=tool_calls, reasoning="".join(reason_parts) or None)
+        usage.total_tokens = usage.total_tokens or (usage.prompt_tokens + usage.completion_tokens)
+        final = LLMResponse(message=msg, usage=usage, finish_reason=finish, raw={},
+                            latency_s=time.monotonic() - started, model=model)
+        done = StreamDelta(done=True)
+        done.final = final  # type: ignore[attr-defined]
+        yield done
+
     async def stream_chat(self, messages: Sequence[Message], tools: list[dict[str, Any]] | None = None,
                           **kwargs: Any) -> AsyncIterator[StreamDelta]:
         """Yield text/reasoning deltas, then a final delta with .done and assembled response.
@@ -582,6 +715,11 @@ class LLMClient:
         await self._pace()
         if self.cfg.provider.wire_api == "responses":
             async with aclosing(self._stream_responses(messages, tools, **kwargs)) as stream:
+                async for delta in stream:
+                    yield delta
+            return
+        if self.cfg.provider.wire_api == "anthropic":
+            async with aclosing(self._stream_anthropic(messages, tools, **kwargs)) as stream:
                 async for delta in stream:
                     yield delta
             return
