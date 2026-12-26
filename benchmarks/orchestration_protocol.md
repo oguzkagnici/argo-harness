@@ -43,3 +43,14 @@ attempts and alternate use. Require improved completion under limits, no
 additional healthy-path requests, no direct fallback on authentication or
 server errors and at most one primary recovery probe during the first
 post-cooldown burst. Check that the primary resumes and reservations clear.
+
+### Follow-up after the first burst replay
+
+At t=31 the 503 circuit admitted one probe but the 429 cooldown let four
+requests return together. Following the same circuit breaker reference,
+compare production with an isolated simulation of a local single probe
+after Retry-After. Use the same timeline and both fallback settings. Test
+both recovery at 31 and a repeated 429 burst there. Only consider a
+change if it reduces repeated 429 attempts, never loses a successful call
+and never adds alternate traffic on clean recovery. Keep the alternate
+healthy. This does not model multiple processes or cross-model pools.
