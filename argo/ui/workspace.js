@@ -225,7 +225,9 @@ function renderGoal(page, row) {
   if (g.status === "paused" || (g.status === "waiting_children" && g.pause_requested)) control("resume");
   else if (["running","pending","waiting_children"].includes(g.status) && !g.pause_requested) control("pause");
   if (g.status === "awaiting_approval") {
-    link("Review approvals", "approvals", lists.approvals.find(r => r.goal_id === g.id)?.id || "");
+    const decision = lists.approvals.find(r => r.goal_id === g.id);
+    if (decision) link("Review approvals", "approvals", decision.id);
+    else add($("inspector"), "p", "No matching approval loaded. Refresh to check again.");
   }
   function control(verb) {
     action($("inspector"), label(verb), () => submit("goals/" + encodeURIComponent(g.id) + "/" + verb, {}));
@@ -255,7 +257,7 @@ async function refresh(older = false) {
       $("view").hidden = $("new").hidden = false;
       $("composer").hidden = tab !== "sessions" || !!run;
       $("lock").hidden = !token;
-      if (!id || (tab === "approvals" && !lists.approvals.some(r => r.id === id))) {
+      if (!id) {
         id = lists[tab][0]?.id || "";
       }
       drawList();
@@ -266,6 +268,11 @@ async function refresh(older = false) {
       add($("summary"), "h1", "No " + tab + " yet");
       if (tab === "sessions") input.placeholder = "Ask Argo…";
       add($("summary"), "p", tab === "sessions" ? "Send a message to start a chat." : "New activity will appear here.");
+    } else if (tab === "approvals" && !row) {
+      // Keep the stale selection across polling. Never substitute another decision.
+      reset();
+      add($("summary"), "h1", "Request no longer pending");
+      add($("summary"), "p", "Choose another request to review it.");
     } else if (tab === "approvals") {
       show(row, "awaiting_approval", {Source: row.source || "daemon", Requested: date(row.created_at)});
       add($("events"), "p", row.reason || "Operator approval required.");

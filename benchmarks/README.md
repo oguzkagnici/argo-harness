@@ -2514,3 +2514,75 @@ This measures evidence availability for a fixed question, with no query rewritin
 or dates. It does not test model-generated queries, partial evidence sufficiency,
 answer correctness, abstention or OpenBot performance. Additional evidence can
 distract a model even when coverage rises. Keep both strategies experimental.
+
+## Continuity, routing and approval navigation
+
+The [protocol](continuity_protocol.md) records sources, thresholds and the aborted
+pilot. These are retrospective comparisons of shipped features. Only the stale
+approval fix was evaluated as a new candidate. Run from the repository root.
+
+### Live handover and paired routing
+
+[Evren results](results/continuity_20261226.json) on 12 synthetic service
+questions, three per category. Entries count exact answers. Tokens include
+the helper where used. The final row reuses saved responses.
+
+| Input and policy | Retained | Omitted | Corrected | Absent | Total | Reported tokens |
+|---|---:|---:|---:|---:|---:|---:|
+| DeepSeek summary | 3 | 0 | 0 | 3 | 6 | 1,625* |
+| DeepSeek with log excerpts | 3 | 3 | 3 | 3 | 12 | 3,440 |
+| DeepSeek with a helper answer | 3 | 3 | 0 | 3 | 9 | 6,037 |
+| Qwen with log excerpts | 3 | 3 | 3 | 3 | 12 | 5,722 |
+| Review preference with log excerpts | 3 | 3 | 3 | 3 | 12 | 4,419 |
+
+\* One summary request timed out at 90 seconds and counts as a miss with
+unknown usage. On the same 11 completed cases, excerpts used 3,132 vs 1,625
+tokens (+93%). This exceeds the 20% allowance. The helper returned the right
+port on all three corrections, yet the final answer repeated the stale
+briefing each time. A future comparison could preserve the user quote and
+turn number in the helper response. Routing six reviews to Qwen tied both
+fixed policies and used 28% more tokens than fixed DeepSeek. No policy passed.
+
+The run reported 16,824 tokens across 59 completed calls. The discarded pilot
+reported another 140 with two requests outstanding. No dollar cost inferred.
+The controlled briefing and known lookup key isolate how a model uses evidence.
+Voluntary retrieval, real supervisor handoffs and general routing quality remain open.
+To repeat with provider usage and LLM_API_KEY set, use a fresh output path.
+
+    python -m benchmarks.continuity_eval --live /tmp/new-results.json
+
+### Circuit breaker replay
+
+[Offline results](results/breaker_replay_20261226.json) from
+`python -m benchmarks.breaker_replay`. Each policy sees 1,080 opportunities.
+The runner checks the deployed policy against Argo's actual admission logic.
+
+| Failures / cooldown seconds | Failed calls | Successful calls | Healthy skipped | Failures avoided | Worst recovery seconds |
+|---|---:|---:|---:|---:|---:|
+| Disabled | 217 | 863 | 0 | 0 | 4 |
+| 3/30 (current) | 45 | 754 | 109 | 172 | 114 |
+| 2/10 | 61 | 820 | 43 | 156 | 17 |
+| 3/10 | 75 | 824 | 39 | 142 | 8 |
+| 5/30 | 53 | 751 | 112 | 164 | 116 |
+
+Recovery measures time from outage end to the next successful call, including
+later outages. On the flapping trace the 30-second probes repeatedly land
+inside failures. Shorter waits improve recovery at the expense of extra
+failures. No candidate met all criteria. Concurrent traffic, fallback and
+retries need separate measurements.
+
+### Approval navigation
+
+[Chromium trials](results/sidebar_navigation_20261226.json) from
+`python -m benchmarks.sidebar_navigation` require Playwright, Chromium and
+git history for both baseline revisions. The offline suite runs only current assets.
+
+With a live target, sidebar navigation took two activations before badges
+(74e853d) and one with badges, both before and after the fix, across mouse,
+keyboard and touch. When the target vanished, both baselines substituted
+another request in 3/3 sidebar trials. Exploratory mouse trials reproduced
+the issue through the inbox and goal view on aa66a4d. No decision was
+automatically submitted. The candidate reached the right request in 5/5 live
+trials and substituted none in 5/5 stale trials. The UI now retains the
+selected ID and asks the operator to choose again. Browser automation with
+a known target cannot establish human discovery time or title preference.

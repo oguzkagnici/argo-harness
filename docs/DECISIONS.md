@@ -25,9 +25,9 @@ Check transfer to Argo independently. Record results in
 
 | Recent choice | What the existing evidence establishes | Missing comparison before further adoption |
 |---|---|---|
-| Sidebar badges and approval navigation | Browser fixture confirms exact decision selection. Stable titles were a design judgment. | Measure discovery time and wrong actions against the previous list, including touch and keyboard. |
-| Historical lookup | [Seeded control](../benchmarks/README.md#handoff-lookup) found 8/8 known keys. The tool was already exposed before comparing it with alternatives. | Compare summary-only, lookup and historical Q&A on held-out answers, corrections and abstention at matched spend. |
-| Managed routing and health | [Scripted dispatch](../benchmarks/README.md#managed-routing-control) verifies explicit rules. Three failures and 30 seconds are provisional. | Compare recovery delays and unnecessary calls under varied outages. Grade routed versus fixed model answers. |
+| Sidebar badges and approval navigation | [Chromium comparison](../benchmarks/README.md#approval-navigation) reduced live navigation from two activations to one. Keep exact IDs on refresh after 5/5 stale paths opened unrelated requests on aa66a4d and 0/5 did after the fix. | Measure human discovery and errors with different title treatments. |
+| Historical lookup | [Controlled handovers](../benchmarks/README.md#live-handover-and-paired-routing) scored 6/12 with summary alone, 12/12 with excerpts and 9/12 with a helper. Keep lookup optional given token overhead and one timeout in the baseline. | Test voluntary retrieval and attributed evidence at matched spend on longer sessions. |
+| Managed routing and health | [Review routing](../benchmarks/README.md#live-handover-and-paired-routing) tied both fixed policies. [Outage replay](../benchmarks/README.md#circuit-breaker-replay) found no alternative meeting all criteria. Retain provisional 3/30. | Compare heterogeneous tasks at fixed cost and replay concurrent traffic with fallback. |
 | Captain planning | [Scheduling control](../benchmarks/README.md#captain-scheduling-control) measures overlap. One live plan verified parsing. | Compare serial and parallel work on the same tasks, including planning and synthesis costs. |
 | ACP and Claude sign-in | [SDK interoperability](ACP.md) and [CLI fixtures](SUBSCRIPTIONS.md#oh-my-pi-claude-source-review) cover limited flows. | Verify real IDE cancellation and reconnect, provider authentication and allowance separately. |
 

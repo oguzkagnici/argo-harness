@@ -101,6 +101,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Area | Scripts |
 |---|---|
 | Code generation and repair | [HumanEval](../benchmarks/humaneval.py) · [SWE-bench Lite](../benchmarks/swebench_lite.py) · [Local repair](../benchmarks/repair.py) |
+| Continuity and reliability | [Protocol](../benchmarks/continuity_protocol.md) · [Live handoff and routing](../benchmarks/continuity_eval.py) · [Breaker replay](../benchmarks/breaker_replay.py) · [Sidebar navigation](../benchmarks/sidebar_navigation.py) |
 | Supervisor handoff | [Same-session evidence lookup](../benchmarks/handoff_lookup.py) · [Paired message reads](../benchmarks/history_read_probe.py) |
 | Captain scheduling | [Serial and parallel replay](../benchmarks/captain.py) |
 | Stage 7 competition | [Paired proposals](../benchmarks/worktree_competition.py) · [Local grading](../benchmarks/grade_competition.py) · [Mutation control](../benchmarks/competition_replay.py) · [Public reproducer replay](../benchmarks/competition_witness.py) |

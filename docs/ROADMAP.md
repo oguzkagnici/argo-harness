@@ -11,6 +11,13 @@ The [OpenBot review](OPENBOT.md) proposes structured questions and explicit
 wait reasons as candidates for evaluation.
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
 
+The [retrospective audit](DECISIONS.md#retrospective-audit--2026-12-26)
+tracks missing comparisons for shipped features. After the [continuity and
+navigation comparisons](../benchmarks/README.md#continuity-routing-and-approval-navigation),
+prioritize Captain planning. Compare serial and parallel execution on identical
+tasks under a shared budget, including planner and synthesis calls. Score
+correctness, elapsed time and total tokens before expanding orchestration.
+
 ## How the delivery queue fits the roadmap
 
 The [pre-subscription plan at 370d3ce](https://github.com/oguzkagnici/argo-harness/blob/370d3ce/docs/ROADMAP.md)
