@@ -1811,3 +1811,21 @@ does not test whether the model knows when to search.
 Use the optional ACP SDK for editor sessions. Keep model credentials and
 workspace selection with the operator. [Oh My Pi's implementation](SUBSCRIPTIONS.md#oh-my-pi-claude-source-review)
 motivates account checks while leaving provider login with Claude Code.
+
+## Interactive questions and wait reasons (2026-12-26)
+
+The [attention study](../benchmarks/README.md#questions-and-wait-reasons)
+supports adding a distinct answer action to the existing inbox and showing
+blockers from the selected goal snapshot. Keep a stable session title.
+Following the [OpenBot review](OPENBOT.md), require an explicit event.
+Do not interpret punctuation in model output as a request. The browser
+opts into a tool on native turns. Use a single in-process future per
+question, with independent approval checks on subsequent tool calls.
+A server restart loses the wait. Extending to durable goals requires
+separate replay and crash testing. Defer provider wait labels until there
+is task-level evidence for them.
+
+[The live tool selection check](../benchmarks/README.md#live-question-use)
+failed the rollout criteria. Leave **Settings → Chat** disabled by default.
+A plain text clarification remains a normal chat message. Compare explicit
+tool guidance and an unchanged prompt on fresh cases before reconsidering.

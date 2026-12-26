@@ -47,7 +47,13 @@ The CLI and trace viewer continue to show standalone history.
   paused work back in the queue. Start a daemon worker separately to execute
   queued work. The event stream reconnects with its last sequence and replaces
   the timeline with a fresh page if the cursor falls outside the window.
-- **Approvals** lists summaries. Review request fetches the full arguments,
+  The detail view identifies unfinished Captain prerequisites by task number,
+  active child goals by ID, approval waits and operator pauses.
+- **Requests** lists questions and approvals. Enable the optional question
+  tool under **Settings → Chat** for new turns in this tab. **Needs answer** opens the
+  question without changing the chat title. A reply goes to the waiting
+  model. [Limits and expiry](../OPERATIONS.md#supervise-work) apply.
+  For approvals, Review request fetches the full arguments,
   which may contain sensitive data. Check the tool, source and arguments before
   selecting Approve once or Deny. Served requests have a timeout. Expired or
   previously decided requests return a conflict. For daemon approvals the
@@ -61,9 +67,9 @@ The CLI and trace viewer continue to show standalone history.
   prices. Unknown prices stay unknown. Session figures exclude other sessions
   and any usage the provider did not report. Specialist transcripts stay private.
 
-Search filters the loaded 30 sessions, 50 goals or pending approvals. History
+Search filters the loaded 30 sessions, 50 goals or pending requests. History
 pages show 50 events, newest first. Refresh reloads the lists. Idle session
-and approval lists refresh every 15 seconds outside review or drafting.
+and request lists refresh every 15 seconds outside review or drafting.
 
 ## Phase 0 · Offline design study
 

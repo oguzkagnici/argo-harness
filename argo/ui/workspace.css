@@ -272,3 +272,7 @@ body.shared { display:block; padding:12px }
   overflow-wrap:anywhere; line-height:1.45; font-size:12px; font-weight:400 }
 #items button:is(:hover,:focus) .peek { display:block }
 @media (hover:none) { #items .needs-input .peek { display:block } }
+
+#answer { display:block; box-sizing:border-box; width:100%; margin-top:16px;
+  padding:14px; border-radius:16px; background:var(--tint); line-height:1.5 }
+.wait-reason { color:var(--blue); font-size:14px; overflow-wrap:anywhere }

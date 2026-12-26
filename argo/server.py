@@ -25,6 +25,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Streamin
 
 from .config import ArgoConfig
 from .projects import Projects
+from .questions import Questions
 from .core.agent import Agent
 from .core.observability import load_events, render_trace, usage_by_model
 from .core.session import Session, list_sessions, _scrub
@@ -203,6 +204,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
     semaphore = asyncio.Semaphore(2)
     pending: dict[str, dict[str, Any]] = {}
+    questions = Questions(approval_timeout)
 
     projects = Projects(cfg)
     observations = {}
@@ -511,13 +513,27 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
 
     @app.get("/v1/inbox")
     async def inbox(request: Request):
-        authorize(request)
+        owner = authorize(request)
         names = {p["id"]: p["name"] for p in projects.list()}
         rows = [dict(p["record"], project=p["project_id"]) for p in pending.values()]
         rows.extend(queue.pending_approvals())
         return {"items": _scrub([{"id": row["id"], "tool": row["tool"],
                                   "project": row.get("project", ""),
-                                  "name": names.get(row.get("project"), "Standalone")} for row in rows])}
+                                  "name": names.get(row.get("project"), "Standalone")} for row in rows] +
+                                [dict(q, name=names.get(q["project"], "Standalone"))
+                                 for q in questions.visible(owner)])}
+
+    @app.post("/v1/questions/{question_id}")
+    async def answer_question(question_id: str, request: Request, project_id: str = ""):
+        owner = authorize(request)
+        body = await request.json()
+        if (not isinstance(body, dict) or set(body) != {"answer", "session_id"}
+                or not isinstance(body["answer"], str) or not body["answer"].strip()
+                or len(body["answer"]) > 2000 or not isinstance(body["session_id"], str)):
+            raise HTTPException(400, "Expected a session ID and an answer of 1–2000 characters")
+        if not questions.answer(question_id, owner, project_id, body["session_id"], body["answer"]):
+            raise HTTPException(409, "Question unavailable or already answered")
+        return {"ok": True}
 
     @app.get("/v1/projects")
     async def project_list(request: Request, project_id: str = ""):
@@ -558,12 +574,16 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         if session_id:
             _session_path(session_id, scoped)
         scoped_gate = _approval_gate(project_id) if project_id else gate
+        options = {}
+        if body.get("interactive") is True:
+            options["extra"] = {"ask_user": questions.handler(key, project_id),
+                                "question_timeout": questions.timeout}
         on_event = body.get("events", False) or stream
         quota_check(key)
 
         if not stream:
             async with semaphore:
-                async with Agent(scoped, approvals=scoped_gate) as agent:
+                async with Agent(scoped, approvals=scoped_gate, **options) as agent:
                     sess = Session.load(scoped, session_id, agent.memory) if session_id else None
                     result = await run_scoped(agent, task, session=sess)
             quota_charge(key, result)
@@ -573,7 +593,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
 
         async def sse() -> AsyncIterator[str]:
             q: asyncio.Queue = asyncio.Queue()
-            agent = Agent(scoped, approvals=scoped_gate,
+            agent = Agent(scoped, approvals=scoped_gate, **options,
                           on_delta=lambda d: q.put(("delta", d)) if d.text else _noop())
 
             def listener(ev) -> None:
@@ -889,8 +909,9 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         return JSONResponse(data, headers={"Cache-Control": "no-store"})
 
     @app.get("/v1/approvals")
-    async def approvals_list(request: Request, monitor: bool = False, project_id: str | None = None) -> dict[str, Any]:
-        authorize(request)
+    async def approvals_list(request: Request, monitor: bool = False, project_id: str | None = None,
+                             include_questions: bool = False) -> dict[str, Any]:
+        owner = authorize(request)
         served = [p["record"] for p in pending.values()
                   if project_id is None or p["project_id"] == project_id]
         rows = served if project_id else served + queue.pending_approvals()
@@ -901,6 +922,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             rows = _scrub([dict({k: row.get(k) for k in ("id", "source", "goal_id", "tool", "reason", "created_at")},
                                 session_id=row.get("session_id") or sessions.get(row.get("goal_id")))
                            for row in rows])
+        if monitor and include_questions:
+            return {"approvals": rows, "questions": questions.visible(owner, project_id)}
         return {"approvals": rows}
 
     @app.post("/v1/approvals/{approval_id}")

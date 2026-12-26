@@ -2674,3 +2674,47 @@ and the rejected arm never paid for a second turn. Repeat on longer tasks
 before changing any runtime prompts. Reproduce with a new output file.
 
     python -m benchmarks.supervisor_pairs --live --diagnostic /tmp/limit.json
+
+## Questions and wait reasons
+
+[Protocol](attention_protocol.md) · [Chromium record](results/attention_20261226.json).
+Run `python -m benchmarks.attention` with Chromium, Playwright and git history
+through 97c0a58. The saved run used isolated candidate assets before integration.
+The regression suite exercises current assets without fetching git history.
+
+The prior inbox listed approvals only. Neither of two outstanding chat
+questions was addressable there. The candidate exposed both exact targets
+(including one after a reader reload). Navigation from inbox activation to
+the answer field took 316 and 257 ms in automation. Double clicks submitted
+one answer each to the intended project, session and question. Stale and
+quoted-only cases submitted nothing. This measures the presence and routing
+of a structured request. It gives no estimate of how quickly a person would
+find a free-text question, whether a model should ask one or how often it will.
+
+Four active goal cases gained explicit detail lines for prerequisites, child
+goals, approval and pause. The baseline already had generic statuses and a
+graph. Exact line matches measure presentation coverage only. Completed tasks
+had no wait label in either version. Replaying a duplicate completion followed
+by an older pending snapshot regressed the old view to Pending. The candidate
+stayed Done. Neither renderer submitted actions.
+
+The [server tests](../tests/test_questions.py) check scoping and concurrent
+answers. The [workspace test](../tests/test_live_workspace.py) separates an
+answer from the subsequent write approval. These use scripted model behavior.
+
+### Live question use
+
+[Evren responses](results/question_use_20261226.json) ·
+[rollout criteria](attention_protocol.md#model-use-check-before-enabling-the-workspace).
+With LLM_API_KEY and a fresh output path, run
+`python -m benchmarks.question_use --live /tmp/questions.json`.
+This consumes provider usage.
+
+Both arms returned both supplied values exactly. With missing values the plain
+arm asked twice in chat. The interactive arm asked in chat for the port and
+timed out after 90 seconds on the branch. No structured request was observed.
+Plain reported 495 tokens and interactive reported 1,199 plus unknown timeout
+usage. A zero in the timeout record means unreported. Plain text answers did
+not receive a scripted follow-up. The experiment isolates tool selection with
+a single schema and gives no estimate of success with the full tool catalog.
+Keep the question tool off by default. Explicit guidance is a follow-up.

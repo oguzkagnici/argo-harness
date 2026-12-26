@@ -6,11 +6,31 @@ All examples assume a trusted operator. Use a disposable workspace for evaluatio
 
 ## Supervise work
 
-Open **Needs you** to list pending tool decisions across projects and Standalone.
-Pick a row to switch to its source, inspect the arguments and approve once or
-deny. Opening a row never submits a decision. Switching clears unsent drafts.
-An expired decision can disappear before review. This inbox covers served
-and daemon tool approvals. It does not aggregate PR comments or CI failures.
+Open **Needs you** for pending questions and tool approvals across projects
+and Standalone. Selecting a row switches to its source and clears unsent
+drafts. For questions, choose **Send answer** to return information to the
+waiting model. Keep secrets out of answers. They can enter the session log
+and model context. For approvals, inspect the arguments and choose **Approve
+once** or **Deny** separately. A reply never grants permission.
+
+Enable **Settings → Chat → Allow the agent to ask for input** to try the
+preview for subsequent turns in this tab. Lock or reload resets the setting.
+Some models still ask in normal chat. The enabled workspace sets `"interactive": true` on `POST /v1/agent` to expose
+`ask_user` to the main agent. Other native callers can opt in. While the
+request is active, use the same server key to read `GET /v1/inbox` or
+`GET /v1/approvals?monitor=true&include_questions=true&project_id=...`.
+The latter returns a separate `questions` array. Send the exact session ID
+and text as `{"session_id":"…","answer":"main"}` to
+`POST /v1/questions/{id}?project_id=...`. Use an empty project ID for
+Standalone. Limits are 500 characters for the question and 2,000 for the
+answer. Repeated, expired or mismatched submissions return 409. Refresh
+after an uncertain response. There is no replay or durable receipt.
+
+A waiting turn occupies a server slot and uses the served approval timeout
+(default 300 seconds). The waiting process must remain alive. A second
+view can reconnect while the original stream continues. Stopping or
+disconnecting the originating stream cancels its wait. All clients sharing
+a server key share that identity. Keep the server private.
 
 With local connection management enabled, open a session's **Run details →
 Link PR or MR**. Paste a public GitHub PR or GitLab.com MR URL and choose

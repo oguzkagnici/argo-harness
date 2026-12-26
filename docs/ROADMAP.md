@@ -7,16 +7,17 @@ are recorded for future discussion only.
 Before adopting an implementation, record a working open-source precedent
 or published evidence and run an Argo comparison against the current behavior.
 Keep unvalidated alternatives in experiments. Follow the [decision process](DECISIONS.md#evidence-before-adoption).
-The [OpenBot review](OPENBOT.md) proposes structured questions and explicit
-wait reasons as candidates for evaluation.
+The [OpenBot review](OPENBOT.md) led to a GUI Phase 3 preview for
+[structured questions and wait reasons](../benchmarks/README.md#questions-and-wait-reasons).
+The inbox supports active interactive turns. Durable questions remain open.
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
 
 The [retrospective audit](DECISIONS.md#retrospective-audit--2026-12-26)
 tracks missing comparisons for shipped features. The [paired orchestration
 screens](../benchmarks/README.md#paired-orchestration) leave worker count,
-retrieval and fallback defaults unchanged. Next compare grounded worker
+retrieval and fallback defaults unchanged. Next test explicit question tool guidance, compare grounded worker
 reports with numeric answers before synthesis, measure explicit search limits
-on longer histories and prototype [questions in the attention queue](OPENBOT.md).
+on longer histories and evaluate task-level provider waits.
 Keep real editor interoperability and signed-in CLI checks separate from
 offline fixtures.
 

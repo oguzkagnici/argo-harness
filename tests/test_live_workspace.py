@@ -33,11 +33,12 @@ async def test_live_workspace(tmp_path, monkeypatch):
     (profile_dir() / "old.json").write_text(json.dumps({"client_id": "identifier", "subject": "private-account"}))
 
     class Chat:
-        def __init__(self, cfg, approvals, on_delta):
+        def __init__(self, cfg, approvals, on_delta, extra=None):
             self.cfg = cfg
             self.events = EventBus()
             self.on_delta = on_delta
             self.gate = approvals
+            self.extra = extra
             self.memory = None
 
         async def __aenter__(self):
@@ -54,6 +55,9 @@ async def test_live_workspace(tmp_path, monkeypatch):
             self.session = sess = Session.create(self.cfg)
             sess.record("run_start", task=task)
             await self.on_delta(StreamDelta(text="Checking…"))
+            if task == "Write notes":
+                answer = await self.extra["ask_user"](SimpleNamespace(session=sess), "Which branch?")
+                assert answer.content.endswith(": main")
             if await self.gate(SimpleNamespace(name="write_file"), {"path": "notes.txt"}, "Confirm write"):
                 effects.append(task)
             sess.record("message", role="assistant", content="Saved notes.")
@@ -184,6 +188,11 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.goto(address + "/ui")
     await page.fill("#key", "fixture-key")
     await page.click("#login button")
+    await page.click("#settings")
+    await page.click("[data-pane=chat-options]")
+    assert not await page.is_checked("#interactive")
+    await page.check("#interactive")
+    await page.click("#close-settings")
     goal = q.enqueue("Check live cursor")
     await page.click("[data-tab=goals]")
     await page.locator("h1", has_text="Check live cursor").wait_for()
@@ -203,6 +212,16 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.click("#composer button")
     await page.get_by_text("Checking…", exact=True).wait_for()
     waiting = page.locator("#items .needs-input", has_text="Write notes")
+    await waiting.wait_for()
+    await waiting.focus()
+    assert "Which branch?" in await waiting.inner_text()
+    await waiting.click()
+    await page.fill("#answer", "main")
+    assert not await page.get_by_role("button", name="Approve once").count()
+    await page.get_by_role("button", name="Send answer").click()
+    await page.locator("#answer").wait_for(state="detached")
+    assert not effects
+    await page.click("[data-tab=sessions]")
     await waiting.wait_for()
     await waiting.focus()
     assert await waiting.locator(".peek").is_visible()

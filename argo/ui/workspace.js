@@ -5,7 +5,7 @@ let token = "", tab = "sessions", id = "", cursor = null, request, busy = false;
 let watch, run, reviewing = false, composing = false;
 const input = $("composer").querySelector("textarea");
 let lists = {sessions: [], goals: [], approvals: []};
-const title = row => row.goal || row.tool || row.id;
+const title = row => row.question || row.goal || row.tool || row.id;
 const label = value => {
   if (value === "final") return "Completed";
   const words = String(value || "").replaceAll("_", " ");
@@ -31,6 +31,7 @@ function reset() {
   for (const key of ["summary", "events", "inspector"]) $(key).replaceChildren();
 }
 function lock() {
+  $("interactive").checked = false;
   preferences.close();
   $("attention").close();
   $("inbox").hidden = true;
@@ -74,13 +75,13 @@ async function get(path, signal) {
   return (await api(path, signal)).json();
 }
 function drawList() {
-  $("list-label").textContent = tab === "approvals" ? "Pending approvals" : "Recent " + tab;
+  $("list-label").textContent = tab === "approvals" ? "Pending requests" : "Recent " + tab;
   for (const button of tabs) {
     button.hidden = !!project && button.dataset.tab === "goals";
     button.setAttribute("aria-current", String(button.dataset.tab === tab));
     button.querySelector("span").textContent = lists[button.dataset.tab].length;
   }
-  $("section").textContent = tab[0].toUpperCase() + tab.slice(1);
+  $("section").textContent = tab === "approvals" ? "Requests" : tab[0].toUpperCase() + tab.slice(1);
   const query = $("search").value.toLowerCase();
   $("items").replaceChildren();
   for (const row of lists[tab]) {
@@ -92,9 +93,9 @@ function drawList() {
     const decision = tab === "sessions" && lists.approvals.find(a => a.session_id === row.id);
     if (decision) {
       item.classList.add("needs-input");
-      add(item, "small", "Needs input · " + decision.tool);
-      add(item, "span", "Review " + decision.tool + (decision.reason ? " · " + decision.reason.slice(0, 140) : ""), "peek");
-      item.title = "Open approval request";
+      add(item, "small", decision.question ? "Needs answer" : "Needs input · " + decision.tool);
+      add(item, "span", decision.question || "Review " + decision.tool + (decision.reason ? " · " + decision.reason.slice(0, 140) : ""), "peek");
+      item.title = decision.question || "Open approval request";
       item.onclick = () => select("approvals", decision.id);
       continue;
     }
@@ -202,11 +203,29 @@ function renderMission(mission, current) {
   }
   $("summary").querySelector("h3").before(graph);
 }
+function waitReason(g) {
+  if (g.status === "awaiting_approval") return "Waiting for approval";
+  if (g.status === "paused") return "Paused by operator";
+  if (g.status === "waiting_children") {
+    const active = (g.children || []).filter(c => !["done", "failed", "cancelled"].includes(c.status));
+    if (active.length) return "Waiting for child goals · " + active.map(c => c.id).join(", ");
+  }
+  if (g.status === "pending" && g.mission) {
+    const nodes = g.mission.nodes;
+    const needs = nodes.find(n => n.id === g.id)?.needs || [];
+    const blockers = nodes.flatMap((n, i) => needs.includes(n.id) && n.status !== "done" ? ["#" + (i + 1)] : []);
+    if (blockers.length) return "Waiting for " + (blockers.length === 1 ? "task " : "tasks ") + blockers.join(", ");
+  }
+  return "";
+}
+
 function renderGoal(page, row) {
   const g = page.goal;
   show(row || g, g.status, {Specialist: g.specialist, Retries: g.attempts,
     "Pause waiting for": label(g.pause_waiting_for), Checkpoint: date(g.checkpoint_at),
     "Last tool": g.last_tool_result?.name}, true);
+  const reason = waitReason(g);
+  if (reason) add($("summary"), "p", reason, "wait-reason");
   if (g.mission) renderMission(g.mission, g.id);
   if (g.status === "interrupted") {
     add($("summary"), "p", "A tool may have already run. Check its effect before retrying.", "warn");
@@ -234,6 +253,29 @@ function renderGoal(page, row) {
   }
 }
 
+const requests = data => [...(data.questions || []), ...data.approvals];
+
+function renderQuestion(row) {
+  show(row, "waiting_for_answer", {Session: row.session_id, Requested: date(row.created_at),
+    Expires: date(row.expires_at)});
+  const panel = $("events");
+  add(panel, "p", "Reply to this session. Your answer does not approve any tool.");
+  const answer = add(panel, "textarea", "");
+  answer.id = "answer";
+  answer.rows = 3;
+  answer.maxLength = 2000;
+  answer.placeholder = "Your answer…";
+  answer.setAttribute("aria-label", "Your answer");
+  const send = action(panel, "Send answer", () => {
+    if (send.disabled || !answer.value.trim() || id !== row.id) return;
+    send.disabled = true;
+    answer.readOnly = true;
+    submit(scoped("questions/" + encodeURIComponent(row.id)), {
+      answer: answer.value.trim(), session_id: row.session_id
+    });
+  });
+}
+
 async function refresh(older = false) {
   request?.abort();
   const controller = request = new AbortController();
@@ -248,11 +290,11 @@ async function refresh(older = false) {
       const [sessions, goals, approvals, catalog] = await Promise.all([
         get(scoped("sessions?monitor=true"), signal),
         project ? {goals: []} : get("goals?monitor=true", signal),
-        get(scoped("approvals?monitor=true"), signal), get(scoped("projects"), signal)
+        get(scoped("approvals?monitor=true&include_questions=true"), signal), get(scoped("projects"), signal)
       ]);
       signal.throwIfAborted();
       loadProjects(catalog);
-      lists = {sessions: sessions.data, goals: goals.goals, approvals: approvals.approvals};
+      lists = {sessions: sessions.data, goals: goals.goals, approvals: requests(approvals)};
       $("login").hidden = true;
       $("view").hidden = $("new").hidden = false;
       $("composer").hidden = tab !== "sessions" || !!run;
@@ -265,7 +307,7 @@ async function refresh(older = false) {
     const row = lists[tab].find(r => r.id === id);
     if (!id) {
       reset();
-      add($("summary"), "h1", "No " + tab + " yet");
+      add($("summary"), "h1", "No " + (tab === "approvals" ? "requests" : tab) + " yet");
       if (tab === "sessions") input.placeholder = "Ask Argo…";
       add($("summary"), "p", tab === "sessions" ? "Send a message to start a chat." : "New activity will appear here.");
     } else if (tab === "approvals" && !row) {
@@ -273,6 +315,8 @@ async function refresh(older = false) {
       reset();
       add($("summary"), "h1", "Request no longer pending");
       add($("summary"), "p", "Choose another request to review it.");
+    } else if (tab === "approvals" && row.question) {
+      renderQuestion(row);
     } else if (tab === "approvals") {
       show(row, "awaiting_approval", {Source: row.source || "daemon", Requested: date(row.created_at)});
       add($("events"), "p", row.reason || "Operator approval required.");
@@ -364,7 +408,7 @@ $("inbox").onclick = async () => {
     if (!$("attention").open || current !== request) return;
     panel.textContent = items.length ? "" : "All caught up";
     for (const row of items) {
-      const button = add(panel, "button", row.name + " · " + row.tool + " · " + row.id);
+      const button = add(panel, "button", row.name + " · " + (row.question || row.tool) + " · " + row.id);
       button.onclick = () => {
         $("attention").close();
         switchProject(row.project, "approvals", row.id);
@@ -751,7 +795,7 @@ $("login").onsubmit = event => {
   refresh();
 };
 setInterval(() => {
-  if (!busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !document.hidden && !document.querySelector("details[open]") &&
+  if (!$("answer") && !busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !document.hidden && !document.querySelector("details[open]") &&
       $("events").childElementCount <= 50 && document.querySelector("main").scrollTop === 0 && !window.scrollY) refresh();
 }, 15000);
 
@@ -788,6 +832,7 @@ async function follow(head) {
       await consume(response, (kind, data) => {
         if (signal.aborted || kind !== "goal") return;
         const frame = JSON.parse(data);
+        if (frame.head < head) return;
         if (frame.goal.id !== goal || (frame.after !== null && frame.after !== head)) {
           head = 0;
           throw new Error("Gap");
@@ -858,7 +903,12 @@ async function submit(path, body, durable = false) {
   try {
     await api(path, AbortSignal.any([current.signal, AbortSignal.timeout(15000)]), body);
     if (durable) return reconcile(path, current);
-    if (current === request) await refresh();
+    if (current === request) {
+      const updated = refresh();
+      const next = request;
+      await updated;
+      if (body.answer && request === next && !$("view").hidden) notice("Answer sent.");
+    }
   } catch (error) {
     if (durable && error.message !== "401") return reconcile(path, current);
     if (current === request) failedAction(error);
@@ -918,33 +968,35 @@ $("composer").onsubmit = async event => {
   $("live").hidden = false;
   output.textContent = input.value = "";
   notice();
-  const approvalPath = scoped("approvals?monitor=true");
+  const approvalPath = scoped("approvals?monitor=true&include_questions=true");
   const sessionPath = scoped("sessions?monitor=true");
   let previous = "";
   const monitor = setInterval(async () => {
     try {
       const data = await get(approvalPath, controller.signal);
       if (controller !== run || controller.project !== project) return;
-      const signature = data.approvals.map(a => a.id).join(",");
+      const pending = requests(data);
+      const signature = pending.map(a => a.id).join(",");
       if (signature !== previous && tab === "sessions") {
         const rows = await get(sessionPath, controller.signal);
         if (controller !== run || controller.project !== project || tab !== "sessions") return;
         lists.sessions = rows.data;
+      }
+      lists.approvals = pending;
+      if (signature !== previous) {
         previous = signature;
-        lists.approvals = data.approvals;
         drawList();
       }
-      lists.approvals = data.approvals;
-      tabs.find(b => b.dataset.tab === "approvals").querySelector("span").textContent = data.approvals.length;
-      $("live").querySelector("strong").textContent = data.approvals.length ?
-        "Pending decisions • Open Approvals" : "Running…";
+      tabs.find(b => b.dataset.tab === "approvals").querySelector("span").textContent = pending.length;
+      $("live").querySelector("strong").textContent = pending.length ?
+        "Needs input · Open Requests" : "Running…";
     } catch (error) {
       if (controller === run && error.message === "401") lock();
     }
   }, 3000);
   let result;
   try {
-    const response = await api(scoped("agent"), controller.signal, {task, stream: true, session_id: session || undefined, connection: choices.get(project) || undefined});
+    const response = await api(scoped("agent"), controller.signal, {task, stream: true, interactive: $("interactive").checked, session_id: session || undefined, connection: choices.get(project) || undefined});
     await consume(response, (kind, data) => {
       if (controller !== run) return;
       if (kind === "delta") {

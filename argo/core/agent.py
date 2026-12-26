@@ -268,6 +268,9 @@ class Agent:
             self._register_mcp(reg)
         if "daemon_queue" in self.extra:
             self._register_daemon_tools(reg)
+        if self.depth == 0 and "ask_user" in self.extra:
+            from ..questions import register_question
+            register_question(reg, self.extra["ask_user"], self.extra["question_timeout"])
         self.tool_ctx.extra["registry"] = reg
         return reg
 
