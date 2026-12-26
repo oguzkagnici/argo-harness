@@ -1,11 +1,42 @@
 # Decision log
 
-Argo's rule is simple: every non-trivial implementation choice must be justified by a harness that is known to
-work or by published evidence, and measured locally when possible. This log records the decision, the evidence,
-and the observed effect. Benchmark provenance and commands live in [`benchmarks/README.md`](../benchmarks/README.md);
-raw records are in `benchmarks/results/`.
+## Evidence before adoption
 
-Measurements below are from `deepseek-v4.1-flash` via the configured OpenAI-compatible endpoint, with
+For each design choice, record a working open-source implementation or
+published research and a local evaluation **before adopting the change**.
+Product pages and source-available competitors can suggest hypotheses.
+Check transfer to Argo independently. Record results in
+[benchmarks](../benchmarks/README.md) with commands and raw scores.
+
+1. Name the problem, baseline, candidate and source. Check what the source
+   actually demonstrates. State what would change our mind.
+2. Before running, specify cases, budgets, failure conditions, acceptance
+   thresholds and how results will be scored. Keep prototypes in the
+   benchmark or an isolated branch until evaluated.
+3. Compare on the same inputs. For model changes counterbalance order,
+   match spend and use held-out grading. For UI use timed tasks and mistakes.
+   For integrations verify interoperability, failure handling and overhead.
+   Keep authorization, isolation and no-replay requirements as hard constraints.
+4. Record the result, limitations and adopt, defer or reject decision.
+   Regression tests establish correctness. A successful live call establishes
+   compatibility for that case. Neither alone demonstrates comparative benefit.
+
+### Retrospective audit · 2026-12-26
+
+| Recent choice | What the existing evidence establishes | Missing comparison before further adoption |
+|---|---|---|
+| Sidebar badges and approval navigation | Browser fixture confirms exact decision selection. Stable titles were a design judgment. | Measure discovery time and wrong actions against the previous list, including touch and keyboard. |
+| Historical lookup | [Seeded control](../benchmarks/README.md#handoff-lookup) found 8/8 known keys. The tool was already exposed before comparing it with alternatives. | Compare summary-only, lookup and historical Q&A on held-out answers, corrections and abstention at matched spend. |
+| Managed routing and health | [Scripted dispatch](../benchmarks/README.md#managed-routing-control) verifies explicit rules. Three failures and 30 seconds are provisional. | Compare recovery delays and unnecessary calls under varied outages. Grade routed versus fixed model answers. |
+| Captain planning | [Scheduling control](../benchmarks/README.md#captain-scheduling-control) measures overlap. One live plan verified parsing. | Compare serial and parallel work on the same tasks, including planning and synthesis costs. |
+| ACP and Claude sign-in | [SDK interoperability](ACP.md) and [CLI fixtures](SUBSCRIPTIONS.md#oh-my-pi-claude-source-review) cover limited flows. | Verify real IDE cancellation and reconnect, provider authentication and allowance separately. |
+
+The [OpenBot-inspired history probe](../benchmarks/README.md#history-read-probe)
+missed its preset gain threshold. Defer automatic follow-up reads. Existing
+runtime behavior remains unchanged. This result does not validate the original
+choice of four excerpts or an 800-character excerpt size.
+
+The initial measurements are from `deepseek-v4.1-flash` via the configured OpenAI-compatible endpoint, with
 `qwen3-embedding-8b` and `qwen3-reranker-8b`, on 2026-11-24.
 
 ## 1. Decision summary

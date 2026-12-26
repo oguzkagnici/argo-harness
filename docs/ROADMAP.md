@@ -4,8 +4,11 @@ Argo is a noncommercial project. Account controls help users track their own
 plan allowances and API expenses. [Optional hosting ideas](#hosting-brainstorm)
 are recorded for future discussion only.
 
-Argo delivers small features alongside evaluation. Ship a useful workflow with a reproducible
-check, then use broader benchmark results to decide which settings to promote to defaults.
+Before adopting an implementation, record a working open-source precedent
+or published evidence and run an Argo comparison against the current behavior.
+Keep unvalidated alternatives in experiments. Follow the [decision process](DECISIONS.md#evidence-before-adoption).
+The [OpenBot review](OPENBOT.md) proposes structured questions and explicit
+wait reasons as candidates for evaluation.
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
 
 ## How the delivery queue fits the roadmap

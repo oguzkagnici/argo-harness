@@ -2473,3 +2473,44 @@ Mean lookup took 14.69 ms on the test host. This is an offline retrieval
 control with known keys and a simulated reset marker. It does not measure
 autonomous query generation, actual summary loss or end-to-end accuracy.
 The [history tests](../tests/test_history.py) check corrections and scope.
+
+## History read probe
+
+[OpenBot review](../docs/OPENBOT.md) · [Script](history_read_probe.py) · [Per-case records](results/history_read_probe_20261226.json)
+
+Use the [pinned LongMemEval-S dataset](#longmemeval-s). The probe verifies
+the existing SHA-256 before processing. No live model or network is needed.
+
+```sh
+python -m benchmarks.history_read_probe longmemeval_s_cleaned.json /tmp/history_read.json
+python -m pytest -q tests/test_history_read_probe.py
+```
+
+On 2026-12-26 we used all 500 cases, scoring the 470 non-abstention cases
+with labeled evidence. Flatten each question's sessions into one synthetic
+log in dataset order. Use the original question as the query to Argo's
+`search_history`. Keep the same ranked hits and allow at most one additional
+read, taking the first eligible message in rank order that fits a combined
+3,400-character limit including references. Never cross a source session for
+a previous-turn read. The reopening arm pays for the whole reread, including
+overlap. Gold labels are used only for scoring. A case counts only when all
+labeled turns appear in full in their recorded form. Tokens are estimates
+for returned text, excluding protocol wrappers, model reasoning and tool schemas.
+
+| Retrieval | Cases complete / 470 | Full turns / 886 | Cases expanded | Estimated tokens |
+|---|---:|---:|---:|---:|
+| Current excerpts | 91 | 232 | 0 | 346,061 |
+| Reopen one clipped hit | 91 | 232 | 10 | 348,408 |
+| Read one preceding message | 109 | 262 | 285 | 366,506 |
+
+The experimental screen set before execution required at least five percentage
+points of complete-case gain for at most 20% more estimated tokens. These are
+provisional engineering targets. Neither arm cleared both. The preceding turn
+added 18 cases (+3.83 points, +5.91% tokens), split between knowledge updates
+(+7), multi-session questions (+5) and temporal reasoning (+6). No single-session
+category improved. This exploratory breakdown needs fresh validation.
+
+This measures evidence availability for a fixed question, with no query rewriting
+or dates. It does not test model-generated queries, partial evidence sufficiency,
+answer correctness, abstention or OpenBot performance. Additional evidence can
+distract a model even when coverage rises. Keep both strategies experimental.

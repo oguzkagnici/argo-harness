@@ -38,6 +38,7 @@ These tools operate at different layers. A terminal can keep a process reachable
 
 | Reference | Review and role | Argo connection or test |
 |---|---|---|
+| [OpenBot](https://openbot.run/) | [Source review and experiment queue](OPENBOT.md) · PolyForm Noncommercial | Explicit questions, queue reasons, history references and incremental routine updates. [Paired read probe](../benchmarks/README.md#history-read-probe). |
 | [Pi Roam](https://pi.dev/roam) | [Server and collaboration review](PROJECTS.md#pi-roam-and-collaborative-sessions) | Local hosting, session workers, permission checks and explicit sharing. |
 | [Capy](https://capy.ai/) | [Product documentation review](ROADMAP.md#capy-orchestration-experiments) · parallel agents | Group child completions, separate attention from thread state, approve swarm budgets and distinguish [subscription billing](SUBSCRIPTIONS.md#capy-and-claude-subscriptions) from compute. |
 | [T3 Code](https://github.com/pingdotgg/t3code) | [Source review](SUBSCRIPTIONS.md#what-t3-code-and-oh-my-pi-contribute) · external agent control plane | Distinguish provider instances and sign-in methods. Keep child accounting separate and recheck worktree isolation before rollback. |
@@ -100,7 +101,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Area | Scripts |
 |---|---|
 | Code generation and repair | [HumanEval](../benchmarks/humaneval.py) · [SWE-bench Lite](../benchmarks/swebench_lite.py) · [Local repair](../benchmarks/repair.py) |
-| Supervisor handoff | [Same-session evidence lookup](../benchmarks/handoff_lookup.py) |
+| Supervisor handoff | [Same-session evidence lookup](../benchmarks/handoff_lookup.py) · [Paired message reads](../benchmarks/history_read_probe.py) |
 | Captain scheduling | [Serial and parallel replay](../benchmarks/captain.py) |
 | Stage 7 competition | [Paired proposals](../benchmarks/worktree_competition.py) · [Local grading](../benchmarks/grade_competition.py) · [Mutation control](../benchmarks/competition_replay.py) · [Public reproducer replay](../benchmarks/competition_witness.py) |
 | Function calls and routing | [BFCL pilot](../benchmarks/bfcl_pilot.py) · [Multi-turn traces](../benchmarks/bfcl_multi_turn.py) · [Role replay](../benchmarks/role_replay.py) · [Reviewer choice](../benchmarks/reviewer_router.py) |
