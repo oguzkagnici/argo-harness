@@ -1,0 +1,45 @@
+# Paired orchestration screens
+
+Baseline 26e2bc2. Publish the design before measurement. These are small
+engineering screens. A pass warrants replication before any default changes.
+
+## Captain
+
+Following the [Capy comparison](../docs/PROJECTS.md) and
+[Anthropic's parallelization pattern](https://www.anthropic.com/engineering/building-effective-agents),
+use four paired synthetic repository reviews, alternating serial first and
+parallel first. Seed 361. Ask Captain.propose for independent checks A and B
+and a dependent synthesis. Review the shape automatically and reject mismatches.
+Charge the same shared plan's latency and usage to each arm. Use isolated real
+Captain queues, one or two workers and one tool-free model turn per node.
+Each check extracts the latest failing count from a fixture with an earlier
+value. Synthesis adds both counts from the queue excerpts. Require all three
+exact numeric answers, no missing usage or errors, at most 768 completion
+tokens per call and 4096 reported tokens per arm including planning.
+Compare median paired elapsed reduction including planning. Require at least
+15%, no loss of correct tasks and at most 10% extra aggregate tokens.
+
+## Supervisor
+
+Following [LongMemEval](https://github.com/xiaowu0162/LongMemEval) and the
+[previous handovers](continuity_protocol.md), use 12 fresh cases (seed 362)
+with controlled briefings. Compare direct excerpts against optional lookup
+and a helper returning a verbatim latest user quote with turn ID. Rotate
+the three arms. Allow one search by service and count the helper or tool
+turn within 768 completion tokens (384+384 for two turns) and 2048 reported
+tokens per arm. Score exact answers including UNKNOWN. Require no losses
+on corrections or absent facts, at least equal overall accuracy and 20%
+fewer aggregate tokens than direct excerpts. Track lookup frequency.
+Use Evren DeepSeek V4.1 Flash for both screens. Count incomplete responses
+as misses and disqualify incomplete comparisons. Never retry live cases.
+
+## Managed fallback
+
+Following the [circuit breaker control](continuity_protocol.md), replay
+bursts of four concurrent calls at 0, 1, 31 and 32 seconds against a mock
+primary and healthy alternate. Compare primary alone with explicit fallback
+under healthy service, 429, 503 and 401 in the first burst. Record success,
+attempts and alternate use. Require improved completion under limits, no
+additional healthy-path requests, no direct fallback on authentication or
+server errors and at most one primary recovery probe during the first
+post-cooldown burst. Check that the primary resumes and reservations clear.
