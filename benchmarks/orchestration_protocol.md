@@ -54,3 +54,16 @@ both recovery at 31 and a repeated 429 burst there. Only consider a
 change if it reduces repeated 429 attempts, never loses a successful call
 and never adds alternate traffic on clean recovery. Keep the alternate
 healthy. This does not model multiple processes or cross-model pools.
+
+### Single-search follow-up
+
+The optional arm repeatedly returned tool calls that failed the one-search
+contract. The main run recorded stop reasons but no rejected call counts.
+A separate diagnostic (seed 363, first case only, 501 tokens) requested both
+the service and the port. Following [OpenAI tool guidance](https://platform.openai.com/docs/guides/function-calling),
+compare the original prompt with explicitly describing the one-call limit.
+Use four new paired cases (seed 364, first four, one per category), alternating
+order, same single-search tool and 384+384 limits. Record call counts before
+validation. Require four correct final answers, fewer rejected calls and at
+most 2048 reported tokens per case to justify a larger replication. No
+automatic retries or changes to the original comparison.
