@@ -23,3 +23,17 @@ No provider label without authoritative task-level attribution.
 Before shipping verify project, caller and session binding, duplicate submissions,
 approval separation, expiry and cancellation against the server. Scope the first
 version to opt-in active native turns. Keep durable daemon resumption separate.
+
+## Model use check before enabling the workspace
+
+Compare the isolated ask_user schema with plain text on Evren DeepSeek V4.1
+Flash, temperature zero. Four synthetic cases, alternating arm order. A port
+and a branch are each supplied once and withheld once. The user asks for the
+literal or clarification without guessing. Count exact final answers, tool
+requests and usage. Allow one clarification and a scripted reply only for a
+missing value. No other tools. Limit both arms to 768 generated tokens total
+(384 per step with tools), one attempt per step. Require both missing cases
+to request exactly one question and finish correctly, no unnecessary calls
+or regressions on supplied values and no incomplete calls. On failure keep
+the workspace feature opt-in pending further trials. This is a small
+schema check, separate from full prompt and natural usage evaluation.
