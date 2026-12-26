@@ -45,3 +45,19 @@ the input to briefing, and use fresh seed 80732 for all twelve cases. No
 prompt or outcome from the discarded run enters the comparison. Keep the
 same thresholds, category rotation and model choices, with four simultaneous
 cases, one request at a time per case. No retries on incomplete responses.
+
+### Sidebar navigation screen
+
+Use the previous UI (74e853d), current baseline (aa66a4d) and any isolated
+candidate. Follow the [OpenBot attention review](../docs/OPENBOT.md) and
+[WCAG error prevention](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-all.html).
+Serve each UI in Chromium with identical mock records for two decisions
+on distinct chats. The target is second. Use mouse, keyboard and touch,
+alternating version order. Count navigation activations to reach the target.
+Give the old list an oracle for the correct approval row. Time automation
+from first activation to rendered detail, excluding login. This is a
+mechanical comparison, not user discovery time. Remove the target immediately
+before refresh in an additional race trial. Require all live requests to reach
+the exact ID, no automatic decisions and no substitution of another decision
+if stale. Adopt a stale-request fix only if it also retains the current
+activation count on every live path. Recheck the existing workspace tests.
