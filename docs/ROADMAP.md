@@ -1,5 +1,9 @@
 # Roadmap
 
+Argo is a noncommercial project. Account controls help users track their own
+plan allowances and API expenses. Selling access and collecting payments
+are outside the roadmap.
+
 Argo delivers small features alongside evaluation. Ship a useful workflow with a reproducible
 check, then use broader benchmark results to decide which settings to promote to defaults.
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
@@ -10,7 +14,7 @@ The [pre-subscription plan at 370d3ce](https://github.com/oguzkagnici/argo-harne
 already contained the [nine orchestration stages](#multi-provider-orchestration-plan-2026-12-14),
 [five GUI phases](gui/README.md), [benchmark queue](#benchmark-queue),
 [research](#2-deep-research-track) and [engineering](#3-engineering-track-ordered)
-tracks. Subscription access adds identity and billing checks to stages 1–4
+tracks. Subscription access adds identity and usage-source checks to stages 1–4
 and 8. The following nine deliveries are a separate work queue. In particular,
 stage 9 remains learned routing. The numbered deliveries do not replace the stages.
 
@@ -20,11 +24,11 @@ stage 9 remains learned routing. The numbered deliveries do not replace the stag
 | 2 · Preferences | 3–4, GUI 3 | Saved project routes and optional rate-limit fallback | Compare fixed and routed BFCL across providers and test concurrent preference edits. |
 | 3 · Forge status | GUI 3 | [Public PR/MR checks](OPERATIONS.md#supervise-work) with head and timestamp | Recheck changed heads, add scoped private credentials and CI evidence. |
 | 4 · Needs you | 5, GUI 3 | Cross-project approval inbox | Measure decision time and add other blocker types. |
-| 5 · External programs | 8 | [Claude Code and Codex one-shot CLI adapters](OPERATIONS.md#external-turns) | Consenting live tests with provider-owned sign-in and billing verification. |
-| 6 · ACP | 8 | Stdio v1 initialization, session, text and permission refusal | Real-agent interoperability, cancellation acknowledgments and reconnect. |
+| 5 · External programs | 8 | [Claude Code and Codex one-shot CLI adapters](OPERATIONS.md#external-turns) | Consenting live tests with provider-owned sign-in and allowance verification. |
+| 6 · ACP | 8 | [ACP v1 client preview](ACP.md) with text and permission refusal | Test Argo as a local JetBrains agent, version negotiation, cancellation and reconnect. |
 | 7 · Captains | 5–7 | [Named read-only sweeps](OPERATIONS.md#captain-sweeps), leases, parallel dispatch and replay | Evaluate model-planned splits and synthesis against serial work at matched spend. |
 | 8 · Collaboration | GUI 4 | [Single-session viewing and comments](OPERATIONS.md#collaborate-on-a-single-session) with revocation | Identity-bound invitations and authorized handoff before allowing steering. |
-| 9 · Optional VM | GUI 4 | [Private Compose service](../deploy/README.md) with local restart check | External host recovery drill. Managed infrastructure and paid offerings remain proposals. |
+| 9 · Optional VM | GUI 4 | [Private Compose service](../deploy/README.md) with local restart check | Recovery drill on a private host. |
 
 ## Provider and Captain implementation sequence
 
@@ -79,8 +83,7 @@ runs externally with provider-owned billing.
 
 The [subscription plan](SUBSCRIPTIONS.md#delivery-gates) starts with local,
 explicit ChatGPT sign-in and text chat. Verify live eligibility and a completed
-turn before wiring it into Stage 4 tool routing. Phase 3 adds billing and
-account visibility. Stage 8 evaluates Copilot SDK and Codex app-server sessions.
+turn before wiring it into Stage 4 tool routing. Phase 3 shows which account and allowance a turn uses. Stage 8 evaluates Copilot SDK and Codex app-server sessions.
 The [T3 Code and Oh My Pi review](SUBSCRIPTIONS.md#what-t3-code-and-oh-my-pi-contribute)
 covers account affinity, usage reconciliation and safe worktree restoration.
 Never switch an exhausted plan to an API key without explicit consent.
