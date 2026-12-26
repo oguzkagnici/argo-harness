@@ -34,3 +34,15 @@ block promotion. Report usage including helper turns. No private files.
   exact-ID cases, no losses, unchanged absent and prefix-only results,
   no new prompt size above 10% aggregate characters, and scope/redaction
   tests. This grades retrieval for known IDs, not answer generation.
+
+## After the offline identifier screen
+
+Check whether recovered evidence translates into exact answers. Use the
+same four service categories as [the single-search follow-up](orchestration_protocol.md)
+with seed 842, 1024 messages per session and seven newer backup service
+mentions. Compare direct excerpts with voluntary search under the previous
+explicit one-query instruction on the updated retrieval code. Swap order.
+Use existing 768 total generated and 2048 total reported token limits per
+arm, no retries. Require all four correct and at least 20% lower aggregate
+usage than direct excerpts before expanding this prompt experiment.
+This measures the known-ID opportunity. Only excerpts reach the provider.
