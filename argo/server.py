@@ -453,6 +453,15 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             raise HTTPException(409, str(exc)) from None
         return {"ok": True}
 
+    @app.post("/v1/discover")
+    async def discover_models(request: Request):
+        authorize(request)
+        if not operator(request):
+            raise HTTPException(403, "Local connection management required")
+        from .connections import discover
+        body = await request.json()
+        return {"models": await discover(cfg, body.get("name") if isinstance(body, dict) else None)}
+
     @app.post("/v1/project-route")
     async def project_route(request: Request, project_id: str):
         authorize(request)
@@ -533,7 +542,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             if not operator(request):
                 raise HTTPException(403, "Local connection management required")
             from .connections import managed_turn
-            scoped = managed_turn(scoped, body["connection"], observations)
+            scoped = managed_turn(scoped, body["connection"], observations, task)
         if session_id:
             _session_path(session_id, scoped)
         scoped_gate = _approval_gate(project_id) if project_id else gate

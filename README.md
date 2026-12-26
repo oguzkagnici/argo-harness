@@ -34,6 +34,8 @@ tokens in memory and never falls back to paid API requests. See
 
 [Supervise pull requests and decisions, run external agents, dispatch parallel
 read-only Captain tasks and share a session](docs/OPERATIONS.md).
+[Inspect provider catalogs and set a three-level routing policy](docs/CONNECTIONS.md),
+or [generate a Captain plan and follow its live task graph](docs/OPERATIONS.md#generate-and-review-a-plan).
 [Private VM deployment](deploy/README.md) uses an existing Docker host.
 
 ## Live workspace

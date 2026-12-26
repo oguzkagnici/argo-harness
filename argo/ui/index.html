@@ -86,17 +86,33 @@
     <h3>Default model</h3><strong id="model"></strong><p id="protocol"></p>
     <p id="operator-note">Start the local server with --manage-connections and a single --api-key to choose providers and manage registrations.</p>
     <div id="operator" hidden>
+      <h3>Providers &amp; accounts</h3>
+      <div id="registry"></div>
       <form id="route-form">
         <label for="provider">Provider for this project</label>
         <select id="provider"></select>
-        <input id="route-model" aria-label="Model ID" placeholder="Model ID" maxlength="200" autocomplete="off" hidden>
+        <input id="route-model" list="catalog" aria-label="Model ID" placeholder="Model ID" maxlength="200" autocomplete="off" hidden>
+        <datalist id="catalog"></datalist>
+        <button hidden id="discover" type="button">Check connection &amp; list models</button>
+        <p id="metadata" role="status"></p>
         <p id="route-hint"></p>
         <p id="quota"></p>
         <div id="alternate" hidden>
-          <label for="fallback">On a rate limit before output</label>
+          <label for="fallback">Alternate provider</label>
           <select id="fallback"></select>
           <input id="backup-model" aria-label="Fallback model ID" placeholder="Fallback model ID" hidden>
-          <p id="payer" hidden>Allow this alternate to receive context and bill requests on rate limits. No task replay.</p>
+          <div id="payer" hidden>
+            <select id="prefer" aria-label="When to prefer the alternate">
+              <option value="">Use alternate only when limited or circuit open</option>
+              <option value="review">Prefer for review · review, audit, inspect</option>
+              <option value="code">Prefer for coding · implement, fix, refactor</option>
+              <option value="research">Prefer for research · research, compare, investigate</option>
+              <option value="summary">Prefer for summaries · summarize, summarise</option>
+            </select>
+            <select id="reserve" aria-label="Third provider"></select>
+            <input id="last-model" aria-label="Third model ID" placeholder="Third model ID" hidden>
+            <p>All selected providers may receive context and bill requests. Preference matches the first word of a task. Switching stops once output begins.</p>
+          </div>
         </div>
         <label id="persist" hidden><input id="remember" type="checkbox"> Save as project preference</label>
         <button>Apply selection</button>

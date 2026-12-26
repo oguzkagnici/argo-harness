@@ -143,6 +143,7 @@ async def test_rate_headers_and_explicit_alternate(config, monkeypatch):
                                                            "authorization": "private"}))
         sample = observations["DeepSeek", "chosen"]
         assert sample["requests"] == 0 and set(sample) == {"observed_at", "requests"}
+        sample["observed_at"] = 1  # stale hints permit a fresh request
         await client.chat([Message("user", "hi")], role="coordinator")
         assert seen == ["chosen", "backup"]
 
@@ -193,3 +194,103 @@ def test_saved_selection_and_review(config, monkeypatch):
                         json={"session": sid, "url": "https://github.com/org/repo/pull/1"})
     assert result.json()["review"]["state"] == "Merge pending"
     assert local.get("/v1/sessions/" + sid + "?project_id=" + project).json()["session"]["review"]["head"] == "abcdef1"
+
+
+async def test_managed_simulation(config):
+    import time
+    import asyncio
+    from benchmarks.managed_routes import dispatch, compare
+    from benchmarks.provider_sim import ProviderSim
+    from argo.connections import managed_turn
+    from argo.llm.client import LLMError
+
+    assert await compare() == {"fixed": {"matched": 3, "calls": 6}, "routed": {"matched": 6, "calls": 6}}
+    main = dict(name="DeepSeek", model="main")
+    rule = dict(main, fallback=dict(main, model="second"), reserve=dict(main, model="third"))
+    state = {}
+    sim = ProviderSim("empty", "empty", "unknown")
+    for expected in ("main", "second", "third"):
+        assert await dispatch(config, rule, "test", state, sim) == expected
+    assert sim.calls == ["main", "second", "third"]
+    assert "requests" not in state["DeepSeek", "third"]
+
+    state = {}
+    sim = ProviderSim(503, "timeout", 502, "unknown", "slow")
+    for _ in range(3):
+        with pytest.raises(LLMError):
+            await dispatch(config, rule, "test", state, sim)
+    assert await dispatch(config, rule, "test", state, sim) == "second"
+    first = state["DeepSeek", "main"]
+    first["open_until"] = time.time() - 1
+    results = await asyncio.gather(*(dispatch(config, main, "test", state, sim) for _ in range(2)),
+                                   return_exceptions=True)
+    assert results.count("main") == 1 and sum(isinstance(r, LLMError) for r in results) == 1
+    assert "open_until" not in first and first["active"] == 0
+    assert sim.calls == ["main"] * 3 + ["second", "main"]
+    sim = ProviderSim(401, "partial")
+    with pytest.raises(LLMError):
+        await dispatch(config, rule, "test", state, sim)
+    async with sim.client() as transport, LLMClient(managed_turn(config, rule, state), client=transport) as client:
+        with pytest.raises(LLMError):
+            async for _ in client.stream_chat([Message("user", "test")], role="coordinator"):
+                pass
+    assert sim.calls == ["main", "main"]
+
+
+def test_operator_catalog(config, monkeypatch):
+    async def models(self):
+        assert self.cfg.provider.api_key == "deep-token"
+        return [{"id": "simple"}, {"id": "unsafe://id"}, {"id": "vision", "secret": "ignore",
+                "supported_parameters": ["tools"], "architecture": {"input_modalities": ["image"]}}]
+
+    monkeypatch.setattr(LLMClient, "models", models)
+    app = create_app(config, require_key="secret", manage_connections=True)
+    headers = {"Authorization": "Bearer secret"}
+    local = TestClient(app, client=("127.0.0.1", 123), headers=headers)
+    remote = TestClient(app, headers=headers)
+    assert remote.post("/v1/discover", json={"name": "DeepSeek"}).status_code == 403
+    assert local.post("/v1/discover", json={"name": "https://unknown"}).status_code == 400
+    result = local.post("/v1/discover", json={"name": "DeepSeek"})
+    assert result.json()["models"] == [{"id": "simple", "tools": None, "images": None},
+                                       {"id": "vision", "tools": True, "images": True}]
+
+
+async def test_managed_request_reservations_and_cancellation(config):
+    import asyncio
+    import time
+    from benchmarks.managed_routes import dispatch
+    from benchmarks.provider_sim import ProviderSim
+    from argo.llm.client import LLMError
+
+    rule = {"name": "DeepSeek", "model": "main"}
+    hint = {"requests": 1, "observed_at": time.time()}
+    state = {("DeepSeek", "main"): hint}
+    sim = ProviderSim("slow", "unknown")
+    job = asyncio.create_task(dispatch(config, rule, "test", state, sim))
+    async with asyncio.timeout(2):
+        while not sim.calls:
+            await asyncio.sleep(.001)
+    with pytest.raises(LLMError, match="reported request limit"):
+        await dispatch(config, rule, "test", state, sim)
+    job.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await job
+    assert hint["active"] == hint["reserved"] == 0
+    hint["tokens"] = 1
+    with pytest.raises(LLMError, match="reported token limit"):
+        await dispatch(config, rule, "test", state, sim)
+    hint["observed_at"] -= 61
+    assert await dispatch(config, rule, "test", state, sim) == "main"
+    assert sim.calls == ["main", "main"]
+
+
+async def test_explicit_rate_limit_and_cooldown(config):
+    from benchmarks.managed_routes import dispatch
+    from benchmarks.provider_sim import ProviderSim
+
+    rule = dict(name="DeepSeek", model="main", fallback=dict(name="custom:local", model="other"))
+    sim = ProviderSim(429, "ok", "ok")
+    state = {}
+    for _ in range(2):
+        assert await dispatch(config, rule, "test", state, sim) == "other"
+    assert sim.calls == ["main", "other", "other"]

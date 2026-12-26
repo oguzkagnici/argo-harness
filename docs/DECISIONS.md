@@ -1746,3 +1746,19 @@ A batch name cannot silently acquire a different set of tasks. The local
 measures overlap only. Require matched quality and cost before enabling
 model-planned batches. Run the [VM preview](../deploy/README.md) as a
 single-operator service while identity and worker isolation are evaluated.
+
+## Managed route health and Captain planning (2026-12-26)
+
+Use explicit destinations and transparent verb matching until a learned
+policy beats fixed routing on held-out tasks. Treat short-window rate headers
+as hints. Keep SQLite reservations for configured cross-process capacity.
+The [circuit breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)
+informs the single recovery probe. Three failures and 30 seconds are initial
+settings to evaluate. [OpenRouter model metadata](https://openrouter.ai/docs/api-reference/list-available-models)
+informs the optional capability hints. A missing field stays unknown.
+
+The [Capy and project comparison](PROJECTS.md) motivates a coordinator with
+explicit constraints. Use a reviewed topological order and the existing
+SQLite lease transaction. Keep these edges separate from parent-child
+delegation, which can wake a parent after failures. Synthesis here requires
+successful prerequisites. See [controls](../benchmarks/README.md#managed-routing-control).

@@ -2446,3 +2446,20 @@ of the same plan. On the local Linux runner, one worker took 218.1 ms median
 and two took 111.7 ms. Each arm completed all 48 scheduled jobs once, with
 zero extra calls on replay. No model, network or live repair was involved.
 Next compare held-out task success at matched spend before raising defaults.
+
+## Managed routing control
+
+Run `python -m benchmarks.managed_routes` and `python -m pytest -q tests/test_connections.py`.
+The first command sends six synthetic prompts through the actual routing and
+HTTP code with a scripted transport. Three tasks require the review route
+and three require the primary. On 2026-12-26 the fixed policy matched 3/6
+and the explicit review preference matched 6/6, each with six HTTP calls.
+The fixture scores dispatch only. It cannot establish model quality or cost
+savings. The tests cover exhausted headers, timeout, 5xx, 401, interrupted
+stream, concurrent probe, cancellation and stale readings.
+
+A separate Evren smoke test listed 14 models. One synthetic planning turn
+with `deepseek-v4.1-flash` reported 795 tokens and proposed two independent
+tasks followed by a dependent synthesis. No workers were admitted. This
+checks compatibility only. The next comparison needs held-out tasks,
+matched budgets, independent grading and both policy orders.

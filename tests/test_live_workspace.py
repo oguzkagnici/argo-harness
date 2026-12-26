@@ -61,6 +61,10 @@ async def test_live_workspace(tmp_path, monkeypatch):
             return RunResult("Saved notes.", sess.id, 1, Usage())
 
     monkeypatch.setattr("argo.server.Agent", Chat)
+    async def catalog(self):
+        return [{"id": "model-one", "supported_parameters": ["tools"]}]
+
+    monkeypatch.setattr("argo.llm.client.LLMClient.models", catalog)
     cfg = ArgoConfig(workspace=tmp_path, data_dir=tmp_path, session_dir=tmp_path / "sessions")
     cfg.session_dir.mkdir()
     events = [{"type": "run_start", "task": "<img src=x> Verify report"}]
@@ -233,15 +237,23 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.get_by_text("Registration renamed.").wait_for()
     assert "private-account" not in await page.content()
     await page.select_option("#provider", "DeepSeek")
+    await page.click("#discover")
+    await page.locator("#metadata", has_text="1 model").wait_for()
     await page.fill("#route-model", "model-one")
+    assert "tools listed" in await page.inner_text("#metadata")
     assert "unknown" in await page.inner_text("#quota")
     await page.evaluate("""() => {
         management.rates = [{name:"DeepSeek", model:"model-one", requests:0, observed_at:1}];
         limits();
     }""")
     assert "Rate limits stale" in await page.inner_text("#quota")
+    await page.select_option("#fallback", "DeepSeek")
+    await page.fill("#backup-model", "review-model")
+    await page.select_option("#prefer", "review")
+    await page.select_option("#reserve", "DeepSeek")
+    await page.fill("#last-model", "reserve-model")
     await page.check("#remember")
-    await page.click("#route-form button")
+    await page.click("#route-form button:last-child")
     await page.wait_for_selector("#preferences", state="hidden")
     assert "model-one" in await page.inner_text("#billing")
     assert "test-deepseek-key" not in await page.content()
@@ -272,7 +284,23 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.select_option("#project", project)
     await page.locator("h1", has_text="Release notes").wait_for()
     assert "model-one" in await page.inner_text("#billing")
+    assert "reserve-model" in await page.inner_text("#billing")
+    assert "alternate first for review" in await page.inner_text("#billing")
     assert await page.evaluate("localStorage.length + sessionStorage.length") == 0
+    await page.select_option("#project", "")
+    first = q.enqueue("Survey files", source="captain:demo")
+    last = q.enqueue("Synthesize findings", source="captain:demo")
+    with q.db:
+        q.db.execute("INSERT INTO captain_edges VALUES(?,?)", (last, first))
+    await page.click("[data-tab=goals]")
+    await page.locator("#items button", has_text="Synthesize findings").click()
+    await page.locator("#mission", has_text="Blocked").wait_for()
+    assert q.claim_next("test", batch="captain:demo")["id"] == first
+    q.finish(first, result="done", worker_id="test")
+    await page.locator("#mission", has_text="1 of 2 complete").wait_for()
+    assert "Blocked" not in await page.inner_text("#mission")
+    await page.locator("#mission button", has_text="Survey files").click()
+    await page.locator("h1", has_text="Survey files").wait_for()
     await page.close()
 
 

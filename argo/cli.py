@@ -1237,6 +1237,8 @@ def external_turn(kind: str, prompt: str, workspace: Path = typer.Option(Path(".
 
 @app.command("captain")
 def captain_batch(name: str, task: Optional[list[str]] = typer.Option(None, "--task"),
+                  objective: Optional[str] = typer.Option(None, "--objective", help="Spend one planning turn to preview a graph."),
+                  plan_file: Optional[Path] = typer.Option(None, "--plan", exists=True, dir_okay=False),
                   jobs: int = typer.Option(2, "--jobs", min=1, max=4),
                   tokens: int = typer.Option(16000, "--tokens", min=1),
                   workspace: Optional[str] = typer.Option(None, "--workspace"),
@@ -1246,10 +1248,17 @@ def captain_batch(name: str, task: Optional[list[str]] = typer.Option(None, "--t
     try:
         captain = Captain(_cfg(None, None, workspace), name)
         with closing(captain.queue.db):
-            if not task:
+            if sum(bool(x) for x in (task, objective, plan_file)) > 1 or (objective and run):
+                raise ValueError("Choose tasks, an objective preview, or a reviewed --plan file")
+            if objective:
+                plan = asyncio.run(captain.propose(objective, jobs, tokens))
+            elif plan_file:
+                plan = captain.checked(json.loads(plan_file.read_text(encoding="utf-8")))
+            elif task:
+                plan = captain.plan(task, jobs, tokens)
+            else:
                 typer.echo(json.dumps(captain.report(), indent=2))
                 return
-            plan = captain.plan(task, jobs, tokens)
             typer.echo(json.dumps(asyncio.run(captain.run(plan)) if run else plan, indent=2))
     except ValueError as exc:
         raise typer.BadParameter(str(exc)) from None

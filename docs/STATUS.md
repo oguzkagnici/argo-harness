@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-25. The offline suite passed **529 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-26. The offline suite covers **535 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -8,6 +8,12 @@ Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rational
 include explicit route fallback, public review checks, a decision inbox,
 external adapters, parallel read-only goals, guest comments and VM packaging.
 [Operator guide](OPERATIONS.md) lists scope and remaining live checks.
+
+[Ten follow-up steps](ROADMAP.md#provider-and-captain-implementation-sequence)
+add provider simulation, account inventory, model discovery, quota admission,
+circuit breakers, Settings controls, model hierarchies, task preferences,
+reviewed planning and a live Captain graph. Live Evren planning passed once.
+Subscription entitlement and comparative model quality remain open.
 
 ## Core harness
 

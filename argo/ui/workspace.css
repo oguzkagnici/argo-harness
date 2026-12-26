@@ -245,3 +245,22 @@ body.shared { display:block; padding:12px }
 .shared p { white-space:pre-wrap; overflow-wrap:anywhere }
 #reply { margin:12px 0; padding:0 }
 #reply textarea { width:100%; padding:10px; background:var(--tint); border-radius:12px }
+
+#registry { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr)); gap:7px }
+#registry div,#route-form,#mission { background:var(--tint); border-radius:16px; overflow-wrap:anywhere }
+#registry div { padding:12px; display:grid; gap:4px; align-content:start }
+#registry small { color:var(--dim); line-height:1.4 }
+#connections #route-form { padding:15px; background:var(--float); box-shadow:0 5px 20px var(--tint) }
+#connections #discover { color:var(--blue); background:var(--tint); margin-top:8px }
+#connections #metadata:empty { display:none }
+#mission { padding:15px; margin:14px 0 }
+#mission small { display:block; color:var(--dim); font-size:12px; margin:4px 0 }
+#mission progress { width:100%; height:6px; accent-color:var(--good); margin-bottom:10px }
+#mission .lane { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr)); gap:9px }
+#mission .flow { display:block; text-align:center; color:var(--dim); padding:4px }
+#mission button { display:block; white-space:normal; text-align:left; font-size:13px; background:var(--float);
+  border-radius:14px; padding:10px 13px; box-shadow:0 4px 12px var(--tint); overflow-wrap:anywhere }
+#mission button:hover,#mission button[aria-current=true] { background:var(--wash) }
+#mission [data-state=running] small:first-child { color:var(--blue); font-weight:650 }
+#mission [data-state=done] small:first-child { color:var(--good) }
+#mission [data-state=failed] small:first-child { color:var(--bad) }

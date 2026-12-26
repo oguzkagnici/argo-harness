@@ -51,6 +51,9 @@ CREATE TABLE IF NOT EXISTS goals (
   checkpoint_at REAL, last_tool_result TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_goals_status ON goals(status, priority DESC, created_at);
+CREATE TABLE IF NOT EXISTS captain_edges (
+  goal TEXT NOT NULL, needs TEXT NOT NULL, PRIMARY KEY(goal,needs)
+);
 CREATE TABLE IF NOT EXISTS goal_dependencies (
   parent_id TEXT NOT NULL, child_id TEXT PRIMARY KEY, position INTEGER NOT NULL,
   completed INTEGER NOT NULL DEFAULT 0, UNIQUE(parent_id,position)
@@ -266,6 +269,8 @@ class GoalQueue:
                 return None
             row = self.db.execute(
                 "SELECT * FROM goals WHERE status='pending' AND "
+                "NOT EXISTS (SELECT 1 FROM captain_edges e LEFT JOIN goals p ON p.id=e.needs "
+                "WHERE e.goal=goals.id AND p.status IS NOT 'done') AND "
                 "((? IS NULL AND coalesce(source,'') NOT LIKE 'captain:%') OR source=?) "
                 "ORDER BY priority DESC, created_at ASC LIMIT 1", (batch, batch)).fetchone()
             if not row:
@@ -448,7 +453,7 @@ class GoalQueue:
                    WHERE goal_id=:gid AND seq < COALESCE(:before, 9223372036854775807)
                    ORDER BY seq DESC LIMIT :window
                )
-               SELECT g.id,g.status,g.session_id,g.specialist,g.attempts,g.pause_requested,g.tools_in_flight,
+               SELECT g.id,g.source,g.status,g.session_id,g.specialist,g.attempts,g.pause_requested,g.tools_in_flight,
                       g.checkpoint_at,g.last_tool_result,r.seq,r.kind,r.at,r.details
                FROM goals g LEFT JOIN recent r ON 1=1 WHERE g.id=:gid ORDER BY r.seq DESC""",
             {"gid": gid, "before": before, "window": limit + 1}).fetchall()
@@ -456,6 +461,16 @@ class GoalQueue:
             return None
         latest = rows[0]
         goal = {key: latest[key] for key in ("id", "status", "session_id", "attempts", "checkpoint_at")}
+        if (latest["source"] or "").startswith("captain:"):
+            nodes = self.db.execute(
+                "SELECT id,status,substr(goal,1,140) AS title FROM goals WHERE source=? ORDER BY rowid",
+                (latest["source"],)).fetchall()
+            needs = {node["id"]: [] for node in nodes}
+            for edge in self.db.execute("SELECT e.* FROM captain_edges e JOIN goals g ON e.goal=g.id "
+                                        "WHERE g.source=? ORDER BY e.rowid", (latest["source"],)):
+                needs[edge["goal"]].append(edge["needs"])
+            goal["mission"] = _scrub({"name": latest["source"][8:],
+                               "nodes": [dict(node, needs=needs[node["id"]]) for node in nodes]})
         if latest["specialist"]:
             goal["specialist"] = latest["specialist"].partition(":")[0]
         goal["pause_requested"] = bool(latest["pause_requested"])

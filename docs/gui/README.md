@@ -16,7 +16,10 @@ mode and reduced transparency in this browser. Connections shows the server's
 default model, wire protocol and configured MCP server names. The default
 inventory is read-only. For provider selection, custom endpoint setup and
 ChatGPT account checks, see [local connection management](../CONNECTIONS.md).
-Save a named project preference explicitly to restore it after reload.
+The operator can query a catalog, choose up to three model routes and
+prefer an alternate for one task class. Save a named project preference
+explicitly to restore it after reload. In Standalone, open a Captain task
+from Goals to see the live dependency graph and navigate between workers.
 See [operator previews](../OPERATIONS.md) for the cross-project decision
 inbox, public review links, Captain sweeps and guest sessions.
 

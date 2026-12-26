@@ -157,11 +157,44 @@ function events(page, prepend = false) {
   cursor = page.next_before;
   $("more").hidden = !cursor;
 }
+function renderMission(mission, current) {
+  const graph = add($("summary"), "section", "");
+  graph.id = "mission";
+  graph.setAttribute("aria-label", "Captain task graph");
+  const nodes = mission.nodes;
+  const complete = nodes.filter(n => n.status === "done").length;
+  add(graph, "strong", "Captain · " + mission.name);
+  add(graph, "small", complete + " of " + nodes.length + " complete");
+  const progress = add(graph, "progress", "");
+  progress.max = nodes.length;
+  progress.value = complete;
+  progress.setAttribute("aria-label", "Completed tasks");
+  const index = new Map(), lanes = [];
+  for (const [i, node] of nodes.entries()) {
+    const parents = node.needs.map(key => index.get(key)).filter(Boolean);
+    const depth = Math.max(0, ...parents.map(p => p.depth + 1));
+    index.set(node.id, {number: i + 1, depth, status: node.status});
+    if (!lanes[depth]) {
+      if (depth) add(graph, "span", "↓", "flow");
+      lanes[depth] = add(graph, "div", "", "lane");
+    }
+    const card = add(lanes[depth], "button", "");
+    card.onclick = () => select("goals", node.id);
+    card.setAttribute("aria-current", String(current === node.id));
+    const waiting = node.status === "pending" && parents.some(p => p.status !== "done");
+    card.dataset.state = node.status;
+    add(card, "small", "#" + (i + 1) + " · " + (waiting ? "Blocked" : label(node.status)));
+    add(card, "span", node.title);
+    if (parents.length) add(card, "small", "After " + parents.map(p => "#" + p.number).join(", "));
+  }
+  $("summary").querySelector("h3").before(graph);
+}
 function renderGoal(page, row) {
   const g = page.goal;
   show(row || g, g.status, {Specialist: g.specialist, Retries: g.attempts,
     "Pause waiting for": label(g.pause_waiting_for), Checkpoint: date(g.checkpoint_at),
     "Last tool": g.last_tool_result?.name}, true);
+  if (g.mission) renderMission(g.mission, g.id);
   if (g.status === "interrupted") {
     add($("summary"), "p", "A tool may have already run. Check its effect before retrying.", "warn");
   }
@@ -323,22 +356,65 @@ $("inbox").onclick = async () => {
     panel.textContent = "Inbox unavailable";
   }
 };
+let lookup, catalogRows = [];
+function clearDiscovery() {
+  lookup?.abort();
+  catalogRows = [];
+  $("catalog").replaceChildren();
+  $("metadata").textContent = "";
+  $("discover").disabled = false;
+}
+$("discover").onclick = async () => {
+  clearDiscovery();
+  const controller = lookup = new AbortController();
+  const name = $("provider").value;
+  $("discover").disabled = true;
+  $("metadata").textContent = "Reading provider catalog…";
+  try {
+    const response = await api("discover", controller.signal, {name});
+    const result = await response.json();
+    if (controller.signal.aborted) return;
+    catalogRows = result.models;
+    for (const row of catalogRows) $("catalog").append(new Option(row.id, row.id));
+    limits();
+    if (!catalogRows.length) $("metadata").textContent = "Connected · no compatible IDs returned.";
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    if (error.message === "401") return lock();
+    $("metadata").textContent = "Catalog unavailable. Check credentials or enter an ID manually.";
+  } finally {
+    if (!controller.signal.aborted) $("discover").disabled = false;
+  }
+};
 function limits() {
   const model = $("route-model").value.trim();
   const name = $("provider").value;
+  const entry = catalogRows.find(row => row.id === model);
+  const capability = flag => flag == null ? "unknown" : flag ? "listed" : "unlisted";
+  if (catalogRows.length) $("metadata").textContent = catalogRows.length + (catalogRows.length === 1 ? " model · " : " models · ") +
+    (entry ? "tools " + capability(entry.tools) + " · images " + capability(entry.images) : "Select a listed ID to inspect capabilities.");
   const rates = management?.rates?.find(r => r.name === name && r.model === model);
   const price = Object.entries(management?.prices || {}).filter(([key]) =>
     model.toLowerCase().includes(key.toLowerCase())).sort((a,b) => b[0].length - a[0].length)[0]?.[1];
   const age = rates ? Date.now()/1000 - rates.observed_at : Infinity;
   const fresh = age >= 0 && age < 60;
-  const status = !rates ? "Rate limits unknown" : !fresh ? "Rate limits stale" :
+  const health = rates?.probing ? "Checking recovery" : rates?.open_until > Date.now()/1000 ?
+    "Circuit open until " + date(rates.open_until) : rates?.open_until ? "Ready to probe" :
+    rates?.failures ? "Transient failures · " + rates.failures : rates?.success_at ? "Last success " + date(rates.success_at) : "Untested";
+  const status = !rates?.observed_at ? "Rate limits unknown" : !fresh ? "Rate limits stale" :
     "Remaining · requests " + (rates.requests ?? "unknown") + " · tokens " + (rates.tokens ?? "unknown");
-  $("quota").textContent = !name ? "" : status + (rates ? " · provider headers " + date(rates.observed_at) : "") +
+  $("quota").textContent = !name ? "" : health + " · " + status + (rates?.observed_at ? " · provider headers " + date(rates.observed_at) : "") +
     (price ? " · $/M input " + (price.input ?? "?") + " / output " + (price.output ?? "?") : " · Price unknown");
 }
 $("route-model").oninput = limits;
 setInterval(() => { if (preferences.open && !$("connections").hidden) limits(); }, 5000);
+$("reserve").onchange = () => {
+  $("last-model").hidden = !$("reserve").value;
+  $("last-model").required = !!$("reserve").value;
+};
 $("fallback").onchange = () => {
+  if (!$("fallback").value) $("prefer").value = $("reserve").value = "";
+  $("reserve").onchange();
   $("backup-model").hidden = $("payer").hidden = !$("fallback").value;
   $("backup-model").required = !!$("fallback").value;
 };
@@ -346,9 +422,14 @@ let management, renaming, connecting;
 function showRoute() {
   const choice = choices.get(project);
   $("billing").hidden = !management && !choice;
-  $("billing").textContent = choice ? choice.name + " · " + choice.model + (choice.fallback ? " → " + choice.fallback.name + " · " + choice.fallback.model : "") : "Server default · " + $("model").textContent;
+  $("billing").textContent = choice ? [choice, choice.fallback, choice.reserve].filter(Boolean)
+    .map(row => row.name + " · " + row.model).join(" → ") + (choice.prefer_for ? " · alternate first for " + choice.prefer_for : "")
+    : "Server default · " + $("model").textContent;
 }
 function resetConnections() {
+  clearDiscovery();
+  $("registry").replaceChildren();
+  $("reserve").replaceChildren();
   choices.clear();
   management = null;
   connecting?.abort();
@@ -364,6 +445,17 @@ function showConnections() {
   $("operator").hidden = !management;
   $("operator-note").hidden = !!management;
   if (!management) return;
+  clearDiscovery();
+  $("registry").replaceChildren();
+  for (const account of management.accounts) {
+    const card = add($("registry"), "div", "");
+    add(card, "strong", account.name);
+    add(card, "small", account.kind === "endpoint" ?
+      (account.ready ? account.protocol + " · configured" : "Key missing") :
+      account.kind + (account.kind === "external CLI" ? (account.installed ? " · installed" : " · absent") :
+        (account.enabled ? " · enabled" : " · disabled")));
+    if (account.capabilities) add(card, "small", account.capabilities.join(" · "));
+  }
   const provider = $("provider");
   const choice = choices.get(project);
   provider.replaceChildren(new Option("Server default", ""));
@@ -376,6 +468,11 @@ function showConnections() {
   $("remember").checked = false;
   $("fallback").replaceChildren(new Option("Stop without switching", ""));
   for (const option of [...provider.options].slice(1)) $("fallback").add(option.cloneNode(true));
+  $("reserve").replaceChildren(new Option("No third provider", ""));
+  for (const option of [...provider.options].slice(1)) $("reserve").add(option.cloneNode(true));
+  $("reserve").value = choice?.reserve?.name || "";
+  $("last-model").value = choice?.reserve?.model || "";
+  $("prefer").value = choice?.prefer_for || "";
   $("fallback").value = choice?.fallback?.name || "";
   $("backup-model").value = choice?.fallback?.model || "";
   provider.value = choice?.name || "";
@@ -392,7 +489,7 @@ function showConnections() {
 }
 function updateRoute() {
   const route = management.providers.find(r => r.name === $("provider").value);
-  $("alternate").hidden = !route;
+  $("discover").hidden = $("alternate").hidden = !route;
   if (!route) $("fallback").value = "";
   $("fallback").onchange();
   limits();
@@ -404,20 +501,31 @@ function updateRoute() {
     "Use the server’s configured models and routing policy.";
 }
 $("provider").onchange = () => {
+  clearDiscovery();
   $("route-model").value = $("fallback").value = $("backup-model").value = "";
   updateRoute();
 };
 $("route-form").onsubmit = async event => {
   event.preventDefault();
   const name = $("provider").value, model = $("route-model").value.trim();
-  if (name && (!/^[a-zA-Z0-9][a-zA-Z0-9_./:+@-]{0,199}$/.test(model) || model.includes("://"))) {
+  const valid = value => /^[a-zA-Z0-9][a-zA-Z0-9_./:+@-]{0,199}$/.test(value) && !value.includes("://");
+  if (name && !valid(model)) {
     $("route-hint").textContent = "Enter a model ID without a provider URL.";
     return;
   }
   const choice = name ? {name, model} : null;
   if (choice && $("fallback").value) {
     choice.fallback = {name: $("fallback").value, model: $("backup-model").value.trim()};
-    if (!choice.fallback.model || (choice.fallback.name === name && choice.fallback.model === model)) {
+    if ($("prefer").value) choice.prefer_for = $("prefer").value;
+    if ($("reserve").value) {
+      choice.reserve = {name: $("reserve").value, model: $("last-model").value.trim()};
+      if (!valid(choice.reserve.model) || [choice, choice.fallback].some(r =>
+        r.name === choice.reserve.name && r.model === choice.reserve.model)) {
+        $("route-hint").textContent = "Choose a distinct third model.";
+        return;
+      }
+    }
+    if (!valid(choice.fallback.model) || (choice.fallback.name === name && choice.fallback.model === model)) {
       $("route-hint").textContent = "Choose a different fallback model.";
       return;
     }

@@ -59,7 +59,7 @@ and [subprocess fixtures](../tests/test_external.py).
 
 ## Captain sweeps
 
-A Captain runs an operator-defined batch of independent file reviews. Preview
+A Captain accepts independent file reviews or a reviewed dependency graph. Preview
 the plan first. Repeat the same command with `--run` to approve dispatch.
 
 ```sh
@@ -80,8 +80,36 @@ Choose tasks whose data may be sent to that model.
 Reissuing the same approved batch claims only pending work. After lease expiry
 a crashed worker can be recovered. An unresolved tool effect requires inspection.
 Existing daemon controls can pause or resume a goal. Rerun the Captain command
-to drain pending tasks. Regular workers skip Captain jobs. This version has
-no autonomous planning, write access, worktree merges or model-driven synthesis.
+to drain pending tasks. Regular workers skip Captain jobs. Workers have no write or merge tools.
+
+### Generate and review a plan
+
+```sh
+argo captain audit --objective "Review the README and CLI separately, then reconcile differences" > audit.json
+argo captain audit --plan audit.json
+argo captain audit --plan audit.json --run
+argo captain audit
+```
+
+The first command sends the objective to the configured model. It spends
+one planning call, records reported usage and queues nothing. Keep plan
+files private. Inspect every task, model, worker count and token threshold.
+The preview includes a workspace path and endpoint fingerprint. Reuse the
+reviewed file to dispatch and resume. Its worker and token settings take
+precedence over command-line defaults. A batch becomes immutable at admission.
+
+The planner can propose up to eight nodes. Each entry in `after` lists the
+1-based positions of earlier tasks required by the corresponding task.
+Argo rejects cycles, duplicates and invalid references. Workers receive up
+to 3,000 characters of each prerequisite result as untrusted evidence.
+Only successful completion unlocks dependents. A failed prerequisite leaves
+downstream work blocked while independent branches can continue. Inspect
+those results and use a new batch for a revised plan.
+
+Open **Standalone → Goals** and choose a task to see its live Captain graph.
+Rows group tasks by dependency depth. Numbers identify exact prerequisites.
+Select a card to open the task history. Streaming updates also reflect
+changes in sibling tasks.
 See the [scheduling control](../benchmarks/README.md#captain-scheduling-control).
 
 ## Collaborate on a single session

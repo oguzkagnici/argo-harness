@@ -828,3 +828,63 @@ async def test_captain_parallel_replay_and_bound(tmp_path, monkeypatch):
         other.admit(other.plan(["changed"], 2, 1000))
     for worker in (captain, other):
         worker.queue.db.close()
+
+
+async def test_captain_propose_review_and_recover_graph(tmp_path, monkeypatch):
+    from argo.captain import Captain
+    from argo.llm.client import LLMClient
+
+    nodes = [{"task": "inspect tests", "after": []}, {"task": "inspect docs", "after": []},
+             {"task": "combine", "after": [1, 2]}]
+    calls = []
+
+    async def propose(self, messages, **kwargs):
+        assert messages[-1].content == "review release"
+        return LLMResponse(Message("assistant", json.dumps(nodes)), Usage(total_tokens=17))
+
+    class Worker(CaptureAgent):
+        async def run(self, task, **kwargs):
+            calls.append(task)
+            return await super().run(task, **kwargs)
+
+    monkeypatch.setattr(LLMClient, "chat", propose)
+    monkeypatch.setattr(daemon_mod, "Agent", Worker)
+    cfg = make_cfg(tmp_path)
+    captain = Captain(cfg, "review")
+    plan = await captain.propose("review release", 2, 1000)
+    assert not captain.report()
+    assert next(iter(json.loads((cfg.data_dir / "usage.json").read_text()).values()))["tokens"] == 17
+    for invalid in ([[1], [], []], [[], [], [2, 2]], [[], [], [True]], [[], [], [3]]):
+        with pytest.raises(ValueError):
+            captain.checked(dict(plan, after=invalid))
+    with pytest.raises(ValueError):
+        captain.checked(dict(plan, model="different"))
+    captain.admit(plan)
+    queue = captain.queue
+    first = queue.claim_next("w", batch=captain.source, maximum=3)
+    second = queue.claim_next("w", batch=captain.source, maximum=3)
+    assert queue.claim_next("w", batch=captain.source, maximum=3) is None
+    queue.finish(first["id"], result="first-" + "X"*4000, worker_id="w")
+    assert queue.claim_next("w", batch=captain.source, maximum=3) is None
+    queue.finish(second["id"], result="second", worker_id="w")
+    queue.db.close()
+    resumed = Captain(cfg, "review")
+    result = await resumed.run(plan)
+    assert len(calls) == 1 and calls[0].startswith("combine")
+    assert "first-" in calls[0] and "second" in calls[0] and "X"*3001 not in calls[0]
+    assert await resumed.run(plan) == result and len(calls) == 1
+    resumed.queue.db.close()
+
+
+def test_failed_prerequisite_blocks_only_its_descendants(tmp_path):
+    from argo.captain import Captain
+
+    captain = Captain(make_cfg(tmp_path), "review")
+    captain.admit(captain.graph([{"task": "first", "after": []}, {"task": "blocked", "after": [1]},
+                                 {"task": "independent", "after": []}], 1, 500))
+    queue = captain.queue
+    first = queue.claim_next("test", batch=captain.source)
+    queue.finish(first["id"], status="failed", worker_id="test")
+    assert queue.claim_next("test", batch=captain.source)["goal"] == "independent"
+    assert queue.claim_next("test", batch=captain.source, maximum=2) is None
+    queue.db.close()

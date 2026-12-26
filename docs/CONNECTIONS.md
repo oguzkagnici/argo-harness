@@ -38,15 +38,42 @@ Presets use Argo's existing compatible transports. Credential presence does
 not verify a model, plan, credit balance or quota. Choose a model supporting
 streaming and tool calls with suitable server context and output limits.
 Explicit selection bypasses default role fallback and cheap-model substitution.
-The default action on rate limits is to stop. You may explicitly select one
-alternate provider and model. After same-route retries, a capacity refusal
-or HTTP 429 before output can send the same context to this alternate.
-A new model call starts on the primary again. This can charge both accounts.
-Transport errors, 5xx responses and partial output do not trigger this switch.
-It disables embedding and reranking calls for the turn. Existing budgets
+A managed selection can include a primary, an alternate and a final reserve.
+All three must be approved to receive the conversation and incur charges.
+By default Argo tries the primary first. Optionally prefer the alternate for
+one task class. Argo matches the first whitespace-delimited word of the new
+message, ignoring case, against the verbs shown in Settings. For example,
+“Review this patch” swaps the first two choices for this turn. “Please review”
+keeps their original order. This deterministic policy is opt-in.
+
+Each managed chat request attempts a given route at most once. A local capacity
+refusal, open circuit or HTTP 429 before output allows the next route.
+Authentication errors, transport errors, 5xx responses and partial streams stop
+the current request. The circuit opens on three transient server or transport
+failures since the last successful completion. After 30 seconds one caller
+can probe recovery. A successful response clears the failure count.
+The local operator view shares health per connection and model across projects.
+Restarting the process resets health. SQLite capacity budgets remain separate.
+
+Explicit selection disables embedding and reranking calls for the turn. Existing budgets
 still apply. Cost-capped runs require a matching pricing entry. For rate
 limits and capacity groups use a named connection. The default retains its
 existing routing, memory and billing behavior.
+
+## Catalog and accounts
+
+Settings shows compatible endpoints, ChatGPT profile labels and locally
+installed external CLIs together. Only endpoints can join a managed chat
+chain. A CLI installation says nothing about login or billing. For separate
+authorized accounts create distinct named connections and environment variables.
+Use a shared capacity group for accounts that share a provider limit.
+
+**Check connection & list models** makes one explicit GET to the selected
+endpoint's `/models` path. Argo accepts at most the first 1,000 entries and
+shows compatible IDs. Tool and image hints come from provider metadata.
+Missing fields stay unknown. Configuration controls which capabilities the
+runtime allows. A successful catalog read does not verify inference.
+The operator can still enter a model ID manually.
 
 ## Usage indicators
 
@@ -55,7 +82,9 @@ prices per million input and output tokens. Run details shows recorded
 usage and estimated cost. The provider panel reads only numeric
 `x-ratelimit-remaining-requests` and `x-ratelimit-remaining-tokens` from
 managed turns in this server process. Missing values are unknown. A zero
-is a real observation. After 60 seconds the UI marks the sample stale.
+is a real observation. For 60 seconds, managed routing compares fresh hints
+with active calls and estimated input plus the output allowance. A provider
+that omits headers on the next response clears the previous reading. After 60 seconds the UI marks the sample stale.
 The sample is shared by route and model across projects and disappears
 on restart. These short-window values cannot establish subscription balance,
 credit, reset time or Argo server-key quota.

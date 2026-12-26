@@ -21,6 +21,7 @@ import httpx
 from ..config import ArgoConfig, ProviderConfig
 from ..core.tokens import estimate_payload
 from ..core.types import LLMResponse, Message, ToolCall, Usage
+from .health import admission, succeeded
 from .capacity import CapacityExceeded, Reservation
 
 
@@ -272,8 +273,9 @@ class LLMClient:
             raw = response.headers.get("x-ratelimit-remaining-" + unit, "")
             if raw.isascii() and raw.isdigit() and len(raw) <= 18:
                 values[unit] = int(raw)
+        for field in ("tokens", "requests", "observed_at"):
+            snapshot.pop(field, None)
         if values:
-            snapshot.clear()
             snapshot.update(values, observed_at=time.time())
 
     async def _post(self, path: str, payload: dict[str, Any], retries: int = 6, *,
@@ -364,29 +366,32 @@ class LLMClient:
                     events.emit("model_route", role=role, model=choice, reason="missing capability")
                 continue
             ticket = None
-            if provider.rpm or provider.tpm or self.cfg.roles:
+            if provider.rpm or provider.tpm or self.cfg.roles or provider.rate_snapshot is not None:
                 estimate = estimate_payload([m for m in messages if not m.internal], tools)
                 estimate += options.get("max_tokens") or self.cfg.models.max_output_tokens
                 ticket = Reservation(self.cfg.data_dir, provider, estimate, role in ("coordinator", "engineer"))
                 options["ticket"] = ticket
             delivered = False
             try:
-                if events:
-                    events.emit("model_route", role=role, model=choice, reason="attempt")
-                if streaming:
-                    async with aclosing(connection._stream_chat(messages, tools, **options)) as stream:
-                        async for delta in stream:
-                            delivered = True
-                            if delta.final is not None:
-                                await self._account(delta.final, selector, ticket)
-                            yield delta
-                else:
-                    result = await connection._chat(messages, tools, **options)
-                    await self._account(result, selector, ticket)
-                    done = StreamDelta(done=True)
-                    done.final = result
-                    yield done
-                return
+                with admission(provider.rate_snapshot, ticket.tokens if ticket else 0):
+                    if events:
+                        events.emit("model_route", role=role, model=choice, reason="attempt")
+                    if streaming:
+                        async with aclosing(connection._stream_chat(messages, tools, **options)) as stream:
+                            async for delta in stream:
+                                delivered = True
+                                if delta.final is not None:
+                                    await self._account(delta.final, selector, ticket)
+                                    succeeded(provider.rate_snapshot)
+                                yield delta
+                    else:
+                        result = await connection._chat(messages, tools, **options)
+                        await self._account(result, selector, ticket)
+                        succeeded(provider.rate_snapshot)
+                        done = StreamDelta(done=True)
+                        done.final = result
+                        yield done
+                    return
             except CapacityExceeded as exc:
                 last = LLMError(str(exc), 429)
                 if events:

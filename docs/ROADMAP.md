@@ -26,6 +26,24 @@ stage 9 remains learned routing. The numbered deliveries do not replace the stag
 | 8 · Collaboration | GUI 4 | [Single-session viewing and comments](OPERATIONS.md#collaborate-on-a-single-session) with revocation | Identity-bound invitations and authorized handoff before allowing steering. |
 | 9 · Optional VM | GUI 4 | [Private Compose service](../deploy/README.md) with local restart check | External host recovery drill. Managed infrastructure and paid offerings remain proposals. |
 
+## Provider and Captain implementation sequence
+
+These ten increments extend orchestration stages 1–6 and GUI phases 2–3.
+Stage 9 still requires a learned policy and held-out quality evaluation.
+
+| Step | Available in the preview | Verification and next gate |
+|---|---|---|
+| 1 | Scripted provider transport | Replay outages, missing headers and partial streams. Add billing reconciliation fixtures. |
+| 2 | Unified account inventory | Separate endpoint readiness, registration and installed CLI. Verify entitlement with consenting users. |
+| 3 | On-demand model discovery | Live Evren catalog and simulated metadata. Verify tools with real inference. |
+| 4 | Quota-aware admission | Fresh and stale hints, simultaneous calls and cancellation. Check shared provider windows. |
+| 5 | Circuit breakers | Inject 5xx and timeout failures, allow one recovery probe. Evaluate thresholds under load. |
+| 6 | Settings provider cards and catalog | Browser coverage at three widths. Test keyboard navigation and long inventories. |
+| 7 | Three-level model hierarchy | Explicit project preference and reserve. Measure fallback spend. |
+| 8 | Task-aware preference | [Fixed versus routed control](../benchmarks/README.md#managed-routing-control). Follow with matched BFCL tasks. |
+| 9 | [Captain planning](OPERATIONS.md#generate-and-review-a-plan) | Review generated graphs, resume dependencies and withhold failed evidence. Grade synthesis against serial work. |
+| 10 | Live task graph | Browser coverage of sibling updates and navigation. Evaluate larger batches and intervention time. |
+
 ## Harness and GUI delivery tracks · 2026-12-25
 
 Retain the [nine orchestration stages](#multi-provider-orchestration-plan-2026-12-14)
@@ -52,7 +70,7 @@ accuracy and tokens on varied lookup tasks before exposing a tool. See
 [Local connection management](CONNECTIONS.md) adds per-project, tab-scoped
 model selection, a compatible endpoint configuration form and ChatGPT
 registration checks. The operator can now save project preferences, opt in to
-an alternate payer on rate limits and inspect the last observed headers.
+a task preference and two fallback destinations, and inspect health and rate headers.
 [Pi Roam collaboration](PROJECTS.md#pi-roam-and-collaborative-sessions) informs
 the separate guest listener. [Claude Code](SUBSCRIPTIONS.md#claude-code-as-an-external-runtime)
 runs externally with provider-owned billing.

@@ -1,9 +1,9 @@
 # Projects and Captains
 
 The [local workspace](gui/README.md) now supports milestone 1 and the first
-[connection controls](CONNECTIONS.md) from milestone 2. [Public review links, operator-planned
-Captain batches and a separate guest listener](OPERATIONS.md) are available.
-Autonomous decomposition, importing existing chats and shared control remain proposals.
+[connection controls](CONNECTIONS.md) from milestone 2. [Public review links, reviewed model-generated
+Captain graphs and a separate guest listener](OPERATIONS.md) are available.
+Unattended dispatch, importing existing chats and shared control remain proposals.
 See the [orchestration experiments](ROADMAP.md#capy-orchestration-experiments).
 
 ## Local project API
