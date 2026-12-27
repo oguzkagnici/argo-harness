@@ -125,7 +125,7 @@ function show(row, state, metadata, update = false) {
   $("inspector").replaceChildren();
   const mood = ["done", "final"].includes(state) ? "good" :
     ["failed", "error", "interrupted"].includes(state) ? "bad" :
-    ["pending", "blocked", "paused", "awaiting_approval"].includes(state) ? "warn" : "";
+    ["pending", "blocked", "paused", "awaiting_approval", "awaiting_answer", "waiting_for_answer"].includes(state) ? "warn" : "";
   const meta = add($("summary"), "div", "", "meta");
   add(meta, "span", label(state || "In progress or incomplete"), "status " + mood);
   add(meta, "small", row.id);
@@ -250,6 +250,7 @@ setInterval(() => {
 }, 1000);
 
 function waitReason(g) {
+  if (g.status === "awaiting_answer") return "Waiting for your answer in Requests";
   if (g.status === "awaiting_approval") return "Waiting for approval";
   if (g.status === "paused") return "Paused by operator";
   if (g.status === "waiting_children") {
@@ -275,6 +276,8 @@ function renderGoal(page, row) {
     "Pause waiting for": label(g.pause_waiting_for), Checkpoint: date(g.checkpoint_at),
     "Last tool": g.last_tool_result?.name}, true);
   if (reason) add($("summary"), "p", reason, "wait-reason");
+  const question = lists.approvals.find(item => item.question && item.goal_id === g.id);
+  if (question && g.status === "awaiting_answer") action($("summary"), "Answer question", () => select("approvals", question.id));
   const mission = g.mission || g.team;
   if (mission) {
     // A dependency can change without a new event on the selected goal.
@@ -317,8 +320,8 @@ function renderGoal(page, row) {
     button.dataset.state = child.status;
     add(button, "small", label(child.status) + (brief ? " · " + child.id : ""));
   }
-  if (g.status === "paused" || (g.status === "waiting_children" && g.pause_requested)) control("resume");
-  else if (["running","pending","waiting_children"].includes(g.status) && !g.pause_requested) control("pause");
+  if (g.status === "paused" || (["waiting_children","awaiting_answer"].includes(g.status) && g.pause_requested)) control("resume");
+  else if (["running","pending","waiting_children","awaiting_answer"].includes(g.status) && !g.pause_requested) control("pause");
   if (g.status === "awaiting_approval") {
     const decision = mission ? selected?.approval_id : lists.approvals.find(r => r.goal_id === g.id)?.id;
     if (decision) link("Review approvals", "approvals", decision);
@@ -336,6 +339,7 @@ function renderQuestion(row) {
     Expires: date(row.expires_at)});
   const panel = $("events");
   add(panel, "p", "Reply to this session. Your answer does not approve any tool.");
+  if (row.goal_id) action(panel, "View goal", () => select("goals", row.goal_id));
   const answer = add(panel, "textarea", "");
   answer.id = "answer";
   answer.rows = 3;
@@ -349,6 +353,12 @@ function renderQuestion(row) {
     submit(scoped("questions/" + encodeURIComponent(row.id)), {
       answer: answer.value.trim(), session_id: row.session_id
     });
+  });
+  if (row.source === "daemon") action(panel, "Cancel goal", () => {
+    if (send.disabled || id !== row.id || !confirm("Cancel this goal permanently?")) return;
+    send.disabled = true;
+    answer.readOnly = true;
+    submit(scoped("questions/" + encodeURIComponent(row.id) + "/cancel"), {session_id: row.session_id});
   });
 }
 

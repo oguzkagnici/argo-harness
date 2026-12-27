@@ -2830,3 +2830,22 @@ For workers, log order varied independently of arm order. No incorrect
 answer was accepted in either arm. Citations added 30.3% tokens, exceeding
 the 25% budget without reducing errors. These small, machine-checkable
 logs do not represent all Captain tasks. Keep both model policies unchanged.
+
+### Durable daemon questions
+
+Run `python -m benchmarks.durable_questions` from the checkout.
+[Protocol](durable_questions_protocol.md) · [Results](results/durable_questions_20261227.json).
+
+| Recoverable answers | Normal | Restart while waiting | Lost acknowledgement | Cancel | Expire |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Active chat future | 1 | 0 | 0 | 0 | 0 |
+| Standalone queue | 1 | 1 | 1 | 0 | 0 |
+
+One synthetic case per column. For chat, replacing the in-memory manager
+models loss of the live request. A delivered answer might already have
+been used before disconnection. The zero means there is no recoverable
+receipt. The daemon cases terminate a subprocess after parking or after
+committing a reply. Competing writers use independent SQLite connections.
+Assertions check the saved call ID, exact answer, single claim and absence
+of approvals. This measures restart semantics only. Model behavior and
+arbitrary external side effects are outside this screen.

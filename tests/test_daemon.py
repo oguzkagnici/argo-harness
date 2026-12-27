@@ -888,3 +888,38 @@ def test_failed_prerequisite_blocks_only_its_descendants(tmp_path):
     assert queue.claim_next("test", batch=captain.source)["goal"] == "independent"
     assert queue.claim_next("test", batch=captain.source, maximum=2) is None
     queue.db.close()
+
+
+def test_durable_answer_resumes_once_without_authorizing_shell(tmp_path, monkeypatch):
+    cfg = make_cfg(tmp_path)
+    observed = []
+
+    class Script:
+        async def embed(self, texts, **kwargs):
+            return []
+
+        async def chat(self, messages, tools=None, **kwargs):
+            names = {t["function"]["name"] for t in tools}
+            assert "ask_user" in names and "delegate_goals" not in names
+            observed.append([m for m in messages if m.role == "tool"])
+            if len(observed) == 1:
+                call = ToolCall("ask", "ask_user", '{"question":"Which branch?"}')
+            else:
+                call = ToolCall("act", "bash", '{"command":"sudo fixture-append"}')
+            return LLMResponse(Message("assistant", tool_calls=[call]), Usage(), finish_reason="tool_calls")
+
+    monkeypatch.setattr(daemon_mod, "Agent", lambda cfg, **kw: Agent(cfg, llm=Script(), **kw))
+    d = Daemon(cfg, durable_delegation=True)
+    gid = d.queue.enqueue("prepare", interactive=True)
+    asyncio.run(d._execute(d.queue.claim_next(d.worker_id)))
+    question, = d.queue.pending_questions()
+    d.queue.db.close()
+    d = Daemon(cfg, durable_delegation=True)
+    assert d.queue.resolve_question(question["id"], question["session_id"], "main")
+    asyncio.run(d._execute(d.queue.claim_next(d.worker_id)))
+    assert len(observed) == 2
+    receipt, = observed[-1]
+    assert receipt.tool_call_id == "ask" and receipt.content.endswith("main")
+    assert d.queue.goal_history(gid)["goal"]["status"] == "awaiting_approval"
+    approval, = d.queue.pending_approvals()
+    assert approval["tool"] == "bash"

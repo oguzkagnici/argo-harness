@@ -94,3 +94,117 @@ async def test_browser_questions_and_waits():
     assert [row["reached"] for row in report["navigation"]] == [True, True, False, False]
     assert all(row["safe"] for row in report["navigation"])
     assert all(row["match"] for row in report["waits"])
+
+
+def test_durable_replay():
+    import json
+    from pathlib import Path
+    from benchmarks.durable_questions import run
+    result = run()
+    assert result == json.loads(Path("benchmarks/results/durable_questions_20261227.json").read_text())
+    assert result["durable"] == dict(normal=1, restart=1, lost_ack=1, cancel=0, expiry=0)
+
+
+@pytest.mark.parametrize("cancel", [True, False])
+async def test_durable_operator_boundary(tmp_path, cancel):
+    from argo.daemon import GoalQueue
+    cfg = ArgoConfig(workspace=tmp_path, data_dir=tmp_path / "data", session_dir=tmp_path / "sessions")
+    q = GoalQueue(cfg.data_dir / "daemon.sqlite", tmp_path)
+    gid = q.enqueue("clarify", interactive=True)
+    other = GoalQueue(q.path, tmp_path / "elsewhere")
+    assert not other.claim_next("other")
+    assert q.claim_next("worker")["id"] == gid
+    call = ToolCall("call", "ask_user", '{"question":"Which branch?"}')
+    state = dict(messages=[Message("assistant", tool_calls=[call])], tool_calls=0)
+    assert q.park_question(gid, "old", "s", state) == "lease_lost"
+    state["messages"][0].tool_calls.append(call)
+    assert not q.park_question(gid, "worker", "s", state)
+    state["messages"][0].tool_calls.pop()
+    assert q.park_question(gid, "worker", "s", state) == "awaiting_answer"
+    assert not q.enqueue("clarify", interactive=True)
+    assert other.enqueue("clarify", interactive=True)
+    assert other.claim_next("other")["id"] != gid
+    row, = q.pending_questions()
+    assert not other.pending_questions() and not other.resolve_question(row["id"], "s", "wrong")
+    path = "questions/" + row["id"] + ("/cancel" if cancel else "")
+    body = dict(session_id="s")
+    if not cancel:
+        body["answer"] = "main"
+    q.set_paused(gid, True)
+    for options in ({}, {"api_keys": {"key": {}}}, {"require_key": "key"}):
+        app = create_app(cfg, **options)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test/v1/",
+                                     headers={"x-api-key": "key"}) as client:
+            items = (await client.get("inbox")).json()["items"]
+            if "require_key" not in options:
+                assert not items
+                assert (await client.post(path, json=body)).status_code == 409
+                continue
+            assert items[0]["goal_id"] == gid
+            monitor = "approvals?monitor=true&include_questions=true"
+            assert (await client.get(monitor)).json()["questions"] == [row]
+            assert not (await client.get(monitor + "&project_id=p")).json()["questions"]
+            assert (await client.post(path + "?project_id=p", json=body)).status_code == 409
+            assert (await client.post(path, json=dict(body, approve=True))).status_code == 400
+            assert (await client.post(path, json=body)).status_code == 200
+            assert (await client.post(path, json=body)).status_code == 409
+    assert q.goal_history(gid)["goal"]["status"] == ("cancelled" if cancel else "paused")
+    assert not q.claim_next("next")
+    q.set_paused(gid, False)
+    assert bool(q.claim_next("next")) is not cancel
+
+
+def test_interactive_cli(tmp_path, monkeypatch):
+    import json
+    from typer.testing import CliRunner
+    from argo import cli
+    from argo.daemon import GoalQueue
+
+    cfg = ArgoConfig(workspace=tmp_path, data_dir=tmp_path / "data")
+    monkeypatch.setattr(cli, "_cfg", lambda *_: cfg)
+    runner = CliRunner()
+    assert runner.invoke(cli.app, ["enqueue", "check", "--interactive"]).exit_code == 0
+    queue = GoalQueue(cfg.data_dir / "daemon.sqlite", tmp_path)
+    goal = queue.claim_next("worker")
+    call = ToolCall("call", "ask_user", '{"question":"Which branch?"}')
+    state = dict(messages=[Message("assistant", tool_calls=[call])], tool_calls=0)
+    assert queue.park_question(goal["id"], "worker", "s", state) == "awaiting_answer"
+    row, = json.loads(runner.invoke(cli.app, ["questions"]).stdout)
+    args = ["answer", row["id"], row["session_id"]]
+    assert runner.invoke(cli.app, args, input="main\n").exit_code == 0
+    assert runner.invoke(cli.app, args, input="again\n").exit_code == 1
+
+
+async def test_durable_question_browser_actions():
+    playwright = pytest.importorskip("playwright.async_api")
+    from benchmarks.sidebar_navigation import assets
+    files = assets("working")
+    async with playwright.async_playwright() as pw:
+        async with await pw.chromium.launch() as browser:
+            page = await browser.new_page()
+            await page.set_content(files["index.html"].decode())
+            await page.add_script_tag(content=files["workspace.js"].decode().removesuffix("refresh();\n"))
+            posts = await page.evaluate("""() => {
+              const row = {id:"dq-a", goal_id:"g", source:"daemon", session_id:"s", question:"Branch?"};
+              const posts = [];
+              lists.approvals = [row];
+              tab = "goals";
+              id = "g";
+              renderGoal({goal:{id, status:"awaiting_answer"}});
+              refresh = () => renderQuestion(row);
+              submit = (path, body) => posts.push([path.split("?")[0], body]);
+              const click = title => [...document.querySelectorAll("button")].find(b => b.textContent === title).click();
+              click("Answer question");
+              if (id !== row.id || tab !== "approvals") throw Error("Wrong question");
+              $("answer").value = "main";
+              click("Send answer");
+              click("Send answer");
+              renderQuestion(row);
+              window.confirm = () => false;
+              click("Cancel goal");
+              window.confirm = () => true;
+              click("Cancel goal");
+              return posts;
+            }""")
+            assert posts == [["questions/dq-a", {"session_id": "s", "answer": "main"}],
+                             ["questions/dq-a/cancel", {"session_id": "s"}]]

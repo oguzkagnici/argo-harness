@@ -1151,7 +1151,7 @@ class Agent:
             except Exception:
                 final_text = "(stopped at step limit; no summary available)"
 
-        suspended = stop_reason in ("paused", "lease_lost", "awaiting_approval", "waiting_children", "interrupted")
+        suspended = stop_reason in ("paused", "lease_lost", "awaiting_approval", "waiting_children", "awaiting_answer", "interrupted")
         review_meta = None if suspended else await self._maybe_auto_review()
         if review_meta is not None:
             final_text = (final_text + "\n\n---\nAUTO-REVIEW (risk=%d, %s):\n%s" %

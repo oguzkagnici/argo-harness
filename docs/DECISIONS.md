@@ -1855,3 +1855,15 @@ completed all 16 pairs. Explicit question guidance missed one structured
 answer. Worker citations tied on accuracy at higher usage. Retain opt-in
 questions and the existing Captain prompt. Evaluate heterogeneous evidence
 and error-prone synthesis separately before expanding verification.
+
+### Standalone clarification checkpoints (2026-12-27)
+
+[LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts)
+provide a precedent for persistent waits keyed to a saved execution.
+Argo already records safe tool boundaries. The [predeclared replay](../benchmarks/durable_questions_protocol.md)
+found a recoverable answer in [both crash cases](../benchmarks/README.md#durable-daemon-questions)
+with a SQLite checkpoint. Keep this opt-in for standalone manual goals.
+Atomically consume the request and append a receipt for its original call.
+Cancel on expiry to avoid inferring a missing decision. Preserve independent
+tool approvals. Live chat retains its connection lifetime. Project ownership
+and multi-user authorization need separate evidence before widening scope.

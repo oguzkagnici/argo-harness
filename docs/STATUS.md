@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-27. The offline suite covers **560 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-27. The offline suite covers **566 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -18,8 +18,9 @@ Both [paced model comparisons](../benchmarks/README.md#paced-model-replication)
 completed with unchanged defaults.
 
 The [interactive workspace](OPERATIONS.md#supervise-work) supports opt-in
-questions alongside approvals and explains goal waits. Questions expire
-with the active turn or timeout. They cannot authorize tools.
+questions alongside approvals and explains goal waits. Chat questions expire
+with the active turn or timeout. [Interactive daemon questions](OPERATIONS.md#durable-daemon-questions)
+survive restarts for up to 24 hours. They cannot authorize tools.
 
 [Nine delivery previews](ROADMAP.md#how-the-delivery-queue-fits-the-roadmap)
 include explicit route fallback, public review checks, a decision inbox,

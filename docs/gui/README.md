@@ -53,6 +53,10 @@ The CLI and trace viewer continue to show standalone history.
   tool under **Settings → Chat** for new turns in this tab. **Needs answer** opens the
   question without changing the chat title. A reply goes to the waiting
   model. [Limits and expiry](../OPERATIONS.md#supervise-work) apply.
+  [Interactive daemon goals](../OPERATIONS.md#durable-daemon-questions)
+  also appear here on a single-key server. Select **Answer question** from
+  the waiting goal or **View goal** from the request. **Cancel goal** asks
+  for confirmation and ends that goal permanently.
   For approvals, Review request fetches the full arguments,
   which may contain sensitive data. Check the tool, source and arguments before
   selecting Approve once or Deny. Served requests have a timeout. Expired or

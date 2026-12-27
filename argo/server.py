@@ -204,7 +204,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     if manage_connections and (not require_key or api_keys is not None):
         raise ValueError("Connection management needs a single operator key")
     app = FastAPI(title="Argo Harness", version="0.1.0")
-    queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
+    queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite", cfg.workspace)
     semaphore = asyncio.Semaphore(2)
     pending: dict[str, dict[str, Any]] = {}
     questions = Questions(approval_timeout)
@@ -514,6 +514,14 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         setting(scoped, item, review)
         return {"review": review}
 
+    standalone_operator = bool(require_key) and api_keys is None
+
+    def visible_questions(owner, project=None):
+        rows = questions.visible(owner, project)
+        if standalone_operator and not project:
+            rows.extend(queue.pending_questions())
+        return rows
+
     @app.get("/v1/inbox")
     async def inbox(request: Request):
         owner = authorize(request)
@@ -524,7 +532,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                                   "project": row.get("project", ""),
                                   "name": names.get(row.get("project"), "Standalone")} for row in rows] +
                                 [dict(q, name=names.get(q["project"], "Standalone"))
-                                 for q in questions.visible(owner)])}
+                                 for q in visible_questions(owner)])}
 
     @app.post("/v1/questions/{question_id}")
     async def answer_question(question_id: str, request: Request, project_id: str = ""):
@@ -534,7 +542,22 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                 or not isinstance(body["answer"], str) or not body["answer"].strip()
                 or len(body["answer"]) > 2000 or not isinstance(body["session_id"], str)):
             raise HTTPException(400, "Expected a session ID and an answer of 1–2000 characters")
-        if not questions.answer(question_id, owner, project_id, body["session_id"], body["answer"]):
+        if question_id.startswith("dq-"):
+            accepted = standalone_operator and not project_id and queue.resolve_question(
+                question_id, body["session_id"], body["answer"])
+        else:
+            accepted = questions.answer(question_id, owner, project_id, body["session_id"], body["answer"])
+        if not accepted:
+            raise HTTPException(409, "Question unavailable or already answered")
+        return {"ok": True}
+
+    @app.post("/v1/questions/{question_id}/cancel")
+    async def cancel_question(question_id: str, request: Request, project_id: str = ""):
+        authorize(request)
+        body = await request.json()
+        if not isinstance(body, dict) or set(body) != {"session_id"} or not isinstance(body["session_id"], str):
+            raise HTTPException(400, "Expected a session ID")
+        if not standalone_operator or project_id or not queue.resolve_question(question_id, body["session_id"], cancel=True):
             raise HTTPException(409, "Question unavailable or already answered")
         return {"ok": True}
 
@@ -841,9 +864,9 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         state = queue.set_paused(goal_id, paused)
         if state is None:
             raise HTTPException(404, "goal not found")
-        resumed_children = not paused and state["status"] == "waiting_children" and not state["pause_requested"]
+        resumed_wait = not paused and state["status"] in ("waiting_children", "awaiting_answer") and not state["pause_requested"]
         if (state["status"] != ("paused" if paused else "pending")
-                and not (paused and state["pause_requested"]) and not resumed_children):
+                and not (paused and state["pause_requested"]) and not resumed_wait):
             raise HTTPException(409, detail=state)
         return state
 
@@ -967,7 +990,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                                 session_id=row.get("session_id") or sessions.get(row.get("goal_id")))
                            for row in rows])
         if monitor and include_questions:
-            return {"approvals": rows, "questions": questions.visible(owner, project_id)}
+            return {"approvals": rows, "questions": visible_questions(owner, project_id)}
         return {"approvals": rows}
 
     @app.post("/v1/approvals/{approval_id}")

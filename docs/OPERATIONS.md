@@ -32,6 +32,39 @@ view can reconnect while the original stream continues. Stopping or
 disconnecting the originating stream cancels its wait. All clients sharing
 a server key share that identity. Keep the server private.
 
+### Durable daemon questions
+
+Queue a standalone goal in the same workspace as the daemon. For example, run the following commands.
+
+```sh
+argo enqueue --interactive "Prepare a release plan. Ask which branch to target."
+argo questions
+argo answer QUESTION_ID SESSION_ID
+```
+
+Copy both IDs from the same row. Enter the answer at the prompt. Use
+`argo answer QUESTION_ID SESSION_ID --cancel-goal` to end the goal permanently.
+A running daemon picks up the saved answer on a subsequent tick. Pausing
+a waiting goal keeps it paused after the answer until you resume it.
+
+Only a single structured `ask_user` call without background work can park a
+goal. The checkpoint and question survive restarts and free the worker.
+A question expires after 24 hours. The next daemon tick in this workspace
+or an attempted late reply cancels the goal. After a lost response, check
+`argo questions` and goal history for `question_answered` before retrying.
+The answer enters the checkpoint and may enter transcripts and model context.
+Never provide credentials. Tool approvals stay separate.
+
+The same requests appear in **Needs you** on a single-key server in the
+same workspace. Use the standalone answer endpoint above or send only
+`{"session_id":"…"}` to `POST /v1/questions/{id}/cancel`. Unkeyed and
+multi-key servers omit these requests. Use a trusted local data directory
+and upgrade all workers before enabling this mode. Workspace matching
+prevents accidental pickup by another checkout. It provides no OS isolation.
+Specialists, triggers, Captain missions and durable delegation are excluded.
+
+### Review links
+
 With local connection management enabled, open a session's **Run details →
 Link PR or MR**. Paste a public GitHub PR or GitLab.com MR URL and choose
 **Check status**. This sends a read to the corresponding public API, without

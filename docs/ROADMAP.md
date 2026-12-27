@@ -9,7 +9,8 @@ or published evidence and run an Argo comparison against the current behavior.
 Keep unvalidated alternatives in experiments. Follow the [decision process](DECISIONS.md#evidence-before-adoption).
 The [OpenBot review](OPENBOT.md) led to a GUI Phase 3 preview for
 [structured questions and wait reasons](../benchmarks/README.md#questions-and-wait-reasons).
-The inbox supports active interactive turns. Durable questions remain open.
+The inbox supports active interactive turns and [durable standalone daemon
+questions](OPERATIONS.md#durable-daemon-questions).
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
 
 The [retrospective audit](DECISIONS.md#retrospective-audit--2026-12-26)
@@ -18,9 +19,8 @@ screens](../benchmarks/README.md#paired-orchestration) leave worker count,
 retrieval and fallback defaults unchanged. The [evidence follow-ups](../benchmarks/README.md#evidence-follow-ups)
 improved whole identifier recovery. The [mission view](gui/README.md#mission-view)
 now covers Captain and delegated goals in GUI Phase 3. The [paced replication](../benchmarks/README.md#paced-model-replication)
-leaves question and worker prompts unchanged. Next compare durable questions
-across restarts, including duplicate replies, expiry, cancellation and the
-independent approval boundary. Test heterogeneous routing on matched budgets.
+leaves question and worker prompts unchanged. The [restart screen](../benchmarks/README.md#durable-daemon-questions)
+supports opt-in checkpointed questions. Next test heterogeneous routing on matched budgets.
 Only display provider waits with authoritative task-level attribution.
 Keep real editor interoperability and signed-in CLI checks separate from
 offline fixtures.
