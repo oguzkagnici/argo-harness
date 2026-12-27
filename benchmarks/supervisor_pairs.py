@@ -28,7 +28,7 @@ async def optional(cfg, case, session, system=SYSTEM):
                     reply = await client.chat(messages, tools=registry.schemas() if not step else None,
                                               role="coordinator", temperature=0, max_tokens=384)
             except (LLMError, TimeoutError) as exc:
-                calls.append(dict(stop=type(exc).__name__, tokens=0, answer=""))
+                calls.append(dict(stop=type(exc).__name__, status=getattr(exc, "status", None), tokens=0, answer=""))
                 break
             msg = reply.message
             record = dict(tool_count=len(msg.tool_calls), stop=reply.finish_reason, tokens=reply.usage.as_dict()["total"],

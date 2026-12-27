@@ -26,9 +26,9 @@ Check transfer to Argo independently. Record results in
 | Recent choice | What the existing evidence establishes | Missing comparison before further adoption |
 |---|---|---|
 | Sidebar badges and approval navigation | [Chromium comparison](../benchmarks/README.md#approval-navigation) reduced live navigation from two activations to one. Keep exact IDs on refresh after 5/5 stale paths opened unrelated requests on aa66a4d and 0/5 did after the fix. | Measure human discovery and errors with different title treatments. |
-| Historical lookup | [Controlled handovers](../benchmarks/README.md#live-handover-and-paired-routing) scored 6/12 with summary alone, 12/12 with excerpts and 9/12 with a helper. Keep lookup optional given token overhead and one timeout in the baseline. | The [voluntary search screen](../benchmarks/README.md#supervisor-pairs) exposed rejected tool calls. Repeat on longer sessions with explicit constraints. |
+| Historical lookup | [Controlled handovers](../benchmarks/README.md#live-handover-and-paired-routing) scored 6/12 with summary alone, 12/12 with excerpts and 9/12 with a helper. Keep lookup optional given token overhead and one timeout in the baseline. | The [voluntary search screen](../benchmarks/README.md#supervisor-pairs) exposed rejected tool calls. The [longer cases](../benchmarks/README.md#compound-identifiers) tied on accuracy at higher voluntary search cost. Test selective retrieval across mixed requests. |
 | Managed routing and health | [Review routing](../benchmarks/README.md#live-handover-and-paired-routing) tied both fixed policies. [Outage replay](../benchmarks/README.md#circuit-breaker-replay) found no alternative meeting all criteria. Retain provisional 3/30. | [Concurrent fallback](../benchmarks/README.md#concurrent-fallback) improved completion. A single probe after 429 lost healthy traffic. Compare heterogeneous tasks at fixed cost. |
-| Captain planning | [Paired live runs](../benchmarks/README.md#captain-pairs) scored 2/3 each with different failures. Keep worker count explicit. | Check worker evidence before synthesis and repeat with flexible plan labels and more pairs. |
+| Captain planning | [Paired live runs](../benchmarks/README.md#captain-pairs) scored 2/3 each with different failures. Keep worker count explicit. | The [line citation screen](../benchmarks/README.md#question-guidance-and-worker-checks) had incomplete pairs. Repeat with heterogeneous sources and independent order rotation. |
 | ACP and Claude sign-in | [SDK interoperability](ACP.md) covers fresh connections after disconnect. [Claude Code](SUBSCRIPTIONS.md#oh-my-pi-claude-source-review) blocked signed-out and API-key modes in a real CLI run. | Verify real IDE cancellation and reconnect, provider authentication and allowance separately. |
 
 The [OpenBot-inspired history probe](../benchmarks/README.md#history-read-probe)
@@ -1829,3 +1829,14 @@ is task-level evidence for them.
 failed the rollout criteria. Leave **Settings → Chat** disabled by default.
 A plain text clarification remains a normal chat message. Compare explicit
 tool guidance and an unchanged prompt on fresh cases before reconsidering.
+
+## Whole identifier evidence (2026-12-27)
+
+Adopt the [bounded identifier change](../benchmarks/README.md#compound-identifiers)
+after the offline comparison and session-safety tests. Keep substring matching
+for partial queries. Preserve three higher-ranked excerpts when the fourth
+slot is needed for a whole match. The one-search instruction did not save
+tokens. The [live guidance and worker checks](../benchmarks/README.md#question-guidance-and-worker-checks)
+were incomplete, so keep existing prompts and Captain behavior. For a fresh
+replication, pace requests across experiments. The question and voluntary
+search runners now retain HTTP status codes when available. Do not backfill missing calls in this sample.

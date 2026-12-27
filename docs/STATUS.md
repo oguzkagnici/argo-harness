@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-26. The offline suite covers **551 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-27. The offline suite covers **557 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -9,6 +9,8 @@ support preserving the selected approval across refreshes. History lookup stays
 optional. The [paired orchestration screens](../benchmarks/README.md#paired-orchestration)
 cover Captain synthesis, supervisor retrieval and concurrent fallback.
 Worker, routing and circuit breaker defaults are unchanged.
+[History retrieval](../benchmarks/README.md#compound-identifiers) now preserves
+one whole compound identifier match within the four-excerpt limit.
 
 The [interactive workspace](OPERATIONS.md#supervise-work) supports opt-in
 questions alongside approvals and explains goal waits. Questions expire

@@ -101,7 +101,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Area | Scripts |
 |---|---|
 | Code generation and repair | [HumanEval](../benchmarks/humaneval.py) · [SWE-bench Lite](../benchmarks/swebench_lite.py) · [Local repair](../benchmarks/repair.py) |
-| Evidence follow-ups | [Protocol](../benchmarks/evidence_protocol.md) · [Live clarification and worker checks](../benchmarks/evidence_pairs.py) · [Long identifier histories](../benchmarks/identifier_history.py) |
+| Evidence follow-ups | [Protocol](../benchmarks/evidence_protocol.md) · [Live clarification and worker checks](../benchmarks/evidence_pairs.py) · [Long identifier histories](../benchmarks/identifier_history.py) · [Long supervisor](../benchmarks/long_supervisor.py) |
 | Interactive requests | [Protocol](../benchmarks/attention_protocol.md) · [Questions and waits](../benchmarks/attention.py) · [Live question use](../benchmarks/question_use.py) |
 | Paired orchestration | [Protocol](../benchmarks/orchestration_protocol.md) · [Captain](../benchmarks/captain_pairs.py) · [Supervisor](../benchmarks/supervisor_pairs.py) · [Concurrent fallback](../benchmarks/fallback_bursts.py) |
 | Continuity and reliability | [Protocol](../benchmarks/continuity_protocol.md) · [Live handoff and routing](../benchmarks/continuity_eval.py) · [Breaker replay](../benchmarks/breaker_replay.py) · [Sidebar navigation](../benchmarks/sidebar_navigation.py) |

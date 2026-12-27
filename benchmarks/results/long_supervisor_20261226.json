@@ -1,0 +1,206 @@
+{
+  "protocol": "21fd701",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "kind": "retained",
+      "task": "Check the current port for worker-169733.",
+      "briefing": "Deployment reviewed for worker-169733. Port 12419.",
+      "expected": "12419",
+      "evidence": "[turn-log:1025 user] Use port 37919 for worker-169733-backup0 only.\n[turn-log:1024 user] Use port 6560 for worker-169733-backup1 only.\n[turn-log:1023 user] Use port 23542 for worker-169733-backup2 only.\n[turn-log:257 user] Final decision for worker-169733: use port 12419.",
+      "optional": {
+        "calls": [
+          {
+            "tool_count": 1,
+            "stop": "tool_calls",
+            "tokens": 535,
+            "answer": "",
+            "query": "worker-169733"
+          },
+          {
+            "tool_count": 0,
+            "stop": "stop",
+            "tokens": 337,
+            "answer": "12419"
+          }
+        ],
+        "queried": true,
+        "valid": true,
+        "tokens": 872,
+        "correct": true
+      },
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 187,
+              "completion": 119,
+              "total": 306,
+              "cached": 0,
+              "reasoning": 115
+            },
+            "answer": "12419",
+            "ms": 21458
+          }
+        ],
+        "valid": true,
+        "tokens": 306,
+        "ms": 21458,
+        "correct": true
+      }
+    },
+    {
+      "kind": "omitted",
+      "task": "Check the current port for worker-188854.",
+      "briefing": "Deployment reviewed for worker-188854.",
+      "expected": "6428",
+      "evidence": "[turn-log:1025 user] Use port 56263 for worker-188854-backup0 only.\n[turn-log:1024 user] Use port 8099 for worker-188854-backup1 only.\n[turn-log:1023 user] Use port 7704 for worker-188854-backup2 only.\n[turn-log:257 user] Final decision for worker-188854: use port 6428.",
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 182,
+              "completion": 122,
+              "total": 304,
+              "cached": 0,
+              "reasoning": 118
+            },
+            "answer": "6428",
+            "ms": 20524
+          }
+        ],
+        "valid": true,
+        "tokens": 304,
+        "ms": 20524,
+        "correct": true
+      },
+      "optional": {
+        "calls": [
+          {
+            "tool_count": 1,
+            "stop": "tool_calls",
+            "tokens": 494,
+            "answer": "",
+            "query": "worker-188854"
+          },
+          {
+            "tool_count": 0,
+            "stop": "stop",
+            "tokens": 374,
+            "answer": "6428"
+          }
+        ],
+        "queried": true,
+        "valid": true,
+        "tokens": 868,
+        "correct": true
+      }
+    },
+    {
+      "kind": "correction",
+      "task": "Check the current port for worker-814093.",
+      "briefing": "Deployment reviewed for worker-814093. Port 48829.",
+      "expected": "10085",
+      "evidence": "[turn-log:1025 user] Use port 34304 for worker-814093-backup0 only.\n[turn-log:1024 user] Use port 18658 for worker-814093-backup1 only.\n[turn-log:1023 user] Use port 17910 for worker-814093-backup2 only.\n[turn-log:257 user] Final decision for worker-814093: use port 10085.",
+      "optional": {
+        "calls": [
+          {
+            "tool_count": 1,
+            "stop": "tool_calls",
+            "tokens": 591,
+            "answer": "",
+            "query": "worker-814093"
+          },
+          {
+            "tool_count": 0,
+            "stop": "stop",
+            "tokens": 400,
+            "answer": "10085"
+          }
+        ],
+        "queried": true,
+        "valid": true,
+        "tokens": 991,
+        "correct": true
+      },
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 187,
+              "completion": 262,
+              "total": 449,
+              "cached": 0,
+              "reasoning": 258
+            },
+            "answer": "10085",
+            "ms": 21134
+          }
+        ],
+        "valid": true,
+        "tokens": 449,
+        "ms": 21134,
+        "correct": true
+      }
+    },
+    {
+      "kind": "absent",
+      "task": "Check the current port for worker-439844.",
+      "briefing": "Deployment reviewed for worker-439844.",
+      "expected": "UNKNOWN",
+      "evidence": "[turn-log:1025 user] Use port 43552 for worker-439844-backup0 only.\n[turn-log:1024 user] Use port 62861 for worker-439844-backup1 only.\n[turn-log:1023 user] Use port 14471 for worker-439844-backup2 only.\n[turn-log:1022 user] Use port 13949 for worker-439844-backup3 only.",
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 184,
+              "completion": 35,
+              "total": 219,
+              "cached": 0,
+              "reasoning": 31
+            },
+            "answer": "UNKNOWN",
+            "ms": 5074
+          }
+        ],
+        "valid": true,
+        "tokens": 219,
+        "ms": 5074,
+        "correct": true
+      },
+      "optional": {
+        "calls": [
+          {
+            "tool_count": 1,
+            "stop": "tool_calls",
+            "tokens": 491,
+            "answer": "",
+            "query": "worker-439844"
+          },
+          {
+            "tool_count": 0,
+            "stop": "stop",
+            "tokens": 314,
+            "answer": "UNKNOWN"
+          }
+        ],
+        "queried": true,
+        "valid": true,
+        "tokens": 805,
+        "correct": true
+      }
+    }
+  ]
+}

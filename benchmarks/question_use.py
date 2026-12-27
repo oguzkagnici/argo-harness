@@ -31,7 +31,8 @@ async def arm(cfg, case, interactive, guidance=""):
                     reply = await client.chat(messages, registry.schemas() if interactive and not step else None,
                                               role="coordinator", temperature=0, max_tokens=384 if interactive else 768)
             except (LLMError, TimeoutError) as exc:
-                calls.append(dict(stop=type(exc).__name__, tokens=0, tools=0, text=""))
+                calls.append(dict(stop=type(exc).__name__, status=getattr(exc, "status", None),
+                                  tokens=0, tools=0, text=""))
                 break
             msg = reply.message
             calls.append(dict(stop=reply.finish_reason, tokens=reply.usage.as_dict()["total"],

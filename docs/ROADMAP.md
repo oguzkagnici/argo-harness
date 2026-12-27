@@ -15,9 +15,11 @@ See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for t
 The [retrospective audit](DECISIONS.md#retrospective-audit--2026-12-26)
 tracks missing comparisons for shipped features. The [paired orchestration
 screens](../benchmarks/README.md#paired-orchestration) leave worker count,
-retrieval and fallback defaults unchanged. Next test explicit question tool guidance, compare grounded worker
-reports with numeric answers before synthesis, measure explicit search limits
-on longer histories and evaluate task-level provider waits.
+retrieval and fallback defaults unchanged. The [evidence follow-ups](../benchmarks/README.md#evidence-follow-ups)
+improved whole identifier recovery. Live guidance and worker checks require
+fresh, paced replications. Next compare a multi-agent view with the existing
+Captain graph on blocker identification, navigation and stale updates.
+Only display provider waits with authoritative task-level attribution.
 Keep real editor interoperability and signed-in CLI checks separate from
 offline fixtures.
 

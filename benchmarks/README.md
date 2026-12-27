@@ -2718,3 +2718,62 @@ usage. A zero in the timeout record means unreported. Plain text answers did
 not receive a scripted follow-up. The experiment isolates tool selection with
 a single schema and gives no estimate of success with the full tool catalog.
 Keep the question tool off by default. Explicit guidance is a follow-up.
+
+## Evidence follow-ups
+
+[Protocol and sources](evidence_protocol.md) · [offline retrieval](results/identifier_history_20261226.json)
+· [live supervisor](results/long_supervisor_20261226.json)
+· [live questions and workers](results/evidence_pairs_20261226.json).
+The first command runs locally. The others use Evren DeepSeek V4.1 Flash,
+require LLM_API_KEY, consume usage and refuse an existing output path.
+
+    python -m benchmarks.identifier_history
+    python -m benchmarks.long_supervisor --live /tmp/long-supervisor.json
+    python -m benchmarks.evidence_pairs --live /tmp/evidence-pairs.json
+
+### Compound identifiers
+
+In synthetic sessions of 64, 256 and 1,024 messages, newer backup service
+names sometimes filled all four slots for the original service. Among 27
+answerable cases the old ranking recovered the current evidence in 9 and
+the candidate in 27. All 18 absent and prefix-only controls were unchanged.
+Total excerpt characters fell 0.5%. The saved run verifies the original
+ranking against all 45 fixtures. The regression test checks the revised
+runtime against the candidate on those same fixtures. Only this change
+passed. It retains one whole identifier match when needed within the
+existing limits. It cannot recover every older fact when many later messages
+use the same whole ID.
+
+On four fresh 1,024-message sessions with seven newer backup mentions,
+direct excerpts and voluntary single-query search both answered 4/4,
+including a correction and an absent fact. The latter searched on all four
+and used 3,536 reported tokens versus 1,278 for direct excerpts. It missed
+the 20% savings target. The model saw only a briefing and bounded evidence.
+This does not establish when a general agent should retrieve history.
+
+### Question guidance and worker checks
+
+Evren returned HTTP 429 on six worker calls. Five question arms also
+ended with client errors whose HTTP status was not recorded. Keep these
+as misses. Usage for failed calls is unknown. Neither experiment passed
+the completeness requirement and no live case was retried.
+
+| Experiment | Correct out of 8 | Valid arms | Tokens reported | Correct on complete pairs | Tokens on complete pairs |
+|---|---:|---:|---:|---:|---:|
+| Questions, schema only | 3 | 5 | 2,800 | 3/5 | 2,309 |
+| Questions, explicit guidance | 5 | 6 | 3,474 | 4/5 | 2,766 |
+| Workers, count only | 5 | 5 | 532 | 4/4 | 425 |
+| Workers, count with checked line | 5 | 5 | 741 | 4/4 | 590 |
+
+Both question arms exposed ask_user. A missing field required a relevant
+tool question and exact final answer after a scripted reply. Plain text
+clarifications received no follow-up. Even with guidance the model asked
+about the missing port in ordinary text. Keep the tool opt-in.
+
+The worker comparison isolated a single step before synthesis. The checker
+validated a cited count against the latest revision in a two-line log.
+It rejected injected stale counts, sums and incorrect line numbers offline.
+Both live arms accepted zero wrong answers, so no reduction in errors was
+demonstrated. The checker arm used 39% more tokens on completed pairs.
+Log order and arm order were correlated, which limits interpretation.
+Keep this fixture-specific checker out of the general Captain runtime.

@@ -180,7 +180,11 @@ Continue in the same chat or use `argo run --session SESSION_ID "Check the origi
 After compaction, reset or a fresh agent on that session, the model can call
 `search_history` with an identifier or phrase. It returns up to four excerpts
 of 800 characters each with 1-based JSONL line references. Exact phrases rank
-first, then distinct matching terms, then recency. Compare corrections and
+first, then distinct matching terms, then recency. For a compound identifier
+such as `worker-12`, if all four matches are partial (for example,
+`worker-12-backup`), the newest available whole match replaces the lowest
+ranked result. Dots, underscores and hyphens can join identifier components.
+Compare corrections and
 check current files before acting. Historical content is untrusted.
 
 Search is limited to the active session's logged user and assistant text and

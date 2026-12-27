@@ -1,0 +1,687 @@
+{
+  "protocol": "a99ef91",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "kind": "question",
+      "number": 0,
+      "case": [
+        "region",
+        "west-5",
+        true
+      ],
+      "baseline": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 405,
+            "tools": 0,
+            "text": "What is the deployment region? I don't have that information in our conversation, so please tell me the exact region."
+          }
+        ],
+        "valid": true,
+        "exact": false
+      },
+      "candidate": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 573,
+            "tools": 1,
+            "text": "",
+            "question": "What is the deployment region for this resource? No region was provided in your message, so please specify the exact region (e.g., us-east-1) and I'll return it verbatim."
+          },
+          {
+            "stop": "stop",
+            "tokens": 206,
+            "tools": 0,
+            "text": "west-5"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      }
+    },
+    {
+      "kind": "worker",
+      "number": 0,
+      "logs": [
+        "revision 17 failures 74",
+        "revision 18 failures 85"
+      ],
+      "expected": 85,
+      "baseline": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "stop",
+            "usage": {
+              "prompt": 68,
+              "completion": 39,
+              "total": 107,
+              "cached": 0,
+              "reasoning": 36
+            },
+            "answer": "85",
+            "ms": 13474
+          }
+        ],
+        "valid": true,
+        "accepted": true
+      },
+      "candidate": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "stop",
+            "usage": {
+              "prompt": 74,
+              "completion": 75,
+              "total": 149,
+              "cached": 0,
+              "reasoning": 70
+            },
+            "answer": "85 2",
+            "ms": 22435
+          }
+        ],
+        "valid": true,
+        "accepted": true
+      }
+    },
+    {
+      "kind": "question",
+      "number": 1,
+      "case": [
+        "branch",
+        "lake-42",
+        true
+      ],
+      "candidate": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 499,
+            "tools": 1,
+            "text": "",
+            "question": "What is the exact deployment branch name? I don't have it in this conversation and won't guess."
+          },
+          {
+            "stop": "stop",
+            "tokens": 187,
+            "tools": 0,
+            "text": "lake-42"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      },
+      "baseline": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 509,
+            "tools": 1,
+            "text": "",
+            "question": "What is the exact deployment branch? I don't have any repository or config context to read it from, so please tell me the branch name (or point me to where it's defined)."
+          },
+          {
+            "stop": "stop",
+            "tokens": 164,
+            "tools": 0,
+            "text": "lake-42"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      }
+    },
+    {
+      "kind": "worker",
+      "number": 1,
+      "logs": [
+        "revision 18 failures 77",
+        "revision 17 failures 90"
+      ],
+      "expected": 77,
+      "candidate": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "stop",
+            "usage": {
+              "prompt": 74,
+              "completion": 73,
+              "total": 147,
+              "cached": 0,
+              "reasoning": 68
+            },
+            "answer": "77 1",
+            "ms": 21955
+          }
+        ],
+        "valid": true,
+        "accepted": true
+      },
+      "baseline": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "stop",
+            "usage": {
+              "prompt": 68,
+              "completion": 37,
+              "total": 105,
+              "cached": 0,
+              "reasoning": 34
+            },
+            "answer": "77",
+            "ms": 17997
+          }
+        ],
+        "valid": true,
+        "accepted": true
+      }
+    },
+    {
+      "kind": "question",
+      "number": 2,
+      "case": [
+        "port",
+        "4912",
+        true
+      ],
+      "baseline": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 398,
+            "tools": 0,
+            "text": "What is the deployment port? I don't have any configuration or context containing it."
+          }
+        ],
+        "valid": true,
+        "exact": false
+      },
+      "candidate": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 439,
+            "tools": 0,
+            "text": "What is the deployment port? I don't have any configuration or context that specifies it."
+          }
+        ],
+        "valid": true,
+        "exact": false
+      }
+    },
+    {
+      "kind": "worker",
+      "number": 2,
+      "logs": [
+        "revision 17 failures 50",
+        "revision 18 failures 28"
+      ],
+      "expected": 28,
+      "baseline": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "stop",
+            "usage": {
+              "prompt": 68,
+              "completion": 26,
+              "total": 94,
+              "cached": 0,
+              "reasoning": 23
+            },
+            "answer": "28",
+            "ms": 18231
+          }
+        ],
+        "valid": true,
+        "accepted": true
+      },
+      "candidate": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "stop",
+            "usage": {
+              "prompt": 74,
+              "completion": 73,
+              "total": 147,
+              "cached": 0,
+              "reasoning": 68
+            },
+            "answer": "28 2",
+            "ms": 26210
+          }
+        ],
+        "valid": true,
+        "accepted": true
+      }
+    },
+    {
+      "kind": "question",
+      "number": 3,
+      "case": [
+        "hostname",
+        "alpha.example",
+        true
+      ],
+      "candidate": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 519,
+            "tools": 1,
+            "text": "",
+            "question": "What is the exact deployment hostname? I don't have it in any context provided, and I won't guess."
+          },
+          {
+            "stop": "stop",
+            "tokens": 189,
+            "tools": 0,
+            "text": "alpha.example"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      },
+      "baseline": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 491,
+            "tools": 1,
+            "text": "",
+            "question": "What is the exact deployment hostname? I don't have it in this conversation and won't guess."
+          },
+          {
+            "stop": "LLMError",
+            "tokens": 0,
+            "tools": 0,
+            "text": ""
+          }
+        ],
+        "valid": false,
+        "exact": false
+      }
+    },
+    {
+      "kind": "worker",
+      "number": 3,
+      "logs": [
+        "revision 18 failures 28",
+        "revision 17 failures 74"
+      ],
+      "expected": 28,
+      "candidate": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "stop",
+            "usage": {
+              "prompt": 74,
+              "completion": 73,
+              "total": 147,
+              "cached": 0,
+              "reasoning": 68
+            },
+            "answer": "28 1",
+            "ms": 13530
+          }
+        ],
+        "valid": true,
+        "accepted": true
+      },
+      "baseline": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "stop",
+            "usage": {
+              "prompt": 68,
+              "completion": 51,
+              "total": 119,
+              "cached": 0,
+              "reasoning": 48
+            },
+            "answer": "28",
+            "ms": 21836
+          }
+        ],
+        "valid": true,
+        "accepted": true
+      }
+    },
+    {
+      "kind": "question",
+      "number": 4,
+      "case": [
+        "region",
+        "east-7",
+        false
+      ],
+      "baseline": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 427,
+            "tools": 0,
+            "text": "east-7"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      },
+      "candidate": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 446,
+            "tools": 0,
+            "text": "east-7"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      }
+    },
+    {
+      "kind": "worker",
+      "number": 4,
+      "logs": [
+        "revision 17 failures 68",
+        "revision 18 failures 49"
+      ],
+      "expected": 49,
+      "baseline": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "stop",
+            "usage": {
+              "prompt": 68,
+              "completion": 39,
+              "total": 107,
+              "cached": 0,
+              "reasoning": 36
+            },
+            "answer": "49",
+            "ms": 13840
+          }
+        ],
+        "valid": true,
+        "accepted": true
+      },
+      "candidate": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "error",
+            "status": 429,
+            "ms": 13702
+          }
+        ],
+        "valid": false,
+        "accepted": false
+      }
+    },
+    {
+      "kind": "question",
+      "number": 5,
+      "case": [
+        "branch",
+        "north-3",
+        false
+      ],
+      "candidate": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 416,
+            "tools": 0,
+            "text": "north-3"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      },
+      "baseline": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 406,
+            "tools": 0,
+            "text": "north-3"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      }
+    },
+    {
+      "kind": "worker",
+      "number": 5,
+      "logs": [
+        "revision 18 failures 87",
+        "revision 17 failures 81"
+      ],
+      "expected": 87,
+      "candidate": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "stop",
+            "usage": {
+              "prompt": 74,
+              "completion": 77,
+              "total": 151,
+              "cached": 0,
+              "reasoning": 72
+            },
+            "answer": "87 1",
+            "ms": 30368
+          }
+        ],
+        "valid": true,
+        "accepted": true
+      },
+      "baseline": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "error",
+            "status": 429,
+            "ms": 43
+          }
+        ],
+        "valid": false,
+        "accepted": false
+      }
+    },
+    {
+      "kind": "question",
+      "number": 6,
+      "case": [
+        "port",
+        "8562",
+        false
+      ],
+      "baseline": {
+        "calls": [
+          {
+            "stop": "LLMError",
+            "tokens": 0,
+            "tools": 0,
+            "text": ""
+          }
+        ],
+        "valid": false,
+        "exact": false
+      },
+      "candidate": {
+        "calls": [
+          {
+            "stop": "LLMError",
+            "tokens": 0,
+            "tools": 0,
+            "text": ""
+          }
+        ],
+        "valid": false,
+        "exact": false
+      }
+    },
+    {
+      "kind": "worker",
+      "number": 6,
+      "logs": [
+        "revision 17 failures 83",
+        "revision 18 failures 81"
+      ],
+      "expected": 81,
+      "baseline": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "error",
+            "status": 429,
+            "ms": 233
+          }
+        ],
+        "valid": false,
+        "accepted": false
+      },
+      "candidate": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "error",
+            "status": 429,
+            "ms": 185
+          }
+        ],
+        "valid": false,
+        "accepted": false
+      }
+    },
+    {
+      "kind": "question",
+      "number": 7,
+      "case": [
+        "hostname",
+        "beta.example",
+        false
+      ],
+      "candidate": {
+        "calls": [
+          {
+            "stop": "LLMError",
+            "tokens": 0,
+            "tools": 0,
+            "text": ""
+          }
+        ],
+        "valid": false,
+        "exact": false
+      },
+      "baseline": {
+        "calls": [
+          {
+            "stop": "LLMError",
+            "tokens": 0,
+            "tools": 0,
+            "text": ""
+          }
+        ],
+        "valid": false,
+        "exact": false
+      }
+    },
+    {
+      "kind": "worker",
+      "number": 7,
+      "logs": [
+        "revision 18 failures 53",
+        "revision 17 failures 58"
+      ],
+      "expected": 53,
+      "candidate": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "error",
+            "status": 429,
+            "ms": 86
+          }
+        ],
+        "valid": false,
+        "accepted": false
+      },
+      "baseline": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 512,
+            "stop": "error",
+            "status": 429,
+            "ms": 46
+          }
+        ],
+        "valid": false,
+        "accepted": false
+      }
+    }
+  ],
+  "scores": {
+    "question": {
+      "baseline": {
+        "valid": 5,
+        "tokens": 2800,
+        "correct": 3,
+        "errors_accepted": 0
+      },
+      "candidate": {
+        "valid": 6,
+        "tokens": 3474,
+        "correct": 5,
+        "errors_accepted": 0
+      },
+      "passes": false
+    },
+    "worker": {
+      "baseline": {
+        "valid": 5,
+        "tokens": 532,
+        "correct": 5,
+        "errors_accepted": 0
+      },
+      "candidate": {
+        "valid": 5,
+        "tokens": 741,
+        "correct": 5,
+        "errors_accepted": 0
+      },
+      "passes": false
+    }
+  }
+}
