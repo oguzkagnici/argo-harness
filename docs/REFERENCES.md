@@ -111,6 +111,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Captain scheduling | [Serial and parallel replay](../benchmarks/captain.py) |
 | Stage 7 competition | [Paired proposals](../benchmarks/worktree_competition.py) · [Local grading](../benchmarks/grade_competition.py) · [Mutation control](../benchmarks/competition_replay.py) · [Public reproducer replay](../benchmarks/competition_witness.py) |
 | Function calls and routing | [BFCL pilot](../benchmarks/bfcl_pilot.py) · [Multi-turn traces](../benchmarks/bfcl_multi_turn.py) · [Role replay](../benchmarks/role_replay.py) · [Reviewer choice](../benchmarks/reviewer_router.py) |
+| Matched routing | [Protocol](../benchmarks/matched_routes_protocol.md) · [Two-provider quota replay](../benchmarks/matched_routes.py) |
 | Managed routing | [Provider fault simulator](../benchmarks/provider_sim.py) · [Fixed versus task preference](../benchmarks/managed_routes.py) · [Measurements](../benchmarks/README.md#managed-routing-control) |
 | Provider protocols and budgets | [Wire parity](../benchmarks/provider_parity.py) · [Concurrency](../benchmarks/provider_capacity.py) · [Limits and fallback](../benchmarks/provider_scheduling.py) |
 | Context and question retention | [Policy matrix](../benchmarks/context_bench.py) · [Live token chain](../benchmarks/context_live.py) · [Question anchor](../benchmarks/question_anchor.py) |

@@ -1,0 +1,126 @@
+{
+  "forward": {
+    "general_first": {
+      "routes": [
+        "general",
+        "general",
+        "general",
+        "general",
+        "reviewer",
+        "reviewer",
+        "reviewer",
+        "reviewer"
+      ],
+      "attempts": 9,
+      "rejected": 1,
+      "completed": 8,
+      "used": {
+        "general": 4,
+        "reviewer": 4
+      },
+      "matches": 4
+    },
+    "reviewer_first": {
+      "routes": [
+        "reviewer",
+        "reviewer",
+        "reviewer",
+        "reviewer",
+        "general",
+        "general",
+        "general",
+        "general"
+      ],
+      "attempts": 9,
+      "rejected": 1,
+      "completed": 8,
+      "used": {
+        "general": 4,
+        "reviewer": 4
+      },
+      "matches": 4
+    },
+    "preference": {
+      "routes": [
+        "reviewer",
+        "general",
+        "reviewer",
+        "general",
+        "general",
+        "reviewer",
+        "reviewer",
+        "general"
+      ],
+      "attempts": 8,
+      "rejected": 0,
+      "completed": 8,
+      "used": {
+        "general": 4,
+        "reviewer": 4
+      },
+      "matches": 6
+    }
+  },
+  "reverse": {
+    "general_first": {
+      "routes": [
+        "general",
+        "general",
+        "general",
+        "general",
+        "reviewer",
+        "reviewer",
+        "reviewer",
+        "reviewer"
+      ],
+      "attempts": 9,
+      "rejected": 1,
+      "completed": 8,
+      "used": {
+        "general": 4,
+        "reviewer": 4
+      },
+      "matches": 4
+    },
+    "reviewer_first": {
+      "routes": [
+        "reviewer",
+        "reviewer",
+        "reviewer",
+        "reviewer",
+        "general",
+        "general",
+        "general",
+        "general"
+      ],
+      "attempts": 9,
+      "rejected": 1,
+      "completed": 8,
+      "used": {
+        "general": 4,
+        "reviewer": 4
+      },
+      "matches": 4
+    },
+    "preference": {
+      "routes": [
+        "general",
+        "reviewer",
+        "reviewer",
+        "general",
+        "general",
+        "reviewer",
+        "general",
+        "reviewer"
+      ],
+      "attempts": 8,
+      "rejected": 0,
+      "completed": 8,
+      "used": {
+        "general": 4,
+        "reviewer": 4
+      },
+      "matches": 6
+    }
+  }
+}
