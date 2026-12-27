@@ -1,0 +1,17 @@
+{
+  "protocol": "e518899",
+  "transient": {
+    "normal": 1,
+    "restart": 0,
+    "cancel": 0,
+    "expiry": 0,
+    "lost_ack": 0
+  },
+  "durable": {
+    "normal": 1,
+    "restart": 1,
+    "cancel": 0,
+    "expiry": 0,
+    "lost_ack": 1
+  }
+}
