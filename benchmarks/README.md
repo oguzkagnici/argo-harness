@@ -2849,3 +2849,31 @@ committing a reply. Competing writers use independent SQLite connections.
 Assertions check the saved call ID, exact answer, single claim and absence
 of approvals. This measures restart semantics only. Model behavior and
 arbitrary external side effects are outside this screen.
+
+### Matched routing budgets
+
+Run `python -m benchmarks.matched_routes`. The [predeclared screen](matched_routes_protocol.md)
+compares the existing managed routing options on eight tasks. Each arm
+has four successful requests per endpoint and nine total HTTP attempts.
+[CI](https://github.com/oguzkagnici/argo-harness/actions/runs/52175658453)
+verified that the [measured dispatches](../tests/test_matched_routes.py)
+matched the [expected traces](results/matched_routes_expected.json), including
+the order of the selected models.
+
+| Policy | Forward matches | Reverse matches | Completed per order | Attempts per order | HTTP 429 per order |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| General first | 4/8 | 4/8 | 8/8 | 9 | 1 |
+| Reviewer first | 4/8 | 4/8 | 8/8 | 9 | 1 |
+| Review preference | 6/8 | 6/8 | 8/8 | 8 | 0 |
+
+Both fixed orders exhausted the preferred endpoint and recovered through
+fallback. The review preference distributed requests evenly without an
+overflow attempt. It missed “Please check the diff for defects” and sent
+“Review the notes and draft a summary” to the reviewer. The classifier
+uses the opening word. These two prompts expose opposite errors.
+
+The tasks are balanced and the reverse order repeats the same eight inputs.
+These scores measure agreement with operator labels under synthetic quotas.
+They establish no quality, latency or monetary advantage. Keep the rule
+optional. Next run the same policies on distinct live models, counting
+timeouts, failed requests and actual spend under equal per-arm caps.
