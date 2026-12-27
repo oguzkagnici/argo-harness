@@ -101,6 +101,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Area | Scripts |
 |---|---|
 | Code generation and repair | [HumanEval](../benchmarks/humaneval.py) · [SWE-bench Lite](../benchmarks/swebench_lite.py) · [Local repair](../benchmarks/repair.py) |
+| Mission view | [Protocol](../benchmarks/mission_protocol.md) · [Navigation and status replay](../benchmarks/mission_view.py) |
 | Evidence follow-ups | [Protocol](../benchmarks/evidence_protocol.md) · [Live clarification and worker checks](../benchmarks/evidence_pairs.py) · [Long identifier histories](../benchmarks/identifier_history.py) · [Long supervisor](../benchmarks/long_supervisor.py) |
 | Interactive requests | [Protocol](../benchmarks/attention_protocol.md) · [Questions and waits](../benchmarks/attention.py) · [Live question use](../benchmarks/question_use.py) |
 | Paired orchestration | [Protocol](../benchmarks/orchestration_protocol.md) · [Captain](../benchmarks/captain_pairs.py) · [Supervisor](../benchmarks/supervisor_pairs.py) · [Concurrent fallback](../benchmarks/fallback_bursts.py) |
