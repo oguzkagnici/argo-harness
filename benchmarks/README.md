@@ -2777,3 +2777,56 @@ Both live arms accepted zero wrong answers, so no reduction in errors was
 demonstrated. The checker arm used 39% more tokens on completed pairs.
 Log order and arm order were correlated, which limits interpretation.
 Keep this fixture-specific checker out of the general Captain runtime.
+
+## Mission view and paced replication
+
+The [protocol](mission_protocol.md) covers two independent comparisons
+against 695f7e8. The [Chromium results](results/mission_view_20261227.json)
+use synthetic snapshots with real workspace assets. Run
+`python -m benchmarks.mission_view` with Chromium, Playwright and the baseline
+revision available. The offline suite tests the working assets only.
+
+| From the dependent task | Previous graph | Mission view |
+|---|---:|---:|
+| Open worker session | 2 actions | 1 action |
+| Open exact pending request | 2 actions | 1 action |
+| Identify failed prerequisite on dependent card | No | Yes |
+
+Results matched at 1360 px using keyboard activation and 390 px using
+touch. The baseline already showed failed status on the prerequisite
+itself. Neither version overflowed horizontally, rolled back a completed
+task on delayed replay or submitted a write. Removing an approval before
+the new direct link resolved produced an unavailable notice. Automation
+knew the target beforehand. No human discovery or comprehension time was
+measured. The [workspace test](../tests/test_live_workspace.py) also
+navigates delegated goals in both directions. [Server checks](../tests/test_mission_view.py)
+cover usage deduplication, cache invalidation and unavailable sessions.
+
+### Paced model replication
+
+[Fresh paired results](results/evidence_replication_20261227.json) on
+Evren DeepSeek V4.1 Flash. Run with LLM_API_KEY and a fresh output path.
+This consumes provider usage.
+
+    python -m benchmarks.evidence_pairs --live --replicate /tmp/replication.json
+
+All 16 pairs completed with reported usage. No retries. Up to two trials
+were active with inference starts spaced by at least six seconds. This
+run cannot isolate the effect of pacing from changes in provider load.
+Keep the [incomplete pilot](#question-guidance-and-worker-checks) separate.
+
+| Arm | Correct | Reported tokens |
+|---|---:|---:|
+| Question schema only | 6/8 | 3,616 |
+| Explicit guidance | 7/8 | 4,377 |
+| Numeric worker answer | 8/8 | 887 |
+| Worker answer with verified line | 8/8 | 1,156 |
+
+Both question arms returned all four supplied values without asking.
+Guidance improved structured completion on missing values from 2/4 to
+3/4. Both asked for the port in ordinary chat, which received no scripted
+response. The threshold required eight exact answers and two extra successes.
+For workers, log order varied independently of arm order. No incorrect
+answer was accepted in either arm. Citations added 30.3% tokens, exceeding
+the 25% budget without reducing errors. These small, machine-checkable
+logs do not represent all Captain tasks. Keep both model policies unchanged.

@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from benchmarks import evidence_pairs as live, long_supervisor
 
 RESULTS = Path(__file__).resolve().parents[1] / "benchmarks/results"
@@ -21,9 +23,13 @@ def test_citation_faults():
             assert not live.supported(logs, invalid)
 
 
-def test_paired_scores():
-    report = json.loads((RESULTS / "evidence_pairs_20261226.json").read_text())
-    for row, fixture in zip(report["rows"], live.cases(), strict=True):
+@pytest.mark.parametrize("filename,fixtures", [
+    ("evidence_pairs_20261226.json", live.cases),
+    ("evidence_replication_20261227.json", live.replication),
+])
+def test_paired_scores(filename, fixtures):
+    report = json.loads((RESULTS / filename).read_text())
+    for row, fixture in zip(report["rows"], fixtures(), strict=True):
         assert all(row[k] == v for k, v in fixture.items())
         for name in ("baseline", "candidate"):
             entry = row[name]

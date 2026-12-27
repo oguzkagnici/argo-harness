@@ -16,9 +16,11 @@ The [retrospective audit](DECISIONS.md#retrospective-audit--2026-12-26)
 tracks missing comparisons for shipped features. The [paired orchestration
 screens](../benchmarks/README.md#paired-orchestration) leave worker count,
 retrieval and fallback defaults unchanged. The [evidence follow-ups](../benchmarks/README.md#evidence-follow-ups)
-improved whole identifier recovery. Live guidance and worker checks require
-fresh, paced replications. Next compare a multi-agent view with the existing
-Captain graph on blocker identification, navigation and stale updates.
+improved whole identifier recovery. The [mission view](gui/README.md#mission-view)
+now covers Captain and delegated goals in GUI Phase 3. The [paced replication](../benchmarks/README.md#paced-model-replication)
+leaves question and worker prompts unchanged. Next compare durable questions
+across restarts, including duplicate replies, expiry, cancellation and the
+independent approval boundary. Test heterogeneous routing on matched budgets.
 Only display provider waits with authoritative task-level attribution.
 Keep real editor interoperability and signed-in CLI checks separate from
 offline fixtures.

@@ -445,6 +445,23 @@ class GoalQueue:
                       started_at,finished_at,session_id,result,error,attempts,worker_id,heartbeat_at,
                       pause_requested FROM goals ORDER BY created_at DESC LIMIT ?""", (limit,)).fetchall()]
 
+    def _mission_nodes(self, ids: list[str]) -> list[dict[str, Any]]:
+        """Only display fields. Never link private specialist transcripts."""
+        marks = ",".join("?" for _ in ids)
+        rows = self.db.execute(f"""
+            SELECT id, status, substr(goal,1,140) AS title, started_at, updated_at, finished_at,
+                   CASE WHEN coalesce(specialist,'')='' THEN session_id END AS session_id
+            FROM goals WHERE id IN ({marks})""", ids)
+        nodes = {r["id"]: dict(r, needs=[]) for r in rows}
+        approvals = self.db.execute(f"""
+            SELECT goal_id, min(id) AS id FROM approvals
+            WHERE status='pending' AND goal_id IN ({marks}) GROUP BY goal_id HAVING count(*)=1""", ids)
+        for request in approvals:
+            node = nodes.get(request["goal_id"])
+            if node and node["status"] == "awaiting_approval":
+                node["approval_id"] = request["id"]
+        return [nodes[key] for key in ids if key in nodes]
+
     def goal_history(self, gid: str, limit: int = 50, before: int | None = None) -> dict[str, Any] | None:
         limit = max(1, min(100, limit))
         rows = self.db.execute(
@@ -462,15 +479,15 @@ class GoalQueue:
         latest = rows[0]
         goal = {key: latest[key] for key in ("id", "status", "session_id", "attempts", "checkpoint_at")}
         if (latest["source"] or "").startswith("captain:"):
-            nodes = self.db.execute(
-                "SELECT id,status,substr(goal,1,140) AS title FROM goals WHERE source=? ORDER BY rowid",
-                (latest["source"],)).fetchall()
-            needs = {node["id"]: [] for node in nodes}
+            ids = [r["id"] for r in self.db.execute(
+                "SELECT id FROM goals WHERE source=? ORDER BY rowid", (latest["source"],))]
+            nodes = self._mission_nodes(ids)
+            needs = {node["id"]: node["needs"] for node in nodes}
             for edge in self.db.execute("SELECT e.* FROM captain_edges e JOIN goals g ON e.goal=g.id "
                                         "WHERE g.source=? ORDER BY e.rowid", (latest["source"],)):
-                needs[edge["goal"]].append(edge["needs"])
-            goal["mission"] = _scrub({"name": latest["source"][8:],
-                               "nodes": [dict(node, needs=needs[node["id"]]) for node in nodes]})
+                if edge["goal"] in needs:
+                    needs[edge["goal"]].append(edge["needs"])
+            goal["mission"] = _scrub({"name": latest["source"][8:], "nodes": nodes})
         if latest["specialist"]:
             goal["specialist"] = latest["specialist"].partition(":")[0]
         goal["pause_requested"] = bool(latest["pause_requested"])
@@ -489,6 +506,11 @@ class GoalQueue:
                 goal["parent_id"] = link["parent_id"]
             else:
                 goal.setdefault("children", []).append({"id": link["child_id"], "status": link["status"]})
+        if links and "mission" not in goal:
+            parent = goal.get("parent_id", gid)
+            ids = [parent] + [r["child_id"] for r in self.db.execute(
+                "SELECT child_id FROM goal_dependencies WHERE parent_id=? ORDER BY position", (parent,))]
+            goal["team"] = _scrub({"kind": "delegation", "nodes": self._mission_nodes(ids)})
         events = [{"seq": row["seq"], "kind": row["kind"], "at": row["at"], "details": json.loads(row["details"])}
                   for row in rows[:limit] if row["seq"] is not None]
         return {"goal": goal, "events": events, "next_before": events[-1]["seq"] if len(rows) > limit else None}

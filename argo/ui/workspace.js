@@ -101,7 +101,7 @@ function drawList() {
     }
     const running = tab === "sessions" && run?.project === project && run.session === row.id;
     const status = running ? "Running" : row.review ? row.review.state + " · " + date(row.review.checked_at) :
-      label(row.status || row.stop_reason || row.source || row.id);
+      label(row.displayStatus || row.status || row.stop_reason || row.source || row.id);
     add(item, "small", status);
     if (row.latest_task && row.latest_task !== row.goal) add(item, "span", row.latest_task, "peek");
     item.onclick = () => select(tab, row.id);
@@ -125,7 +125,7 @@ function show(row, state, metadata, update = false) {
   $("inspector").replaceChildren();
   const mood = ["done", "final"].includes(state) ? "good" :
     ["failed", "error", "interrupted"].includes(state) ? "bad" :
-    ["pending", "paused", "awaiting_approval"].includes(state) ? "warn" : "";
+    ["pending", "blocked", "paused", "awaiting_approval"].includes(state) ? "warn" : "";
   const meta = add($("summary"), "div", "", "meta");
   add(meta, "span", label(state || "In progress or incomplete"), "status " + mood);
   add(meta, "small", row.id);
@@ -171,14 +171,26 @@ function events(page, prepend = false) {
   cursor = page.next_before;
   $("more").hidden = !cursor;
 }
+function elapsed(node) {
+  if (!node.started_at) return "";
+  const end = node.finished_at || (node.status === "running" ? Date.now() / 1000 : node.updated_at);
+  if (!end || end < node.started_at) return "";
+  const seconds = Math.floor(end - node.started_at);
+  if (seconds < 60) return seconds + "s";
+  if (seconds < 3600) return Math.floor(seconds / 60) + "m " + seconds % 60 + "s";
+  return Math.floor(seconds / 3600) + "h " + Math.floor(seconds / 60) % 60 + "m";
+}
+
 function renderMission(mission, current) {
   const graph = add($("summary"), "section", "");
   graph.id = "mission";
-  graph.setAttribute("aria-label", "Captain task graph");
+  const team = mission.kind === "delegation";
+  graph.setAttribute("aria-label", team ? "Delegated goals" : "Captain task graph");
   const nodes = mission.nodes;
   const complete = nodes.filter(n => n.status === "done").length;
-  add(graph, "strong", "Captain · " + mission.name);
-  add(graph, "small", complete + " of " + nodes.length + " complete");
+  const heading = add(graph, "div", "", "mission-heading");
+  add(heading, "strong", team ? "Delegated work" : "Captain · " + mission.name);
+  add(heading, "small", complete + " of " + nodes.length + " complete");
   const progress = add(graph, "progress", "");
   progress.max = nodes.length;
   progress.value = complete;
@@ -186,23 +198,57 @@ function renderMission(mission, current) {
   const index = new Map(), lanes = [];
   for (const [i, node] of nodes.entries()) {
     const parents = node.needs.map(key => index.get(key)).filter(Boolean);
-    const depth = Math.max(0, ...parents.map(p => p.depth + 1));
+    const depth = team ? Number(i > 0) : Math.max(0, ...parents.map(p => p.depth + 1));
     index.set(node.id, {number: i + 1, depth, status: node.status});
     if (!lanes[depth]) {
-      if (depth) add(graph, "span", "↓", "flow");
+      if (depth) add(graph, "span", team ? "Child goals" : "Stage " + (depth + 1), "flow");
       lanes[depth] = add(graph, "div", "", "lane");
     }
-    const card = add(lanes[depth], "button", "");
+    const blockers = parents.filter(p => p.status !== "done");
+    const failures = blockers.filter(p => ["failed","interrupted","cancelled"].includes(p.status));
+    const waiting = node.status === "pending" && blockers.length;
+    const shell = add(lanes[depth], "div", "", "worker");
+    shell.dataset.state = failures.length && waiting ? "failed" : node.status;
+    shell.dataset.goal = node.id;
+    const card = add(shell, "button", "", "task");
     card.onclick = () => select("goals", node.id);
     card.setAttribute("aria-current", String(current === node.id));
-    const waiting = node.status === "pending" && parents.some(p => p.status !== "done");
-    card.dataset.state = node.status;
-    add(card, "small", "#" + (i + 1) + " · " + (waiting ? "Blocked" : label(node.status)));
-    add(card, "span", node.title);
-    if (parents.length) add(card, "small", "After " + parents.map(p => "#" + p.number).join(", "));
+    const role = team && !i ? "Parent" : "#" + (i + 1);
+    const state = waiting ? "Blocked" : label(node.status);
+    add(card, "small", role + " · " + state, "phase");
+    add(card, "span", node.title || node.id, "task-name");
+    if (parents.length) {
+      const prefix = waiting ? "Blocked by " : "After ";
+      add(card, "small", prefix + (waiting ? blockers : parents).map(p =>
+        "#" + p.number + (failures.includes(p) ? " (" + label(p.status) + ")" : "")).join(", "));
+    }
+    for (const item of node.usage || []) {
+      add(card, "small", item.model + " · " + item.tokens.toLocaleString() + " tokens", "usage");
+    }
+    const duration = elapsed(node);
+    if (duration) {
+      const time = add(card, "small", duration, "elapsed");
+      time.title = "Elapsed since latest worker claim";
+      if (node.status === "running") time.dataset.start = node.started_at;
+    }
+    const jump = (text, tab, id) => {
+      const actions = shell.querySelector(".jumps") || add(shell, "div", "", "jumps");
+      const button = add(actions, "button", text, "jump");
+      button.setAttribute("aria-label", text + " · " + (node.title || node.id));
+      button.onclick = () => select(tab, id);
+    };
+    if (node.session_id) jump("Session", "sessions", node.session_id);
+    if (node.status === "awaiting_approval" && node.approval_id)
+      jump("Review", "approvals", node.approval_id);
   }
   $("summary").querySelector("h3").before(graph);
 }
+setInterval(() => {
+  for (const clock of document.querySelectorAll("#mission [data-start]")) {
+    clock.textContent = elapsed({status:"running", started_at:Number(clock.dataset.start)});
+  }
+}, 1000);
+
 function waitReason(g) {
   if (g.status === "awaiting_approval") return "Waiting for approval";
   if (g.status === "paused") return "Paused by operator";
@@ -221,17 +267,47 @@ function waitReason(g) {
 
 function renderGoal(page, row) {
   const g = page.goal;
-  show(row || g, g.status, {Specialist: g.specialist, Retries: g.attempts,
+  const reason = waitReason(g);
+  const state = g.status === "pending" && reason ? "blocked" : g.status;
+  const focus = document.activeElement;
+  const activeGoal = focus.closest("#mission [data-goal]")?.dataset.goal;
+  show(row || g, state, {Specialist: g.specialist, Retries: g.attempts,
     "Pause waiting for": label(g.pause_waiting_for), Checkpoint: date(g.checkpoint_at),
     "Last tool": g.last_tool_result?.name}, true);
-  const reason = waitReason(g);
   if (reason) add($("summary"), "p", reason, "wait-reason");
-  if (g.mission) renderMission(g.mission, g.id);
+  const mission = g.mission || g.team;
+  if (mission) {
+    // A dependency can change without a new event on the selected goal.
+    const states = new Map(mission.nodes.map(n => [n.id, n.status]));
+    for (const node of mission.nodes) {
+      const item = lists.goals.find(r => r.id === node.id);
+      if (!item) continue;
+      item.status = node.status;
+      item.displayStatus = node.status === "pending" && node.needs.some(key => states.get(key) !== "done")
+        ? "blocked" : node.status;
+    }
+    drawList();
+    renderMission(mission, g.id);
+    const attention = mission.nodes.filter(n => ["failed", "interrupted", "awaiting_approval"].includes(n.status));
+    if (attention.length) add($("inspector"), "h3", "Needs attention");
+    for (const worker of attention) {
+      const button = link(worker.title, "goals", worker.id);
+      add(button, "small", label(worker.status), "worker-alert");
+    }
+    if (activeGoal) {
+      const card = [...document.querySelectorAll("#mission .worker")].find(n => n.dataset.goal === activeGoal);
+      const buttons = card?.querySelectorAll("button") || [];
+      const same = [...buttons].find(b => b.getAttribute("aria-label") === focus.getAttribute("aria-label"));
+      (same || buttons[0])?.focus({preventScroll:true});
+    }
+  }
   if (g.status === "interrupted") {
     add($("summary"), "p", "A tool may have already run. Check its effect before retrying.", "warn");
   }
   if (g.parent_id) link("Parent · " + g.parent_id, "goals", g.parent_id);
-  if (g.session_id && !g.specialist) link("View session", "sessions", g.session_id);
+  const selected = mission?.nodes.find(n => n.id === g.id);
+  const session = mission ? selected?.session_id : g.session_id;
+  if (session && !g.specialist) link("View session", "sessions", session);
   if (g.children?.length) add($("inspector"), "h3", "Child goals");
   const priority = child => child.status === "awaiting_approval" ? 0 : child.status === "done" ? 2 : 1;
   for (const child of [...(g.children || [])].sort((a,b) => priority(a) - priority(b))) {
@@ -244,8 +320,8 @@ function renderGoal(page, row) {
   if (g.status === "paused" || (g.status === "waiting_children" && g.pause_requested)) control("resume");
   else if (["running","pending","waiting_children"].includes(g.status) && !g.pause_requested) control("pause");
   if (g.status === "awaiting_approval") {
-    const decision = lists.approvals.find(r => r.goal_id === g.id);
-    if (decision) link("Review approvals", "approvals", decision.id);
+    const decision = mission ? selected?.approval_id : lists.approvals.find(r => r.goal_id === g.id)?.id;
+    if (decision) link("Review approvals", "approvals", decision);
     else add($("inspector"), "p", "No matching approval loaded. Refresh to check again.");
   }
   function control(verb) {
@@ -840,7 +916,7 @@ async function follow(head) {
         head = frame.head;
         const row = lists.goals.find(r => r.id === goal);
         if (row) row.status = frame.goal.status;
-        drawList();
+        if (!frame.goal.mission && !frame.goal.team) drawList();
         renderGoal(frame, row);
         if (frame.after === null) $("events").replaceChildren();
         events(frame, frame.after !== null);

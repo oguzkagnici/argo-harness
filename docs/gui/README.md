@@ -71,6 +71,31 @@ Search filters the loaded 30 sessions, 50 goals or pending requests. History
 pages show 50 events, newest first. Refresh reloads the lists. Idle session
 and request lists refresh every 15 seconds outside review or drafting.
 
+## Mission view
+
+Open **Standalone → Goals** and choose a Captain task or a delegated goal.
+Captain cards are grouped by dependency depth. The number on a blocked
+card identifies the tasks it needs. A delegated group shows the parent and
+its children together. Choose a card to inspect that goal. **Needs attention**
+links to failed, interrupted and approval-blocked workers.
+
+**Session** opens an available conversation. **Review** opens a single
+pending approval without deciding it. A removed request cannot redirect to
+a different one. Specialist conversations stay private. A worker without
+a recorded session or usage has no corresponding link or estimate.
+
+Model and token totals cover recorded responses in the worker session.
+Elapsed time starts at the latest claim, including time spent in that
+attempt, and stops at the finish or last recorded state change. Active
+clocks use the browser clock and can be affected by clock skew. This is
+not cumulative execution time across retries. The graph uses the existing
+goal stream and updates as the selected goal or its peers change.
+
+![Mission view with a failed prerequisite and two blocked tasks](mission-light.png)
+
+[Dark appearance](mission-dark.png) · [Browser comparison](../../benchmarks/README.md#mission-view-and-paced-replication).
+Both screenshots use synthetic records.
+
 ## Phase 0 · Offline design study
 
 [Open the prototype source](index.html) · [White sailboat SVG](argo.svg)

@@ -1840,3 +1840,18 @@ tokens. The [live guidance and worker checks](../benchmarks/README.md#question-g
 were incomplete, so keep existing prompts and Captain behavior. For a fresh
 replication, pace requests across experiments. The question and voluntary
 search runners now retain HTTP status codes when available. Do not backfill missing calls in this sample.
+
+## Mission view and paced models (2026-12-27)
+
+Adopt the [mission view](gui/README.md#mission-view) for Captain and
+delegated goals. The [paired navigation test](../benchmarks/README.md#mission-view-and-paced-replication)
+showed fewer activations while preserving the target. Reuse the existing
+queue and event stream. Add only observed model totals and claim timestamps.
+Leave missing telemetry blank. Avoid assigning a provider wait reason without
+a goal-specific signal.
+
+The [paced replication](../benchmarks/README.md#paced-model-replication)
+completed all 16 pairs. Explicit question guidance missed one structured
+answer. Worker citations tied on accuracy at higher usage. Retain opt-in
+questions and the existing Captain prompt. Evaluate heterogeneous evidence
+and error-prone synthesis separately before expanding verification.

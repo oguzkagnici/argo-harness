@@ -6,6 +6,9 @@ from pathlib import Path
 import random
 import re
 import tempfile
+from unittest.mock import patch
+
+from argo.llm.client import LLMClient
 
 from .continuity_eval import PRIMARY, call, config, successful
 from .question_use import arm
@@ -82,16 +85,48 @@ def score(rows):
     return result
 
 
-async def run(path):
+def replication():
+    rng = random.Random(843)
+    values = ("south-2", "pine-91", "6241", "teal.example", "east-4", "reef-67", "7825", "navy.example")
+    for i, value in enumerate(values):
+        yield dict(kind="question", number=i, case=[FIELDS[i % 4], value, i < 4])
+        counts = rng.sample(range(1, 99), 2 + int(i >= 4))
+        logs = [f"revision {19-len(counts)+j} failures {v}" for j, v in enumerate(counts)]
+        if i % 4 >= 2:
+            logs.reverse()
+        yield dict(kind="worker", number=i, logs=logs, expected=counts[-1])
+
+
+def paced_chat(interval):
+    original = LLMClient.chat
+    lock = asyncio.Lock()
+    last = None
+
+    async def chat(client, *args, **kwargs):
+        nonlocal last
+        async with lock:
+            clock = asyncio.get_running_loop().time
+            if last is not None:
+                await asyncio.sleep(max(0, last + interval - clock()))
+            last = clock()
+        return await original(client, *args, **kwargs)
+    return chat
+
+
+async def run(path, replicate=False):
     path.touch(exist_ok=False)
-    report = dict(protocol="a99ef91", model=PRIMARY, rows=list(cases()))
+    report = dict(protocol="a25184d" if replicate else "a99ef91", model=PRIMARY,
+                  rows=list(replication() if replicate else cases()))
     with tempfile.TemporaryDirectory() as folder:
         cfg = config(Path(folder))
-        sem = asyncio.Semaphore(4)
+        sem = asyncio.Semaphore(2 if replicate else 4)
 
         async def trial(row):
             async with sem:
-                for candidate in ([True, False] if row["number"] % 2 else [False, True]):
+                first = bool(row["number"] % 2)
+                if replicate and row["kind"] == "question" and row["number"] >= 4:
+                    first = not first
+                for candidate in (first, not first):
                     if row["kind"] == "question":
                         record = await arm(cfg, row["case"], True, GUIDANCE if candidate else "")
                     else:
@@ -99,7 +134,8 @@ async def run(path):
                     row["candidate" if candidate else "baseline"] = record
                     path.write_text(json.dumps(report, indent=2) + "\n")
 
-        await asyncio.gather(*(trial(row) for row in report["rows"]))
+        with patch.object(LLMClient, "chat", paced_chat(6) if replicate else LLMClient.chat):
+            await asyncio.gather(*(trial(row) for row in report["rows"]))
         report["scores"] = score(report["rows"])
         path.write_text(json.dumps(report, indent=2) + "\n")
         print(report["scores"])
@@ -109,4 +145,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true", required=True)
     parser.add_argument("output", type=Path)
-    asyncio.run(run(parser.parse_args().output))
+    parser.add_argument("--replicate", action="store_true")
+    args = parser.parse_args()
+    asyncio.run(run(args.output, args.replicate))

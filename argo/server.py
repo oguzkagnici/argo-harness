@@ -12,8 +12,11 @@ from __future__ import annotations
 import asyncio
 import contextlib
 from contextvars import ContextVar
+from functools import lru_cache
 import html
 import json
+import os
+import stat
 import time
 import uuid
 from pathlib import Path
@@ -852,11 +855,52 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     async def resume_goal(goal_id: str, request: Request) -> dict[str, Any]:
         return control_goal(goal_id, request, paused=False)
 
+    @lru_cache(maxsize=128)
+    def mission_usage(path, inode, modified, size):
+        # Cache only small aggregates, never prompts, tool results or transcripts.
+        def responses():
+            fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+            with os.fdopen(fd, encoding="utf8", errors="replace") as stream:
+                info = os.fstat(fd)
+                if not stat.S_ISREG(info.st_mode) or info.st_ino != inode:
+                    return
+                for line in stream:
+                    try:
+                        event = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(event, dict) and event.get("type") == "usage":
+                        yield event
+
+        totals = usage_by_model(responses(), {})
+        return _scrub([dict(model=name, tokens=row["tokens"]) for name, row in totals.items()])
+
+    def add_usage(nodes):
+        for node in nodes:
+            if not node.get("session_id"):
+                continue
+            try:
+                path = _session_path(node["session_id"])
+                info = path.stat()
+                node["usage"] = mission_usage(path, info.st_ino, info.st_mtime_ns, info.st_size)
+            except (HTTPException, OSError, ValueError, TypeError, AttributeError, OverflowError):
+                # Unavailable or malformed usage must not take down the graph.
+                node.pop("session_id", None)
+
+    async def monitored_history(goal_id, limit=50, before=None):
+        history = queue.goal_history(goal_id, limit, before)
+        if history:
+            goal = history["goal"]
+            graph = goal.get("mission") or goal.get("team")
+            if graph:
+                await asyncio.to_thread(add_usage, graph["nodes"])
+        return history
+
     @app.get("/v1/goals/{goal_id}/history")
     async def goal_history(goal_id: str, request: Request, limit: int = Query(50, ge=1, le=100),
                            before: int | None = Query(None, ge=1)) -> dict[str, Any]:
         authorize(request)
-        history = queue.goal_history(goal_id, limit, before)
+        history = await monitored_history(goal_id, limit, before)
         if history is None:
             raise HTTPException(404, "goal not found")
         return history
@@ -872,7 +916,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             last = None
             heartbeat = time.monotonic()
             while True:
-                history = queue.goal_history(goal_id)
+                history = await monitored_history(goal_id)
                 if history is None:
                     return
                 frame = _goal_update(history, cursor)

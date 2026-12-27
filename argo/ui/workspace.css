@@ -256,15 +256,27 @@ body.shared { display:block; padding:12px }
 #mission { padding:15px; margin:14px 0 }
 #mission small { display:block; color:var(--dim); font-size:12px; margin:4px 0 }
 #mission progress { width:100%; height:6px; accent-color:var(--good); margin-bottom:10px }
-#mission .lane { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr)); gap:9px }
-#mission .flow { display:block; text-align:center; color:var(--dim); padding:4px }
-#mission button { display:block; white-space:normal; text-align:left; font-size:13px; background:var(--float);
-  border-radius:14px; padding:10px 13px; box-shadow:0 4px 12px var(--tint); overflow-wrap:anywhere }
-#mission button:hover,#mission button[aria-current=true] { background:var(--wash) }
-#mission [data-state=running] small:first-child { color:var(--blue); font-weight:650 }
-#mission [data-state=done] small:first-child { color:var(--good) }
-#mission [data-state=failed] small:first-child { color:var(--bad) }
-
+#mission .mission-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px }
+#mission .lane { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); gap:10px }
+#mission .flow { display:flex; gap:10px; align-items:center; color:var(--dim); font-size:12px; margin:10px 0 }
+#mission .flow::before { content:"↓"; margin-left:12px; font-size:16px }
+#mission .flow::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,var(--hair),transparent) }
+.worker { display:flex; flex-direction:column; --signal:var(--dim); background:var(--float); padding:6px; min-width:0; border-radius:16px; box-shadow:var(--lift) }
+.worker:has([aria-current=true]) { background:color-mix(in srgb,var(--wash) 72%,var(--float)) }
+.worker[data-state=running] { --signal:var(--blue) }
+.worker[data-state=done] { --signal:var(--good) }
+.worker:is([data-state=failed],[data-state=interrupted]) { --signal:var(--bad) }
+.worker[data-state=awaiting_approval] { --signal:var(--warn) }
+.worker button { display:inline-block; text-align:left; white-space:normal; overflow-wrap:anywhere }
+.worker .task { width:100%; padding:5px 9px }
+.worker .task-name { display:block; margin:7px 0; font-size:14px; font-weight:600 }
+#mission .phase { display:flex; align-items:center; gap:7px; color:var(--signal); font-weight:600 }
+.phase::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; flex:none }
+.jumps { margin-top:auto }
+.worker-alert { display:block; color:var(--warn); margin-top:4px }
+.worker .jump { margin:3px; padding:8px 10px; background:var(--tint); color:var(--blue); font-size:12px }
+.worker .jump:hover { background:var(--hover) }
+#mission .elapsed { font-variant-numeric:tabular-nums }
 #items .needs-input small { color:var(--warn); font-weight:600 }
 #items .needs-input small::before { content:""; display:inline-block; width:7px; height:7px; margin-right:7px;
   border-radius:50%; background:currentColor; box-shadow:0 0 0 3px color-mix(in srgb,currentColor 10%,transparent) }
