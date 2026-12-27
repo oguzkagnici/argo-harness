@@ -208,3 +208,33 @@ async def test_durable_question_browser_actions():
             }""")
             assert posts == [["questions/dq-a", {"session_id": "s", "answer": "main"}],
                              ["questions/dq-a/cancel", {"session_id": "s"}]]
+
+
+async def test_session_focus_across_question_to_approval_refresh():
+    playwright = pytest.importorskip("playwright.async_api")
+    from benchmarks.sidebar_navigation import assets
+    files = assets("working")
+    async with playwright.async_playwright() as pw:
+        async with await pw.chromium.launch() as browser:
+            page = await browser.new_page()
+            await page.set_content(files["index.html"].decode())
+            await page.add_style_tag(content=files["workspace.css"].decode())
+            await page.add_script_tag(content=files["workspace.js"].decode().removesuffix("refresh();\n"))
+            result = await page.evaluate("""() => {
+              $("view").hidden = false;
+              tab = "sessions";
+              lists.sessions = [{id:"a",goal:"Review"}, {id:"b",goal:"Review"}];
+              lists.approvals = [{id:"q",session_id:"b",question:"Which branch?"}];
+              drawList();
+              $("items").lastElementChild.focus();
+              lists.sessions.reverse();
+              lists.approvals = [{id:"p",session_id:"b",tool:"write",reason:"Confirm write"}];
+              drawList();
+              const focused = document.activeElement;
+              const same = focused === $("items").firstElementChild;
+              const visible = same && focused.innerText.includes("Confirm write");
+              project = "elsewhere";
+              drawList();
+              return [same, visible, !$("items").contains(document.activeElement)];
+            }""")
+            assert result == [True, True, True]

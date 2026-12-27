@@ -1867,3 +1867,14 @@ Atomically consume the request and append a receipt for its original call.
 Cancel on expiry to avoid inferring a missing decision. Preserve independent
 tool approvals. Live chat retains its connection lifetime. Project ownership
 and multi-user authorization need separate evidence before widening scope.
+
+### Keyboard focus during request changes (2026-12-27)
+
+[CI on 1f0762f](https://github.com/oguzkagnici/argo-harness/actions/runs/52092345769)
+caught a hidden approval preview after a clarification. Following the
+[ARIA keyboard guidance on persistence of focus](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/),
+reuse the mission view's focus restoration approach. A [Chromium regression
+case](../tests/test_questions.py) changes a question into an approval while
+reordering identically titled sessions. Before the change the list lost
+focus and hid the preview. The isolated candidate retained both by matching
+the project and session IDs. Switching projects cleared focus in both arms.

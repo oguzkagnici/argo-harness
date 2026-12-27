@@ -83,10 +83,16 @@ function drawList() {
   }
   $("section").textContent = tab === "approvals" ? "Requests" : tab[0].toUpperCase() + tab.slice(1);
   const query = $("search").value.toLowerCase();
+  const focus = document.activeElement.closest("#items button")?.dataset.sessionFocus;
+  let restoreFocus;
   $("items").replaceChildren();
   for (const row of lists[tab]) {
     if (!(title(row) + row.id).toLowerCase().includes(query)) continue;
     const item = add($("items"), "button", "");
+    if (tab === "sessions") {
+      item.dataset.sessionFocus = JSON.stringify([project, row.id]);
+      if (focus === item.dataset.sessionFocus) restoreFocus = item;
+    }
     add(item, "span", title(row));
     item.title = title(row);
     item.setAttribute("aria-current", String(id === row.id));
@@ -106,6 +112,7 @@ function drawList() {
     if (row.latest_task && row.latest_task !== row.goal) add(item, "span", row.latest_task, "peek");
     item.onclick = () => select(tab, row.id);
   }
+  restoreFocus?.focus({preventScroll:true});
   if (!$("items").children.length && query) add($("items"), "small", "No matches");
 }
 function select(next, key = "") {
