@@ -125,10 +125,10 @@ class Session:
         self.approved_actions = []
         self.record("plan_revoked")
 
-    def add_usage(self, usage: Usage, model: str = "") -> str:
+    def add_usage(self, usage: Usage, model: str = "", provider_label: str = "") -> str:
         self.usage.add(usage)
         attempt = uuid.uuid4().hex
-        self.record("usage", **usage.as_dict(), model=model, usage_id=attempt)
+        self.record("usage", **usage.as_dict(), model=model, usage_id=attempt, provider_label=provider_label)
         return attempt
 
     def touch_file(self, path: str) -> None:

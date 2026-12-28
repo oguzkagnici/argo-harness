@@ -2011,3 +2011,20 @@ Display one shortest path per distinct cause when an indirect dependency
 exists. Existing direct links cover alternate routes. A running dependency
 is a current wait reason and does not imply failure. Delegated teams without
 explicit dependency edges keep their existing hierarchy.
+
+### Usage attribution and reversible memory changes (2026-12-28)
+
+[Protocol](../benchmarks/usage_memory_protocol.md) and
+[comparison](../benchmarks/README.md#usage-and-memory-controls).
+Capture the successful connection label at the routing boundary. A
+fallback selector alone may say only "alternate". Preserve model selectors
+for pricing compatibility, keep unpriced responses visible and deduplicate
+usage IDs across the whole displayed sample. Prefer newest-session
+attribution when copies appear in multiple files.
+
+Require a local single-key operator for memory changes. Validate the
+project, active generation, exact ID, display completeness and revision
+inside a SQLite write transaction. Preserve source metadata and recompute
+derived fields. Store one inverse operation in the open dialog to avoid
+persisting another copy of the old note. Superseded notes remain read-only
+pending human evaluation of provenance and stale-note identification.

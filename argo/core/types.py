@@ -140,3 +140,4 @@ class LLMResponse:
     raw: dict[str, Any] = field(default_factory=dict)
     latency_s: float = 0.0
     model: str = ""
+    provider_label: str = ""

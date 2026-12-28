@@ -1463,6 +1463,9 @@ function updateTiming(panel) {
 
 let recallRequest, notes = [];
 function clearRecords() {
+  $("usage-totals").hidden = $("usage-groups").hidden = true;
+  $("usage-totals").replaceChildren();
+  for (const button of $("usage-groups").children) button.onclick = null;
   recallRequest?.abort();
   recallRequest = null;
   notes = [];
@@ -1470,6 +1473,8 @@ function clearRecords() {
   $("recall-status").textContent = "";
 }
 function closeRecall() {
+  clearUndo();
+  delete $("recall").dataset.saving;
   clearRecords();
   $("recall").close();
   $("archive").checked = false;
@@ -1510,6 +1515,7 @@ function showNotes(status) {
     add(item, "small", [note.layer, note.kind, note.id, "Generation " + note.generation].join(" · "));
     add(item, "small", "Updated " + (date(note.updated_at) || "unknown"));
     add(item, "small", "Source · " + ([note.source, note.source_ref].filter(Boolean).join(" · ") || "Unknown"));
+    noteControls(item, note);
     if (note.status === "superseded") {
       add(item, "small", "Replaced by · " + (note.replacement ?
         [note.replacement_title, note.replacement].filter(Boolean).join(" · ") : "Unavailable"));
@@ -1535,7 +1541,8 @@ async function loadRecall(memory) {
     if (current !== recallRequest) return;
     if (memory) {
       notes = data.items;
-      status.textContent = (data.partial ? "Latest 100" : notes.length) + " notes · Current generation · Read only";
+      $("archived-filter").hidden = !data.writable;
+      status.textContent = (data.partial ? "Latest 100 notes" : quantity(notes.length, "note")) + " · Current generation" + (data.writable ? "" : " · Read only");
       showNotes("all");
     } else {
       status.textContent = data.items.length + (data.items.length === 1 ? " match · " : " matches · ") + data.scanned + " sessions scanned" +
@@ -1583,4 +1590,144 @@ for (const [field, close] of [[query, closePalette], [$("phrase"), closeRecall]]
       close();
     }
   });
+}
+
+function quantity(count, name) {
+  return count.toLocaleString() + " " + name + (count === 1 ? "" : "s");
+}
+function openUsage() {
+  closePalette();
+  clearRecords();
+  $("recall-title").textContent = "Usage";
+  $("scope-label").textContent = project ? "Project · " + $("project").selectedOptions[0].text : "Standalone · Operator sessions";
+  for (const key of ["find-history", "archive-option", "note-filters"]) $(key).hidden = true;
+  $("recall").showModal();
+  loadUsage();
+}
+function costLabel(row) {
+  if (!row.calls || row.calls === row.unpriced) return "Cost unknown";
+  const amount = row.priced_usd > 0 && row.priced_usd < 0.00001 ? "< $0.00001" : "$" + row.priced_usd.toFixed(5);
+  return (row.unpriced ? "Priced only · " : "Est. ") + amount;
+}
+async function loadUsage() {
+  const current = recallRequest = new AbortController();
+  const timer = setTimeout(() => current.abort(), 15000);
+  const status = $("recall-status");
+  status.textContent = "Reading recent sessions…";
+  try {
+    const data = await get(scoped("usage/dashboard"), current.signal);
+    if (current !== recallRequest) return;
+    const total = data.total;
+    const panel = $("usage-totals");
+    panel.hidden = $("usage-groups").hidden = false;
+    for (const [key, value] of [["Tokens", total.tokens.toLocaleString()], ["Responses", total.calls],
+        ["Estimated cost", costLabel(total)]]) {
+      const cell = add(panel, "div", "");
+      add(cell, "small", key);
+      add(cell, "strong", value);
+    }
+    status.textContent = quantity(data.sessions.length, "recent session") + " · " + quantity(total.unpriced, "unpriced response") +
+      " · Duplicates counted once" + (data.partial ? " · Partial coverage" : "");
+    const showGroup = name => {
+      $("records").replaceChildren();
+      for (const button of $("usage-groups").children) {
+        button.setAttribute("aria-pressed", String(button.dataset.group === name));
+      }
+      for (const row of data[name]) {
+        const card = add($("records"), "div", "", "ledger");
+        add(card, "strong", row.label);
+        add(card, "span", row.tokens.toLocaleString() + " tokens");
+        const bar = add(card, "progress", "");
+        bar.setAttribute("aria-label", row.label + " token share");
+        bar.max = total.tokens || 1;
+        bar.value = row.tokens;
+        add(card, "small", quantity(row.calls, "response") + " · " + costLabel(row));
+      }
+      if (!data[name].length) add($("records"), "p", "No recorded usage.");
+    };
+    for (const button of $("usage-groups").children) button.onclick = () => showGroup(button.dataset.group);
+    showGroup("models");
+  } catch (error) {
+    if (current !== recallRequest) return;
+    if (error.message === "401") return lock();
+    status.textContent = "Unable to load usage. Close and retry.";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+$("usage-open").onclick = openUsage;
+
+function clearUndo() {
+  $("note-undo").hidden = true;
+  $("note-undo").querySelector("button").onclick = null;
+}
+async function changeNote(note, action, values = {}, undo = false) {
+  const current = recallRequest;
+  if (!current || $("recall").hasAttribute("data-saving")) return;
+  const status = $("recall-status");
+  $("recall").dataset.saving = "true";
+  status.textContent = "Saving…";
+  const timer = setTimeout(() => current.abort(), 15000);
+  try {
+    const response = await api(scoped("memory/change"), current.signal,
+      {id:note.id, revision:note.revision, action, ...values});
+    const result = await response.json();
+    if (current !== recallRequest) return;
+    clearUndo();
+    if (!undo) {
+      const inverse = {edit:"edit", archive:"restore", restore:"archive"}[action];
+      const previous = action === "edit" ? {title:note.title, text:note.text} : {};
+      $("note-undo").hidden = false;
+      $("note-undo").querySelector("span").textContent =
+        {edit:"Changes saved", archive:"Note archived", restore:"Note restored"}[action];
+      $("note-undo").querySelector("button").onclick = () =>
+        changeNote({id:note.id, revision:result.revision}, inverse, previous, true);
+    }
+    delete $("recall").dataset.saving;
+    await loadRecall(true);
+  } catch (error) {
+    if (current !== recallRequest) return;
+    if (error.message === "401") return lock();
+    status.textContent = error.message === "409" ?
+      "Change rejected. Reopen memory to check for newer changes, duplicate notes or sensitive text." :
+      "Save unconfirmed. Reopen memory to check the current note.";
+  } finally {
+    clearTimeout(timer);
+    if (current === recallRequest) delete $("recall").dataset.saving;
+  }
+}
+function noteControls(item, note) {
+  if (!note.revision) return;
+  const controls = add(item, "div", "", "note-actions");
+  function button(name, click) {
+    const button = add(controls, "button", name);
+    button.onclick = click;
+  }
+  if (note.status === "archived") {
+    button("Restore", () => changeNote(note, "restore"));
+    return;
+  }
+  button("Edit", () => {
+    controls.replaceChildren();
+    controls.classList.add("editing");
+    const title = add(controls, "input", "");
+    title.placeholder = "Note title";
+    title.setAttribute("aria-label", "Note title");
+    title.maxLength = 240;
+    title.value = note.title;
+    const text = add(controls, "textarea", "");
+    text.setAttribute("aria-label", "Note text");
+    text.value = note.text;
+    text.maxLength = 2000;
+    button("Save", () => {
+      if (!text.value.trim()) return text.focus();
+      changeNote(note, "edit", {title:title.value, text:text.value});
+    });
+    button("Cancel", () => {
+      controls.remove();
+      noteControls(item, note);
+    });
+    text.focus();
+  });
+  button("Archive", () => changeNote(note, "archive"));
 }

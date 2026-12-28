@@ -391,12 +391,12 @@ class LLMClient:
                             async for delta in stream:
                                 delivered = True
                                 if delta.final is not None:
-                                    await self._account(delta.final, selector, ticket)
+                                    await self._account(delta.final, selector, ticket, provider.usage_label)
                                     succeeded(provider.rate_snapshot)
                                 yield delta
                     else:
                         result = await connection._chat(messages, tools, **options)
-                        await self._account(result, selector, ticket)
+                        await self._account(result, selector, ticket, provider.usage_label)
                         succeeded(provider.rate_snapshot)
                         done = StreamDelta(done=True)
                         done.final = result
@@ -419,7 +419,9 @@ class LLMClient:
         raise last or LLMError("No eligible model")
 
     @staticmethod
-    async def _account(result: LLMResponse, selector: str | None, ticket: Reservation | None) -> None:
+    async def _account(result: LLMResponse, selector: str | None, ticket: Reservation | None,
+                       label: str = "") -> None:
+        result.provider_label = label or (selector.removeprefix("provider://").partition("/")[0] if selector else "Default route")
         if selector:
             result.model = selector
         if ticket:

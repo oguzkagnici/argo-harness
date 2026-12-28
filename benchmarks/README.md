@@ -3346,3 +3346,32 @@ route took one. The candidate showed two distinct causes, highlighted
 three cards on the selected path and removed resolved causes while
 preserving focus. No writes or overflow. Existing sidebar and inspector
 shortcuts were excluded. This measures graph traversal, not operator time.
+
+## Usage and memory controls
+
+[Protocol](usage_memory_protocol.md) · [Replay](results/usage_memory_20261228.json)
+
+```sh
+python -m benchmarks.usage_memory
+python -m pytest -q tests/test_usage_memory.py tests/test_connections.py
+```
+
+Two session detail opens showed 1,400 and 1,120 tokens. Adding those
+figures double-counted one 1,000-token response. One dashboard request
+needed zero detail opens and returned 1,520 tokens across three distinct
+responses. Model, provider and session totals each reconciled with the
+hand-computed ledger. The empty session added zero. The primary accounted
+for 1,000 tokens, the fallback 400 and the unattributed legacy record 120.
+The priced subtotal was $0.002 with one response unpriced. Separate tests
+cover streaming fallback after a simulated 429, incomplete rates, malformed
+lines and inconsistent usage. These are synthetic records and simulated
+routes. They cannot demonstrate accuracy against a provider invoice.
+
+The previous desktop inspector exposed no mutations. Edit, inverse edit,
+archive and restore all matched MemoryStore reads. Probes rejected stale
+updates, another scope, inactive generations, superseded and clipped
+records, duplicate restoration and unauthorized clients. The original
+source survived editing, the hash matched and the stale vector cleared.
+Two writers using one revision produced one winner. Browser tests at
+960 light and 1360 dark exercised the cost breakdown, note controls
+and stale undo. Human task completion time remains unmeasured.

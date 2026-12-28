@@ -33,13 +33,18 @@ def load_events(path: str | Path) -> list[dict[str, Any]]:
     return events
 
 
-def _price_for(model: str, prices: dict) -> tuple[float, float]:
-    best_key, best = "", (0.0, 0.0)
+def model_rates(model: str, prices: dict) -> dict:
+    best_key, best = "", {}
     for key, val in (prices or {}).items():
         if model and str(key).lower() in model.lower() and len(str(key)) > len(best_key):
             best_key = str(key)
-            best = (float(val.get("input", 0.0)), float(val.get("output", 0.0)))
+            best = val
     return best
+
+
+def _price_for(model: str, prices: dict) -> tuple[float, float]:
+    rates = model_rates(model, prices)
+    return float(rates.get("input", 0.0)), float(rates.get("output", 0.0))
 
 
 def usage_by_model(events: Iterable[dict], prices: dict) -> dict:

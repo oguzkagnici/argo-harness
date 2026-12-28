@@ -30,7 +30,8 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Streamin
 
 from .config import ArgoConfig
 from .projects import Projects
-from .recall import ArchiveSearch, inspect_memory, search_history
+from .recall import ArchiveSearch, change_memory, inspect_memory, search_history
+from .usage_view import usage_view
 from .questions import Questions
 from .core.agent import Agent
 from .core.observability import load_events, render_trace, usage_by_model
@@ -713,12 +714,41 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             raise HTTPException(409, "History unavailable")
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
 
+    @app.get("/v1/usage/dashboard")
+    def usage_dashboard(request: Request, project_id: str = ""):
+        authorize(request)
+        scoped = projects.scope(project_id)
+        try:
+            result = usage_view(scoped.session_dir, scoped.model_prices)
+        except (OSError, ValueError):
+            raise HTTPException(409, "Usage unavailable")
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+    def memory_writer(request):
+        return bool(standalone_operator and request.client and request.client.host in ("127.0.0.1", "::1"))
+
+    @app.post("/v1/memory/change")
+    async def memory_change(request: Request, project_id: str = ""):
+        authorize(request)
+        if not memory_writer(request):
+            raise HTTPException(403, "Local operator required")
+        scoped = projects.scope(project_id)
+        try:
+            body = await request.json()
+            if not isinstance(body, dict):
+                raise ValueError
+            result = await asyncio.to_thread(change_memory, scoped.memory_db, body)
+        except (OSError, ValueError, sqlite3.Error):
+            raise HTTPException(409, "Memory change rejected. Reload and check for conflicts.")
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
     @app.get("/v1/memory/inspect")
     def memory_inspect(request: Request, project_id: str = ""):
         authorize(request)
         scoped = projects.scope(project_id)
         try:
-            result = inspect_memory(scoped.memory_db)
+            result = inspect_memory(scoped.memory_db, writable=memory_writer(request))
+            result["writable"] = memory_writer(request)
         except (OSError, ValueError, sqlite3.Error):
             raise HTTPException(409, "Memory unavailable")
         return JSONResponse(result, headers={"Cache-Control": "no-store"})

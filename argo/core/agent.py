@@ -1054,7 +1054,7 @@ class Agent:
                 run_tokens += resp.usage.total_tokens
                 run_cost += self.budget.cost(resp.usage, resp.model)
                 last_turn_usage = resp.usage
-                attempt = self.session.add_usage(resp.usage, resp.model)
+                attempt = self.session.add_usage(resp.usage, resp.model, getattr(resp, "provider_label", ""))
                 if self.ctxmgr:
                     self.ctxmgr.observe_usage(resp.usage.prompt_tokens, len(self.messages))
                 self.events.emit("usage", **resp.usage.as_dict(), model=resp.model, usage_id=attempt)
@@ -1181,7 +1181,7 @@ class Agent:
                 self.last_usage.add(resp.usage)
                 self.budget.add(resp.usage, model=resp.model)
                 run_cost += self.budget.cost(resp.usage, resp.model)
-                attempt = self.session.add_usage(resp.usage, resp.model)
+                attempt = self.session.add_usage(resp.usage, resp.model, getattr(resp, "provider_label", ""))
                 self.events.emit("usage", **resp.usage.as_dict(), model=resp.model, usage_id=attempt)
                 final_text = (resp.message.content or "").strip()
             except Exception:

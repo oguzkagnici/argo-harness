@@ -50,6 +50,7 @@ def _env(name: str) -> str | None:
 
 @dataclass(slots=True)
 class ProviderConfig:
+    usage_label: str = field(default="", kw_only=True, repr=False, compare=False)
     rate_snapshot: dict | None = field(default=None, kw_only=True, repr=False, compare=False)
     base_url: str = DEFAULT_BASE_URL
     api_key: str = field(default="", repr=False)

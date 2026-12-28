@@ -1,0 +1,44 @@
+{
+  "protocol": "dfa64a4",
+  "session_tokens": [
+    1400,
+    1120
+  ],
+  "total": {
+    "label": "Recorded usage",
+    "calls": 3,
+    "tokens": 1520,
+    "priced_usd": 0.002,
+    "unpriced": 1
+  },
+  "providers": [
+    {
+      "label": "custom:atlas",
+      "calls": 1,
+      "tokens": 1000,
+      "priced_usd": 0.0014,
+      "unpriced": 0
+    },
+    {
+      "label": "custom:harbor",
+      "calls": 1,
+      "tokens": 400,
+      "priced_usd": 0.0006,
+      "unpriced": 0
+    },
+    {
+      "label": "Unattributed",
+      "calls": 1,
+      "tokens": 120,
+      "priced_usd": 0.0,
+      "unpriced": 1
+    }
+  ],
+  "memory": [
+    "edit",
+    "undo",
+    "archive",
+    "restore"
+  ],
+  "conflicts_rejected": true
+}

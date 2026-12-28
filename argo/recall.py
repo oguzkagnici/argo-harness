@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import threading
+import time
 import os
 from pathlib import Path
 import sqlite3
@@ -193,10 +194,24 @@ class ArchiveSearch:
         return result
 
 
-def inspect_memory(path: Path):
+def _check_storage(path):
     """Select only display fields, without initializing a store or recording retrieval."""
     if any(Path(str(path) + suffix).is_symlink() for suffix in ("", "-wal", "-shm", "-journal")):
         raise ValueError("Invalid memory storage")
+
+
+def _revision(path, row):
+    # Never allow a preview to overwrite text or a title hidden by display limits.
+    for field, limit in (("text", 2000), ("title", 240), ("id", 240)):
+        value = row[field]
+        if not isinstance(value, str) or len(value) > limit or redact_text(value) != value:
+            return None
+    values = [row[k] for k in ("id", "title", "text", "generation", "status", "updated_at")]
+    return hashlib.sha256(json.dumps([str(path), values]).encode()).hexdigest()
+
+
+def inspect_memory(path: Path, writable=False):
+    _check_storage(path)
     if not path.exists():
         return {"items": [], "partial": False}
     with closing(sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True, timeout=2)) as db:
@@ -208,9 +223,9 @@ def inspect_memory(path: Path):
             LEFT JOIN memory_items r ON n.status='superseded' AND n.superseded_by=r.id
                 AND r.generation=n.generation AND r.status IN ('active','superseded')
             WHERE n.generation=(SELECT value FROM meta WHERE key='active_generation')
-                AND n.status IN ('active','superseded')
+                AND (n.status IN ('active','superseded') OR (? AND n.status='archived'))
             ORDER BY n.updated_at DESC,n.id LIMIT 101
-        """).fetchall()
+        """, (writable,)).fetchall()
     items = []
     for row in rows[:100]:
         item = {}
@@ -220,5 +235,45 @@ def inspect_memory(path: Path):
                 limit = 2000 if key == "text" else 240
                 value = clean[:limit] + ("…" if len(clean) > limit else "")
             item[key] = value
+        if writable and row["status"] in ("active", "archived"):
+            item["revision"] = _revision(path, row)
         items.append(item)
     return {"items": items, "partial": len(rows) > 100}
+
+
+def change_memory(path: Path, change):
+    """Compare and update in one write transaction. Reject stale previews and duplicate restores."""
+    from .memory.store import _hash
+
+    _check_storage(path)
+    action = change.get("action")
+    if action not in ("edit", "archive", "restore"):
+        raise ValueError
+    with closing(sqlite3.connect(path.absolute().as_uri() + "?mode=rw", uri=True, timeout=2)) as db:
+        db.row_factory = sqlite3.Row
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("""SELECT * FROM memory_items WHERE id=? AND generation=(
+            SELECT value FROM meta WHERE key='active_generation')""", (change.get("id"),)).fetchone()
+        expected = "archived" if action == "restore" else "active"
+        if (not row or row["status"] != expected or not change.get("revision")
+                or _revision(path, row) != change["revision"]):
+            raise ValueError
+        text, title = row["text"], row["title"]
+        if action == "edit":
+            text, title = change.get("text"), change.get("title")
+            if (not isinstance(text, str) or not text.strip() or len(text) > 2000
+                    or not isinstance(title, str) or len(title) > 240
+                    or redact_text(text) != text or redact_text(title) != title):
+                raise ValueError
+        if action != "archive" and db.execute("""SELECT 1 FROM memory_items
+                WHERE generation=? AND layer=? AND hash=? AND status='active' AND id<>?""",
+                (row["generation"], row["layer"], _hash(text), row["id"])).fetchone():
+            raise ValueError
+        state = "archived" if action == "archive" else "active"
+        db.execute("""UPDATE memory_items SET status=?, title=?, text=?, hash=?,
+                      embedding=CASE WHEN text=? THEN embedding ELSE NULL END,
+                      updated_at=? WHERE id=?""",
+                   (state, title, text, _hash(text), text, time.time(), row["id"]))
+        updated = db.execute("SELECT * FROM memory_items WHERE id=?", (row["id"],)).fetchone()
+        db.commit()
+        return {"revision": _revision(path, updated)}

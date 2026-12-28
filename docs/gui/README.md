@@ -263,3 +263,45 @@ operator's shared storage. Projects organize a single operator's data and
 share the server's authorization policy. Use a server key and keep the
 service local. Redaction covers known secrets and recognized patterns
 only. Closing the dialog clears the displayed records.
+
+## Usage dashboard
+
+Choose **Usage** from Quick Switch (⌘K or Ctrl+K). Switch between models,
+providers and sessions to compare their shares of recorded tokens. The
+dashboard reads up to 30 recent sessions in the current scope, within
+16 MiB. Partial coverage indicates a limit, malformed record or read error.
+When a response ID appears in several chats, its first occurrence in the
+newest file gets credit. Per-session detail pages still show all responses
+in that individual session. Rows without IDs count individually.
+
+![Recorded provider usage on a synthetic project](usage-dark.png)
+
+Provider labels identify the connection that delivered the response.
+**Default route** means the configured default. **Unattributed** covers
+older records without a usable connection name. Model names can include
+route selectors. Prices use the current local model price configuration.
+**Priced only** excludes unpriced responses. This view cannot determine
+subscription quotas, actual invoices or work absent from the transcripts.
+
+## Edit, archive and undo
+
+Open **Inspect memory** from Quick Switch. Changes require a loopback
+connection and a single configured server API key. Keyless, remote and
+multi-key clients retain the read-only inspector. A reverse proxy that
+connects over loopback may look local to the server. Keep the operator
+service private.
+
+![Editing a release checklist in a fixture project](edit-light.png)
+
+Expand an active entry and select **Edit** to update the title and text.
+Use **Archive** to remove an entry from active recall. **Archived** shows
+archived entries among the latest 100 records in this generation. Choose
+**Restore** to reactivate one. Superseded, redacted and truncated entries
+cannot be changed from the inspector.
+
+**Undo** reverses the most recent successful change while the dialog stays
+open. Closing the dialog clears that history. A newer change, generation
+switch or duplicate active note can prevent an undo. Reopen memory and
+inspect the current state after a conflict or unconfirmed save. Original
+sources and evidence stay attached. The inspector does not rewrite prior
+transcripts or messages already sent to a model.

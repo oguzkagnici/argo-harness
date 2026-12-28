@@ -144,7 +144,8 @@ async def test_rate_headers_and_explicit_alternate(config, monkeypatch):
         sample = observations["DeepSeek", "chosen"]
         assert sample["requests"] == 0 and set(sample) == {"observed_at", "requests"}
         sample["observed_at"] = 1  # stale hints permit a fresh request
-        await client.chat([Message("user", "hi")], role="coordinator")
+        reply = await client.chat([Message("user", "hi")], role="coordinator")
+        assert reply.provider_label == "custom:local"
         assert seen == ["chosen", "backup"]
 
         async def partial(self, messages, tools, **kwargs):
@@ -294,3 +295,33 @@ async def test_explicit_rate_limit_and_cooldown(config):
     for _ in range(2):
         assert await dispatch(config, rule, "test", state, sim) == "other"
     assert sim.calls == ["main", "other", "other"]
+
+
+async def test_streamed_fallback_ledger(config, monkeypatch, tmp_path):
+    from argo.connections import managed_turn
+    from argo.core.session import Session
+    from argo.core.types import LLMResponse, Usage
+    from argo.llm.client import LLMError, StreamDelta
+    from argo.usage_view import usage_view
+
+    choice = dict(name="DeepSeek", model="first", fallback=dict(name="custom:local", model="backup"))
+    cfg = managed_turn(config, choice, {})
+    cfg.session_dir = tmp_path / "sessions"
+
+    async def stream(self, messages, tools, **kwargs):
+        kwargs["ticket"].acquire()
+        if kwargs["model"] == "first":
+            raise LLMError("limited", 429)
+        done = StreamDelta(done=True)
+        done.final = LLMResponse(Message("assistant", "ok"), Usage(20, 10, 30))
+        yield done
+
+    monkeypatch.setattr(LLMClient, "_stream_chat", stream)
+    session = Session.create(cfg)
+    async with LLMClient(cfg) as client:
+        async for delta in client.stream_chat([Message("user", "test")], role="coordinator"):
+            reply = delta.final
+            session.add_usage(reply.usage, reply.model, reply.provider_label)
+    ledger = usage_view(cfg.session_dir, {})
+    assert ledger["total"]["tokens"] == 30
+    assert [r["label"] for r in ledger["providers"]] == ["custom:local"]
