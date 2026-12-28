@@ -1963,3 +1963,19 @@ delivery probe. It is an engineering bound, not a measured optimum. Up to
 1,248 additional characters may now go to the configured reviewer per
 review, including after repairs. Longer assignments can still lose late
 constraints. Test extraction with a fallback before increasing this again.
+
+### Repeated observations and desktop supervision (2026-12-28)
+
+[Protocol](../benchmarks/pruning_desktop_protocol.md) and
+[comparisons](../benchmarks/README.md#read-retention-and-desktop-supervision).
+Use the [Oh My Pi precedent](REFERENCES.md#oh-my-pi) conservatively.
+Only replace a prior successful read with a marker if another result
+has identical text and raw arguments, matched by unique call IDs. Keep
+this optional because token estimates cannot predict cache reuse or
+reasoning quality. No summary policy change follows from incomplete calls.
+
+Adopt keyboard navigation and relative timing following the VS Code and
+OpenTelemetry references in the protocol. The tested navigation path got
+shorter and the graph retained its task links and price labels. The
+[desktop review](gui/REFERENCES.md#hermes-one-and-desktop-density) suggests
+follow-ups. Defer transcript indexing until scope and deletion have tests.

@@ -31,8 +31,16 @@ The GUI now opens chronological sessions at the latest reply. The
 [mission comparison](../benchmarks/README.md#mission-visibility-and-visual-regression)
 covers named blocker links, worker estimates and shared design variables.
 [Keyboard navigation and resizing](../benchmarks/README.md#summary-evidence-and-desktop-controls)
-passed on a 17-node graph. Next measure
+passed on a 17-node graph. [Quick Switch and the execution timeline](gui/README.md#quick-switch-and-execution-timeline)
+passed desktop replay. Next compare [Hermes One](gui/REFERENCES.md#hermes-one-and-desktop-density)
+style transcript search with scoped title search on older sessions. Gate
+on recall, latency, deletion and project isolation. Follow with a read-only
+memory inspector and test stale-note attribution. Separately measure
 how quickly people locate errors and resume work in compact and wide desktop windows.
+
+[Repeated-read retention](OPERATIONS.md#compact-repeated-reads) remains
+opt-in pending mixed workloads, answer fidelity and cache measurements.
+Calibrate summary output limits before resuming matched live checker tests.
 
 The [long-brief pilot](../benchmarks/README.md#live-criteria-selection)
 was interrupted by a provider timeout. Keep automatic selection experimental.

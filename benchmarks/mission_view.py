@@ -95,7 +95,67 @@ async def desktop_trial(page, mission, result):
     return result
 
 
-async def trial(browser, files, width, version, theme=None, capture=None, desktop=False):
+async def switch_trial(page, result, theme, capture, select_root):
+    keys = page.keyboard.press
+    target = "ZX release notes"
+    baseline = result["version"] != "working"
+    await page.focus("#refresh")
+    if baseline:
+        count = 0
+        while not await page.locator("#items button:focus", has_text=target).count():
+            await keys("Shift+Tab")
+            count += 1
+            assert count < 40
+        result["actions"] = count + 1
+    else:
+        await keys("Control+k")
+        await page.wait_for_selector("#query")
+        assert await page.locator("#palette").evaluate("el => el.scrollWidth <= el.clientWidth")
+        await keys("ArrowDown")
+        assert await page.inner_text("#matches [aria-selected=true] span") == "Appearance"
+        if capture and result["width"] == 1360 and theme == "light":
+            await page.screenshot(path=capture / "switch.png")
+        await keys("Escape")
+        assert await page.locator("#refresh:focus").count()
+        await keys("Meta+k")
+        await keys("Enter")
+        await page.wait_for_selector("#preferences[open] #connections")
+        await keys("Escape")
+        draft = page.locator("#composer textarea")
+        await draft.fill("keep this")
+        await keys("Control+k")
+        await keys("Enter")
+        assert await draft.input_value() == "keep this" and not await page.locator("#matches div").count()
+        await keys("Escape")
+        await draft.fill("")
+        await page.focus("#refresh")
+        actions = ["Control+k", "z", "x"]
+        for action in actions:
+            await keys(action)
+        result["actions"] = len(actions) + 1
+    await keys("Enter")
+    await page.locator("#summary h1", has_text=target).wait_for()
+    await select_root()
+    result["timed"] = await page.locator(".timing").count()
+    if not baseline:
+        assert result["timed"] == 3
+        await page.click("#timeline summary")
+        await page.evaluate("""() => renderGoal({goal: {...lists.goals[0], mission: {
+          name: "Release review", nodes: [...lists.goals].reverse()}}}, lists.goals[0])""")
+        assert await page.locator("#timeline[open] summary:focus").count()
+        bars = await page.locator(".track i").evaluate_all(
+            "els => els.map(e=>[parseFloat(e.style.left),parseFloat(e.style.width)])")
+        assert bars[0] == [0, 85] and bars[1] == [20, 40] and bars[2] == [70, 30], bars
+        assert not await page.evaluate("""() => ['html','main','#timeline'].some(s=>{
+            const el=document.querySelector(s); return el.scrollWidth > el.clientWidth+1;
+        })""")
+        if capture and result["width"] == 1360 and theme == "dark":
+            await page.screenshot(path=capture / "timeline-dark.png")
+    assert not result["posts"]
+    return result
+
+
+async def trial(browser, files, width, version, theme=None, capture=None, desktop=False, switch=False):
     page = await browser.new_page(viewport=dict(width=width, height=860), has_touch=width < 500,
                                   color_scheme=theme or ("dark" if width < 500 else "light"))
     page.set_default_timeout(6000)
@@ -113,6 +173,13 @@ async def trial(browser, files, width, version, theme=None, capture=None, deskto
             dict(id="e", title="Validate", status="pending", needs=["b"])]
     approvals = [dict(id="other", goal_id="other", tool="move_file"), dict(id="ap-b", goal_id="b", tool="write_file")]
     session = dict(id="chat-a", goal="Worker history", tokens=420, tools={}, usage_by_model={})
+    sessions = [session]
+    if switch:
+        sessions.extend(dict(session, id=f"chat-{i}", goal="ZX release notes" if i == 14 else f"Release audit {i}")
+                        for i in range(1, 24))
+        await page.clock.set_fixed_time(200)
+        mission["nodes"][1].update(started_at=120, finished_at=160, status="done")
+        mission["nodes"][2].update(started_at=170)
     posts = []
 
     async def route(r):
@@ -131,7 +198,7 @@ async def trial(browser, files, width, version, theme=None, capture=None, deskto
         if name == "updates":
             return await r.fulfill(body="", content_type="text/event-stream")
         data = {"projects": dict(projects=[], connectors=[], model="test"),
-                "sessions": dict(data=[session]), "chat-a": dict(session=session, events=[]),
+                "sessions": dict(data=sessions), **{s["id"]: dict(session=s, events=[]) for s in sessions},
                 "goals": dict(goals=goals), "approvals": dict(approvals=approvals)}
         await r.fulfill(json=data[name])
 
@@ -154,6 +221,8 @@ async def trial(browser, files, width, version, theme=None, capture=None, deskto
         if theme:
             # Freeze this snapshot. The separate navigation trial replays live updates.
             await page.evaluate("() => { follow = async () => {} }")
+            if switch:
+                return await switch_trial(page, result, theme, capture, select_root)
             await select_root()
             if desktop:
                 return await desktop_trial(page, mission, result)
@@ -254,17 +323,17 @@ async def trial(browser, files, width, version, theme=None, capture=None, deskto
         await page.close()
 
 
-async def visibility(candidate=None, compare=False, capture=None, desktop=False):
+async def visibility(candidate=None, compare=False, capture=None, desktop=False, switch=False):
     bundles = {"working": assets("working")}
     if candidate:
         bundles["working"] = {name: (candidate / name).read_bytes() for name in bundles["working"]}
     if compare:
-        base = "bf28dd2" if desktop else "3f10775"
+        base = "1f4f3ff" if switch else "bf28dd2" if desktop else "3f10775"
         bundles[base] = assets(base)
     async with async_playwright() as pw:
         async with await pw.chromium.launch() as browser:
             return [await trial(browser, bundle, width, version, theme,
-                                capture if version == "working" else None, desktop)
+                                capture if version == "working" else None, desktop, switch)
                     for version, bundle in bundles.items() for width in (1360, 960)
                     for theme in ("light", "dark")]
 
@@ -290,7 +359,8 @@ if __name__ == "__main__":
     parser.add_argument("--visibility", action="store_true")
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--desktop", action="store_true")
+    parser.add_argument("--switch", action="store_true")
     args = parser.parse_args()
-    study = (visibility(args.candidate, True, args.capture, args.desktop)
-             if args.visibility or args.desktop else run(args.candidate))
+    study = (visibility(args.candidate, True, args.capture, args.desktop, args.switch)
+             if args.visibility or args.desktop or args.switch else run(args.candidate))
     print(json.dumps(asyncio.run(study), indent=2))

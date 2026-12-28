@@ -3225,3 +3225,49 @@ focus. Input fields kept focus and there were no writes. The same replay
 checked pointer and keyboard resizing, limits, reload, reset and hidden
 splitters. The earlier chat geometry and mission visibility checks still
 passed. Action counts do not measure discoverability or human completion time.
+
+## Read retention and desktop supervision
+
+[Protocol](pruning_desktop_protocol.md) against 1f4f3ff. Run the offline comparisons with
+
+```sh
+python -m benchmarks.repeated_reads
+python -m benchmarks.mission_view --switch
+python -m benchmarks.mission_view --desktop
+python -m benchmarks.mission_view --visibility
+python -m benchmarks.chat_layout
+```
+
+| File reads | Age policy, estimated tokens | Repeated reads enabled | Earlier results shortened |
+|---|---:|---:|---:|
+| 16 | 3421 | 2245 | 7 |
+| 24 | 5135 | 3119 | 12 |
+| 32 | 6849 | 3993 | 17 |
+
+[Raw results](results/repeated_reads_20261228.json). The fixture deliberately
+rereads local files with edits and a range change. Each original result
+remained available at the same or a later position. Calls, IDs and the last
+eight messages stayed intact. This measures estimated history size. Answer
+quality, prefix caching and real costs remain unmeasured.
+
+On Chromium at 960 and 1360 px, light and dark, start at Refresh and open
+chat 15 of 24. Reverse tabbing and Enter took 12 actions in each baseline.
+Ctrl+K, Z, X, Enter took four in each candidate. Count a chord once. This
+is one keyboard path, with no human speed claim. Four of four runs reached
+the intended chat and preserved a test draft on a blocked attempt. Escape
+restored focus and the model entry opened settings. Zero writes. The new
+timeline showed three valid intervals with offsets 0/20/70 s and lengths
+85/40/30 s. One untimed task was excluded. Baseline had no shared axis.
+Expansion and focus survived a snapshot update. No horizontal overflow.
+Existing mission, splitter and chat fixtures also ran on the candidate.
+
+**Live checker remains inconclusive.** The [initial run](results/live_summary_20261228.json)
+ended without a metered response after about 121 seconds. The zero estimate
+means unknown spend. The [bounded recovery](results/live_summary_recovery_20261228.json)
+received 552 input and 600 output tokens on the first unchecked 16-step
+summary (0.003347568 estimated CR). It hit the output ceiling without a
+complete response. Both runs stopped before grading. No matched pair or
+accuracy estimate. To reproduce just the recovery with an Evren key in
+`LLM_API_KEY`, run `python -m benchmarks.live_summary --live fresh.json`.
+This can spend credits. A new comparison needs a separately budgeted output
+length calibration first.

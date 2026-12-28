@@ -35,6 +35,8 @@ function reset() {
   for (const key of ["summary", "events", "inspector"]) $(key).replaceChildren();
 }
 function lock() {
+  $("jump").hidden = true;
+  closePalette();
   $("interactive").checked = false;
   preferences.close();
   $("attention").close();
@@ -304,9 +306,11 @@ function renderMission(mission, current) {
     next.setAttribute("aria-keyshortcuts", "Alt+Shift+B");
     next.onclick = () => focusBlocked(next.dataset.lastGoal);
   }
+  renderTiming(graph, nodes);
   $("summary").querySelector("h3").before(graph);
 }
 setInterval(() => {
+  if ($("timeline")?.open) updateTiming($("timeline"));
   for (const clock of document.querySelectorAll("#mission [data-start]")) {
     clock.textContent = elapsed({status:"running", started_at:Number(clock.dataset.start)});
   }
@@ -334,6 +338,7 @@ function renderGoal(page, row) {
   const reason = waitReason(g);
   const state = g.status === "pending" && reason ? "blocked" : g.status;
   const focus = document.activeElement;
+  const timeline = $("timeline");
   const activeGoal = focus.closest("#mission [data-goal]")?.dataset.goal;
   show(row || g, state, {Specialist: g.specialist, Retries: g.attempts,
     "Pause waiting for": label(g.pause_waiting_for), Checkpoint: date(g.checkpoint_at),
@@ -354,6 +359,8 @@ function renderGoal(page, row) {
     }
     drawList();
     renderMission(mission, g.id);
+    if (timeline?.open && $("timeline")) $("timeline").open = true;
+    if (timeline?.contains(focus)) $("timeline")?.querySelector("summary").focus({preventScroll:true});
     const attention = mission.nodes.filter(n => ["failed", "interrupted", "awaiting_approval"].includes(n.status));
     if (attention.length) add($("inspector"), "h3", "Needs attention");
     for (const worker of attention) {
@@ -445,6 +452,7 @@ async function refresh(older = false) {
       loadProjects(catalog);
       lists = {sessions: sessions.data, goals: goals.goals, approvals: requests(approvals)};
       $("login").hidden = true;
+      $("jump").hidden = false;
       $("view").hidden = $("new").hidden = false;
       $("composer").hidden = tab !== "sessions" || !!run;
       $("lock").hidden = !token;
@@ -951,7 +959,7 @@ $("login").onsubmit = event => {
   refresh();
 };
 setInterval(() => {
-  if (!$("answer") && !busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !document.hidden && !document.querySelector("details[open]") &&
+  if (!$("answer") && !busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !$("palette").open && !document.hidden && !document.querySelector("details[open]") &&
       !$("events").dataset.older && $("events").childElementCount <= 50) {
     const main = document.querySelector("main");
     const atLatest = tab === "sessions" && id && $("composer").getBoundingClientRect().bottom <= innerHeight &&
@@ -1272,3 +1280,124 @@ function installSplitter(id, min, max, ratio, defaultMax, direction) {
 }
 installSplitter("sidebar", 245, 380, 0.20, 310, 1);
 installSplitter("inspector", 235, 380, 0.21, 305, -1);
+
+// The switcher searches the same project-scoped snapshot as the sidebar.
+const palette = $("palette"), query = $("query"), matches = $("matches");
+function closePalette() {
+  palette.close();
+  matches.replaceChildren();
+  query.value = "";
+  query.removeAttribute("aria-activedescendant");
+}
+function protectedWork() {
+  return busy || reviewing || run || input.value || $("answer")?.value;
+}
+function highlight(index) {
+  const options = matches.children;
+  if (!options.length) return;
+  const chosen = options[(index + options.length) % options.length];
+  for (const option of options) option.setAttribute("aria-selected", String(option === chosen));
+  query.setAttribute("aria-activedescendant", chosen.id);
+  chosen.scrollIntoView({block:"nearest"});
+}
+function destinations() {
+  matches.replaceChildren();
+  query.removeAttribute("aria-activedescendant");
+  if (protectedWork()) {
+    $("hint").textContent = "Finish the current draft or action before switching.";
+    return;
+  }
+  const needle = query.value.trim().toLowerCase();
+  function option(name, kind, open, key = "", duplicate = false) {
+    if (!(name + " " + key + " " + kind).toLowerCase().includes(needle)) return;
+    const row = add(matches, "div", "");
+    row.id = "match-" + matches.children.length;
+    row.setAttribute("role", "option");
+    add(row, "span", name);
+    add(row, "small", duplicate ? kind + " · " + key : kind);
+    row.title = key ? name + " · " + key : name;
+    row.onclick = () => {
+      if (protectedWork()) return destinations();
+      closePalette();
+      open();
+    };
+  }
+  option("Models and connections", "Settings", () => pane("connections"));
+  option("Appearance", "Settings", () => pane("appearance"));
+  for (const [group, kind] of [["approvals","Request"], ["goals","Goal"], ["sessions","Chat"]]) {
+    const counts = new Map();
+    for (const row of lists[group]) counts.set(title(row), (counts.get(title(row)) || 0) + 1);
+    for (const row of lists[group]) {
+      option(title(row), kind, () => select(group, row.id), row.id, counts.get(title(row)) > 1);
+    }
+  }
+  $("hint").textContent = matches.children.length ? "↑ ↓   Navigate     ↵   Open" : "No matching destinations";
+  highlight(0);
+}
+function openPalette() {
+  if ($("jump").hidden || document.querySelector("dialog[open]")) return;
+  palette.showModal();
+  destinations();
+}
+$("jump").onclick = openPalette;
+$("escape").onclick = closePalette;
+palette.oncancel = closePalette;
+query.oninput = destinations;
+query.onkeydown = event => {
+  if (event.isComposing) return;
+  const current = $(query.getAttribute("aria-activedescendant"));
+  if (event.key === "Enter") {
+    event.preventDefault();
+    current?.click();
+  } else if (["ArrowUp","ArrowDown"].includes(event.key)) {
+    event.preventDefault();
+    highlight([...matches.children].indexOf(current) + (event.key === "ArrowDown" ? 1 : -1));
+  }
+};
+document.addEventListener("keydown", event => {
+  if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey &&
+      !event.isComposing && event.key.toLowerCase() === "k" && !$("jump").hidden &&
+      !document.querySelector("dialog[open]")) {
+    event.preventDefault();
+    openPalette();
+  }
+});
+
+function renderTiming(graph, nodes) {
+  const now = Date.now() / 1000;
+  const timed = nodes.filter(n => Number.isFinite(n.started_at) && n.started_at > 0 &&
+    (Number.isFinite(n.finished_at) ? n.finished_at >= n.started_at :
+      n.finished_at == null && n.status === "running" && n.started_at <= now));
+  if (!timed.length) return;
+  const panel = add(graph, "details", "");
+  panel.id = "timeline";
+  add(panel, "summary", "Execution timeline · " + timed.length + " of " + nodes.length + " timed");
+  for (const node of timed.sort((a,b) => a.started_at - b.started_at)) {
+    const row = add(panel, "div", "", "timing");
+    row.dataset.begin = node.started_at;
+    if (node.finished_at != null) row.dataset.end = node.finished_at;
+    const name = add(row, "span", node.title || node.id);
+    name.title = name.textContent;
+    add(add(row, "div", "", "track"), "i", "");
+    add(row, "small", "");
+  }
+  panel.ontoggle = () => { if (panel.open) updateTiming(panel); };
+  updateTiming(panel);
+}
+function updateTiming(panel) {
+  const rows = [...panel.querySelectorAll(".timing")];
+  const now = Date.now() / 1000;
+  const start = Math.min(...rows.map(row => Number(row.dataset.begin)));
+  const end = Math.max(...rows.map(row => Number(row.dataset.end || now)));
+  const span = end - start || 1;
+  for (const row of rows) {
+    const begin = Number(row.dataset.begin), finish = Number(row.dataset.end || now);
+    const bar = row.querySelector("i");
+    bar.style.left = (begin - start) / span * 100 + "%";
+    bar.style.width = Math.max(0, finish - begin) / span * 100 + "%";
+    const offset = Math.floor(begin - start);
+    const duration = elapsed({started_at:begin, finished_at:finish});
+    row.querySelector("small").textContent = "+" + offset + "s · " + duration;
+    row.title = date(begin) + " → " + (row.dataset.end ? date(finish) : "Running");
+  }
+}

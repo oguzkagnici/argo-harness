@@ -196,3 +196,20 @@ the explanation directly. Open the row to inspect the exact request before
 deciding. The sidebar does not display its argument payload. Other rows can
 show a bounded preview of the latest task on hover or focus. Free-text
 questions are not inferred from assistant output.
+
+## Quick Switch and execution timeline
+
+Use **⌘K** or **Ctrl+K**, or the magnifier in the toolbar. Search loaded
+chats, goals and requests by title or ID. Use the arrow keys and Enter
+to open a result. Escape returns focus. Finish a draft or active action
+before switching. Opening Models and connections leaves routing unchanged.
+
+![Quick Switch with local fixture data](switch.png)
+
+Expand **Execution timeline** under a mission to compare worker overlap.
+The left edge marks the earliest recorded start. Each row shows its offset
+and elapsed time. Running spans use the desktop clock. Missing or invalid
+intervals are omitted. The bars include waiting time within each recorded
+interval and cannot identify provider latency or CPU consumption.
+
+![Overlapping workers in the dark desktop theme](timeline-dark.png)

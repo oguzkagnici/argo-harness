@@ -405,3 +405,23 @@ header { box-shadow:0 1px var(--hair) }
 @media(max-width:740px) { #sidebar-split { display:none } }
 #mission .next-blocked { padding:4px 8px; font-size:var(--caption); color:var(--blue) }
 #mission .task { scroll-margin-block:96px }
+
+#palette { width:min(540px,90vw); padding:var(--space-3); border-radius:20px }
+#query { flex:1; min-width:0; padding:12px; font-size:16px; background:transparent; border:none }
+#escape { color:var(--dim); margin-right:8px; background:var(--tint) }
+#matches { max-height: min(360px,50vh); overflow:auto; margin:8px 0 }
+#matches [role=option] { display:flex; align-items:center; gap:16px; padding:10px 12px; cursor:pointer; border-radius:var(--radius-control) }
+#matches span,.timing span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+#matches small { margin-left:auto; color:var(--dim) }
+#matches [aria-selected=true] { background:var(--wash); color:var(--blue); font-weight:600 }
+#matches [role=option]:hover { box-shadow:inset 0 0 0 1px var(--hair) }
+#hint { display:block; padding:8px 12px; white-space:pre-wrap; color:var(--dim) }
+#timeline { margin-top:12px; font-variant-numeric:tabular-nums }
+#timeline summary { cursor:pointer; color:var(--blue); font-size:13px; padding:6px 0 }
+.timing { display:grid; grid-template-columns:30% 1fr 30%; align-items:center; gap:8px; font-size:13px }
+.timing small { text-align:right }
+.track { position:relative; height:8px; background:var(--hair); border-radius:6px; overflow:hidden }
+.track i { position:absolute; height:100%; border-radius:inherit; background:var(--blue) }
+.timing:not([data-end]) i { background:var(--good) }
+#query:focus-visible { border-radius:var(--radius-control); outline:2px solid var(--blue); outline-offset:-2px }
+#matches small { white-space:nowrap; max-width:45%; overflow:hidden; text-overflow:ellipsis }

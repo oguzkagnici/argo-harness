@@ -35,6 +35,7 @@
 <main>
   <header><button id="navigation" aria-label="Back to workspace navigation" title="Workspace navigation"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><strong id="section">Sessions</strong>
     <span id="sync" role="status">Connecting…</span>
+    <button id="jump" aria-label="Quick switch" aria-keyshortcuts="Control+k Meta+k" title="Quick switch (Ctrl or ⌘ K)" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
     <button aria-label="Refresh" title="Refresh" id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10A8 8 0 1 0 18 17M20 4v6h-6"/></svg></button>
     <button id="panel" title="Run details" aria-label="Run details" aria-controls="inspector" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM15 4v16"/></svg></button><button id="lock" hidden>Lock</button>
   </header>
@@ -65,6 +66,11 @@
        aria-controls="inspector" aria-label="Run details width" title="Drag or use arrow keys to resize · Double-click to reset"></div>
   </div>
 </main>
+<dialog id="palette" aria-label="Quick switch">
+  <div class="dialog-head"><input type="search" id="query" autofocus autocomplete="off" placeholder="Find a chat, goal, request or setting" aria-label="Find destination" role="combobox" aria-expanded="true" aria-controls="matches" aria-autocomplete="list"><button id="escape" aria-label="Close quick switch">Esc</button></div>
+  <div id="matches" role="listbox" aria-label="Destinations"></div>
+  <small id="hint" role="status"></small>
+</dialog>
 <dialog id="attention" aria-label="Needs you">
   <div class="dialog-head"><h2>Needs you</h2><button id="dismiss">Close</button></div>
   <p>Pending tool decisions across all projects</p><div id="decisions"></div>

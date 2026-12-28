@@ -61,3 +61,47 @@ groups. The phone header prioritizes the session title over the last refresh
 time. We kept the sail, existing typeface and palette. The [browser
 comparison](../../benchmarks/README.md#delegated-requirements-and-conversation-layout)
 tests the combined layout. It cannot isolate the effect of a particular radius or color.
+
+## Hermes One and desktop density
+
+Reviewed the [Hermes One site](https://hermesone.org/) and its linked
+[community desktop README](https://github.com/fathah/hermes-desktop#readme).
+The companion and [Hermes Agent](https://github.com/NousResearch/hermes-agent)
+are separate projects. These are documented capabilities. We did not run
+the binary or verify claims about learning quality.
+
+| Hermes pattern | Argo overlap and next comparison |
+|---|---|
+| SQLite FTS5 session search and date groups | Quick Switch covers loaded titles and IDs. Compare it with opt-in local transcript search when a clue appears only in an older tool result. Score top-five recall, latency, deleted records and cross-project leaks. Require zero unauthorized hits, including snippets and counts. |
+| Memory browser, capacity, editable profile and skills | Argo already stores scoped notes and has a learning loop. Start with a read-only inspector showing provenance, scope and size. Compare time to identify a stale note against CLI inspection. Require correct attribution before adding edits. |
+| Usage footer and slash commands | Keep model usage on mission cards. Compare an on-demand session breakdown with a persistent footer on long chats. Test whether operators distinguish unknown prices from free runs. |
+| Scheduled jobs and delivery | A durable goal queue handles work once submitted. A schedule also needs missed-run, timezone, approval and duplicate delivery rules. Replay restarts and daylight saving changes before adding unattended delivery. |
+
+### Three supplied desktop clips
+
+* In the first dashboard edit (1–5 s), navigation and content are realigned
+  before typography and icon contrast change (7–9 s). Use a common inset
+  for the search field, rows and keyboard hints.
+* In the second (1–4 s), guides isolate uneven gutters and corners. Small
+  colored bars appear at 7–9 s alongside readable values. Keep numeric
+  times visible beside the bars.
+* The third separates row hit areas and section labels (5–10 s), then
+  measures column and control dimensions (17–27 s). Test both compact and
+  wide windows. Keep the same row structure when the inspector closes.
+
+### Component references
+
+Public catalogues informed the following choices. Argo uses its own HTML,
+CSS and JavaScript. No templates, paid assets or runtime libraries were imported.
+
+| Catalogue | Decision or test |
+|---|---|
+| [Affect UI](https://affectui.com/) | Agent traces and parallel lanes informed the optional execution timeline. Keep dependencies and approvals visible independently. |
+| [Arc UI](https://uiarc.dev/) | Command palette example. Use one keyboard path to open destinations, with no automatic approval or model change. |
+| [BoardUI](https://boardui.com/) | Sidebar and dashboard navigation. Align secondary labels at the right and keep selection distinct from hover. |
+| [Bencho](https://bencho.dev/) | Uptime bars and chart interactions. Exact timestamps can be supplemental hover information. Offset and duration must remain readable without a pointer. |
+| [HorizonX](https://horizonx.so/) | Kits, textures and shaders. Reserve material studies for empty surfaces where they cannot obscure traces. |
+| [Grainient](https://grainient.supply/) | Grain and animated gradients. Defer decoration until a contrast and readability comparison supports it. |
+| [Transitions](https://transitions.dev/) | Hover and stagger examples. Keep list filtering and live timeline changes immediate. Any motion trial should check reduced motion and focus stability. |
+
+[Desktop comparison and limits](../../benchmarks/README.md#read-retention-and-desktop-supervision)

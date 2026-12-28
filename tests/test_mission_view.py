@@ -98,3 +98,12 @@ async def test_desktop_shortcut_and_splitters():
         assert row["shortcut"] and row["actions"] == 1 and row["updated"]
         assert row["resized"] == (["sidebar", "inspector"] if row["width"] == 1360 else ["sidebar"])
         assert not row["posts"]
+
+
+async def test_quick_switch_and_worker_timing():
+    pytest.importorskip("playwright.async_api")
+    from benchmarks.mission_view import visibility
+
+    rows = await visibility(switch=True)
+    assert len(rows) == 4
+    assert all(row["actions"] == 4 and row["timed"] == 3 and not row["posts"] for row in rows)
