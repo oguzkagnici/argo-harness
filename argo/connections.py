@@ -132,7 +132,7 @@ def select(cfg: ArgoConfig, selection: dict) -> ArgoConfig:
         raise HTTPException(409, "Configure pricing before using a cost-capped model")
     # A one-provider turn has no role fallback or implicit use of the default's
     # embedding/rerank models. Preserve the shared usage ledger and named limits.
-    return replace(cfg, provider=replace(provider, api_key=key, model=model),
+    return replace(cfg, provider=replace(provider, api_key=key, model=model, env_key=""),
                    providers={}, roles={}, router_policy="off", cheap_model="",
                    models=replace(cfg.models, embedding_model="", rerank_model="", embedding_dim=0))
 

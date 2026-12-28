@@ -58,8 +58,8 @@ Chaos Monkey for Coding Agents results.
 
 ## What to investigate next
 
-1. **Review provider changes before building more adapters.** At this snapshot
-   [PR #2](https://github.com/oguzkagnici/argo-harness/pull/2) proposes
+1. **Verify provider changes against real accounts.**
+   [PR #2](https://github.com/oguzkagnici/argo-harness/pull/2) adds
    account logins and Anthropic Messages support. Check streamed tool calls,
    cancellation, credential isolation and usage accounting. Record real
    account checks separately from fixtures. API support alone does not

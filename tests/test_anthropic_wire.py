@@ -93,7 +93,7 @@ def test_parse_and_usage():
     assert msg.reasoning == "Let me look."
     assert msg.tool_calls == [ToolCall(id="toolu_1", name="read", arguments='{"path": "README.md"}')]
     usage = usage_from_anthropic(data["usage"])
-    assert (usage.prompt_tokens, usage.completion_tokens, usage.total_tokens, usage.cached_tokens) == (100, 25, 125, 40)
+    assert (usage.prompt_tokens, usage.completion_tokens, usage.total_tokens, usage.cached_tokens) == (140, 25, 165, 40)
 
 
 async def test_client_chat_and_stream_anthropic():
@@ -193,3 +193,74 @@ def test_config_accepts_anthropic_and_scopes_env_key(tmp_path, monkeypatch):
     assert chat_cfg.providers["claude"].wire_api == "anthropic"
     ant_cfg = load_config({"workspace": tmp_path, "data_dir": tmp_path, "wire_api": "anthropic"})
     assert ant_cfg.provider.api_key == "sk-ant-env"
+
+
+def test_anthropic_isolates_credentials(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    for name in ("ARGO_BASE_URL", "ARGO_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "other-provider")
+    monkeypatch.setenv("LLM_API_KEY", "other-provider")
+    opts = dict(wire_api="anthropic", workspace=tmp_path)
+    assert not load_config(opts).provider.api_key
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "native-only")
+    native = load_config(opts)
+    assert native.provider.base_url == "https://api.anthropic.com/v1"
+    assert native.provider.api_key == "native-only"
+    assert "native-only" not in repr(native.provider)
+    assert not native.models.embedding_model and not native.models.rerank_model
+    directory = tmp_path / ".argo"
+    directory.mkdir(exist_ok=True)
+    (directory / "config.toml").write_text('[provider]\nenv_key = "ANTHROPIC_API_KEY"\n')
+    assert not load_config(dict(opts, base_url="https://gateway.invalid/v1")).provider.api_key
+
+
+def test_cache_write_and_read_are_both_input():
+    usage = usage_from_anthropic(dict(input_tokens=3, output_tokens=2, cache_read_input_tokens=5,
+                                      cache_creation_input_tokens=7))
+    assert (usage.prompt_tokens, usage.cached_tokens, usage.total_tokens) == (15, 5, 17)
+
+
+@pytest.mark.parametrize("reason,stop", [("end_turn", False), (None, True)])
+async def test_stream_requires_complete_termination(reason, stop):
+    frames = [{"type": "message_start", "message": {}},
+              {"type": "message_delta", "delta": {"stop_reason": reason}}]
+    if stop:
+        frames.append({"type": "message_stop"})
+    body = "".join("data: " + json.dumps(frame) + "\n\n" for frame in frames)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: httpx.Response(200, text=body))) as http:
+        with pytest.raises(LLMError):
+            await LLMClient(_cfg(), client=http).collect_stream([Message("user", "test")])
+
+
+@pytest.mark.parametrize("args,reason", [('{"path":', "tool_use"), ('{}', "max_tokens")])
+async def test_partial_tool_call_never_dispatches(args, reason):
+    frames = [{"type": "message_start", "message": {}},
+              {"type": "content_block_start", "index": 0,
+               "content_block": {"type": "tool_use", "id": "t1", "name": "read"}},
+              {"type": "content_block_delta", "index": 0,
+               "delta": {"type": "input_json_delta", "partial_json": args}},
+              {"type": "message_delta", "delta": {"stop_reason": reason}},
+              {"type": "message_stop"}]
+    body = "".join("data: " + json.dumps(frame) + "\n\n" for frame in frames)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: httpx.Response(200, text=body))) as http:
+        with pytest.raises(LLMError):
+            await LLMClient(_cfg(), client=http).collect_stream([Message("user", "test")])
+
+
+async def test_cancel_anthropic_stream_closes_transport_once():
+    closed = []
+
+    class Body(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"a"}}\n\n'
+            raise AssertionError("Unexpected read after cancellation")
+
+        async def aclose(self):
+            closed.append(True)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: httpx.Response(200, stream=Body()))) as http:
+        stream = LLMClient(_cfg(), client=http).stream_chat([Message("user", "test")])
+        assert (await anext(stream)).text == "a"
+        await stream.aclose()
+        assert closed == [True]

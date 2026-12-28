@@ -52,7 +52,7 @@ def _env(name: str) -> str | None:
 class ProviderConfig:
     rate_snapshot: dict | None = field(default=None, kw_only=True, repr=False, compare=False)
     base_url: str = DEFAULT_BASE_URL
-    api_key: str = ""
+    api_key: str = field(default="", repr=False)
     model: str = DEFAULT_MODEL
     wire_api: str = "chat"          # "chat" (OpenAI-compatible), "responses", or "anthropic"
     env_key: str = ""
@@ -382,31 +382,30 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
     inferred = _codex_defaults()
 
     provider_raw = user.get("provider", {})
-    base_url = (
-        overrides.get("base_url")
-        or _env("ARGO_BASE_URL")
-        or provider_raw.get("base_url")
-        or inferred.get("base_url")
-        or DEFAULT_BASE_URL
-    )
-    model = (
-        overrides.get("model")
-        or _env("ARGO_MODEL")
-        or provider_raw.get("model")
-        or inferred.get("model")
-        or DEFAULT_MODEL
-    )
-    wire_api = (overrides.get("wire_api") or provider_raw.get("wire_api") or inferred.get("wire_api") or "chat")
+    wire_api = overrides.get("wire_api") or provider_raw.get("wire_api") or inferred.get("wire_api") or "chat"
+    native = wire_api == "anthropic"
+    anthropic_url = "https://api.anthropic.com/v1"
+    if native:
+        # Never inherit a Codex destination or credentials for Messages requests.
+        inferred = {}
+    base_url = (overrides.get("base_url") or _env("ARGO_BASE_URL") or provider_raw.get("base_url")
+                or inferred.get("base_url") or (anthropic_url if native else DEFAULT_BASE_URL))
+    model = (overrides.get("model") or _env("ARGO_MODEL") or provider_raw.get("model")
+             or inferred.get("model") or ("claude-sonnet-4-6" if native else DEFAULT_MODEL))
     env_key = provider_raw.get("env_key") or inferred.get("env_key") or ""
-    api_key = (
-        overrides.get("api_key")
-        or _env("ARGO_API_KEY")
-        or (_env(env_key) if env_key else None)
-        or (_env("ANTHROPIC_API_KEY") if wire_api == "anthropic" else None)
-        or _env("OPENAI_API_KEY")
-        or _env("LLM_API_KEY")
-        or provider_raw.get("api_key", "")
-    )
+    if native:
+        # Endpoint overrides cannot carry credentials from the configured host.
+        configured_url = provider_raw.get("base_url") or anthropic_url
+        same_endpoint = base_url.rstrip("/") == configured_url.rstrip("/")
+        if not same_endpoint:
+            env_key = ""
+        if not env_key and base_url.rstrip("/") == anthropic_url:
+            env_key = "ANTHROPIC_API_KEY"
+        api_key = (overrides.get("api_key") or (_env(env_key) if env_key else None)
+                   or (provider_raw.get("api_key", "") if same_endpoint else ""))
+    else:
+        api_key = (overrides.get("api_key") or _env("ARGO_API_KEY") or (_env(env_key) if env_key else None)
+                   or _env("OPENAI_API_KEY") or _env("LLM_API_KEY") or provider_raw.get("api_key", ""))
 
     models_raw = user.get("models", {})
     ctx = (
@@ -423,6 +422,8 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
         rerank_model=models_raw.get("rerank_model", "qwen3-reranker-8b"),
     )
 
+    if native:
+        models.embedding_model = models.rerank_model = ""
     search_raw = user.get("search", {})
     search = SearchConfig(
         provider=_env("ARGO_SEARCH_PROVIDER") or search_raw.get("provider", "duckduckgo"),

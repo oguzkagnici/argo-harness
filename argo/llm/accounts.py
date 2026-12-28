@@ -13,6 +13,7 @@ import base64
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import secrets
@@ -75,7 +76,7 @@ def _account_path(provider: str, profile: str, root: Path | None = None) -> Path
 
 
 def _check_not_symlink(path: Path) -> None:
-    if path.is_symlink() or path.parent.is_symlink():
+    if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink():
         raise AccountError("Invalid local account path.")
 
 
@@ -85,7 +86,10 @@ def save_key(provider: str, profile: str, api_key: str, *, root: Path | None = N
         raise AccountError("Missing API key from sign-in response.")
     path = _account_path(provider, profile, root)
     _check_not_symlink(path)
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path.parent.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path.parent.mkdir(mode=0o700, exist_ok=True)
+    for directory in (path.parent.parent, path.parent):
+        directory.chmod(0o700)
     record: dict = {
         "provider": provider.strip().lower(),
         "profile": profile,
@@ -106,7 +110,7 @@ def save_key(provider: str, profile: str, api_key: str, *, root: Path | None = N
 
 def load_key(provider: str, profile: str = "default", *, root: Path | None = None) -> str | None:
     path = _account_path(provider, profile, root)
-    if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+    if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or not path.is_file():
         return None
     try:
         record = json.loads(path.read_text())
@@ -124,6 +128,8 @@ def load_key(provider: str, profile: str = "default", *, root: Path | None = Non
 def profiles(*, root: Path | None = None) -> list[dict]:
     """Return only public metadata (provider, profile, timestamps), never credentials."""
     base = root if root is not None else accounts_dir()
+    if base.is_symlink():
+        return []
     rows: list[dict] = []
     for prov in SUPPORTED_ACCOUNTS:
         folder = base / prov
@@ -198,7 +204,7 @@ def _loopback_code(auth_url: str, params_fn: Callable[[str], dict[str, str]], st
             if (parsed.path != callback_path or self.headers.get("Host") != address
                     or any(len(v) != 1 for v in query.values())
                     or not returned_state
-                    or not hmac.compare_digest(returned_state[0], state)):
+                    or not returned_state[0].isascii() or not hmac.compare_digest(returned_state[0], state)):
                 self.send_error(400)
                 return
             result.update({k: v[0] for k, v in query.items()})
@@ -262,7 +268,7 @@ def login_openrouter(http: httpx.Client, *, open_browser: Callable[[str], bool] 
 
 def login_kilo(http: httpx.Client, *, notify: Callable[[str, str], None] | None = None,
                sleep: Callable[[float], None] = time.sleep,
-               poll_interval_s: float = 5.0) -> tuple[str, float]:
+               poll_interval_s: float = 5.0) -> tuple[str, float | None]:
     """Sign in via Kilo Gateway's device-authorization flow. Returns (token, expires_at)."""
     init = http.post(f"{KILO_DEVICE_AUTH_BASE}/codes", json={})
     if init.status_code == 429:
@@ -276,7 +282,7 @@ def login_kilo(http: httpx.Client, *, notify: Callable[[str, str], None] | None 
     expires_in = body.get("expiresIn")
     if (not isinstance(user_code, str) or not user_code.strip()
             or not isinstance(verification_url, str) or not verification_url.startswith("https://")
-            or not isinstance(expires_in, (int, float)) or expires_in <= 0):
+            or not isinstance(expires_in, (int, float)) or not math.isfinite(expires_in) or expires_in <= 0):
         raise AccountError("Kilo device authorization response missing required fields.")
     if notify:
         notify(verification_url, user_code)
@@ -296,7 +302,13 @@ def login_kilo(http: httpx.Client, *, notify: Callable[[str, str], None] | None 
         data = poll.json()
         status = data.get("status") if isinstance(data, dict) else None
         if status == "approved" and isinstance(data.get("token"), str) and data["token"].strip():
-            return data["token"].strip(), time.time() + 365 * 24 * 60 * 60
+            # The initial expiry is for the device code, not the issued credential.
+            lifetime = data.get("expiresIn")
+            if lifetime is None:
+                return data["token"].strip(), None
+            if not isinstance(lifetime, (int, float)) or not math.isfinite(lifetime) or lifetime <= 0:
+                raise AccountError("Invalid Kilo token expiry.")
+            return data["token"].strip(), time.time() + lifetime
         if status == "denied":
             raise AccountError("Kilo authorization was denied.")
         if status == "expired":

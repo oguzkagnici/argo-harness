@@ -513,6 +513,8 @@ class LLMClient:
                                 try:
                                     frame = json.loads(chunk)
                                 except json.JSONDecodeError:
+                                    if path == "/messages":
+                                        raise LLMError("Malformed Anthropic stream event") from None
                                     continue
                                 if isinstance(frame, dict):
                                     received_data = True
@@ -597,7 +599,7 @@ class LLMClient:
             if choice is not None:
                 payload["tool_choice"] = choice
         temp = kwargs.get("temperature", self.cfg.models.temperature)
-        if temp is not None:
+        if temp is not None and kwargs.get("top_p") is None:
             payload["temperature"] = temp
         if kwargs.get("top_p") is not None:
             payload["top_p"] = kwargs["top_p"]
@@ -611,7 +613,10 @@ class LLMClient:
         payload = self._anthropic_payload(messages, tools, **kwargs)
         started = time.monotonic()
         data = await self._post("/messages", payload, ticket=kwargs.get("ticket"))
-        msg, finish = parse_anthropic(data)
+        try:
+            msg, finish = parse_anthropic(data)
+        except ValueError:
+            raise LLMError("Invalid Anthropic response") from None
         return LLMResponse(
             message=msg,
             usage=usage_from_anthropic(data.get("usage")),
@@ -632,6 +637,7 @@ class LLMClient:
         usage = Usage()
         finish: str | None = None
         model = payload["model"]
+        stopped = False
 
         async with aclosing(self._stream_frames("/messages", payload, kwargs.get("ticket"))) as frames:
             async for event in frames:
@@ -648,10 +654,12 @@ class LLMClient:
                     block = event.get("content_block") or {}
                     if block.get("type") == "tool_use":
                         idx = int(event.get("index", len(calls)))
+                        if idx in calls or not block.get("id") or not block.get("name"):
+                            raise LLMError("Invalid Anthropic tool start")
                         initial = block.get("input")
                         args = "" if not initial else json.dumps(initial)
                         calls[idx] = {
-                            "id": block.get("id") or f"toolu_{uuid.uuid4().hex[:8]}",
+                            "id": block["id"],
                             "name": block.get("name") or "",
                             "arguments": args,
                         }
@@ -667,7 +675,9 @@ class LLMClient:
                         yield StreamDelta(reasoning=delta["thinking"])
                     elif dtype == "input_json_delta" and delta.get("partial_json") is not None:
                         idx = int(event.get("index", 0))
-                        slot = calls.setdefault(idx, {"id": "", "name": "", "arguments": ""})
+                        if idx not in calls:
+                            raise LLMError("Anthropic tool arguments without a tool start")
+                        slot = calls[idx]
                         slot["arguments"] += delta["partial_json"]
                         yield StreamDelta(tool_call={"index": idx, **slot})
                 elif kind == "message_delta":
@@ -679,18 +689,25 @@ class LLMClient:
                         usage.completion_tokens = max(usage.completion_tokens, out_tokens)
                         usage.total_tokens = usage.prompt_tokens + usage.completion_tokens
                 elif kind == "message_stop":
-                    finish = finish or ("tool_calls" if calls else "stop")
+                    stopped = True
                     break
 
-        if finish is None:
+        if not stopped or not finish:
             raise LLMError("Anthropic stream ended without a terminal event")
         tool_calls = [
-            ToolCall(id=c["id"] or f"toolu_{uuid.uuid4().hex[:8]}", name=c["name"],
+            ToolCall(id=c["id"], name=c["name"],
                      arguments=c["arguments"] or "{}")
             for _, c in sorted(calls.items())
         ]
-        if tool_calls and finish == "stop":
-            finish = "tool_calls"
+        if bool(tool_calls) != (finish == "tool_calls"):
+            raise LLMError("Incomplete Anthropic tool response")
+        for call in tool_calls:
+            try:
+                arguments = json.loads(call.arguments)
+            except json.JSONDecodeError:
+                raise LLMError("Incomplete Anthropic tool input") from None
+            if not isinstance(arguments, dict):
+                raise LLMError("Invalid Anthropic tool input")
         msg = Message(role="assistant", content="".join(text_parts) or None,
                       tool_calls=tool_calls, reasoning="".join(reason_parts) or None)
         usage.total_tokens = usage.total_tokens or (usage.prompt_tokens + usage.completion_tokens)

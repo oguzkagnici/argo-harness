@@ -72,7 +72,7 @@ def test_kilo_device_auth_poll_and_errors():
     notices = []
     with httpx.Client(transport=httpx.MockTransport(respond)) as client:
         token, expires_at = accounts.login_kilo(client, notify=lambda u, c: notices.append((u, c)), sleep=lambda _: None)
-    assert token == "kilo-tok" and expires_at > time.time()
+    assert token == "kilo-tok" and expires_at is None
     assert notices == [("https://app.kilo.ai/verify", "AB/CD")]
     assert calls[1] == ("GET", f"{accounts.KILO_DEVICE_AUTH_BASE}/codes/AB%2FCD")
 
@@ -146,3 +146,29 @@ def test_account_store_permissions_redaction_and_cli(tmp_path, monkeypatch):
     removed = runner.invoke(app, ["subscription", "logout", "openrouter", "--profile", "default"])
     assert removed.exit_code == 0
     assert accounts.load_key("openrouter", "default") is None
+
+
+async def test_saved_account_can_be_explicit_fallback(tmp_path, monkeypatch):
+    from argo.connections import managed_turn
+    from argo.llm.client import LLMClient
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("KILO_API_KEY", raising=False)
+    accounts.save_key("kilo", "default", "saved-key")
+    active = managed_turn(ArgoConfig(), dict(name="Ollama", model="local",
+                                            fallback=dict(name="Kilo", model="remote")), {})
+    async with LLMClient(active) as client:
+        assert not client.cfg.provider.api_key
+        alternate, _ = client._resolve_chat(dict(model="provider://alternate/remote"))
+        assert alternate.cfg.provider.api_key == "saved-key"
+
+
+def test_accounts_root_stays_private(tmp_path):
+    root = tmp_path / "accounts"
+    accounts.save_key("kilo", "default", "synthetic", root=root)
+    assert stat.S_IMODE(root.stat().st_mode) == 0o700
+    alias = tmp_path / "alias"
+    alias.symlink_to(root, target_is_directory=True)
+    assert accounts.load_key("kilo", root=alias) is None
+    assert not accounts.profiles(root=alias)
+    with pytest.raises(accounts.AccountError):
+        accounts.remove_profile("kilo", "default", root=alias)

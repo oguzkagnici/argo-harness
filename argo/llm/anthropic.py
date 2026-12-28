@@ -114,6 +114,7 @@ def usage_from_anthropic(raw: dict[str, Any] | None) -> Usage:
     prompt = int(raw.get("input_tokens") or 0)
     completion = int(raw.get("output_tokens") or 0)
     cached = int(raw.get("cache_read_input_tokens") or 0)
+    prompt += cached + int(raw.get("cache_creation_input_tokens") or 0)
     return Usage(
         prompt_tokens=prompt,
         completion_tokens=completion,
@@ -146,6 +147,8 @@ def parse_anthropic(data: dict[str, Any]) -> tuple[Message, str]:
         elif kind == "thinking" and block.get("thinking"):
             reasoning.append(block["thinking"])
         elif kind == "tool_use":
+            if not block.get("id") or not block.get("name") or not isinstance(block.get("input"), dict):
+                raise ValueError("Invalid tool block")
             calls.append(ToolCall(
                 id=block.get("id") or "",
                 name=block.get("name") or "",
@@ -158,8 +161,8 @@ def parse_anthropic(data: dict[str, Any]) -> tuple[Message, str]:
         reasoning="".join(reasoning) or None,
     )
     finish = map_stop_reason(data.get("stop_reason"))
-    if calls and finish == "stop":
-        finish = "tool_calls"
+    if not data.get("stop_reason") or bool(calls) != (finish == "tool_calls"):
+        raise ValueError("Incomplete response")
     return msg, finish
 
 

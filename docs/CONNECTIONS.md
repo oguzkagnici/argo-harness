@@ -125,6 +125,27 @@ The server resolves the name against its own configuration. The request
 cannot override the endpoint, pass credentials or name an environment variable.
 The default, daemon and other clients retain their configuration.
 
+## Anthropic Messages
+
+Select **Anthropic** in Settings or configure the default client in
+`~/.argo/config.toml` with an available model ID.
+
+```toml
+[provider]
+wire_api = "anthropic"
+base_url = "https://api.anthropic.com/v1"
+model = "claude-sonnet-4-6"
+```
+
+Set `ANTHROPIC_API_KEY` in the environment. This uses the
+[Messages API](https://platform.claude.com/docs/en/api/messages) and its API
+billing. Claude subscription tokens are unsupported. The default Messages
+client disables embedding and reranking calls. It ignores inferred Codex
+settings and generic API key variables. For a compatible gateway, configure
+its own URL and dedicated `env_key` together. Token counts include cache reads
+and writes. Simple input/output price estimates do not account for distinct
+cache rates.
+
 ## Subscription accounts
 
 **ChatGPT registrations** opens the server's default browser for sign-in
@@ -149,7 +170,10 @@ argo subscription chat --profile office
 
 `openrouter` (public PKCE browser sign-in) and `kilo` (device-code flow) save
 minted API keys privately under `~/.config/argo/accounts/` (`0700` dir, `0600`
-files). Environment variables take precedence over saved account keys. ChatGPT
+files). These are plaintext files restricted by OS permissions. Only the
+`default` profile is resolved for a preset. Its environment variable takes
+precedence, including on explicitly selected fallback routes. Logout removes
+the local file. Revoke the credential separately at the provider. ChatGPT
 registrations remain separate: sign in again to chat, and no ChatGPT
 subscription is used for the GUI composer, tools or background workers. See
 [plan eligibility and alternatives](SUBSCRIPTIONS.md).
