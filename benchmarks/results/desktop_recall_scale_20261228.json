@@ -1,0 +1,26 @@
+{
+  "protocol": "9cd8e71",
+  "rows": [
+    {
+      "files": 200,
+      "bytes": 1056200,
+      "partial": false,
+      "hits": 1,
+      "median_ms": 36.24
+    },
+    {
+      "files": 200,
+      "bytes": 8449600,
+      "partial": false,
+      "hits": 1,
+      "median_ms": 307.1
+    },
+    {
+      "files": 201,
+      "bytes": 8491848,
+      "partial": true,
+      "hits": 0,
+      "median_ms": 231.47
+    }
+  ]
+}

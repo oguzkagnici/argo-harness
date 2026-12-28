@@ -213,3 +213,34 @@ intervals are omitted. The bars include waiting time within each recorded
 interval and cannot identify provider latency or CPU consumption.
 
 ![Overlapping workers in the dark desktop theme](timeline-dark.png)
+
+## Search transcripts and inspect memory
+
+Open Quick Switch with **Ctrl+K** or **⌘K**. Type a phrase and choose
+**Search transcripts**, or open search first and press Enter to submit.
+Typing in Quick Switch alone filters only the loaded list. Results show
+one excerpt per conversation. Opening one goes to the latest messages
+in that chat. An older match can require loading previous messages.
+
+![Searching a project transcript](search-960.png)
+
+Search matches a literal phrase of 2–100 characters, ignoring case, in
+saved tasks, user and assistant text and tool results. It skips internal
+messages, reasoning and tool arguments. It reads at most 200 recent files
+and 16 MiB, with a 512 KiB line limit, and returns up to 20 chats.
+**Partial results** means a limit or unreadable data prevented a complete
+scan. A missing result in that case does not rule out an older match.
+
+Choose **Inspect memory** to see up to 100 recently updated active and
+superseded entries in the current generation. Filter by status and expand
+a note to see text, ID, layer, kind, update time, source and any available
+replacement. Text previews are limited to 2,000 characters. An unavailable
+replacement may be archived, deleted or outside the current generation.
+
+![A superseded note and its source](notes-1360.png)
+
+The scope label identifies the selected project. Standalone uses the
+operator's shared storage. Projects organize a single operator's data and
+share the server's authorization policy. Use a server key and keep the
+service local. Redaction covers known secrets and recognized patterns
+only. Closing the dialog clears the displayed records.

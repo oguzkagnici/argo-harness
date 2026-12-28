@@ -125,6 +125,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Live reviewer and mission visibility | [Protocol](../benchmarks/reviewer_mission_protocol.md) · [Review pairs](../benchmarks/criteria_review.py) · [Mission comparison](../benchmarks/mission_view.py) |
 | Compaction evidence and desktop controls | [Protocol](../benchmarks/evidence_desktop_protocol.md) · [Summary checks](../benchmarks/summary_evidence.py) · [Keyboard and resize replay](../benchmarks/mission_view.py) |
 | Read retention and desktop supervision | [Protocol](../benchmarks/pruning_desktop_protocol.md) · [Repeated reads](../benchmarks/repeated_reads.py) · [Live summaries](../benchmarks/live_summary.py) · [Quick switch and timeline](../benchmarks/mission_view.py) |
+| Desktop transcript search and memory | [Protocol](../benchmarks/recall_protocol.md) · [Scoped replay](../benchmarks/desktop_recall.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

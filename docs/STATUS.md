@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-28. The offline suite covers **630 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-28. The offline suite covers **635 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -10,6 +10,8 @@ support panel resizing and keyboard navigation to blocked tasks.
 [Quick Switch and the timeline](gui/README.md#quick-switch-and-execution-timeline)
 passed replay in both themes. [Repeated reads](OPERATIONS.md#compact-repeated-reads)
 are opt-in. The live summary pair did not complete.
+[Desktop recall](gui/README.md#search-transcripts-and-inspect-memory) supports
+bounded transcript search and read-only inspection of current-generation memory.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

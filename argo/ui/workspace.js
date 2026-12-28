@@ -35,6 +35,7 @@ function reset() {
   for (const key of ["summary", "events", "inspector"]) $(key).replaceChildren();
 }
 function lock() {
+  closeRecall();
   $("jump").hidden = true;
   closePalette();
   $("interactive").checked = false;
@@ -836,6 +837,7 @@ $("rename-form").onsubmit = async event => {
 };
 
 function switchProject(key, next = "sessions", record = "") {
+  closeRecall();
   project = key;
   showRoute();
   $("project").value = key;
@@ -959,7 +961,7 @@ $("login").onsubmit = event => {
   refresh();
 };
 setInterval(() => {
-  if (!$("answer") && !busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !$("palette").open && !document.hidden && !document.querySelector("details[open]") &&
+  if (!$("answer") && !busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !$("palette").open && !$("recall").open && !document.hidden && !document.querySelector("details[open]") &&
       !$("events").dataset.older && $("events").childElementCount <= 50) {
     const main = document.querySelector("main");
     const atLatest = tab === "sessions" && id && $("composer").getBoundingClientRect().bottom <= innerHeight &&
@@ -1400,4 +1402,124 @@ function updateTiming(panel) {
     row.querySelector("small").textContent = "+" + offset + "s · " + duration;
     row.title = date(begin) + " → " + (row.dataset.end ? date(finish) : "Running");
   }
+}
+
+let recallRequest, notes = [];
+function clearRecords() {
+  recallRequest?.abort();
+  recallRequest = null;
+  notes = [];
+  $("records").replaceChildren();
+  $("recall-status").textContent = "";
+}
+function closeRecall() {
+  clearRecords();
+  $("recall").close();
+  $("scope-label").textContent = $("phrase").value = "";
+}
+function openRecall(memory) {
+  const phrase = query.value.trim().slice(0, 100);
+  closePalette();
+  clearRecords();
+  $("recall-title").textContent = memory ? "Memory" : "Search transcripts";
+  $("scope-label").textContent = project ? "Project · " + $("project").selectedOptions[0].text :
+    memory ? "Standalone · Shared operator memory" : "Standalone · Operator sessions";
+  $("find-history").hidden = memory;
+  $("note-filters").hidden = !memory;
+  $("phrase").value = memory ? "" : phrase;
+  $("recall").showModal();
+  if (memory) {
+    loadRecall(true);
+  } else {
+    $("phrase").focus();
+    if (phrase.length >= 2) loadRecall(false);
+    else $("recall-status").textContent = "Search recent conversations with at least two characters.";
+  }
+}
+function showNotes(status) {
+  $("records").replaceChildren();
+  for (const button of $("note-filters").children) {
+    button.setAttribute("aria-pressed", String(button.dataset.status === status));
+  }
+  for (const note of notes) {
+    if (status !== "all" && note.status !== status) continue;
+    const item = add($("records"), "details", "");
+    const heading = add(item, "summary", "");
+    add(heading, "strong", note.title || note.id);
+    add(heading, "small", label(note.status), note.status === "active" ? "good" : "warn");
+    add(item, "div", note.text, "excerpt");
+    add(item, "small", [note.layer, note.kind, note.id, "Generation " + note.generation].join(" · "));
+    add(item, "small", "Updated " + (date(note.updated_at) || "unknown"));
+    add(item, "small", "Source · " + ([note.source, note.source_ref].filter(Boolean).join(" · ") || "Unknown"));
+    if (note.status === "superseded") {
+      add(item, "small", "Replaced by · " + (note.replacement ?
+        [note.replacement_title, note.replacement].filter(Boolean).join(" · ") : "Unavailable"));
+    }
+  }
+  if (!$("records").children.length) add($("records"), "p", "No matching notes.");
+}
+async function loadRecall(memory) {
+  clearRecords();
+  const phrase = $("phrase").value.trim();
+  const status = $("recall-status");
+  if (!memory && phrase.length < 2) {
+    status.textContent = "Enter at least two characters.";
+    return;
+  }
+  const current = recallRequest = new AbortController();
+  const timer = setTimeout(() => current.abort(), 15000);
+  status.textContent = memory ? "Reading notes…" : "Searching…";
+  try {
+    const response = await api(scoped(memory ? "memory/inspect" : "history/search"),
+      current.signal, memory ? undefined : {query:phrase});
+    const data = await response.json();
+    if (current !== recallRequest) return;
+    if (memory) {
+      notes = data.items;
+      status.textContent = (data.partial ? "Latest 100" : notes.length) + " notes · Current generation · Read only";
+      showNotes("all");
+    } else {
+      status.textContent = data.items.length + (data.items.length === 1 ? " match · " : " matches · ") + data.scanned + " sessions scanned" +
+        (data.partial ? " · Partial results" : "");
+      for (const hit of data.items) {
+        const row = add($("records"), "button", "");
+        add(row, "strong", hit.title);
+        add(row, "div", hit.excerpt, "excerpt");
+        add(row, "small", label(hit.kind) + " · " + hit.id);
+        row.onclick = () => {
+          if (protectedWork()) {
+            status.textContent = "Finish the current draft or action before switching.";
+            return;
+          }
+          closeRecall();
+          select("sessions", hit.id);
+        };
+      }
+    }
+  } catch (error) {
+    if (current !== recallRequest) return;
+    if (error.message === "401") return lock();
+    status.textContent = "Unable to load records. Close and retry.";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+$("recall").oncancel = closeRecall;
+$("recall-close").onclick = closeRecall;
+$("notes-open").onclick = () => openRecall(true);
+$("history-open").onclick = () => openRecall(false);
+$("phrase").oninput = clearRecords;
+$("find-history").onsubmit = event => {
+  event.preventDefault();
+  loadRecall(false);
+};
+for (const button of $("note-filters").children) button.onclick = () => showNotes(button.dataset.status);
+// Search inputs otherwise consume the first Escape to erase their text.
+for (const [field, close] of [[query, closePalette], [$("phrase"), closeRecall]]) {
+  field.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !event.isComposing) {
+      event.preventDefault();
+      close();
+    }
+  });
 }

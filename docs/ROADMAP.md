@@ -32,10 +32,12 @@ The GUI now opens chronological sessions at the latest reply. The
 covers named blocker links, worker estimates and shared design variables.
 [Keyboard navigation and resizing](../benchmarks/README.md#summary-evidence-and-desktop-controls)
 passed on a 17-node graph. [Quick Switch and the execution timeline](gui/README.md#quick-switch-and-execution-timeline)
-passed desktop replay. Next compare [Hermes One](gui/REFERENCES.md#hermes-one-and-desktop-density)
-style transcript search with scoped title search on older sessions. Gate
-on recall, latency, deletion and project isolation. Follow with a read-only
-memory inspector and test stale-note attribution. Separately measure
+passed desktop replay. [Transcript search and the read-only memory inspector](gui/README.md#search-transcripts-and-inspect-memory)
+passed the [scoped replay](../benchmarks/README.md#desktop-transcript-search-and-memory-inspection).
+Next compare SQLite FTS5 with direct scans on larger archives, including
+cold start, append, deletion, redaction changes and cross-project isolation.
+Require no stale or unauthorized snippets. Measure human time and accuracy
+when tracing superseded notes before adding editing. Separately measure
 how quickly people locate errors and resume work in compact and wide desktop windows.
 
 [Repeated-read retention](OPERATIONS.md#compact-repeated-reads) remains

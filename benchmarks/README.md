@@ -3271,3 +3271,39 @@ accuracy estimate. To reproduce just the recovery with an Evren key in
 `LLM_API_KEY`, run `python -m benchmarks.live_summary --live fresh.json`.
 This can spend credits. A new comparison needs a separately budgeted output
 length calibration first.
+
+## Desktop transcript search and memory inspection
+
+[Protocol](recall_protocol.md) · [Small replay](results/desktop_recall_20261228.json)
+· [Scale replay](results/desktop_recall_scale_20261228.json)
+
+```sh
+python -m benchmarks.desktop_recall
+python -m benchmarks.desktop_recall --scale
+python -m pytest -q tests/test_recall.py
+```
+
+With 44 synthetic sessions, five queries probed a title, a user message,
+an assistant message, a tool result and a result outside the recent list.
+Top-five hits improved from 1/5 with loaded titles and IDs to 5/5 with
+transcript search. Median local API time was 18.12 ms over 15 requests.
+Project, deletion, credential, reasoning, argument and internal-message
+probes returned no hits. Both endpoints required the configured server key.
+
+The CLI list exposed 0/3 supersession links. The inspector exposed 3/3
+with the correct original references, no extra links, and no change in the
+SQLite logical dump including access counters. This compares visible
+information, without measuring how fast a person recognizes obsolete advice.
+Browser replay at 960 light and 1360 dark exercised real server responses,
+late search cancellation, project selection, old chat navigation, literal
+HTML-like text, note filtering and the width of the search input.
+
+| Files | Bytes | Median direct scan, ms | Oldest clue | Partial |
+|---:|---:|---:|---|---|
+| 200 | 1,056,200 | 36.24 | Found | No |
+| 200 | 8,449,600 | 307.10 | Found | No |
+| 201 | 8,491,848 | 231.47 | Missed | Yes |
+
+Three scans per size with synthetic tool output. The direct timings omit
+HTTP and vary with host load. The 201-file case excluded the oldest file.
+Compare SQLite FTS5 against the bounded scan before increasing coverage.

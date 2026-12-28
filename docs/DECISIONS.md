@@ -1979,3 +1979,16 @@ OpenTelemetry references in the protocol. The tested navigation path got
 shorter and the graph retained its task links and price labels. The
 [desktop review](gui/REFERENCES.md#hermes-one-and-desktop-density) suggests
 follow-ups. Defer transcript indexing until scope and deletion have tests.
+
+### Desktop recall (2026-12-28)
+
+[Hermes One](gui/REFERENCES.md#hermes-one-and-desktop-density) motivated
+the workflows. [Protocol](../benchmarks/recall_protocol.md) and
+[measurements](../benchmarks/README.md#desktop-transcript-search-and-memory-inspection)
+support an explicit bounded search of original JSONL files. Query text
+travels in a POST body to avoid including it in request URLs. No query
+on each keystroke and no persistent transcript copy. Keep Quick Switch
+for instant title navigation. Use read-only SQLite for the memory view
+because constructing a MemoryStore can initialize or migrate storage.
+Only show recorded supersession links. Age alone cannot establish that
+a note is obsolete. Defer editing until provenance and undo are evaluated.

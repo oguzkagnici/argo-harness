@@ -70,6 +70,22 @@
   <div class="dialog-head"><input type="search" id="query" autofocus autocomplete="off" placeholder="Find a chat, goal, request or setting" aria-label="Find destination" role="combobox" aria-expanded="true" aria-controls="matches" aria-autocomplete="list"><button id="escape" aria-label="Close quick switch">Esc</button></div>
   <div id="matches" role="listbox" aria-label="Destinations"></div>
   <small id="hint" role="status"></small>
+  <div id="library-actions"><button id="history-open">Search transcripts</button><button id="notes-open">Inspect memory</button></div>
+</dialog>
+<dialog id="recall" aria-labelledby="recall-title">
+  <div class="dialog-head"><h2 id="recall-title"></h2><button id="recall-close" aria-label="Close library">×</button></div>
+  <p id="scope-label"></p>
+  <form id="find-history">
+    <input id="phrase" type="search" aria-label="Search transcript text" placeholder="Exact phrase in a chat or tool result" required minlength="2" maxlength="100" autocomplete="off">
+    <button>Search</button>
+  </form>
+  <div id="note-filters" hidden>
+    <button data-status="all" aria-pressed="true">All notes</button>
+    <button data-status="active" aria-pressed="false">Active</button>
+    <button data-status="superseded" aria-pressed="false">Superseded</button>
+  </div>
+  <p id="recall-status" role="status"></p>
+  <div id="records"></div>
 </dialog>
 <dialog id="attention" aria-label="Needs you">
   <div class="dialog-head"><h2>Needs you</h2><button id="dismiss">Close</button></div>

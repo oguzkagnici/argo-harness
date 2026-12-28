@@ -425,3 +425,23 @@ header { box-shadow:0 1px var(--hair) }
 .timing:not([data-end]) i { background:var(--good) }
 #query:focus-visible { border-radius:var(--radius-control); outline:2px solid var(--blue); outline-offset:-2px }
 #matches small { white-space:nowrap; max-width:45%; overflow:hidden; text-overflow:ellipsis }
+
+#library-actions,#note-filters,#find-history { display:flex; gap:8px; margin-top:12px }
+#library-actions button { flex:1; color:var(--blue); background:var(--tint) }
+#recall { width:min(580px,90vw); padding:24px }
+#recall-close { margin-left:auto; font-size:20px }
+#scope-label { margin:4px 0 18px }
+#phrase { flex:1; min-width:0; padding:10px 12px; border:0; border-radius:var(--radius-control); background:var(--float); color:var(--ink) }
+#find-history button { background:var(--navy); color:white }
+#note-filters [aria-pressed=true] { background:var(--wash); color:var(--blue) }
+#records { max-height:48vh; overflow:auto; display:grid; gap:8px; grid-template-columns:minmax(0,1fr) }
+#records > * { text-align:left; display:block; padding:14px 16px; background:var(--tint); border-radius:var(--radius-panel); overflow-wrap:anywhere; white-space:normal }
+#records > button:hover,#records details[open] { background:var(--float) }
+#records summary { cursor:pointer }
+#records small { display:block; color:var(--dim); margin-top:6px }
+#records summary small { display:inline; margin-left:10px }
+#records .excerpt { margin:8px 0; line-height:1.55; white-space:pre-wrap; font-size:var(--body) }
+#records > button:focus-visible { outline-offset:-3px }
+#find-history { max-width:none; padding:0; margin:12px 0 }
+#find-history > * { width:auto; margin:0 }
+#find-history button { padding-inline:20px }

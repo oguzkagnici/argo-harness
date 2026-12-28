@@ -18,6 +18,7 @@ import json
 import math
 import os
 import stat
+import sqlite3
 import time
 import uuid
 from pathlib import Path
@@ -29,6 +30,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Streamin
 
 from .config import ArgoConfig
 from .projects import Projects
+from .recall import inspect_memory, search_history
 from .questions import Questions
 from .core.agent import Agent
 from .core.observability import load_events, render_trace, usage_by_model
@@ -207,6 +209,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     app = FastAPI(title="Argo Harness", version="0.1.0")
     queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite", cfg.workspace)
     semaphore = asyncio.Semaphore(2)
+    history_slots = asyncio.Semaphore(2)
     pending: dict[str, dict[str, Any]] = {}
     questions = Questions(approval_timeout)
 
@@ -690,6 +693,34 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     app.mount("/ui/static", StaticFiles(directory=assets), name="workspace-assets")
 
     # ----------------------------------------------------------------- traces
+    @app.post("/v1/history/search")
+    async def history_search(request: Request, project_id: str = ""):
+        authorize(request)
+        scoped = projects.scope(project_id)
+        try:
+            body = await request.json()
+        except ValueError:
+            raise HTTPException(400, "Expected JSON")
+        term = body.get("query") if isinstance(body, dict) else None
+        if not isinstance(term, str) or not 2 <= len(term.strip()) <= 100:
+            raise HTTPException(400, "Expected 2–100 characters")
+        try:
+            async with history_slots:
+                result = await asyncio.to_thread(search_history, scoped.session_dir, term.strip())
+        except (OSError, ValueError):
+            raise HTTPException(409, "History unavailable")
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+    @app.get("/v1/memory/inspect")
+    def memory_inspect(request: Request, project_id: str = ""):
+        authorize(request)
+        scoped = projects.scope(project_id)
+        try:
+            result = inspect_memory(scoped.memory_db)
+        except (OSError, ValueError, sqlite3.Error):
+            raise HTTPException(409, "Memory unavailable")
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
     def _session_path(session_id: str, scoped: ArgoConfig = cfg) -> Path:
         if not isinstance(session_id, str) or "/" in session_id or "\\" in session_id or session_id.startswith("."):
             raise HTTPException(400, "invalid session id")
