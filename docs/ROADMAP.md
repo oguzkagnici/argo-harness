@@ -30,7 +30,8 @@ supports an optional criteria list through delegation, review and context resets
 The GUI now opens chronological sessions at the latest reply. The
 [mission comparison](../benchmarks/README.md#mission-visibility-and-visual-regression)
 covers named blocker links, worker estimates and shared design variables.
-Next check navigation on larger graphs with long titles and measure
+[Keyboard navigation and resizing](../benchmarks/README.md#summary-evidence-and-desktop-controls)
+passed on a 17-node graph. Next measure
 how quickly people locate errors and resume work in compact and wide desktop windows.
 
 The [long-brief pilot](../benchmarks/README.md#live-criteria-selection)
@@ -151,8 +152,9 @@ the existing single-operator trust model. Per-user authorization is a
 prerequisite for a shared multi-user deployment.
 
 [Context ownership and recovery under faults](HARNESS_RECOVERY.md) compares
-FreeHand, fx and corrected CMCA results. Next test fx-style source checks on
-compacted notes, then selective model-directed pruning with retained history.
+FreeHand, fx and corrected CMCA results. The [summary checker](OPERATIONS.md#check-compacted-summaries)
+is opt-in. Next measure naturally generated summaries and final answers
+before considering a default change.
 The [Oh My Pi source review](REFERENCES.md#oh-my-pi) adds a deterministic
 baseline for that pruning trial. Compare superseded reads with age-based
 retention before asking a model to select evidence to drop. Keep both

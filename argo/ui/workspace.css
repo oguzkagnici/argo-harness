@@ -47,7 +47,7 @@
 * { box-sizing:border-box }
 [hidden] { display:none!important }
 body {
-  margin:0; height:100dvh; display:grid; grid-template-columns:clamp(245px,20vw,310px) minmax(0,1fr);
+  margin:0; height:100dvh; display:grid; grid-template-columns:var(--sidebar-width,clamp(245px,20vw,310px)) minmax(0,1fr);
   color:var(--ink); background:radial-gradient(ellipse at 3% 105%,var(--wash),transparent 60%),var(--base);
   font:var(--body)/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
@@ -93,7 +93,7 @@ header button { padding:8px; border-radius:50% }
 #sync { margin-left:auto; font-size:var(--caption); color:var(--dim) }
 #panel[aria-expanded=true] { color:var(--blue); background:var(--tint) }
 #lock { border-radius:14px; color:var(--blue) }
-#view { display:grid; grid-template-columns:minmax(0,1fr) clamp(235px,21vw,305px); align-items:start; padding:20px 24px 38px 0 }
+#view { display:grid; grid-template-columns:minmax(0,1fr) var(--inspector-width,clamp(235px,21vw,305px)); align-items:start; padding:20px 24px 38px 0 }
 #view.compact,#view:has(aside:empty) { grid-template-columns:minmax(0,1fr); padding-right:0 }
 .compact aside,aside:empty { display:none }
 article,aside { min-width:0; overflow-wrap:anywhere }
@@ -391,3 +391,17 @@ header { box-shadow:0 1px var(--hair) }
 @media(min-width:741px) and (max-width:1050px) {
   article:has(#mission) + aside { order:0; margin-top:var(--space-4) }
 }
+
+/* Keep the resize targets in the existing gutters. */
+#sidebar,#view { position:relative }
+.split { position:absolute; inset-block:12px; width:12px; cursor:col-resize; touch-action:none; user-select:none }
+.split::after { content:""; position:absolute; inset:0 5px; border-radius:2px; background:transparent }
+.split:is(:hover,:focus-visible,:active)::after { background:var(--blue) }
+.split:focus-visible { outline-offset:-3px }
+#sidebar-split { right:0 }
+#inspector-split { right:calc(24px + var(--inspector-width,clamp(235px,21vw,305px))) }
+#view.compact .split,#view:has(aside:empty) .split { display:none }
+@media(max-width:1050px) { #inspector-split { display:none } }
+@media(max-width:740px) { #sidebar-split { display:none } }
+#mission .next-blocked { padding:4px 8px; font-size:var(--caption); color:var(--blue) }
+#mission .task { scroll-margin-block:96px }

@@ -21,6 +21,18 @@ Check transfer to Argo independently. Record results in
    Regression tests establish correctness. A successful live call establishes
    compatibility for that case. Neither alone demonstrates comparative benefit.
 
+### Summary checks and desktop navigation · 2026-12-28
+
+The [paired checks](../benchmarks/README.md#summary-evidence-and-desktop-controls)
+support opt-in warnings for specific conflicts. Follow the fx approach of
+checking a claim against source observations. Avoid automatic correction
+because an earlier value may be relevant as history. Keep failure status
+out of provider message fields. Never infer it from text inside a result.
+
+Adopt focus-only navigation and keyboard-accessible desktop splitters.
+Keep Enter as a separate deliberate action to open a task. Preserve the
+stacked inspector at narrow desktop widths.
+
 ### Mission navigation and review selection · 2026-12-28
 
 Adopt named links to unfinished prerequisites and per-model session

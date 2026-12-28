@@ -3192,3 +3192,36 @@ and failed to create a private account root. After fixes all six passed.
 The combined 30 cases include cancellation, malformed tool calls and
 truncated arguments. No provider logins, balances or live model quality
 were evaluated.
+
+## Summary evidence and desktop controls
+
+[Protocol](evidence_desktop_protocol.md) · [Summary results](results/summary_evidence_20261228.json) ·
+[Desktop results](results/desktop_navigation_20261228.json)
+
+```sh
+python -m benchmarks.summary_evidence
+python -m benchmarks.mission_view --desktop
+```
+
+Both are offline. The desktop comparison needs Chromium, Playwright and
+git history through bf28dd2. The regression tests use current assets.
+
+**Summary evidence.** Across two real compactions a scripted summarizer
+repeated an old path, repeated an old numeric limit and reported a failed
+tool as successful in each round. The existing ledger preserved corrected
+facts but explicitly marked 0/6 conflicting lines. The optional checker marked
+6/6 and flagged 0/12 controls. Combined estimated tokens for the summarizer
+input and resulting context block increased from 395 to 475 and from 808
+to 888. Both runs made two calls. No external evidence was fetched. This
+tests explicitly formatted claims. It does not measure model compliance,
+arbitrary prose, long-term recall or final answer quality.
+
+**Desktop.** On a 17-node graph starting with focus on the first task,
+reaching the first blocked task took 17 Tab presses or one shortcut in
+all four combinations of 960 and 1360 px widths and light and dark themes.
+The shortcut moves focus only. Cycling by button and keyboard reached the
+expected tasks. After one blocker resolved, the remaining target kept
+focus. Input fields kept focus and there were no writes. The same replay
+checked pointer and keyboard resizing, limits, reload, reset and hidden
+splitters. The earlier chat geometry and mission visibility checks still
+passed. Action counts do not measure discoverability or human completion time.

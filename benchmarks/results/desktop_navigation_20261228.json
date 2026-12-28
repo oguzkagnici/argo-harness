@@ -1,0 +1,76 @@
+[
+  {
+    "version": "working",
+    "width": 1360,
+    "posts": [],
+    "shortcut": true,
+    "actions": 1,
+    "updated": true,
+    "resized": [
+      "sidebar",
+      "inspector"
+    ]
+  },
+  {
+    "version": "working",
+    "width": 1360,
+    "posts": [],
+    "shortcut": true,
+    "actions": 1,
+    "updated": true,
+    "resized": [
+      "sidebar",
+      "inspector"
+    ]
+  },
+  {
+    "version": "working",
+    "width": 960,
+    "posts": [],
+    "shortcut": true,
+    "actions": 1,
+    "updated": true,
+    "resized": [
+      "sidebar"
+    ]
+  },
+  {
+    "version": "working",
+    "width": 960,
+    "posts": [],
+    "shortcut": true,
+    "actions": 1,
+    "updated": true,
+    "resized": [
+      "sidebar"
+    ]
+  },
+  {
+    "version": "bf28dd2",
+    "width": 1360,
+    "posts": [],
+    "shortcut": false,
+    "actions": 17
+  },
+  {
+    "version": "bf28dd2",
+    "width": 1360,
+    "posts": [],
+    "shortcut": false,
+    "actions": 17
+  },
+  {
+    "version": "bf28dd2",
+    "width": 960,
+    "posts": [],
+    "shortcut": false,
+    "actions": 17
+  },
+  {
+    "version": "bf28dd2",
+    "width": 960,
+    "posts": [],
+    "shortcut": false,
+    "actions": 17
+  }
+]

@@ -19,7 +19,83 @@ def nodes():
             dict(id="c", title="Combine findings", status="pending", needs=["a", "b"])]
 
 
-async def trial(browser, files, width, version, theme=None, capture=None):
+async def desktop_trial(page, mission, result):
+    shortcut = "Alt+Shift+b"
+    await page.locator('[data-goal="a"] .task').focus()
+    supported = await page.locator(".next-blocked").count() > 0
+    result["shortcut"] = supported
+    for i in range(1, 35):
+        await page.keyboard.press(shortcut if supported else "Tab")
+        if await page.locator('[data-goal="e"] .task:focus').count():
+            result["actions"] = i
+            break
+        assert not supported, "Wrong shortcut target"
+    assert "actions" in result
+    if not supported:
+        return result
+    await page.keyboard.press(shortcut)
+    assert await page.locator('[data-goal="c"] .task:focus').count()
+    for goal in ("e", "c"):
+        await page.click(".next-blocked")
+        assert await page.locator(f'[data-goal="{goal}"] .task:focus').count()
+    # Resolve one dependency while the second blocked task retains focus.
+    mission["nodes"][1]["status"] = "done"
+    await page.evaluate("""mission => {
+        const row = {...mission.nodes.at(-1), mission}
+        renderGoal({goal: row, events: []}, row)
+    }""", mission)
+    assert await page.locator('[data-goal="c"] .task:focus').count()
+    await page.keyboard.press(shortcut)
+    assert await page.locator('[data-goal="c"] .task:focus').count()
+    await page.focus("#search")
+    await page.keyboard.press(shortcut)
+    assert await page.locator("#search:focus").count()
+    result["updated"] = True
+    result["resized"] = []
+    width = result["width"]
+    for panel, direction in [("sidebar", 1), ("inspector", -1)]:
+        handle = page.locator("#" + panel + "-split")
+        if panel == "inspector" and width == 960:
+            assert not await handle.is_visible()
+            continue
+        target = page.locator("#" + panel)
+
+        async def size():
+            return round((await target.bounding_box())["width"])
+
+        original = await size()
+        await handle.press("End")
+        assert await size() == int(await handle.get_attribute("aria-valuemax"))
+        await handle.press("Home")
+        minimum = await size()
+        assert minimum == int(await handle.get_attribute("aria-valuemin"))
+        await handle.press("ArrowRight" if direction == 1 else "ArrowLeft")
+        assert await size() == minimum + 8
+        await handle.scroll_into_view_if_needed()
+        box = await handle.bounding_box()
+        x = box["x"] + box["width"] / 2
+        await page.mouse.move(x, 400)
+        await page.mouse.down()
+        await page.mouse.move(x + direction * 12, 400, steps=3)
+        await page.mouse.up()
+        assert await size() == minimum + 20
+        await page.reload()
+        await page.locator("#summary h1").wait_for()
+        assert await size() == minimum + 20
+        await handle.press("Enter")
+        assert await size() == original
+        result["resized"].append(panel)
+    await page.click("#panel")
+    assert not await page.locator("#inspector-split").is_visible()
+    await page.click("#panel")
+    await page.set_viewport_size(dict(width=960, height=860))
+    assert not await page.locator("#inspector-split").is_visible()
+    assert not await page.evaluate("document.body.scrollWidth > innerWidth")
+    assert not result["posts"]
+    return result
+
+
+async def trial(browser, files, width, version, theme=None, capture=None, desktop=False):
     page = await browser.new_page(viewport=dict(width=width, height=860), has_touch=width < 500,
                                   color_scheme=theme or ("dark" if width < 500 else "light"))
     page.set_default_timeout(6000)
@@ -30,6 +106,11 @@ async def trial(browser, files, width, version, theme=None, capture=None):
         mission["nodes"].insert(2, dict(id="d", title="Check packaging", status="running", needs=[],
                                         usage=[dict(model="DeepSeek Flash", tokens=1290, estimated_usd=0.00481)]))
         mission["nodes"][-1]["needs"].append("d")
+    if desktop:
+        mission["nodes"][-1:-1] = [
+            *(dict(id=f"w{i}", title=f"Inspect release checklist in workspace {i}", status="done", needs=[])
+              for i in range(12)),
+            dict(id="e", title="Validate", status="pending", needs=["b"])]
     approvals = [dict(id="other", goal_id="other", tool="move_file"), dict(id="ap-b", goal_id="b", tool="write_file")]
     session = dict(id="chat-a", goal="Worker history", tokens=420, tools={}, usage_by_model={})
     posts = []
@@ -74,6 +155,8 @@ async def trial(browser, files, width, version, theme=None, capture=None):
             # Freeze this snapshot. The separate navigation trial replays live updates.
             await page.evaluate("() => { follow = async () => {} }")
             await select_root()
+            if desktop:
+                return await desktop_trial(page, mission, result)
             graph = page.locator("#mission")
             result["theme"] = theme
             result["priced"] = "Est. $0.01234" in await graph.inner_text()
@@ -171,16 +254,17 @@ async def trial(browser, files, width, version, theme=None, capture=None):
         await page.close()
 
 
-async def visibility(candidate=None, compare=False, capture=None):
+async def visibility(candidate=None, compare=False, capture=None, desktop=False):
     bundles = {"working": assets("working")}
     if candidate:
         bundles["working"] = {name: (candidate / name).read_bytes() for name in bundles["working"]}
     if compare:
-        bundles["3f10775"] = assets("3f10775")
+        base = "bf28dd2" if desktop else "3f10775"
+        bundles[base] = assets(base)
     async with async_playwright() as pw:
         async with await pw.chromium.launch() as browser:
             return [await trial(browser, bundle, width, version, theme,
-                                capture if version == "working" else None)
+                                capture if version == "working" else None, desktop)
                     for version, bundle in bundles.items() for width in (1360, 960)
                     for theme in ("light", "dark")]
 
@@ -205,6 +289,8 @@ if __name__ == "__main__":
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--visibility", action="store_true")
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--desktop", action="store_true")
     args = parser.parse_args()
-    study = visibility(args.candidate, True, args.capture) if args.visibility else run(args.candidate)
+    study = (visibility(args.candidate, True, args.capture, args.desktop)
+             if args.visibility or args.desktop else run(args.candidate))
     print(json.dumps(asyncio.run(study), indent=2))

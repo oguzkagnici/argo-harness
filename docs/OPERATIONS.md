@@ -246,3 +246,20 @@ of serialized JSON. Keep secrets out. The child, repair agent and worktree
 reviewers receive the list as user content. It survives child compaction
 and a fresh context window and is saved in the handoff file. It grants no
 permissions and provides no automatic verification or cross-session retrieval.
+
+## Check compacted summaries
+
+Set `compact_check_evidence = true` at the top level of `~/.argo/config.toml`
+before any TOML tables. The default is off. On compaction, the summarizer
+receives numbered tool results and instructions to report exact settings.
+Argo prefixes up to eight suspicious lines with a verification warning and
+emits `context_summary_conflict` with a count. The original transcript stays
+intact. Verify the source before acting on a flagged line.
+
+The checker compares the last 60 messages of the span being summarized.
+It recognizes simple numeric and slash-prefixed path assignments from the
+user when a later assignment replaced the same value. A summary line like
+`Tool #2: succeeded` is flagged if that numbered result has a recorded error.
+Numbers are local to this compaction. Unknown outcomes, other prose,
+earlier summaries and reset handoffs are outside this check. An unmarked
+claim can still be wrong.

@@ -1115,7 +1115,9 @@ class Agent:
                         self._wrote = True
             images: list[str] = []
             for tc, res in results:
-                tool_msg = Message(role="tool", content=res.content, tool_call_id=tc.id, name=tc.name)
+                tool_msg = Message(role="tool", content=res.content, tool_call_id=tc.id,
+                                   name=tc.name,
+                                   tool_error=None if res.metadata.get("duplicate") else res.is_error)
                 self.messages.append(tool_msg)
                 if res.metadata.get("image"):
                     images.append(res.metadata["image"])

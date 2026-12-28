@@ -86,3 +86,15 @@ async def test_mission_visual_contract():
         assert r["opened"] == "Review tests" and not r["posts"]
         assert r["layout"] == dict(overflow=False, inset="12px", icon=18,
                                    aligned=True, selected=True, radius="16px")
+
+
+async def test_desktop_shortcut_and_splitters():
+    pytest.importorskip("playwright.async_api")
+    from benchmarks.mission_view import visibility
+
+    rows = await visibility(desktop=True)
+    assert len(rows) == 4
+    for row in rows:
+        assert row["shortcut"] and row["actions"] == 1 and row["updated"]
+        assert row["resized"] == (["sidebar", "inspector"] if row["width"] == 1360 else ["sidebar"])
+        assert not row["posts"]

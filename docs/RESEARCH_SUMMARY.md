@@ -65,15 +65,16 @@ Chaos Monkey for Coding Agents results.
    account checks separately from fixtures. API support alone does not
    establish Claude subscription access.
 2. **Check what a summary got wrong.** [Vercel fx and Microsoft FreeHand](HARNESS_RECOVERY.md)
-   suggest two different approaches. First test a read-only checker for stale
-   values and failed calls reported as successes. Compare against the existing
-   fact ledger after two compactions. Measure missed errors, false alarms and
+   suggest two different approaches. The [offline comparison](../benchmarks/README.md#summary-evidence-and-desktop-controls)
+   supports an opt-in checker for stale
+   values and failed calls reported as successes. Test natural summaries
+   against the fact ledger. Measure missed errors, false alarms and
    tokens spent rereading. Leave transcript editing and [Oh My Pi pruning](REFERENCES.md#oh-my-pi)
    for separate trials.
-3. **Test the next desktop interaction.** Compare today's mission view with a
-   keyboard shortcut to the next blocked task on larger graphs. Measure
-   activations, wrong targets after live updates and focus recovery at compact
-   and wide widths. Require zero wrong-target actions before adoption.
+3. **Check desktop usability.** The [desktop controls](gui/README.md#desktop-controls)
+   now include keyboard navigation to blocked tasks and resizable panels.
+   Measure how readily operators discover the shortcut and recover focus
+   when a task changes while they are reading.
 
 [Pi Roam](PROJECTS.md#pi-roam-and-collaborative-sessions), Herdr, Orca and Rex
 remain useful references for shared sessions, reconnection and remote control.

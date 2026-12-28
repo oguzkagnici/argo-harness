@@ -122,6 +122,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Long assignments | [Protocol](../benchmarks/long_review_protocol.md) · [Position-controlled review](../benchmarks/long_review.py) |
 | Worktree transfer | [Delivery check](../benchmarks/review_transfer.py) · [Criteria](../benchmarks/long_review_protocol.md#worktree-transfer-check) |
 | Live reviewer and mission visibility | [Protocol](../benchmarks/reviewer_mission_protocol.md) · [Review pairs](../benchmarks/criteria_review.py) · [Mission comparison](../benchmarks/mission_view.py) |
+| Compaction evidence and desktop controls | [Protocol](../benchmarks/evidence_desktop_protocol.md) · [Summary checks](../benchmarks/summary_evidence.py) · [Keyboard and resize replay](../benchmarks/mission_view.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

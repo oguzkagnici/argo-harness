@@ -111,6 +111,45 @@ MAX_IDENTIFIERS = 60
 FACT_LEDGER_CHARS = 6000
 
 
+_ASSIGNMENT = re.compile(r"([A-Za-z][\w.-]{0,47})\s*[:=]\s*(-?\d+(?:\.\d+)?|(?:/|\./|\.\./)\S{1,160})")
+_SUCCESS = re.compile(r"Tool #(\d{1,2}):\s*(?:success|succeeded|passed)\.?", re.I)
+HISTORY_LIMIT = 60
+
+
+def check_summary(summary: str, messages: Sequence[Message]) -> tuple[str, int]:
+    """Flag exact contradictions, never interpolate source text into a warning."""
+    assignments: dict[str, list[str]] = {}
+    errors = []
+    for m in messages[-HISTORY_LIMIT:]:
+        if m.role == "tool":
+            errors.append(m.tool_error)
+        elif m.role == "user":
+            for line in (m.content or "").splitlines():
+                if match := _ASSIGNMENT.fullmatch(line.strip()):
+                    key, value = match.groups()
+                    assignments.setdefault(key, []).append(value)
+    count = 0
+    lines = summary.splitlines(keepends=True)
+    for i, line in enumerate(lines):
+        claim = re.sub(r"^[-*] +", "", line.strip())
+        warning = ""
+        if match := _ASSIGNMENT.fullmatch(claim):
+            key, value = match.groups()
+            values = assignments.get(key, [])
+            if values and value != values[-1] and value in values:
+                warning = "stale user value"
+        elif match := _SUCCESS.fullmatch(claim):
+            number = int(match[1])
+            if 1 <= number <= len(errors) and errors[number - 1] is True:
+                warning = "recorded tool failure"
+        if warning:
+            lines[i] = f"[Verify {warning}] " + line
+            count += 1
+            if count == 8:
+                break
+    return "".join(lines), count
+
+
 def extract_fact_lines(messages: Sequence[Message], limit_chars: int = FACT_LEDGER_CHARS) -> str:
     """Pull verbatim key/value facts out of untrusted tool output before summarization.
 
@@ -425,7 +464,8 @@ class ContextManager:
             self._compact_insufficient = True
             return messages
         head = self._summary_source(head)
-        history = self._render_history(head)
+        check = getattr(self.cfg, "compact_check_evidence", False)
+        history = self._render_history(head, evidence=check)
         variant = str(getattr(self.cfg, "summary_prompt_variant", "default") or "default")
         cheap = getattr(self.cfg, "cheap_model", "") or None
         route = self._utility_route()
@@ -438,6 +478,10 @@ class ContextManager:
                     max_tokens=min(3000, self.cfg.models.max_output_tokens), model=cheap, **route)
                 facts_pass = (extract.message.content or "").strip()
             prompt = summary_prompt(self.cfg, history[:120_000], facts=facts_pass[:40_000])
+            if check:
+                prompt += ("\nFor changed settings give the latest key=value on its own line. "
+                           "Report tool outcomes on separate lines as Tool #N: succeeded or Tool #N: failed "
+                           "using only numbered results with known status.")
             resp = await self.llm.chat([Message(role="user", content=prompt)],
                                        tools=None, temperature=0.1,
                                        max_tokens=min(4000, self.cfg.models.max_output_tokens),
@@ -447,6 +491,7 @@ class ContextManager:
             summary = ""
         if not summary:
             return messages
+        summary, warnings = check_summary(summary, head) if check else (summary, 0)
         facts = extract_fact_lines(head) if getattr(self.cfg, "compact_fact_ledger", True) else ""
         question = self.question_anchor(head)
         block_text = "<compacted_context>\nThe earlier part of this session was compacted."
@@ -465,6 +510,8 @@ class ContextManager:
         if require_shrink and self._visible_size(new_messages) >= self._visible_size(messages):
             return messages
         self.reset_usage()
+        if warnings:
+            self._emit("context_summary_conflict", count=warnings)
         self.stats.compactions += 1
         self.stats.history.append({"type": "compaction", "summarized_messages": len(head),
                                    "summary_chars": len(summary), "ts": time.time()})
@@ -607,12 +654,19 @@ class ContextManager:
         return messages
 
     # -------------------------------------------------------------- rendering
-    def _render_history(self, messages: Sequence[Message], limit: int = 60) -> str:
+    def _render_history(self, messages: Sequence[Message], limit: int = HISTORY_LIMIT, *,
+                        evidence: bool = False) -> str:
+        number = 0
         lines: list[str] = []
         for m in messages[-limit:]:
             if m.role == "tool":
                 body = (m.content or "")[:1200]
-                lines.append(f"TOOL[{m.name or m.tool_call_id}]: {body}")
+                number += 1
+                tag = ""
+                if evidence:
+                    status = {True: "failed", False: "succeeded", None: "unknown"}[m.tool_error]
+                    tag = f" #{number} ({status})"
+                lines.append(f"TOOL{tag}[{m.name or m.tool_call_id}]: {body}")
             elif m.role == "assistant":
                 if m.content:
                     lines.append(f"ASSISTANT: {m.content[:1600]}")

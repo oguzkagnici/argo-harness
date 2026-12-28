@@ -248,6 +248,7 @@ function renderMission(mission, current) {
     const shell = add(lanes[depth], "div", "", "worker");
     shell.dataset.state = failures.length && waiting ? "failed" : node.status;
     shell.dataset.goal = node.id;
+    if (waiting) shell.dataset.blocked = "true";
     function highlight(active) {
       for (const other of graph.querySelectorAll(".worker")) {
         other.classList.toggle("prerequisite", active && node.needs.includes(other.dataset.goal));
@@ -296,6 +297,12 @@ function renderMission(mission, current) {
     if (node.session_id) jump("Session", "sessions", node.session_id);
     if (node.status === "awaiting_approval" && node.approval_id)
       jump("Review", "approvals", node.approval_id);
+  }
+  if (graph.querySelector("[data-blocked]")) {
+    const next = add(heading, "button", "Next blocked", "next-blocked");
+    next.title = "Focus next blocked task (Alt + Shift + B)";
+    next.setAttribute("aria-keyshortcuts", "Alt+Shift+B");
+    next.onclick = () => focusBlocked(next.dataset.lastGoal);
   }
   $("summary").querySelector("h3").before(graph);
 }
@@ -1187,3 +1194,81 @@ $("composer").onsubmit = async event => {
   }
 };
 refresh();
+
+function focusBlocked(previous) {
+  const cards = [...document.querySelectorAll("#mission [data-blocked] .task")];
+  if (!cards.length) return;
+  const current = previous ?? document.activeElement.closest(".worker")?.dataset.goal;
+  const index = cards.findIndex(card => card.closest(".worker").dataset.goal === current);
+  const target = cards[(index + 1) % cards.length];
+  $("mission").querySelector(".next-blocked").dataset.lastGoal = target.closest(".worker").dataset.goal;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:"nearest"});
+}
+document.addEventListener("keydown", event => {
+  if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.code !== "KeyB" ||
+      event.repeat || event.isComposing || document.querySelector("dialog[open]") ||
+      event.target.isContentEditable || event.target.closest("input,textarea,select") ||
+      !$("mission") || $("view").hidden) return;
+  event.preventDefault();
+  focusBlocked();
+});
+
+function installSplitter(id, min, max, ratio, defaultMax, direction) {
+  const handle = $(id + "-split");
+  const key = "argo.width." + id;
+  let saved = null, width, limit, drag;
+  try {
+    const value = Number(localStorage.getItem(key));
+    if (Number.isFinite(value) && value >= min && value <= max) saved = value;
+  } catch { /* Storage is optional. */ }
+
+  function render(value) {
+    limit = Math.min(max, Math.floor(innerWidth * 0.28));
+    limit = Math.max(min, limit);
+    const automatic = Math.min(defaultMax, Math.max(min, innerWidth * ratio));
+    width = Math.round(Math.min(limit, Math.max(min, value ?? automatic)));
+    document.documentElement.style.setProperty("--" + id + "-width", width + "px");
+    handle.setAttribute("aria-valuemin", min);
+    handle.setAttribute("aria-valuemax", limit);
+    handle.setAttribute("aria-valuenow", width);
+    handle.setAttribute("aria-valuetext", width + " pixels");
+  }
+  function commit(value) {
+    render(value);
+    saved = value == null ? null : width;
+    try {
+      if (saved == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, String(saved));
+    } catch { /* Keep in memory. */ }
+  }
+  handle.onkeydown = event => {
+    const step = (event.shiftKey ? 32 : 8) * direction;
+    const actions = {ArrowLeft: width - step, ArrowRight: width + step, Home: min, End: limit, Enter: null};
+    if (!Object.hasOwn(actions, event.key)) return;
+    event.preventDefault();
+    commit(actions[event.key]);
+  };
+  handle.ondblclick = () => commit(null);
+  handle.onpointerdown = event => {
+    if (event.button !== 0 || drag) return;
+    handle.setPointerCapture(event.pointerId);
+    drag = {id:event.pointerId, start:event.clientX, width};
+  };
+  handle.onpointermove = event => {
+    if (drag?.id === event.pointerId) render(drag.width + direction * (event.clientX - drag.start));
+  };
+  handle.onpointerup = event => {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    commit(width);
+  };
+  handle.onlostpointercapture = () => {
+    if (drag) render(saved);
+    drag = null;
+  };
+  window.addEventListener("resize", () => render(saved));
+  render(saved);
+}
+installSplitter("sidebar", 245, 380, 0.20, 310, 1);
+installSplitter("inspector", 235, 380, 0.21, 305, -1);

@@ -34,6 +34,7 @@ class Message:
     reasoning: str | None = None
     images: list[str] = field(default_factory=list)   # data URLs / http URLs
     internal: bool = False         # excluded from provider payload (e.g. summaries)
+    tool_error: bool | None = None  # local result metadata, never sent on the wire
 
     def to_openai(self, include_reasoning: bool = False) -> dict[str, Any]:
         msg: dict[str, Any] = {"role": self.role}

@@ -1,8 +1,12 @@
 # Implementation status
 
-Snapshot for 2026-12-28. The offline suite covers **612 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-28. The offline suite covers **617 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
+
+[Opt-in compaction checks](OPERATIONS.md#check-compacted-summaries)
+flag specific conflicts in scripted summaries. [Desktop controls](gui/README.md#desktop-controls)
+support panel resizing and keyboard navigation to blocked tasks.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

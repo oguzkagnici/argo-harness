@@ -107,7 +107,7 @@ async def test_duplicate_read_only_calls_blocked(tmp_path):
     # First two identical calls run, the third is rejected inside the same turn.
     assert executed == ["inspect:same", "inspect:same"]
     blocked = [m for m in result.messages if m.role == "tool" and "Duplicate read-only call blocked" in (m.content or "")]
-    assert len(blocked) == 1
+    assert len(blocked) == 1 and blocked[0].tool_error is None
     assert any(e.type == "tool_duplicate" for e in agent.events.history)
     assert result.stop_reason == "final"
 
@@ -247,3 +247,8 @@ async def test_rereading_the_same_file_is_not_progress(tmp_path):
 
     assert result.stop_reason == "no_progress"
     assert len(executed) == 2  # exact-repeat guard blocks the rest
+
+
+async def test_compaction_receives_actual_tool_status(tmp_path):
+    result, _ = await run(tmp_path, [tool_turn(("not_registered", "{}"), ("inspect", "{}"))], [])
+    assert [m.tool_error for m in result.messages if m.role == "tool"] == [True, False]

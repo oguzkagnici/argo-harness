@@ -1,0 +1,32 @@
+{
+  "ledger": {
+    "calls": 2,
+    "rounds": [
+      {
+        "detected": 0,
+        "false_flags": 0,
+        "tokens": 395
+      },
+      {
+        "detected": 0,
+        "false_flags": 0,
+        "tokens": 808
+      }
+    ]
+  },
+  "checked": {
+    "calls": 2,
+    "rounds": [
+      {
+        "detected": 3,
+        "false_flags": 0,
+        "tokens": 475
+      },
+      {
+        "detected": 3,
+        "false_flags": 0,
+        "tokens": 888
+      }
+    ]
+  }
+}

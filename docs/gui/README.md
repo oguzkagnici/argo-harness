@@ -111,6 +111,19 @@ goal stream and updates as the selected goal or its peers change.
 [Dark appearance](mission-dark.png) · [Browser comparison](../../benchmarks/README.md#mission-visibility-and-visual-regression).
 Both screenshots use synthetic records.
 
+### Desktop controls
+
+Use **Next blocked** or **Alt + Shift + B** to focus the next blocked
+mission task. Press **Enter** to open the focused task. The shortcut
+leaves text fields and open dialogs alone.
+
+Drag the sidebar's right edge or the left edge of Run details. You can also
+Tab to either divider and use Left or Right for 8 px steps, or hold Shift
+for 32 px. Home and End select the minimum and maximum widths. Enter or
+double-click restores the default. Widths stay in this browser when storage
+is available. Run details stacks at 1050 px and below, where its divider
+disappears.
+
 ### Workspace design system
 
 The shared variables in [workspace.css](../../argo/ui/workspace.css) use
