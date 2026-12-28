@@ -237,7 +237,7 @@ function renderMission(mission, current) {
   for (const [i, node] of nodes.entries()) {
     const parents = node.needs.map(key => index.get(key)).filter(Boolean);
     const depth = team ? Number(i > 0) : Math.max(0, ...parents.map(p => p.depth + 1));
-    index.set(node.id, {number: i + 1, depth, status: node.status});
+    index.set(node.id, {id:node.id, title:node.title || node.id, number: i + 1, depth, status: node.status});
     if (!lanes[depth]) {
       if (depth) add(graph, "span", team ? "Child goals" : "Stage " + (depth + 1), "flow");
       lanes[depth] = add(graph, "div", "", "lane");
@@ -268,7 +268,11 @@ function renderMission(mission, current) {
         "#" + p.number + (failures.includes(p) ? " (" + label(p.status) + ")" : "")).join(", "));
     }
     for (const item of node.usage || []) {
-      add(card, "small", item.model + " · " + item.tokens.toLocaleString() + " tokens", "usage");
+      const cost = item.estimated_usd;
+      const amount = !Number.isFinite(cost) || cost < 0 ? "Price unknown" :
+        cost > 0 && cost < 0.00001 ? "Est. < $0.00001" : "Est. $" + cost.toFixed(5);
+      const usage = add(card, "small", item.model + " · " + item.tokens.toLocaleString() + " tokens", "usage");
+      add(usage, "span", amount, "estimate");
     }
     const duration = elapsed(node);
     if (duration) {
@@ -282,6 +286,13 @@ function renderMission(mission, current) {
       button.setAttribute("aria-label", text + " · " + (node.title || node.id));
       button.onclick = () => select(tab, id);
     };
+    if (waiting) {
+      for (const parent of blockers) {
+        const button = add(shell, "button", parent.title, "blocker");
+        button.setAttribute("aria-label", "Open blocker · " + parent.title);
+        button.onclick = () => select("goals", parent.id);
+      }
+    }
     if (node.session_id) jump("Session", "sessions", node.session_id);
     if (node.status === "awaiting_approval" && node.approval_id)
       jump("Review", "approvals", node.approval_id);

@@ -27,6 +27,7 @@ def test_team_usage_and_links(tmp_path):
     path.write_text(json.dumps(dict(type="message", content="private text")) + "\n" +
                     (json.dumps(usage) + "\n") * 2)
     (cfg.session_dir / "private.jsonl").write_text(json.dumps(dict(usage, model="private model")))
+    cfg.model_prices = {"priced": {"input": 1, "output": 3}, "unpriced": {"input": 2}}
     client = TestClient(create_app(cfg, require_key="key"))
 
     def team(gid):
@@ -47,6 +48,14 @@ def test_team_usage_and_links(tmp_path):
     with path.open("a") as log:
         print(json.dumps(dict(usage, usage_id="test-2")), file=log)
     assert team(parent)[1]["usage"][0]["tokens"] == 600
+    with path.open("a") as log:
+        for model in ("priced", "unpriced"):
+            record = dict(usage, model=model, usage_id=model, prompt=200, completion=100)
+            print(json.dumps(record), json.dumps(record), sep="\n", file=log)
+    assert team(first)[1]["usage"][1:] == [
+        dict(model="priced", tokens=300, estimated_usd=0.0005),
+        dict(model="unpriced", tokens=300),
+    ]
     q.request_approval(first, "other", {}, "test")
     assert "approval_id" not in team(first)[1]
     path.unlink()
@@ -64,3 +73,16 @@ async def test_mission_navigation():
         assert row["metrics"] and not row["overflow"]
         assert row["stale_safe"] and not row["posts"]
         assert row["replay"] == dict(failed=True, complete=True, final="Done")
+
+
+async def test_mission_visual_contract():
+    pytest.importorskip("playwright.async_api")
+    from benchmarks.mission_view import visibility
+
+    rows = await visibility()
+    assert len(rows) == 4
+    for r in rows:
+        assert r["priced"] and r["unknown"] and r["named"] and r["in_view"] and r["focus"]
+        assert r["opened"] == "Review tests" and not r["posts"]
+        assert r["layout"] == dict(overflow=False, inset="12px", icon=18,
+                                   aligned=True, selected=True, radius="16px")

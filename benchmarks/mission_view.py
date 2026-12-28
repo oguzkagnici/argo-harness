@@ -19,11 +19,17 @@ def nodes():
             dict(id="c", title="Combine findings", status="pending", needs=["a", "b"])]
 
 
-async def trial(browser, files, width, version):
+async def trial(browser, files, width, version, theme=None, capture=None):
     page = await browser.new_page(viewport=dict(width=width, height=860), has_touch=width < 500,
-                                  color_scheme="dark" if width < 500 else "light")
+                                  color_scheme=theme or ("dark" if width < 500 else "light"))
     page.set_default_timeout(6000)
     mission = dict(name="Release review", nodes=nodes())
+    if theme:
+        mission["nodes"][0]["usage"] = [dict(model="DeepSeek Flash", tokens=3421, estimated_usd=0.01234)]
+        mission["nodes"][1]["usage"] = [dict(model="Qwen Flash", tokens=812)]
+        mission["nodes"].insert(2, dict(id="d", title="Check packaging", status="running", needs=[],
+                                        usage=[dict(model="DeepSeek Flash", tokens=1290, estimated_usd=0.00481)]))
+        mission["nodes"][-1]["needs"].append("d")
     approvals = [dict(id="other", goal_id="other", tool="move_file"), dict(id="ap-b", goal_id="b", tool="write_file")]
     session = dict(id="chat-a", goal="Worker history", tokens=420, tools={}, usage_by_model={})
     posts = []
@@ -64,6 +70,45 @@ async def trial(browser, files, width, version):
         await page.goto("https://fixture.invalid/ui")
         await page.locator("#summary h1").wait_for()
         result = dict(version=version, width=width, posts=posts)
+        if theme:
+            # Freeze this snapshot. The separate navigation trial replays live updates.
+            await page.evaluate("() => { follow = async () => {} }")
+            await select_root()
+            graph = page.locator("#mission")
+            result["theme"] = theme
+            result["priced"] = "Est. $0.01234" in await graph.inner_text()
+            result["unknown"] = "Price unknown" in await graph.inner_text()
+            result["layout"] = await page.evaluate("""() => {
+              const buttons = [...document.querySelectorAll(".tabs button")]
+              const style = el => getComputedStyle(el)
+              const icons = buttons.map(b => b.querySelector("svg").getBoundingClientRect())
+              return {
+                overflow:[document.documentElement,document.querySelector("main"),document.querySelector("#mission")]
+                  .some(el => el.scrollWidth > el.clientWidth + 1),
+                inset:style(buttons[0]).paddingLeft,
+                icon:icons[0].width,
+                aligned:icons.every(icon => icon.width === icons[0].width && icon.height === icons[0].height),
+                selected:style(buttons[1]).backgroundColor !== style(buttons[0]).backgroundColor,
+                radius:style(document.querySelector(".worker")).borderRadius
+              }
+            }""")
+            if capture:
+                await page.screenshot(path=capture / f"mission-{theme}-{width}.png", full_page=True)
+            jump = graph.get_by_role("button", name="Open blocker · Review tests", exact=True)
+            result["named"] = await jump.is_visible()
+            if result["named"]:
+                result["in_view"] = await jump.evaluate("""b => {
+                  const r = b.getBoundingClientRect()
+                  return r.top >= document.querySelector('header').getBoundingClientRect().bottom &&
+                    r.bottom <= document.querySelector('main').getBoundingClientRect().bottom
+                }""")
+                await page.keyboard.press("Tab")
+                await jump.focus()
+                result["focus"] = await jump.evaluate("b => getComputedStyle(b).outlineStyle !== 'none'")
+                await jump.press("Enter")
+                await page.locator("#summary .meta small", has_text="b").wait_for()
+                result["opened"] = await page.locator("#summary h1").inner_text()
+            return result
         for goal, title, jump, old, key in [
                 ("a", "Inspect config", "Session", "View session", "chat-a"),
                 ("b", "Review tests", "Review", "Review approvals", "ap-b")]:
@@ -126,6 +171,20 @@ async def trial(browser, files, width, version):
         await page.close()
 
 
+async def visibility(candidate=None, compare=False, capture=None):
+    bundles = {"working": assets("working")}
+    if candidate:
+        bundles["working"] = {name: (candidate / name).read_bytes() for name in bundles["working"]}
+    if compare:
+        bundles["3f10775"] = assets("3f10775")
+    async with async_playwright() as pw:
+        async with await pw.chromium.launch() as browser:
+            return [await trial(browser, bundle, width, version, theme,
+                                capture if version == "working" else None)
+                    for version, bundle in bundles.items() for width in (1360, 960)
+                    for theme in ("light", "dark")]
+
+
 async def run(candidate=None, compare=True):
     bundles = {"working": assets("working")}
     if candidate:
@@ -144,4 +203,8 @@ async def run(candidate=None, compare=True):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--candidate", type=Path)
-    print(json.dumps(asyncio.run(run(parser.parse_args().candidate)), indent=2))
+    parser.add_argument("--visibility", action="store_true")
+    parser.add_argument("--capture", type=Path)
+    args = parser.parse_args()
+    study = visibility(args.candidate, True, args.capture) if args.visibility else run(args.candidate)
+    print(json.dumps(asyncio.run(study), indent=2))

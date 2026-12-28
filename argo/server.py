@@ -15,6 +15,7 @@ from contextvars import ContextVar
 from functools import lru_cache
 import html
 import json
+import math
 import os
 import stat
 import time
@@ -895,8 +896,23 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                     if isinstance(event, dict) and event.get("type") == "usage":
                         yield event
 
-        totals = usage_by_model(responses(), {})
-        return _scrub([dict(model=name, tokens=row["tokens"]) for name, row in totals.items()])
+        # A missing rate must not silently turn one direction into free usage.
+        prices = {}
+        for key, rates in cfg.model_prices.items():
+            try:
+                pair = {side: float(rates[side]) for side in ("input", "output")}
+                prices[key] = pair if all(math.isfinite(v) and v >= 0 for v in pair.values()) else {}
+            except (KeyError, TypeError, ValueError, OverflowError):
+                prices[key] = {}
+        totals = usage_by_model(responses(), prices)
+        usage = []
+        for name, row in totals.items():
+            item = dict(model=name, tokens=row["tokens"])
+            cost = row["estimated_usd"]
+            if cost is not None and math.isfinite(cost) and cost >= 0:
+                item["estimated_usd"] = cost
+            usage.append(item)
+        return _scrub(usage)
 
     def add_usage(nodes):
         for node in nodes:

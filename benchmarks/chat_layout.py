@@ -29,7 +29,7 @@ async def trial(browser, files, width, theme, capture=None):
         entries.append(dict(type="message", role="assistant", content=[
             "I found five checks for this release.", "All four interface assets are included.",
             "The smoke tests cover installation and startup.", "The setup guide matches the current commands.",
-            "Chromium passed on desktop and mobile. WebKit is still unverified.",
+            "Chromium passed in both window sizes. WebKit is still unverified.",
             "One check remains. Run the WebKit smoke test before publishing the desktop build."][i]))
     for i, entry in enumerate(entries):
         entry["ts"] = 1798450000 + i * 5
@@ -101,7 +101,7 @@ async def trial(browser, files, width, theme, capture=None):
         await page.close()
 
 
-async def run(candidate=None, compare=False, capture=None):
+async def run(candidate=None, compare=False, capture=None, historical=False):
     files = assets("working")
     if candidate:
         files = {key: (candidate / key).read_bytes() for key in files}
@@ -112,13 +112,14 @@ async def run(candidate=None, compare=False, capture=None):
         async with await pw.chromium.launch() as browser:
             return {version: {f"{theme}-{width}": await trial(browser, bundle, width, theme,
                     capture if version == "working" else None)
-                    for width in (1440, 390) for theme in ("light", "dark")}
+                    for width in (1440, 390 if historical else 960) for theme in ("light", "dark")}
                     for version, bundle in bundles.items()}
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("--candidate", type=Path)
+    cli.add_argument("--historical", action="store_true", help="Use original 2026-12-28 viewport widths")
     cli.add_argument("--compare", action="store_true")
     cli.add_argument("--capture", type=Path)
     print(json.dumps(asyncio.run(run(**vars(cli.parse_args()))), indent=2))

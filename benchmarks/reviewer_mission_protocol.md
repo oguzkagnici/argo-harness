@@ -38,3 +38,8 @@ Argo targets desktop only. Replace the narrow phone fixture for the new
 visual gate with a 960 px desktop window. Keep the 1360 px desktop case,
 both themes and all checks. Replay chat at 960 and 1440 px. Existing
 historical runs retain their original measurements.
+
+The 960 px initial screenshot placed blocker links below the fold. Compare
+placing the inspector below the mission at compact desktop widths. Require
+the first named blocker inside the main scrollport before keyboard focus
+in all four layouts, with the other visibility checks unchanged.
