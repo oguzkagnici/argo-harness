@@ -113,6 +113,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Function calls and routing | [BFCL pilot](../benchmarks/bfcl_pilot.py) · [Multi-turn traces](../benchmarks/bfcl_multi_turn.py) · [Role replay](../benchmarks/role_replay.py) · [Reviewer choice](../benchmarks/reviewer_router.py) |
 | Live paired routing | [Protocol](../benchmarks/live_routes_protocol.md) · [BFCL and patch review](../benchmarks/live_routes.py) |
 | Reviewer context | [Protocol](../benchmarks/reviewer_context_protocol.md) · [Patch grading and execution feedback](../benchmarks/reviewer_context.py) |
+| Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |
 | Matched routing | [Protocol](../benchmarks/matched_routes_protocol.md) · [Two-provider quota replay](../benchmarks/matched_routes.py) |
 | Managed routing | [Provider fault simulator](../benchmarks/provider_sim.py) · [Fixed versus task preference](../benchmarks/managed_routes.py) · [Measurements](../benchmarks/README.md#managed-routing-control) |
 | Provider protocols and budgets | [Wire parity](../benchmarks/provider_parity.py) · [Concurrency](../benchmarks/provider_capacity.py) · [Limits and fallback](../benchmarks/provider_scheduling.py) |
