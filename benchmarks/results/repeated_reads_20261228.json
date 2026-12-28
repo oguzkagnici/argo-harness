@@ -1,0 +1,32 @@
+{
+  "16": {
+    "age": {
+      "replaced": 0,
+      "tokens": 3421
+    },
+    "repeated": {
+      "replaced": 7,
+      "tokens": 2245
+    }
+  },
+  "24": {
+    "age": {
+      "replaced": 0,
+      "tokens": 5135
+    },
+    "repeated": {
+      "replaced": 12,
+      "tokens": 3119
+    }
+  },
+  "32": {
+    "age": {
+      "replaced": 0,
+      "tokens": 6849
+    },
+    "repeated": {
+      "replaced": 17,
+      "tokens": 3993
+    }
+  }
+}

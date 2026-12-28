@@ -1,0 +1,13 @@
+{
+  "protocol": "43dc337",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "steps": 16,
+      "checked": false,
+      "error": "RuntimeError",
+      "calls": [],
+      "estimated_cr": 0
+    }
+  ]
+}

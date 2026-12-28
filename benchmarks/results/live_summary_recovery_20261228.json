@@ -1,0 +1,18 @@
+{
+  "protocol": "7689003",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "steps": 16,
+      "checked": false,
+      "error": "RuntimeError",
+      "calls": [
+        [
+          552,
+          600
+        ]
+      ],
+      "estimated_cr": 0.003347568
+    }
+  ]
+}

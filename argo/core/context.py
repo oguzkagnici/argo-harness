@@ -13,6 +13,7 @@ prompt-cache hits; context is append-only until compaction.
 """
 from __future__ import annotations
 
+from collections import Counter
 import json
 import re
 import time
@@ -360,11 +361,47 @@ class ContextManager:
             self._emit("context_cache_eviction", cleared=changed, gap_minutes=round(gap / 60, 1))
         return changed
 
+    def _prune_repeated_reads(self, messages: list[Message], keep: int, limit: int) -> int:
+        """Keep the last identical success. Never use a shortened result as evidence."""
+        calls = Counter(tc.id for m in messages for tc in m.tool_calls)
+        results = Counter(m.tool_call_id for m in messages if m.role == "tool")
+        reads = {}
+        latest = {}
+        changed = 0
+        marker = "[Repeated read_file result omitted. Identical output retained later.]"
+        for index, msg in enumerate(messages):
+            if msg.internal:
+                continue
+            if msg.role == "assistant":
+                for tc in msg.tool_calls:
+                    if (tc.name == "read_file" and tc.id and calls[tc.id] == results[tc.id] == 1
+                            and isinstance(tc.args().get("path"), str)):
+                        reads[tc.id] = tc.arguments
+            if msg.role != "tool" or msg.name != "read_file" or msg.tool_call_id not in reads:
+                continue
+            key = reads[msg.tool_call_id]
+            previous = latest.pop(key, None)
+            if (msg.tool_error is not False or msg.images or not msg.content
+                    or not 160 <= len(msg.content) <= limit or "elided during compaction" in msg.content):
+                continue
+            latest[key] = index
+            if previous is None or previous >= len(messages) - keep:
+                continue
+            old = messages[previous]
+            if old.content == msg.content and estimate_tokens(marker) < estimate_tokens(msg.content):
+                self._replace_tool_content(old, previous, marker)
+                changed += 1
+        return changed
+
     def microcompact(self, messages: list[Message], keep_recent: int | None = None,
                      limit: int = 1400) -> int:
         if keep_recent is None:
             keep_recent = 8
         changed = 0
+        if getattr(self.cfg, "compact_repeated_reads", False):
+            changed = self._prune_repeated_reads(messages, keep_recent, limit)
+            if changed:
+                self._emit("context_repeated_reads", replaced=changed)
         for index, msg in enumerate(messages[:-keep_recent]):
             if msg.role == "tool" and msg.content and len(msg.content) > limit:
                 spilled = len(msg.content) - limit

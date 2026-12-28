@@ -263,3 +263,12 @@ user when a later assignment replaced the same value. A summary line like
 Numbers are local to this compaction. Unknown outcomes, other prose,
 earlier summaries and reset handoffs are outside this check. An unmarked
 claim can still be wrong.
+
+## Compact repeated reads
+
+Set `compact_repeated_reads = true` at the top level of `~/.argo/config.toml`
+to enable this optional microcompaction rule. It replaces an older identical
+successful `read_file` observation with a marker, preserving the later text
+and the recent tail. The default length window is 160–1,400 characters.
+Look for `context_repeated_reads` and its `replaced` count. Leave it off to
+retain the existing age policy. [Replay and limitations](../benchmarks/README.md#read-retention-and-desktop-supervision).

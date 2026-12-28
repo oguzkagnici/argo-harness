@@ -267,6 +267,7 @@ class ArgoConfig:
     compact_max_failures: int = 3          # circuit breaker for failing compaction calls
     compact_min_head_messages: int = 3     # do not summarize a 1-2 message head (avoid churn)
     compact_min_growth_tokens: int = 1200  # hysteresis: re-compact only after this much new context
+    compact_repeated_reads: bool = False
     compact_check_evidence: bool = False  # warn on specific summary contradictions
     compact_fact_ledger: bool = True       # keep verbatim key/value facts across compaction
     compact_reinject_question: bool = False # re-inject the verbatim user question into the compacted block
@@ -481,6 +482,7 @@ def load_config(overrides: dict[str, Any] | None = None) -> ArgoConfig:
         max_iterations=int(overrides.get("max_iterations") or user.get("max_iterations", 60)),
         compaction_enabled=bool(user.get("compaction_enabled", True)),
         compaction_threshold=float(user.get("compaction_threshold", 0.75)),
+        compact_repeated_reads=user.get("compact_repeated_reads") is True,
         compact_check_evidence=user.get("compact_check_evidence") is True,
         compact_reinject_question=bool(user.get("compact_reinject_question", False)),
         memory_note_index=bool(overrides.get("memory_note_index", user.get("memory_note_index", False))),
