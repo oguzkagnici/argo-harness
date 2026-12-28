@@ -17,3 +17,12 @@ unchanged contents and access counters, and no unrelated project data.
 Measure information availability only. Human identification time needs a
 separate study. Test desktop keyboard access, scope, safe rendering, old
 session navigation and stale responses at 960 and 1360 px.
+
+## Scale follow-up
+
+Before recommending a larger archive strategy, time three direct scans of
+200 sessions at about 1 and 8 MiB total. Place a single clue in the oldest
+file. Then try 201 files to verify the scope limit is reported explicitly.
+Use synthetic tool results and no provider. If the median reaches 250 ms
+or the oldest session is omitted, schedule an FTS comparison before
+increasing the limits. This diagnostic does not change the small replay gate.
