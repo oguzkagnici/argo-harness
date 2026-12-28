@@ -57,6 +57,14 @@ LOOP_NUDGE = ("You are repeating checks without making progress. Stop inspecting
               "artifact, use read_document for Office files (never unzip DOCX/PPTX internals), and then finish.")
 
 
+def worktree_review_passed(text: str, stop_reason: str) -> bool:
+    """Require one unambiguous leading verdict from a completed reviewer."""
+    lines = text.strip().splitlines()
+    return (stop_reason == "final" and bool(lines)
+            and re.fullmatch(r"VERDICT:[ \t]*PASS", lines[0].strip(), re.I) is not None
+            and not any(re.search(r"\bVERDICT\s*:", line, re.I) for line in lines[1:]))
+
+
 @dataclass
 class RunResult:
     output: str
@@ -637,7 +645,7 @@ class Agent:
         finally:
             await child.close()
         text = result.output or ""
-        verdict = "PASS" if re.search(r"VERDICT:\s*PASS", text, re.I) else "FAIL"
+        verdict = "PASS" if worktree_review_passed(text, result.stop_reason) else "FAIL"
         self.events.emit("worktree_review_end", verdict=verdict, files=len(files),
                          tokens=result.usage.total_tokens)
         return {"verdict": verdict, "pass": verdict == "PASS", "text": text,

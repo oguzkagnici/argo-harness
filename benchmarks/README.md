@@ -2931,3 +2931,17 @@ Across all 18 actual requests the peak-rate estimate is 0.010561596 CR.
 The preference failed the predeclared gate. Qwen alone scored one more
 correct decision at lower estimated cost. One observation per task and
 model cannot establish a stable ranking. Keep routing defaults unchanged.
+
+### Worktree review verdicts
+
+[Protocol](review_verdict_protocol.md) · [Replay](review_verdict.py) ·
+[Git adoption tests](../tests/test_worktree.py)
+
+Run `python -m benchmarks.review_verdict`. The old substring search
+produced nine false passes on fourteen constructed cases. Requiring a
+completed review with one leading PASS line preserved all three valid
+passes and rejected all eleven negative cases. In isolated Git checkouts,
+the old path adopted a change after a negative verdict quoting PASS,
+contradictory lines, or a conditional PASS. All three now leave the
+parent untouched. These are adversarial parser cases, not an estimate
+of how often models produce ambiguous responses.

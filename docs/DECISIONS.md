@@ -1889,3 +1889,15 @@ Do not use the legacy cache negative as independent evidence of reviewer
 quality. Both models accepted a test-verified faulty alternative without
 the bug comment. Compare diff-only review with the same diff plus task
 contract and visible tests before revisiting reviewer model selection.
+
+### Require an unambiguous worktree verdict (2026-12-28)
+
+The isolated reviewer prompt already requires one verdict on its first
+line. The adoption check used a substring anywhere in the review, so
+quoting a prior positive recommendation could override an explicit FAIL.
+The [parser comparison](../benchmarks/README.md#worktree-review-verdicts)
+and temporary Git tests reproduced incorrect adoption before the fix.
+Require a final run, a complete leading PASS line and no further verdict
+markers. Keep the existing binary result and retain the text for inspection.
+A report quoting a second verdict may need manual review. This check applies
+when worktree review is enabled. It does not verify the truth of a verdict.
