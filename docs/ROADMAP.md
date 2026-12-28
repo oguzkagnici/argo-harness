@@ -21,9 +21,11 @@ improved whole identifier recovery. The [mission view](gui/README.md#mission-vie
 now covers Captain and delegated goals in GUI Phase 3. The [paced replication](../benchmarks/README.md#paced-model-replication)
 leaves question and worker prompts unchanged. The [restart screen](../benchmarks/README.md#durable-daemon-questions)
 supports opt-in checkpointed questions. The [two-provider replay](../benchmarks/README.md#matched-routing-budgets)
-cleared the offline gate for a live comparison. Next compare two distinct
-models on pinned BFCL continuations and labeled review diffs with matched
-spend caps. Retain both fixed baselines and report failures in the denominator.
+led to a [live paired pilot](../benchmarks/README.md#live-paired-routing).
+The review preference missed the quality and cost gate. Keep it optional.
+Next isolate the effect of giving reviewers the task contract and visible
+tests on unseen, unlabeled patches. Include a strict verdict-format check
+and report invalid responses separately from incorrect verdicts.
 Only display provider waits with authoritative task-level attribution.
 Keep real editor interoperability and signed-in CLI checks separate from
 offline fixtures.

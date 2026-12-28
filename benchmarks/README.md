@@ -2877,3 +2877,57 @@ These scores measure agreement with operator labels under synthetic quotas.
 They establish no quality, latency or monetary advantage. Keep the rule
 optional. Next run the same policies on distinct live models, counting
 timeouts, failed requests and actual spend under equal per-arm caps.
+
+### Live paired routing
+
+[Protocol](live_routes_protocol.md) · [Runner](live_routes.py) ·
+[Primary observations](results/live_routes_20261228.json) ·
+[Separate cache control](results/live_routes_cache_20261228.json)
+
+Use the pinned BFCL checkout and fresh output paths. Omit `--live` to
+validate fixtures and routes offline. Live mode reads `LLM_API_KEY` for
+Evren and sends only benchmark messages and tool schemas.
+
+```sh
+python -m benchmarks.live_routes "$BFCL_CHECKOUT" primary.json --live
+python -m benchmarks.live_routes "$BFCL_CHECKOUT" control.json --cache-control-only --live
+```
+
+Each policy reuses eight of the same sixteen observations. The preference
+uses DeepSeek V4.1 Flash for the BFCL continuations and Qwen3.8 Flash Next
+for review. Model names identify requested routes. One provider served both.
+No tool requests were executed. A correct first response must request a
+nonempty prefix of the reference calls, with ordered names and parsed
+arguments. This is a local diagnostic, not an official BFCL score.
+A review must return exactly the expected verdict in the requested format.
+
+The 2026-12-28 Evren catalog quoted 0.567 CR per million input tokens for
+both models, 2.268 for DeepSeek output and 1.776 for Qwen output. Apply
+the peak multiplier of two to all observations without cache discounts.
+The 0.10 CR ceiling per policy is a modeled reservation. Estimated amounts
+use returned token counts and can differ from invoiced usage.
+
+| First-choice policy | BFCL decisions | Patch verdicts | Overall | Estimated CR |
+| --- | ---: | ---: | ---: | ---: |
+| DeepSeek only | 3/4 | 3/4 | 6/8 | 0.005842368 |
+| Qwen only | 4/4 | 3/4 | 7/8 | 0.004349778 |
+| Prefer Qwen for review | 3/4 | 3/4 | 6/8 | 0.004936500 |
+
+All sixteen calls returned usage. The sole difference in correctness
+was BFCL base 104, where DeepSeek's initial tool calls did not match.
+Both models missed the correct cache repair. DeepSeek's response failed
+the format check and Qwen returned FAIL. The diff alone omits the input
+contract and tests. This limits what can be concluded about review ability.
+The faulty cache diff also explicitly names its bug in a comment.
+
+The separate control substitutes an f-string for str(value). The new
+negative fails the visible and hidden tests independently, while the
+positive passes both. Both models incorrectly approved the replacement.
+Substituting this pair gives 2/4 reviews for every policy, and overall
+scores of 5/8 DeepSeek, 6/8 Qwen and 5/8 preference. This changes both the
+code and the comment, so it cannot attribute the difference to one cue.
+Across all 18 actual requests the peak-rate estimate is 0.010561596 CR.
+
+The preference failed the predeclared gate. Qwen alone scored one more
+correct decision at lower estimated cost. One observation per task and
+model cannot establish a stable ranking. Keep routing defaults unchanged.

@@ -1878,3 +1878,14 @@ case](../tests/test_questions.py) changes a question into an approval while
 reordering identically titled sessions. Before the change the list lost
 focus and hid the preview. The isolated candidate retained both by matching
 the project and session IDs. Switching projects cleared focus in both arms.
+
+### Live routing and reviewer evidence (2026-12-28)
+
+The [paired pilot](../benchmarks/README.md#live-paired-routing) failed
+the [advance criteria](../benchmarks/live_routes_protocol.md). Keep review
+preference opt-in. Agreement with operator routing labels in a simulator
+did not predict an improvement in first-call correctness on these inputs.
+Do not use the legacy cache negative as independent evidence of reviewer
+quality. Both models accepted a test-verified faulty alternative without
+the bug comment. Compare diff-only review with the same diff plus task
+contract and visible tests before revisiting reviewer model selection.

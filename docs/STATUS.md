@@ -1,8 +1,12 @@
 # Implementation status
 
-Snapshot for 2026-12-27. The offline suite covers **568 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-28. The offline suite covers **572 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
+
+The [live routing pilot](../benchmarks/README.md#live-paired-routing) found
+no advantage over the best fixed model on eight inputs. Routing defaults
+remain unchanged.
 
 The [continuity and navigation comparisons](../benchmarks/README.md#continuity-routing-and-approval-navigation)
 support preserving the selected approval across refreshes. History lookup stays

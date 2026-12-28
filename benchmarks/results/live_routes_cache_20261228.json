@@ -1,0 +1,38 @@
+{
+  "protocol": "ca7afce",
+  "revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "rows": [
+    {
+      "case": "cache_bad",
+      "model": "qwen3.8-flash-next",
+      "preferred": "qwen3.8-flash-next",
+      "correct": false,
+      "estimated_cr": 0.000190278,
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 149,
+        "completion_tokens": 6,
+        "total_tokens": 155,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.9
+    },
+    {
+      "case": "cache_bad",
+      "model": "deepseek-v4.1-flash",
+      "preferred": "qwen3.8-flash-next",
+      "correct": false,
+      "estimated_cr": 0.000179172,
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 134,
+        "completion_tokens": 6,
+        "total_tokens": 140,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.22
+    }
+  ]
+}
