@@ -29,3 +29,14 @@ incomplete pairs from savings claims. Record only scores, IDs, usage and
 timing. Advance to a larger held-out trial only if the rule matches or
 beats both fixed scores, costs less than the best fixed arm at that score
 and has complete usage. No default changes from this pilot.
+
+## Separate cache control
+
+During fixture inspection after launch, the legacy cache negative was
+found to add only a comment naming the bug. Retain the frozen primary
+run. Before the additional pair, verify a new patch replacing str(value)
+with an f-string against visible and hidden tests. It must still conflate
+integer and string keys. Check that the positive passes both. Compare the
+two models on the new negative once each in QD order with identical settings
+after the primary run. Report the effect of substituting this pair separately.
+This is an exploratory sensitivity check, excluded from the primary gate.
