@@ -1,0 +1,138 @@
+{
+  "base": {
+    "short": {
+      "sent": 79,
+      "original": 79,
+      "retained": true,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    },
+    "early": {
+      "sent": 800,
+      "original": 1987,
+      "retained": true,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    },
+    "middle": {
+      "sent": 800,
+      "original": 1987,
+      "retained": false,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    },
+    "late": {
+      "sent": 800,
+      "original": 1987,
+      "retained": false,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    },
+    "boundary": {
+      "sent": 800,
+      "original": 2048,
+      "retained": false,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    },
+    "overflow": {
+      "sent": 800,
+      "original": 4054,
+      "retained": false,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    }
+  },
+  "candidate": {
+    "short": {
+      "sent": 79,
+      "original": 79,
+      "retained": true,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    },
+    "early": {
+      "sent": 1987,
+      "original": 1987,
+      "retained": true,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    },
+    "middle": {
+      "sent": 1987,
+      "original": 1987,
+      "retained": true,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    },
+    "late": {
+      "sent": 1987,
+      "original": 1987,
+      "retained": true,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    },
+    "boundary": {
+      "sent": 2048,
+      "original": 2048,
+      "retained": true,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    },
+    "overflow": {
+      "sent": 2048,
+      "original": 4054,
+      "retained": false,
+      "tools": [
+        "glob_files",
+        "grep_files",
+        "list_dir",
+        "read_file"
+      ]
+    }
+  }
+}
