@@ -1,5 +1,7 @@
 # Argo reference index
 
+For a feature-by-feature overview, see [What Argo borrowed and why](RESEARCH_SUMMARY.md).
+
 Start here to find the systems Argo has studied, what we learned and which evaluations we actually ran. The [decision log](DECISIONS.md) records the reasoning behind individual changes. [Status](STATUS.md) tracks what ships today. Older reviews describe the code at the time of the review.
 
 [Harnesses](#harnesses) · [Terminals and orchestration](#terminals-and-orchestration) · [Related systems](#related-systems) · [Benchmark coverage](#benchmark-coverage) · [All benchmark scripts](#all-benchmark-scripts) · [Source review notes](#source-review-notes)
