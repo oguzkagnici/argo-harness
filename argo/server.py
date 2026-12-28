@@ -30,7 +30,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Streamin
 
 from .config import ArgoConfig
 from .projects import Projects
-from .recall import inspect_memory, search_history
+from .recall import ArchiveSearch, inspect_memory, search_history
 from .questions import Questions
 from .core.agent import Agent
 from .core.observability import load_events, render_trace, usage_by_model
@@ -210,6 +210,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite", cfg.workspace)
     semaphore = asyncio.Semaphore(2)
     history_slots = asyncio.Semaphore(2)
+    archive = ArchiveSearch()
     pending: dict[str, dict[str, Any]] = {}
     questions = Questions(approval_timeout)
 
@@ -706,7 +707,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             raise HTTPException(400, "Expected 2–100 characters")
         try:
             async with history_slots:
-                result = await asyncio.to_thread(search_history, scoped.session_dir, term.strip())
+                search = archive.search if body.get("archive") is True else search_history
+                result = await asyncio.to_thread(search, scoped.session_dir, term.strip())
         except (OSError, ValueError):
             raise HTTPException(409, "History unavailable")
         return JSONResponse(result, headers={"Cache-Control": "no-store"})

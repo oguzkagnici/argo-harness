@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 from contextlib import closing
+import hashlib
+import io
 import json
+import threading
 import os
 from pathlib import Path
 import sqlite3
 
-from .core.security import redact_text
+from .core.security import redact_text, secret_values
 
 
 def _field(event):
@@ -34,9 +37,7 @@ def _excerpt(text, at):
     return ("…" if start else "") + text[start:start + 240]
 
 
-def search_history(directory: Path, query: str, *, files=200, budget=16 << 20):
-    """Newest chats first, one excerpt each. Redact before matching or clipping."""
-    result = {"items": [], "partial": False, "scanned": 0}
+def _sources(directory, result):
     if directory.is_symlink():
         raise ValueError("Invalid session directory")
     paths = []
@@ -47,49 +48,149 @@ def search_history(directory: Path, query: str, *, files=200, budget=16 << 20):
             paths.append((path.stat().st_mtime_ns, path))
         except OSError:
             result["partial"] = True
-    needle = query.casefold()
-    for _, path in sorted(paths, reverse=True):
-        if result["scanned"] >= files or budget <= 0 or len(result["items"]) >= 20:
+    return sorted(paths, reverse=True)
+
+
+def _open(path):
+    return open(path, "rb", opener=lambda p, flags: os.open(p, flags | getattr(os, "O_NOFOLLOW", 0)))
+
+
+def _observations(stream, result):
+    while result["remaining"] > 0:
+        limit = min(result["remaining"], 512 << 10)
+        raw = stream.readline(limit)
+        if not raw:
+            break
+        result["remaining"] -= len(raw)
+        if len(raw) == limit and not raw.endswith(b"\n"):
             result["partial"] = True
             break
-        hit = None
-        title = ""
         try:
-            with open(path, "rb", opener=lambda p, flags: os.open(p, flags | getattr(os, "O_NOFOLLOW", 0))) as stream:
+            event = json.loads(raw)
+        except (ValueError, RecursionError):
+            result["partial"] = True
+            continue
+        if not isinstance(event, dict) or event.get("internal"):
+            continue
+        kind, value = _field(event)
+        if isinstance(value, str):
+            yield kind, redact_text(value)
+    if result["remaining"] <= 0:
+        result["partial"] = True
+
+
+def _match(path, stream, needle, result):
+    hit = None
+    title = ""
+    for kind, text in _observations(stream, result):
+        if kind == "task" and not title:
+            title = text[:120]
+        at = text.casefold().find(needle)
+        if at >= 0:
+            hit = {"id": path.stem, "title": title or path.stem, "kind": kind,
+                   "excerpt": _excerpt(text, at)}
+    if hit and not path.is_symlink() and path.is_file():
+        result["items"].append(hit)
+
+
+def search_history(directory: Path, query: str, *, files=200, budget=16 << 20):
+    """Newest chats first, one excerpt each. Redact before matching or clipping."""
+    result = {"items": [], "partial": False, "scanned": 0, "remaining": budget}
+    needle = query.casefold()
+    for _, path in _sources(directory, result):
+        if result["scanned"] >= files or result["remaining"] <= 0 or len(result["items"]) >= 20:
+            result["partial"] = True
+            break
+        try:
+            with _open(path) as stream:
                 result["scanned"] += 1
-                while budget > 0:
-                    limit = min(budget, 512 << 10)
-                    raw = stream.readline(limit)
-                    if not raw:
-                        break
-                    budget -= len(raw)
-                    if len(raw) == limit and not raw.endswith(b"\n"):
-                        result["partial"] = True
-                        break
-                    try:
-                        event = json.loads(raw)
-                    except (ValueError, RecursionError):
-                        result["partial"] = True
-                        continue
-                    if not isinstance(event, dict) or event.get("internal"):
-                        continue
-                    kind, value = _field(event)
-                    if not isinstance(value, str):
-                        continue
-                    text = redact_text(value)
-                    if kind == "task" and not title:
-                        title = text[:120]
-                    at = text.casefold().find(needle)
-                    if at >= 0:
-                        hit = {"id": path.stem, "title": title or path.stem, "kind": kind,
-                               "excerpt": _excerpt(text, at)}
-                if budget <= 0:
-                    result["partial"] = True
-            if hit and not path.is_symlink() and path.is_file():
-                result["items"].append(hit)
+                _match(path, stream, needle, result)
         except OSError:
             result["partial"] = True
+    del result["remaining"]
     return result
+
+
+class ArchiveSearch:
+    """One in-memory, contentless candidate index per server. Always verify excerpts."""
+    files = 500
+    budget = 16 << 20
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.db = None
+        self.key = None
+
+    def _discard(self):
+        if self.db is not None:
+            self.db.close()
+        self.db = self.key = None
+
+    def search(self, directory, query):
+        needle = query.casefold()
+        if len(needle) >= 3 and "\x00" not in needle:
+            with self.lock:
+                try:
+                    return self._indexed(directory, needle)
+                except sqlite3.Error:
+                    self._discard()
+        return dict(search_history(directory, query, files=self.files), engine="scan")
+
+    def _indexed(self, directory, needle):
+        result = {"items": [], "partial": False, "engine": "fts5"}
+        sources = _sources(directory, result)
+        remaining = self.budget
+        snapshot = []
+        for _, path in sources:
+            if not remaining or len(snapshot) >= self.files:
+                result["partial"] = True
+                break
+            try:
+                with _open(path) as stream:
+                    raw = stream.read(remaining)
+                snapshot.append((path, raw))
+                remaining -= len(raw)
+            except OSError:
+                result["partial"] = True
+        result["scanned"] = len(snapshot)
+        key = (directory, hashlib.sha256(json.dumps(secret_values()).encode()).digest(),
+               [(p.name, hashlib.sha256(raw).digest()) for p, raw in snapshot])
+        if key != self.key:
+            self._discard()
+            self.db = sqlite3.connect(":memory:", check_same_thread=False)
+            self.db.execute("PRAGMA temp_store=MEMORY")
+            self.db.execute("""CREATE VIRTUAL TABLE docs USING fts5(
+                body, content='', tokenize='trigram case_sensitive 1')""")
+            state = {"remaining": self.budget, "partial": False}
+            with self.db:
+                for index, (_, raw) in enumerate(snapshot, 1):
+                    text = "\n".join(s.casefold() for _, s in _observations(io.BytesIO(raw), state))
+                    self.db.execute("INSERT INTO docs(rowid,body) VALUES (?,?)", (index, text))
+            self.incomplete = state["partial"]
+            self.key = key
+        result["partial"] |= self.incomplete or not remaining
+        phrase = '"' + needle.replace('"', '""') + '"'
+        rows = self.db.execute("SELECT rowid FROM docs WHERE docs MATCH ? ORDER BY rowid", (phrase,))
+        for (index,) in rows:
+            path, raw = snapshot[index - 1]
+            # A cold build can take long enough for a writer to replace a chat.
+            # Recheck candidates before exposing excerpts from the snapshot.
+            try:
+                with _open(path) as stream:
+                    bounded = not remaining and index == len(snapshot)
+                    if stream.read(len(raw) if bounded else len(raw) + 1) != raw:
+                        result["partial"] = True
+                        continue
+            except OSError:
+                result["partial"] = True
+                continue
+            result["remaining"] = self.budget
+            _match(path, io.BytesIO(raw), needle, result)
+            if len(result["items"]) == 20:
+                result["partial"] |= index < len(snapshot)
+                break
+        result.pop("remaining", None)
+        return result
 
 
 def inspect_memory(path: Path):

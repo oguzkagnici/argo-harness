@@ -1992,3 +1992,22 @@ for instant title navigation. Use read-only SQLite for the memory view
 because constructing a MemoryStore can initialize or migrate storage.
 Only show recorded supersession links. Age alone cannot establish that
 a note is obsolete. Defer editing until provenance and undo are evaluated.
+
+### Indexed archive lookup and upstream dependencies (2026-12-28)
+
+[Predeclared comparison](../benchmarks/archive_paths_protocol.md) and
+[results](../benchmarks/README.md#archive-search-and-dependency-paths).
+Use an optional in-memory SQLite FTS5 trigram index for repeated archive
+queries. The cold and append costs justify keeping the 200-file default.
+Use a contentless index with case-folded terms. Re-read candidates and
+apply the same literal match, redaction and excerpt rules as direct search.
+Keep at most one indexed snapshot per server. Replace it when the selected
+directory, source content, file ordering or known secret values change
+at the next indexed query. This avoids a persistent transcript replica.
+An in-memory term index still contains sensitive information until discarded.
+
+For a pending Captain goal, follow unfinished dependencies breadth first.
+Display one shortest path per distinct cause when an indirect dependency
+exists. Existing direct links cover alternate routes. A running dependency
+is a current wait reason and does not imply failure. Delegated teams without
+explicit dependency edges keep their existing hierarchy.

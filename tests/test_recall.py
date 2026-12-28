@@ -86,6 +86,9 @@ async def test_desktop_recall(tmp_path, width, theme):
         await page.press("#history-open", "Enter")
         await page.wait_for_selector("#records button")
         assert await page.locator("#phrase").evaluate("el => el.clientWidth > 300")
+        await page.check("#archive")
+        await page.locator("#recall-status", has_text="1 match").wait_for()
+        assert await page.locator("#archive").is_checked()
         assert "<img>" in await page.inner_text("#records") and not await page.locator("#records img").count()
         await page.click("#records button")
         await page.locator("#summary h1", has_text="Deployment guidelines").wait_for()
@@ -107,3 +110,70 @@ async def test_desktop_recall(tmp_path, width, theme):
         assert await page.locator("#recall").evaluate("el => el.scrollWidth <= el.clientWidth")
         await page.keyboard.press("Escape")
         assert not await page.inner_text("#records") and not errors
+
+
+def test_archive_updates(tmp_path):
+    from benchmarks.archive_search import changes
+
+    changes(tmp_path)
+
+
+def test_archive_api(tmp_path, monkeypatch):
+    import sqlite3
+    from argo.recall import ArchiveSearch
+
+    cfg = ArgoConfig(workspace=tmp_path, data_dir=tmp_path / "data", session_dir=tmp_path / "sessions")
+    client = TestClient(create_app(cfg, require_key="test"))
+    cfg.session_dir.mkdir()
+    path = cfg.session_dir / "archived.jsonl"
+    path.write_text('{"type":"tool","result":"Build 550"}\n')
+    url = "/v1/history/search"
+    body = {"query": "build", "archive": True}
+    assert client.post(url, json=body).status_code == 401
+    client.headers["Authorization"] = "Bearer test"
+    result = client.post(url, json=body).json()
+    assert result["items"][0]["id"] == "archived"
+    assert "engine" not in client.post(url, json=dict(body, archive="false")).json()
+    assert client.post(url, json=dict(body, query="55")).json()["engine"] == "scan"
+
+    def unsupported(*args):
+        raise sqlite3.OperationalError("missing tokenizer")
+
+    monkeypatch.setattr(ArchiveSearch, "_indexed", unsupported)
+    fallback = client.post(url, json=body).json()
+    assert fallback["engine"] == "scan" and fallback["items"] == result["items"]
+
+
+def test_archive_limits(tmp_path):
+    from argo.recall import ArchiveSearch
+
+    archive = ArchiveSearch()
+    archive.budget = 200
+    path = tmp_path / "chat.jsonl"
+    path.write_text('{"type":"tool","result":"First"}\n' + "x" * 200)
+    for _ in range(2):
+        result = archive.search(tmp_path, "first")
+        assert result["partial"] and len(result["items"]) == 1
+    path.unlink()
+    path.symlink_to(tmp_path / "nonexistent")
+    assert not archive.search(tmp_path, "first")["items"]
+
+
+def test_replaced_during_index_build(tmp_path, monkeypatch):
+    from argo import recall
+
+    path = tmp_path / "chat.jsonl"
+    path.write_text('{"type":"tool","result":"before"}\n')
+    original = recall._observations
+
+    def replace(stream, state):
+        yield from original(stream, state)
+        path.write_text('{"type":"tool","result":"after"}\n')
+
+    monkeypatch.setattr(recall, "_observations", replace)
+    index = recall.ArchiveSearch()
+    result = index.search(tmp_path, "before")
+    if result["engine"] == "scan":
+        pytest.skip("SQLite trigram tokenizer unavailable")
+    assert result["partial"] and not result["items"]
+    assert index.search(tmp_path, "after")["items"]

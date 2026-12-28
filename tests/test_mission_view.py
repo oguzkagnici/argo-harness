@@ -107,3 +107,11 @@ async def test_quick_switch_and_worker_timing():
     rows = await visibility(switch=True)
     assert len(rows) == 4
     assert all(row["actions"] == 4 and row["timed"] == 3 and not row["posts"] for row in rows)
+
+
+async def test_upstream_dependency_paths():
+    pytest.importorskip("playwright.async_api")
+    from benchmarks.dependency_paths import run
+
+    results = await run()
+    assert len(results) == 4 and all(r["opens"] == 1 for r in results)

@@ -445,3 +445,12 @@ header { box-shadow:0 1px var(--hair) }
 #find-history { max-width:none; padding:0; margin:12px 0 }
 #find-history > * { width:auto; margin:0 }
 #find-history button { padding-inline:20px }
+
+#archive-option { margin-top:12px; font-size:13px; color:var(--dim) }
+#mission .causes { margin:0 0 16px; display:grid; gap:6px; grid-template-columns:minmax(0,1fr) }
+.causes strong { padding:4px 0; font-size:13px }
+.cause { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; align-items:center; padding:10px 14px; background:var(--float); border-radius:14px; text-align:left; white-space:normal; overflow-wrap:anywhere }
+.cause span:first-child { color:var(--blue); font-weight:600 }
+.cause small { grid-column:1 / -1 }
+.cause:hover,.cause:focus-visible { background:var(--wash) }
+.worker.on-path { outline:2px solid var(--blue); outline-offset:1px }

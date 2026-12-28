@@ -3307,3 +3307,42 @@ HTML-like text, note filtering and the width of the search input.
 Three scans per size with synthetic tool output. The direct timings omit
 HTTP and vary with host load. The 201-file case excluded the oldest file.
 Compare SQLite FTS5 against the bounded scan before increasing coverage.
+
+## Archive search and dependency paths
+
+[Protocol](archive_paths_protocol.md) · [Archive timings](results/archive_search_20261228.json)
+· [Desktop rows](results/dependency_paths_20261228.json)
+
+```sh
+python -m benchmarks.archive_search
+python -m benchmarks.dependency_paths
+python -m pytest -q tests/test_recall.py tests/test_mission_view.py
+```
+
+The fixture contains 201 sessions with about 8 MiB of repetitive tool
+output. The default scan missed the oldest clue and reported partial
+coverage. Raising the scan cap to 500 found it, as did SQLite FTS5.
+
+| Operation | Local elapsed time |
+|---|---:|
+| Direct scan with equal coverage | 218.54 ms |
+| Build index and query | 468.19 ms |
+| Warm query, median of five | 15.10 ms |
+| Rebuild after one append and query | 519.22 ms |
+
+The single cold, append and scan timings are illustrative. Warm queries
+still read files, hash source bytes and recheck candidates. The index
+occupied 11,022,336 SQLite page bytes. Peak process memory and performance
+on diverse real-world transcripts remain unmeasured. Retain the default
+scan. Expose archive mode for repeated searches. The replay checks edits
+with restored timestamps, deletion, project changes, credential redaction,
+punctuation and Unicode. Tests also cover an in-flight file replacement,
+partial reads, server authorization and fallback without trigram support.
+
+A six-task Captain graph has two branches sharing one failure, one
+running dependency and a completed check. At 960 and 1360 px in both
+themes, the direct dependency route took two goal opens and the upstream
+route took one. The candidate showed two distinct causes, highlighted
+three cards on the selected path and removed resolved causes while
+preserving focus. No writes or overflow. Existing sidebar and inspector
+shortcuts were excluded. This measures graph traversal, not operator time.

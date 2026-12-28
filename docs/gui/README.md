@@ -214,6 +214,17 @@ interval and cannot identify provider latency or CPU consumption.
 
 ![Overlapping workers in the dark desktop theme](timeline-dark.png)
 
+## Upstream blockers
+
+Open a pending Captain goal with indirect dependencies. **Upstream
+blockers** lists the unfinished tasks at the start of those chains.
+Hover or focus a row to highlight its path. Select it to open that goal.
+When two branches share a blocker, the list shows one shortest path.
+Use the individual task cards to explore other branches. The view updates
+as workers finish.
+
+![Shared upstream failure in a six-task mission](paths-light.png)
+
 ## Search transcripts and inspect memory
 
 Open Quick Switch with **Ctrl+K** or **⌘K**. Type a phrase and choose
@@ -226,10 +237,18 @@ in that chat. An older match can require loading previous messages.
 
 Search matches a literal phrase of 2–100 characters, ignoring case, in
 saved tasks, user and assistant text and tool results. It skips internal
-messages, reasoning and tool arguments. It reads at most 200 recent files
+messages, reasoning and tool arguments. By default it reads at most 200 recent files
 and 16 MiB, with a 512 KiB line limit, and returns up to 20 chats.
 **Partial results** means a limit or unreadable data prevented a complete
 scan. A missing result in that case does not rule out an older match.
+
+Enable **Search up to 500 sessions** for a larger archive. The same
+16 MiB total and 20-chat result limits apply. The first query can be
+slower. Repeated queries reuse an in-memory index until a project,
+transcript or redaction change requires rebuilding it. Short terms and
+systems without SQLite trigram support use a direct scan. The checkbox
+resets when you close the dialog. The server can retain its latest index
+until a rebuild or shutdown. No index file is written.
 
 Choose **Inspect memory** to see up to 100 recently updated active and
 superseded entries in the current generation. Filter by status and expand

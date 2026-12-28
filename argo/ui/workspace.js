@@ -222,6 +222,58 @@ function elapsed(node) {
   return Math.floor(seconds / 3600) + "h " + Math.floor(seconds / 60) % 60 + "m";
 }
 
+// Walk unfinished dependencies breadth first. One shortest path per cause.
+function renderBlockers(graph, nodes, current) {
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  const target = byId.get(current);
+  if (target?.status !== "pending") return;
+  const next = new Map([[current, null]]);
+  const queue = [target], causes = [];
+  for (const node of queue) {
+    const needs = node.needs.map(id => byId.get(id));
+    const pending = needs.filter(parent => parent && parent.status !== "done");
+    if (node.status !== "pending" || !pending.length) {
+      if (node !== target && (node.status !== "pending" || needs.every(Boolean))) causes.push(node);
+      continue;
+    }
+    for (const parent of pending) {
+      if (next.has(parent.id)) continue;
+      next.set(parent.id, node);
+      queue.push(parent);
+    }
+  }
+  if (!causes.some(node => next.get(node.id) !== target)) return;
+  const section = add(graph, "section", "", "causes");
+  section.setAttribute("aria-label", "Upstream blockers");
+  add(section, "strong", "Upstream blockers");
+  for (const cause of causes) {
+    const route = [];
+    for (let node = next.get(cause.id); node; node = next.get(node.id)) {
+      route.push(node.title || node.id);
+    }
+    const button = add(section, "button", "", "cause");
+    button.dataset.cause = cause.id;
+    const title = cause.title || cause.id;
+    button.setAttribute("aria-label", "Open " + title + " · " + label(cause.status) + " · " + route.join(" → "));
+    add(button, "span", title);
+    const failed = ["failed","cancelled","interrupted"].includes(cause.status);
+    add(button, "span", label(cause.status), "status " + (failed ? "bad" : cause.status === "running" ? "" : "warn"));
+    add(button, "small", "→ " + route.join(" → "));
+    button.onclick = () => select("goals", cause.id);
+    function trace(active) {
+      for (const card of graph.querySelectorAll(".worker")) card.classList.remove("on-path");
+      if (!active) return;
+      const ids = new Set();
+      for (let node = cause; node; node = next.get(node.id)) ids.add(node.id);
+      for (const card of graph.querySelectorAll(".worker")) {
+        if (ids.has(card.dataset.goal)) card.classList.add("on-path");
+      }
+    }
+    for (const event of ["focus","pointerenter"]) button.addEventListener(event, () => trace(true));
+    for (const event of ["blur","pointerleave"]) button.addEventListener(event, () => trace(false));
+  }
+}
+
 function renderMission(mission, current) {
   const graph = add($("summary"), "section", "");
   graph.id = "mission";
@@ -236,6 +288,7 @@ function renderMission(mission, current) {
   progress.max = nodes.length;
   progress.value = complete;
   progress.setAttribute("aria-label", "Completed tasks");
+  if (!team) renderBlockers(graph, nodes, current);
   const index = new Map(), lanes = [];
   for (const [i, node] of nodes.entries()) {
     const parents = node.needs.map(key => index.get(key)).filter(Boolean);
@@ -360,6 +413,10 @@ function renderGoal(page, row) {
     }
     drawList();
     renderMission(mission, g.id);
+    if (focus.dataset.cause) {
+      const same = [...document.querySelectorAll("#mission .cause")].find(b => b.dataset.cause === focus.dataset.cause);
+      (same || document.querySelector('#mission .task[aria-current="true"]'))?.focus({preventScroll:true});
+    }
     if (timeline?.open && $("timeline")) $("timeline").open = true;
     if (timeline?.contains(focus)) $("timeline")?.querySelector("summary").focus({preventScroll:true});
     const attention = mission.nodes.filter(n => ["failed", "interrupted", "awaiting_approval"].includes(n.status));
@@ -1415,6 +1472,7 @@ function clearRecords() {
 function closeRecall() {
   clearRecords();
   $("recall").close();
+  $("archive").checked = false;
   $("scope-label").textContent = $("phrase").value = "";
 }
 function openRecall(memory) {
@@ -1425,6 +1483,7 @@ function openRecall(memory) {
   $("scope-label").textContent = project ? "Project · " + $("project").selectedOptions[0].text :
     memory ? "Standalone · Shared operator memory" : "Standalone · Operator sessions";
   $("find-history").hidden = memory;
+  $("archive-option").hidden = memory;
   $("note-filters").hidden = !memory;
   $("phrase").value = memory ? "" : phrase;
   $("recall").showModal();
@@ -1471,7 +1530,7 @@ async function loadRecall(memory) {
   status.textContent = memory ? "Reading notes…" : "Searching…";
   try {
     const response = await api(scoped(memory ? "memory/inspect" : "history/search"),
-      current.signal, memory ? undefined : {query:phrase});
+      current.signal, memory ? undefined : {query:phrase, archive:$("archive").checked});
     const data = await response.json();
     if (current !== recallRequest) return;
     if (memory) {
@@ -1480,6 +1539,7 @@ async function loadRecall(memory) {
       showNotes("all");
     } else {
       status.textContent = data.items.length + (data.items.length === 1 ? " match · " : " matches · ") + data.scanned + " sessions scanned" +
+        (data.engine === "fts5" ? " · Indexed" : data.engine === "scan" ? " · Direct scan" : "") +
         (data.partial ? " · Partial results" : "");
       for (const hit of data.items) {
         const row = add($("records"), "button", "");
@@ -1509,6 +1569,7 @@ $("recall-close").onclick = closeRecall;
 $("notes-open").onclick = () => openRecall(true);
 $("history-open").onclick = () => openRecall(false);
 $("phrase").oninput = clearRecords;
+$("archive").onchange = () => loadRecall(false);
 $("find-history").onsubmit = event => {
   event.preventDefault();
   loadRecall(false);

@@ -155,7 +155,7 @@ async def switch_trial(page, result, theme, capture, select_root):
     return result
 
 
-async def trial(browser, files, width, version, theme=None, capture=None, desktop=False, switch=False):
+async def trial(browser, files, width, version, theme=None, capture=None, desktop=False, switch=False, paths=None):
     page = await browser.new_page(viewport=dict(width=width, height=860), has_touch=width < 500,
                                   color_scheme=theme or ("dark" if width < 500 else "light"))
     page.set_default_timeout(6000)
@@ -171,6 +171,8 @@ async def trial(browser, files, width, version, theme=None, capture=None, deskto
             *(dict(id=f"w{i}", title=f"Inspect release checklist in workspace {i}", status="done", needs=[])
               for i in range(12)),
             dict(id="e", title="Validate", status="pending", needs=["b"])]
+    if paths:
+        mission["nodes"] = paths[0]
     approvals = [dict(id="other", goal_id="other", tool="move_file"), dict(id="ap-b", goal_id="b", tool="write_file")]
     session = dict(id="chat-a", goal="Worker history", tokens=420, tools={}, usage_by_model={})
     sessions = [session]
@@ -224,6 +226,8 @@ async def trial(browser, files, width, version, theme=None, capture=None, deskto
             if switch:
                 return await switch_trial(page, result, theme, capture, select_root)
             await select_root()
+            if paths:
+                return await paths[1](page, mission, result)
             if desktop:
                 return await desktop_trial(page, mission, result)
             graph = page.locator("#mission")

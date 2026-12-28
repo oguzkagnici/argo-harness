@@ -34,9 +34,12 @@ covers named blocker links, worker estimates and shared design variables.
 passed on a 17-node graph. [Quick Switch and the execution timeline](gui/README.md#quick-switch-and-execution-timeline)
 passed desktop replay. [Transcript search and the read-only memory inspector](gui/README.md#search-transcripts-and-inspect-memory)
 passed the [scoped replay](../benchmarks/README.md#desktop-transcript-search-and-memory-inspection).
-Next compare SQLite FTS5 with direct scans on larger archives, including
-cold start, append, deletion, redaction changes and cross-project isolation.
-Require no stale or unauthorized snippets. Measure human time and accuracy
+The [archive and dependency comparison](../benchmarks/README.md#archive-search-and-dependency-paths)
+supports opt-in indexed searches and links to upstream blockers.
+Next measure a session usage dashboard against existing per-model totals
+and test partial usage, missing prices and fallback attribution. Before
+raising archive limits, profile diverse transcripts and incremental updates.
+Measure human time and accuracy
 when tracing superseded notes before adding editing. Separately measure
 how quickly people locate errors and resume work in compact and wide desktop windows.
 

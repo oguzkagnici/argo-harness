@@ -1,0 +1,15 @@
+{
+  "protocol": "4d3f08d",
+  "scan_ms": 218.54,
+  "cold_ms": 468.19,
+  "warm_ms": [
+    14.87,
+    15.14,
+    15.1,
+    14.34,
+    18.24
+  ],
+  "median_ms": 15.1,
+  "append_ms": 519.22,
+  "database_bytes": 11022336
+}
