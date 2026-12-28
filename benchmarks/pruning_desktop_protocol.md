@@ -34,3 +34,11 @@ Require fewer key actions on a long session list, exact destination,
 draft protection, Escape focus return, no writes or overflow, and no
 invented durations for missing timestamps. Preserve existing mission,
 approval and chat tests.
+
+### Recovery after first incomplete trial
+
+The process ended after about 121 seconds without metered usage. Preserve
+the first report. Run just the 16-step pair once more with a 240 second
+deadline per call, four logical calls maximum, recording exception classes
+inside the meter. Stop at first failure. Keep all other settings. This
+diagnostic pair cannot establish a policy effect.
