@@ -1,0 +1,552 @@
+{
+  "protocol": "eb6447e",
+  "rows": [
+    {
+      "status": 200,
+      "fallback": false,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 16,
+      "alternate": 0,
+      "success": 16
+    },
+    {
+      "status": 200,
+      "fallback": true,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 16,
+      "alternate": 0,
+      "success": 16
+    },
+    {
+      "status": 429,
+      "fallback": false,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 0,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 0,
+          "primary": 0,
+          "alternate": 0
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 12,
+      "alternate": 0,
+      "success": 8
+    },
+    {
+      "status": 429,
+      "fallback": true,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 4,
+          "primary": 4,
+          "alternate": 4
+        },
+        {
+          "second": 1,
+          "success": 4,
+          "primary": 0,
+          "alternate": 4
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 12,
+      "alternate": 8,
+      "success": 16
+    },
+    {
+      "status": 503,
+      "fallback": false,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 0,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 0,
+          "primary": 0,
+          "alternate": 0
+        },
+        {
+          "second": 31,
+          "success": 1,
+          "primary": 1,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 9,
+      "alternate": 0,
+      "success": 5
+    },
+    {
+      "status": 503,
+      "fallback": true,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 0,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 4,
+          "primary": 0,
+          "alternate": 4
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 1,
+          "alternate": 3
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 9,
+      "alternate": 7,
+      "success": 12
+    },
+    {
+      "status": 401,
+      "fallback": false,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 0,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 16,
+      "alternate": 0,
+      "success": 12
+    },
+    {
+      "status": 401,
+      "fallback": true,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 0,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 16,
+      "alternate": 0,
+      "success": 12
+    }
+  ],
+  "followup_protocol": "9c40194",
+  "followup": [
+    {
+      "status": 429,
+      "fallback": false,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 0,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 0,
+          "primary": 0,
+          "alternate": 0
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 12,
+      "alternate": 0,
+      "success": 8,
+      "repeated": false,
+      "probe": false
+    },
+    {
+      "status": 429,
+      "fallback": false,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 0,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 0,
+          "primary": 0,
+          "alternate": 0
+        },
+        {
+          "second": 31,
+          "success": 1,
+          "primary": 1,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 9,
+      "alternate": 0,
+      "success": 5,
+      "repeated": false,
+      "probe": true
+    },
+    {
+      "status": 429,
+      "fallback": true,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 4,
+          "primary": 4,
+          "alternate": 4
+        },
+        {
+          "second": 1,
+          "success": 4,
+          "primary": 0,
+          "alternate": 4
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 12,
+      "alternate": 8,
+      "success": 16,
+      "repeated": false,
+      "probe": false
+    },
+    {
+      "status": 429,
+      "fallback": true,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 4,
+          "primary": 4,
+          "alternate": 4
+        },
+        {
+          "second": 1,
+          "success": 4,
+          "primary": 0,
+          "alternate": 4
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 1,
+          "alternate": 3
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 4,
+          "alternate": 0
+        }
+      ],
+      "primary": 9,
+      "alternate": 11,
+      "success": 16,
+      "repeated": false,
+      "probe": true
+    },
+    {
+      "status": 429,
+      "fallback": false,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 0,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 0,
+          "primary": 0,
+          "alternate": 0
+        },
+        {
+          "second": 31,
+          "success": 0,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 0,
+          "primary": 0,
+          "alternate": 0
+        }
+      ],
+      "primary": 8,
+      "alternate": 0,
+      "success": 0,
+      "repeated": true,
+      "probe": false
+    },
+    {
+      "status": 429,
+      "fallback": false,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 0,
+          "primary": 4,
+          "alternate": 0
+        },
+        {
+          "second": 1,
+          "success": 0,
+          "primary": 0,
+          "alternate": 0
+        },
+        {
+          "second": 31,
+          "success": 0,
+          "primary": 1,
+          "alternate": 0
+        },
+        {
+          "second": 32,
+          "success": 0,
+          "primary": 0,
+          "alternate": 0
+        }
+      ],
+      "primary": 5,
+      "alternate": 0,
+      "success": 0,
+      "repeated": true,
+      "probe": true
+    },
+    {
+      "status": 429,
+      "fallback": true,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 4,
+          "primary": 4,
+          "alternate": 4
+        },
+        {
+          "second": 1,
+          "success": 4,
+          "primary": 0,
+          "alternate": 4
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 4,
+          "alternate": 4
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 0,
+          "alternate": 4
+        }
+      ],
+      "primary": 8,
+      "alternate": 16,
+      "success": 16,
+      "repeated": true,
+      "probe": false
+    },
+    {
+      "status": 429,
+      "fallback": true,
+      "bursts": [
+        {
+          "second": 0,
+          "success": 4,
+          "primary": 4,
+          "alternate": 4
+        },
+        {
+          "second": 1,
+          "success": 4,
+          "primary": 0,
+          "alternate": 4
+        },
+        {
+          "second": 31,
+          "success": 4,
+          "primary": 1,
+          "alternate": 4
+        },
+        {
+          "second": 32,
+          "success": 4,
+          "primary": 0,
+          "alternate": 4
+        }
+      ],
+      "primary": 5,
+      "alternate": 16,
+      "success": 16,
+      "repeated": true,
+      "probe": true
+    }
+  ]
+}

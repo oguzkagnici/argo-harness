@@ -1,5 +1,8 @@
 # Argo workspace
 
+Argo is a desktop application. Design and evaluate changes in resizable
+desktop windows with keyboard and pointer input.
+
 ## Local chat, projects and supervision
 
 Run `argo serve --host 127.0.0.1 --port 3000 --approvals all` and visit
@@ -9,7 +12,7 @@ The static shell contains no records.
 
 ![Live workspace with fixture session data](live.png)
 
-[Dark workspace](live-dark.png) · [Dark chat study](workspace-dark.png) · [Design sources and NanoCode comparison](REFERENCES.md)
+[Dark desktop](live-dark.png) · [Dark chat study](workspace-dark.png) · [Design sources and NanoCode comparison](REFERENCES.md)
 
 Open **Settings** beside the sail. Appearance saves system, light or dark
 mode and reduced transparency in this browser. Connections shows the server's
@@ -47,7 +50,17 @@ The CLI and trace viewer continue to show standalone history.
   paused work back in the queue. Start a daemon worker separately to execute
   queued work. The event stream reconnects with its last sequence and replaces
   the timeline with a fresh page if the cursor falls outside the window.
-- **Approvals** lists summaries. Review request fetches the full arguments,
+  The detail view identifies unfinished Captain prerequisites by task number,
+  active child goals by ID, approval waits and operator pauses.
+- **Requests** lists questions and approvals. Enable the optional question
+  tool under **Settings → Chat** for new turns in this tab. **Needs answer** opens the
+  question without changing the chat title. A reply goes to the waiting
+  model. [Limits and expiry](../OPERATIONS.md#supervise-work) apply.
+  [Interactive daemon goals](../OPERATIONS.md#durable-daemon-questions)
+  also appear here on a single-key server. Select **Answer question** from
+  the waiting goal or **View goal** from the request. **Cancel goal** asks
+  for confirmation and ends that goal permanently.
+  For approvals, Review request fetches the full arguments,
   which may contain sensitive data. Check the tool, source and arguments before
   selecting Approve once or Deny. Served requests have a timeout. Expired or
   previously decided requests return a conflict. For daemon approvals the
@@ -61,9 +74,53 @@ The CLI and trace viewer continue to show standalone history.
   prices. Unknown prices stay unknown. Session figures exclude other sessions
   and any usage the provider did not report. Specialist transcripts stay private.
 
-Search filters the loaded 30 sessions, 50 goals or pending approvals. History
-pages show 50 events, newest first. Refresh reloads the lists. Idle session
-and approval lists refresh every 15 seconds outside review or drafting.
+Search filters the loaded 30 sessions, 50 goals or pending requests. History
+pages show up to 50 events. Sessions open at the latest reply and read
+from oldest to newest. Load earlier events above the transcript. Expand
+tool activity to inspect results. Errors remain visible outside the group.
+Goals still show newest events first. Focus or hover over a mission task
+to highlight its immediate prerequisites. Refresh reloads the lists. Idle session
+and request lists refresh every 15 seconds outside review or drafting.
+
+## Mission view
+
+Open **Standalone → Goals** and choose a Captain task or a delegated goal.
+Captain cards are grouped by dependency depth. The number on a blocked
+card identifies the tasks it needs. Open a named prerequisite below the
+card to inspect the blocker. Hover or focus highlights all direct inputs. A delegated group shows the parent and
+its children together. Choose a card to inspect that goal. **Needs attention**
+links to failed, interrupted and approval-blocked workers.
+
+**Session** opens an available conversation. **Review** opens a single
+pending approval without deciding it. A removed request cannot redirect to
+a different one. Specialist conversations stay private. A worker without
+a recorded session or usage has no corresponding link or estimate.
+
+Each worker shows the models and token usage recorded in its session.
+Configure both input and output USD per million tokens in `pricing` to
+show estimated cost beside each model. Unknown prices stay unknown. These
+are local estimates. Provider discounts, quota and actual charges may differ.
+Elapsed time starts at the latest claim, including time spent in that
+attempt, and stops at the finish or last recorded state change. Active
+clocks use the browser clock and can be affected by clock skew. This is
+not cumulative execution time across retries. The graph uses the existing
+goal stream and updates as the selected goal or its peers change.
+
+![Mission view with one worker awaiting approval and another running](mission-light.png)
+
+[Dark appearance](mission-dark.png) · [Browser comparison](../../benchmarks/README.md#mission-visibility-and-visual-regression).
+Both screenshots use synthetic records.
+
+### Workspace design system
+
+The shared variables in [workspace.css](../../argo/ui/workspace.css) use
+a 4, 8, 12 and 16 px spacing scale. Start with a 12 px navigation inset,
+10 px control radius, 16 px panel radius, 14 px body and 12 px caption.
+Keep the system typeface and 18 px navigation icons. Use the
+existing `--shadow` for the main surface, `--lift` for cards, and `--tint`
+for nested actions. Preserve keyboard outlines, status text alongside color,
+and reduced transparency. The [visual checks](../../benchmarks/README.md#mission-visibility-and-visual-regression)
+run in both themes and viewport sizes.
 
 ## Phase 0 · Offline design study
 
@@ -82,8 +139,7 @@ no commands.
 workflow. [Turnstone](https://myturnstone.ai/facts) informs the specialist
 identity and memory context. Keep the conversation in the center. The left
 rail shows work that needs attention. The right inspector explains which
-agent, model, context budget and child tasks are involved. In the offline study on a phone the
-rail becomes a menu and the inspector opens in a dialog.
+agent, model, context budget and child tasks are involved.
 
 ![White sailboat at 152, 74, 37 and 24 pixels](sailboat-sizes.png)
 

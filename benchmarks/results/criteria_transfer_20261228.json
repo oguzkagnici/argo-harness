@@ -1,0 +1,60 @@
+{
+  "plain": {
+    "early": {
+      "child": true,
+      "compaction": false,
+      "artifact": false,
+      "resumed": false,
+      "review": true,
+      "repair": true,
+      "recheck": true
+    },
+    "middle": {
+      "child": true,
+      "compaction": false,
+      "artifact": false,
+      "resumed": false,
+      "review": false,
+      "repair": true,
+      "recheck": false
+    },
+    "late": {
+      "child": true,
+      "compaction": false,
+      "artifact": false,
+      "resumed": false,
+      "review": false,
+      "repair": true,
+      "recheck": false
+    }
+  },
+  "structured": {
+    "early": {
+      "child": true,
+      "compaction": true,
+      "artifact": true,
+      "resumed": true,
+      "review": true,
+      "repair": true,
+      "recheck": true
+    },
+    "middle": {
+      "child": true,
+      "compaction": true,
+      "artifact": true,
+      "resumed": true,
+      "review": true,
+      "repair": true,
+      "recheck": true
+    },
+    "late": {
+      "child": true,
+      "compaction": true,
+      "artifact": true,
+      "resumed": true,
+      "review": true,
+      "repair": true,
+      "recheck": true
+    }
+  }
+}

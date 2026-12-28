@@ -1,0 +1,126 @@
+{
+  "protocol": "004bf9b",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "case": "batch_count",
+      "truth": true,
+      "arm": "selected",
+      "exact": true,
+      "passed": false,
+      "calls": [
+        [
+          552,
+          19
+        ],
+        [
+          1717,
+          100
+        ],
+        [
+          1946,
+          384
+        ]
+      ],
+      "valid": true
+    },
+    {
+      "case": "batch_count",
+      "truth": true,
+      "arm": "prefix",
+      "passed": true,
+      "calls": [
+        [
+          1690,
+          96
+        ],
+        [
+          1955,
+          199
+        ]
+      ],
+      "valid": true
+    },
+    {
+      "case": "normalize_alias",
+      "truth": true,
+      "arm": "prefix",
+      "passed": false,
+      "calls": [
+        [
+          1688,
+          69
+        ],
+        [
+          1895,
+          254
+        ]
+      ],
+      "valid": true
+    },
+    {
+      "case": "normalize_alias",
+      "truth": true,
+      "arm": "selected",
+      "exact": true,
+      "passed": false,
+      "calls": [
+        [
+          542,
+          16
+        ],
+        [
+          1712,
+          69
+        ],
+        [
+          1917,
+          232
+        ]
+      ],
+      "valid": true
+    },
+    {
+      "case": "normalize_alias",
+      "truth": false,
+      "arm": "selected",
+      "exact": true,
+      "passed": false,
+      "calls": [
+        [
+          542,
+          15
+        ],
+        [
+          1713,
+          100
+        ],
+        [
+          1949,
+          68
+        ],
+        [
+          1548,
+          345
+        ]
+      ],
+      "valid": false
+    }
+  ],
+  "scores": {
+    "prefix": {
+      "false_pass": 0,
+      "true_pass": 1,
+      "tokens": 7846,
+      "estimated_cr": 0.0109998
+    },
+    "selected": {
+      "false_pass": 0,
+      "true_pass": 0,
+      "tokens": 15486,
+      "estimated_cr": 0.02214702
+    },
+    "advance": false
+  },
+  "stop": "15-call limit during final prefix review. A step-limit summary used a third call in the final selected review. Exclude the last unpaired row. Scores include all recorded rows."
+}

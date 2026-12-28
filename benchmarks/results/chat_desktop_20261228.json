@@ -1,0 +1,62 @@
+{
+  "working": {
+    "light-1440": {
+      "height": 1608,
+      "visible": true,
+      "gap": 45,
+      "overflow": false,
+      "chronological": true
+    },
+    "dark-1440": {
+      "height": 1608,
+      "visible": true,
+      "gap": 45,
+      "overflow": false,
+      "chronological": true
+    },
+    "light-960": {
+      "height": 1608,
+      "visible": true,
+      "gap": 45,
+      "overflow": false,
+      "chronological": true
+    },
+    "dark-960": {
+      "height": 1608,
+      "visible": true,
+      "gap": 45,
+      "overflow": false,
+      "chronological": true
+    }
+  },
+  "f7d53b8": {
+    "light-1440": {
+      "height": 2428,
+      "visible": true,
+      "gap": 198,
+      "overflow": false,
+      "chronological": false
+    },
+    "dark-1440": {
+      "height": 2428,
+      "visible": true,
+      "gap": 198,
+      "overflow": false,
+      "chronological": false
+    },
+    "light-960": {
+      "height": 2428,
+      "visible": true,
+      "gap": 191,
+      "overflow": false,
+      "chronological": false
+    },
+    "dark-960": {
+      "height": 2428,
+      "visible": true,
+      "gap": 191,
+      "overflow": false,
+      "chronological": false
+    }
+  }
+}

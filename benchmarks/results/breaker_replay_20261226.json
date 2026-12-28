@@ -1,0 +1,830 @@
+{
+  "protocol": "a952e73",
+  "outages": {
+    "healthy": [],
+    "isolated": [
+      [
+        15,
+        16
+      ],
+      [
+        60,
+        61
+      ],
+      [
+        85,
+        86
+      ]
+    ],
+    "short": [
+      [
+        20,
+        32
+      ]
+    ],
+    "prolonged": [
+      [
+        20,
+        116
+      ]
+    ],
+    "flapping": [
+      [
+        10,
+        18
+      ],
+      [
+        25,
+        33
+      ],
+      [
+        40,
+        48
+      ],
+      [
+        55,
+        63
+      ],
+      [
+        70,
+        78
+      ],
+      [
+        85,
+        93
+      ],
+      [
+        100,
+        108
+      ],
+      [
+        115,
+        123
+      ]
+    ]
+  },
+  "scores": {
+    "0/0": {
+      "failed": 217,
+      "succeeded": 863,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "max_delay": 4,
+      "passes": false
+    },
+    "3/30": {
+      "failed": 45,
+      "succeeded": 754,
+      "skipped_healthy": 109,
+      "spared": 172,
+      "max_delay": 114,
+      "passes": false
+    },
+    "2/10": {
+      "failed": 61,
+      "succeeded": 820,
+      "skipped_healthy": 43,
+      "spared": 156,
+      "max_delay": 17,
+      "passes": false
+    },
+    "3/10": {
+      "failed": 75,
+      "succeeded": 824,
+      "skipped_healthy": 39,
+      "spared": 142,
+      "max_delay": 8,
+      "passes": false
+    },
+    "5/30": {
+      "failed": 53,
+      "succeeded": 751,
+      "skipped_healthy": 112,
+      "spared": 164,
+      "max_delay": 116,
+      "passes": false
+    }
+  },
+  "records": [
+    {
+      "scenario": "healthy",
+      "cadence": 1,
+      "policy": "0/0",
+      "failed": 0,
+      "succeeded": 180,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [],
+      "max_delay": 0
+    },
+    {
+      "scenario": "healthy",
+      "cadence": 1,
+      "policy": "3/30",
+      "failed": 0,
+      "succeeded": 180,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [],
+      "max_delay": 0
+    },
+    {
+      "scenario": "healthy",
+      "cadence": 1,
+      "policy": "2/10",
+      "failed": 0,
+      "succeeded": 180,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [],
+      "max_delay": 0
+    },
+    {
+      "scenario": "healthy",
+      "cadence": 1,
+      "policy": "3/10",
+      "failed": 0,
+      "succeeded": 180,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [],
+      "max_delay": 0
+    },
+    {
+      "scenario": "healthy",
+      "cadence": 1,
+      "policy": "5/30",
+      "failed": 0,
+      "succeeded": 180,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [],
+      "max_delay": 0
+    },
+    {
+      "scenario": "healthy",
+      "cadence": 5,
+      "policy": "0/0",
+      "failed": 0,
+      "succeeded": 36,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [],
+      "max_delay": 0
+    },
+    {
+      "scenario": "healthy",
+      "cadence": 5,
+      "policy": "3/30",
+      "failed": 0,
+      "succeeded": 36,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [],
+      "max_delay": 0
+    },
+    {
+      "scenario": "healthy",
+      "cadence": 5,
+      "policy": "2/10",
+      "failed": 0,
+      "succeeded": 36,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [],
+      "max_delay": 0
+    },
+    {
+      "scenario": "healthy",
+      "cadence": 5,
+      "policy": "3/10",
+      "failed": 0,
+      "succeeded": 36,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [],
+      "max_delay": 0
+    },
+    {
+      "scenario": "healthy",
+      "cadence": 5,
+      "policy": "5/30",
+      "failed": 0,
+      "succeeded": 36,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [],
+      "max_delay": 0
+    },
+    {
+      "scenario": "isolated",
+      "cadence": 1,
+      "policy": "0/0",
+      "failed": 3,
+      "succeeded": 177,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        0,
+        0,
+        0
+      ],
+      "max_delay": 0
+    },
+    {
+      "scenario": "isolated",
+      "cadence": 1,
+      "policy": "3/30",
+      "failed": 3,
+      "succeeded": 177,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        0,
+        0,
+        0
+      ],
+      "max_delay": 0
+    },
+    {
+      "scenario": "isolated",
+      "cadence": 1,
+      "policy": "2/10",
+      "failed": 3,
+      "succeeded": 177,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        0,
+        0,
+        0
+      ],
+      "max_delay": 0
+    },
+    {
+      "scenario": "isolated",
+      "cadence": 1,
+      "policy": "3/10",
+      "failed": 3,
+      "succeeded": 177,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        0,
+        0,
+        0
+      ],
+      "max_delay": 0
+    },
+    {
+      "scenario": "isolated",
+      "cadence": 1,
+      "policy": "5/30",
+      "failed": 3,
+      "succeeded": 177,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        0,
+        0,
+        0
+      ],
+      "max_delay": 0
+    },
+    {
+      "scenario": "isolated",
+      "cadence": 5,
+      "policy": "0/0",
+      "failed": 3,
+      "succeeded": 33,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        4,
+        4,
+        4
+      ],
+      "max_delay": 4
+    },
+    {
+      "scenario": "isolated",
+      "cadence": 5,
+      "policy": "3/30",
+      "failed": 3,
+      "succeeded": 33,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        4,
+        4,
+        4
+      ],
+      "max_delay": 4
+    },
+    {
+      "scenario": "isolated",
+      "cadence": 5,
+      "policy": "2/10",
+      "failed": 3,
+      "succeeded": 33,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        4,
+        4,
+        4
+      ],
+      "max_delay": 4
+    },
+    {
+      "scenario": "isolated",
+      "cadence": 5,
+      "policy": "3/10",
+      "failed": 3,
+      "succeeded": 33,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        4,
+        4,
+        4
+      ],
+      "max_delay": 4
+    },
+    {
+      "scenario": "isolated",
+      "cadence": 5,
+      "policy": "5/30",
+      "failed": 3,
+      "succeeded": 33,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        4,
+        4,
+        4
+      ],
+      "max_delay": 4
+    },
+    {
+      "scenario": "short",
+      "cadence": 1,
+      "policy": "0/0",
+      "failed": 12,
+      "succeeded": 168,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        0
+      ],
+      "max_delay": 0
+    },
+    {
+      "scenario": "short",
+      "cadence": 1,
+      "policy": "3/30",
+      "failed": 3,
+      "succeeded": 148,
+      "skipped_healthy": 20,
+      "spared": 9,
+      "delays": [
+        20
+      ],
+      "max_delay": 20
+    },
+    {
+      "scenario": "short",
+      "cadence": 1,
+      "policy": "2/10",
+      "failed": 3,
+      "succeeded": 159,
+      "skipped_healthy": 9,
+      "spared": 9,
+      "delays": [
+        9
+      ],
+      "max_delay": 9
+    },
+    {
+      "scenario": "short",
+      "cadence": 1,
+      "policy": "3/10",
+      "failed": 3,
+      "succeeded": 168,
+      "skipped_healthy": 0,
+      "spared": 9,
+      "delays": [
+        0
+      ],
+      "max_delay": 0
+    },
+    {
+      "scenario": "short",
+      "cadence": 1,
+      "policy": "5/30",
+      "failed": 5,
+      "succeeded": 146,
+      "skipped_healthy": 22,
+      "spared": 7,
+      "delays": [
+        22
+      ],
+      "max_delay": 22
+    },
+    {
+      "scenario": "short",
+      "cadence": 5,
+      "policy": "0/0",
+      "failed": 3,
+      "succeeded": 33,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        3
+      ],
+      "max_delay": 3
+    },
+    {
+      "scenario": "short",
+      "cadence": 5,
+      "policy": "3/30",
+      "failed": 3,
+      "succeeded": 28,
+      "skipped_healthy": 5,
+      "spared": 0,
+      "delays": [
+        28
+      ],
+      "max_delay": 28
+    },
+    {
+      "scenario": "short",
+      "cadence": 5,
+      "policy": "2/10",
+      "failed": 2,
+      "succeeded": 33,
+      "skipped_healthy": 0,
+      "spared": 1,
+      "delays": [
+        3
+      ],
+      "max_delay": 3
+    },
+    {
+      "scenario": "short",
+      "cadence": 5,
+      "policy": "3/10",
+      "failed": 3,
+      "succeeded": 32,
+      "skipped_healthy": 1,
+      "spared": 0,
+      "delays": [
+        8
+      ],
+      "max_delay": 8
+    },
+    {
+      "scenario": "short",
+      "cadence": 5,
+      "policy": "5/30",
+      "failed": 3,
+      "succeeded": 33,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        3
+      ],
+      "max_delay": 3
+    },
+    {
+      "scenario": "prolonged",
+      "cadence": 1,
+      "policy": "0/0",
+      "failed": 96,
+      "succeeded": 84,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        0
+      ],
+      "max_delay": 0
+    },
+    {
+      "scenario": "prolonged",
+      "cadence": 1,
+      "policy": "3/30",
+      "failed": 6,
+      "succeeded": 58,
+      "skipped_healthy": 26,
+      "spared": 90,
+      "delays": [
+        26
+      ],
+      "max_delay": 26
+    },
+    {
+      "scenario": "prolonged",
+      "cadence": 1,
+      "policy": "2/10",
+      "failed": 11,
+      "succeeded": 79,
+      "skipped_healthy": 5,
+      "spared": 85,
+      "delays": [
+        5
+      ],
+      "max_delay": 5
+    },
+    {
+      "scenario": "prolonged",
+      "cadence": 1,
+      "policy": "3/10",
+      "failed": 12,
+      "succeeded": 78,
+      "skipped_healthy": 6,
+      "spared": 84,
+      "delays": [
+        6
+      ],
+      "max_delay": 6
+    },
+    {
+      "scenario": "prolonged",
+      "cadence": 1,
+      "policy": "5/30",
+      "failed": 8,
+      "succeeded": 56,
+      "skipped_healthy": 28,
+      "spared": 88,
+      "delays": [
+        28
+      ],
+      "max_delay": 28
+    },
+    {
+      "scenario": "prolonged",
+      "cadence": 5,
+      "policy": "0/0",
+      "failed": 20,
+      "succeeded": 16,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        4
+      ],
+      "max_delay": 4
+    },
+    {
+      "scenario": "prolonged",
+      "cadence": 5,
+      "policy": "3/30",
+      "failed": 5,
+      "succeeded": 16,
+      "skipped_healthy": 0,
+      "spared": 15,
+      "delays": [
+        4
+      ],
+      "max_delay": 4
+    },
+    {
+      "scenario": "prolonged",
+      "cadence": 5,
+      "policy": "2/10",
+      "failed": 11,
+      "succeeded": 15,
+      "skipped_healthy": 1,
+      "spared": 9,
+      "delays": [
+        9
+      ],
+      "max_delay": 9
+    },
+    {
+      "scenario": "prolonged",
+      "cadence": 5,
+      "policy": "3/10",
+      "failed": 11,
+      "succeeded": 16,
+      "skipped_healthy": 0,
+      "spared": 9,
+      "delays": [
+        4
+      ],
+      "max_delay": 4
+    },
+    {
+      "scenario": "prolonged",
+      "cadence": 5,
+      "policy": "5/30",
+      "failed": 7,
+      "succeeded": 14,
+      "skipped_healthy": 2,
+      "spared": 13,
+      "delays": [
+        14
+      ],
+      "max_delay": 14
+    },
+    {
+      "scenario": "flapping",
+      "cadence": 1,
+      "policy": "0/0",
+      "failed": 64,
+      "succeeded": 116,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "max_delay": 0
+    },
+    {
+      "scenario": "flapping",
+      "cadence": 1,
+      "policy": "3/30",
+      "failed": 6,
+      "succeeded": 58,
+      "skipped_healthy": 58,
+      "spared": 58,
+      "delays": [
+        114,
+        99,
+        84,
+        69,
+        54,
+        39,
+        24,
+        9
+      ],
+      "max_delay": 114
+    },
+    {
+      "scenario": "flapping",
+      "cadence": 1,
+      "policy": "2/10",
+      "failed": 16,
+      "succeeded": 92,
+      "skipped_healthy": 24,
+      "spared": 48,
+      "delays": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "max_delay": 3
+    },
+    {
+      "scenario": "flapping",
+      "cadence": 1,
+      "policy": "3/10",
+      "failed": 24,
+      "succeeded": 84,
+      "skipped_healthy": 32,
+      "spared": 40,
+      "delays": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "max_delay": 4
+    },
+    {
+      "scenario": "flapping",
+      "cadence": 1,
+      "policy": "5/30",
+      "failed": 8,
+      "succeeded": 56,
+      "skipped_healthy": 60,
+      "spared": 56,
+      "delays": [
+        116,
+        101,
+        86,
+        71,
+        56,
+        41,
+        26,
+        11
+      ],
+      "max_delay": 116
+    },
+    {
+      "scenario": "flapping",
+      "cadence": 5,
+      "policy": "0/0",
+      "failed": 16,
+      "succeeded": 20,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "max_delay": 2
+    },
+    {
+      "scenario": "flapping",
+      "cadence": 5,
+      "policy": "3/30",
+      "failed": 16,
+      "succeeded": 20,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "max_delay": 2
+    },
+    {
+      "scenario": "flapping",
+      "cadence": 5,
+      "policy": "2/10",
+      "failed": 12,
+      "succeeded": 16,
+      "skipped_healthy": 4,
+      "spared": 4,
+      "delays": [
+        17,
+        2,
+        17,
+        2,
+        17,
+        2,
+        17,
+        2
+      ],
+      "max_delay": 17
+    },
+    {
+      "scenario": "flapping",
+      "cadence": 5,
+      "policy": "3/10",
+      "failed": 16,
+      "succeeded": 20,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "max_delay": 2
+    },
+    {
+      "scenario": "flapping",
+      "cadence": 5,
+      "policy": "5/30",
+      "failed": 16,
+      "succeeded": 20,
+      "skipped_healthy": 0,
+      "spared": 0,
+      "delays": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "max_delay": 2
+    }
+  ]
+}

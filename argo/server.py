@@ -12,8 +12,12 @@ from __future__ import annotations
 import asyncio
 import contextlib
 from contextvars import ContextVar
+from functools import lru_cache
 import html
 import json
+import math
+import os
+import stat
 import time
 import uuid
 from pathlib import Path
@@ -25,6 +29,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Streamin
 
 from .config import ArgoConfig
 from .projects import Projects
+from .questions import Questions
 from .core.agent import Agent
 from .core.observability import load_events, render_trace, usage_by_model
 from .core.session import Session, list_sessions, _scrub
@@ -200,9 +205,10 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     if manage_connections and (not require_key or api_keys is not None):
         raise ValueError("Connection management needs a single operator key")
     app = FastAPI(title="Argo Harness", version="0.1.0")
-    queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
+    queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite", cfg.workspace)
     semaphore = asyncio.Semaphore(2)
     pending: dict[str, dict[str, Any]] = {}
+    questions = Questions(approval_timeout)
 
     projects = Projects(cfg)
     observations = {}
@@ -509,15 +515,52 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         setting(scoped, item, review)
         return {"review": review}
 
+    standalone_operator = bool(require_key) and api_keys is None
+
+    def visible_questions(owner, project=None):
+        rows = questions.visible(owner, project)
+        if standalone_operator and not project:
+            rows.extend(queue.pending_questions())
+        return rows
+
     @app.get("/v1/inbox")
     async def inbox(request: Request):
-        authorize(request)
+        owner = authorize(request)
         names = {p["id"]: p["name"] for p in projects.list()}
         rows = [dict(p["record"], project=p["project_id"]) for p in pending.values()]
         rows.extend(queue.pending_approvals())
         return {"items": _scrub([{"id": row["id"], "tool": row["tool"],
                                   "project": row.get("project", ""),
-                                  "name": names.get(row.get("project"), "Standalone")} for row in rows])}
+                                  "name": names.get(row.get("project"), "Standalone")} for row in rows] +
+                                [dict(q, name=names.get(q["project"], "Standalone"))
+                                 for q in visible_questions(owner)])}
+
+    @app.post("/v1/questions/{question_id}")
+    async def answer_question(question_id: str, request: Request, project_id: str = ""):
+        owner = authorize(request)
+        body = await request.json()
+        if (not isinstance(body, dict) or set(body) != {"answer", "session_id"}
+                or not isinstance(body["answer"], str) or not body["answer"].strip()
+                or len(body["answer"]) > 2000 or not isinstance(body["session_id"], str)):
+            raise HTTPException(400, "Expected a session ID and an answer of 1–2000 characters")
+        if question_id.startswith("dq-"):
+            accepted = standalone_operator and not project_id and queue.resolve_question(
+                question_id, body["session_id"], body["answer"])
+        else:
+            accepted = questions.answer(question_id, owner, project_id, body["session_id"], body["answer"])
+        if not accepted:
+            raise HTTPException(409, "Question unavailable or already answered")
+        return {"ok": True}
+
+    @app.post("/v1/questions/{question_id}/cancel")
+    async def cancel_question(question_id: str, request: Request, project_id: str = ""):
+        authorize(request)
+        body = await request.json()
+        if not isinstance(body, dict) or set(body) != {"session_id"} or not isinstance(body["session_id"], str):
+            raise HTTPException(400, "Expected a session ID")
+        if not standalone_operator or project_id or not queue.resolve_question(question_id, body["session_id"], cancel=True):
+            raise HTTPException(409, "Question unavailable or already answered")
+        return {"ok": True}
 
     @app.get("/v1/projects")
     async def project_list(request: Request, project_id: str = ""):
@@ -558,12 +601,16 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         if session_id:
             _session_path(session_id, scoped)
         scoped_gate = _approval_gate(project_id) if project_id else gate
+        options = {}
+        if body.get("interactive") is True:
+            options["extra"] = {"ask_user": questions.handler(key, project_id),
+                                "question_timeout": questions.timeout}
         on_event = body.get("events", False) or stream
         quota_check(key)
 
         if not stream:
             async with semaphore:
-                async with Agent(scoped, approvals=scoped_gate) as agent:
+                async with Agent(scoped, approvals=scoped_gate, **options) as agent:
                     sess = Session.load(scoped, session_id, agent.memory) if session_id else None
                     result = await run_scoped(agent, task, session=sess)
             quota_charge(key, result)
@@ -573,7 +620,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
 
         async def sse() -> AsyncIterator[str]:
             q: asyncio.Queue = asyncio.Queue()
-            agent = Agent(scoped, approvals=scoped_gate,
+            agent = Agent(scoped, approvals=scoped_gate, **options,
                           on_delta=lambda d: q.put(("delta", d)) if d.text else _noop())
 
             def listener(ev) -> None:
@@ -818,9 +865,9 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         state = queue.set_paused(goal_id, paused)
         if state is None:
             raise HTTPException(404, "goal not found")
-        resumed_children = not paused and state["status"] == "waiting_children" and not state["pause_requested"]
+        resumed_wait = not paused and state["status"] in ("waiting_children", "awaiting_answer") and not state["pause_requested"]
         if (state["status"] != ("paused" if paused else "pending")
-                and not (paused and state["pause_requested"]) and not resumed_children):
+                and not (paused and state["pause_requested"]) and not resumed_wait):
             raise HTTPException(409, detail=state)
         return state
 
@@ -832,11 +879,67 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
     async def resume_goal(goal_id: str, request: Request) -> dict[str, Any]:
         return control_goal(goal_id, request, paused=False)
 
+    @lru_cache(maxsize=128)
+    def mission_usage(path, inode, modified, size):
+        # Cache only small aggregates, never prompts, tool results or transcripts.
+        def responses():
+            fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+            with os.fdopen(fd, encoding="utf8", errors="replace") as stream:
+                info = os.fstat(fd)
+                if not stat.S_ISREG(info.st_mode) or info.st_ino != inode:
+                    return
+                for line in stream:
+                    try:
+                        event = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(event, dict) and event.get("type") == "usage":
+                        yield event
+
+        # A missing rate must not silently turn one direction into free usage.
+        prices = {}
+        for key, rates in cfg.model_prices.items():
+            try:
+                pair = {side: float(rates[side]) for side in ("input", "output")}
+                prices[key] = pair if all(math.isfinite(v) and v >= 0 for v in pair.values()) else {}
+            except (KeyError, TypeError, ValueError, OverflowError):
+                prices[key] = {}
+        totals = usage_by_model(responses(), prices)
+        usage = []
+        for name, row in totals.items():
+            item = dict(model=name, tokens=row["tokens"])
+            cost = row["estimated_usd"]
+            if cost is not None and math.isfinite(cost) and cost >= 0:
+                item["estimated_usd"] = cost
+            usage.append(item)
+        return _scrub(usage)
+
+    def add_usage(nodes):
+        for node in nodes:
+            if not node.get("session_id"):
+                continue
+            try:
+                path = _session_path(node["session_id"])
+                info = path.stat()
+                node["usage"] = mission_usage(path, info.st_ino, info.st_mtime_ns, info.st_size)
+            except (HTTPException, OSError, ValueError, TypeError, AttributeError, OverflowError):
+                # Unavailable or malformed usage must not take down the graph.
+                node.pop("session_id", None)
+
+    async def monitored_history(goal_id, limit=50, before=None):
+        history = queue.goal_history(goal_id, limit, before)
+        if history:
+            goal = history["goal"]
+            graph = goal.get("mission") or goal.get("team")
+            if graph:
+                await asyncio.to_thread(add_usage, graph["nodes"])
+        return history
+
     @app.get("/v1/goals/{goal_id}/history")
     async def goal_history(goal_id: str, request: Request, limit: int = Query(50, ge=1, le=100),
                            before: int | None = Query(None, ge=1)) -> dict[str, Any]:
         authorize(request)
-        history = queue.goal_history(goal_id, limit, before)
+        history = await monitored_history(goal_id, limit, before)
         if history is None:
             raise HTTPException(404, "goal not found")
         return history
@@ -852,7 +955,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             last = None
             heartbeat = time.monotonic()
             while True:
-                history = queue.goal_history(goal_id)
+                history = await monitored_history(goal_id)
                 if history is None:
                     return
                 frame = _goal_update(history, cursor)
@@ -889,8 +992,9 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         return JSONResponse(data, headers={"Cache-Control": "no-store"})
 
     @app.get("/v1/approvals")
-    async def approvals_list(request: Request, monitor: bool = False, project_id: str | None = None) -> dict[str, Any]:
-        authorize(request)
+    async def approvals_list(request: Request, monitor: bool = False, project_id: str | None = None,
+                             include_questions: bool = False) -> dict[str, Any]:
+        owner = authorize(request)
         served = [p["record"] for p in pending.values()
                   if project_id is None or p["project_id"] == project_id]
         rows = served if project_id else served + queue.pending_approvals()
@@ -901,6 +1005,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             rows = _scrub([dict({k: row.get(k) for k in ("id", "source", "goal_id", "tool", "reason", "created_at")},
                                 session_id=row.get("session_id") or sessions.get(row.get("goal_id")))
                            for row in rows])
+        if monitor and include_questions:
+            return {"approvals": rows, "questions": visible_questions(owner, project_id)}
         return {"approvals": rows}
 
     @app.post("/v1/approvals/{approval_id}")

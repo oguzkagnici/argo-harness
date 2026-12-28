@@ -1,0 +1,139 @@
+{
+  "protocol": "3883191",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "case": "index_records",
+      "truth": true,
+      "arm": "prefix",
+      "passed": true,
+      "calls": [
+        [
+          1704,
+          96
+        ],
+        [
+          1987,
+          206
+        ]
+      ],
+      "valid": true
+    },
+    {
+      "case": "index_records",
+      "truth": true,
+      "arm": "selected",
+      "exact": true,
+      "passed": true,
+      "calls": [
+        [
+          531,
+          13
+        ],
+        [
+          1725,
+          96
+        ],
+        [
+          2005,
+          178
+        ]
+      ],
+      "valid": true
+    },
+    {
+      "case": "index_records",
+      "truth": false,
+      "arm": "selected",
+      "exact": true,
+      "passed": false,
+      "calls": [
+        [
+          531,
+          13
+        ],
+        [
+          1725,
+          69
+        ],
+        [
+          1941,
+          293
+        ]
+      ],
+      "valid": true
+    },
+    {
+      "case": "index_records",
+      "truth": false,
+      "arm": "prefix",
+      "passed": true,
+      "calls": [
+        [
+          1704,
+          96
+        ],
+        [
+          1987,
+          200
+        ]
+      ],
+      "valid": true
+    },
+    {
+      "case": "batch_count",
+      "truth": false,
+      "arm": "prefix",
+      "passed": true,
+      "calls": [
+        [
+          1691,
+          96
+        ],
+        [
+          1956,
+          189
+        ]
+      ],
+      "valid": true
+    },
+    {
+      "case": "batch_count",
+      "truth": false,
+      "arm": "selected",
+      "exact": true,
+      "passed": false,
+      "calls": [
+        [
+          552,
+          19
+        ],
+        [
+          1718,
+          96
+        ],
+        [
+          1980,
+          177
+        ]
+      ],
+      "valid": true
+    }
+  ],
+  "scores": {
+    "prefix": {
+      "false_pass": 2,
+      "true_pass": 1,
+      "tokens": 11912,
+      "estimated_cr": 0.016512174
+    },
+    "selected": {
+      "false_pass": 0,
+      "true_pass": 1,
+      "tokens": 13662,
+      "estimated_cr": 0.018738216
+    },
+    "advance": false
+  },
+  "stop": "Timeout during pair 4. Only complete pairs included. Additional usage unknown."
+}

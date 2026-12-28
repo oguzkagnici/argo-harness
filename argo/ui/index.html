@@ -19,19 +19,19 @@
     <button id="add-project" title="New project" aria-label="New project">+</button>
   </div>
   <button id="new" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5H6q-2 0-2 2v11q0 2 2 2h11q2 0 2-2v-6M10 11l9-9 3 3-9 9-4 1z"/></svg>New chat</button>
-  <button hidden id="inbox">Needs you · All projects</button>
+  <button hidden id="inbox"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 13 6 5h12l3 8v6H3zM3 13h5l2 3h4l2-3h5"/></svg>Needs you · All projects</button>
   <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M15 15l5 5"/></svg><input id="search" type="search" aria-label="Filter by name or ID" placeholder="Search workspace"></label>
   <div class="tabs">
     <button data-tab="sessions"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H9l-5 4z M8 9h8M8 13h5"/></svg>Sessions <span></span></button>
     <button data-tab="goals"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 6-6v-3l3 3h-3"/></svg>Goals <span></span></button>
-    <button data-tab="approvals"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6q0 5 8 9 8-4 8-9V6zM9 12l2 2 4-5"/></svg>Approvals <span></span></button>
+    <button data-tab="approvals"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6q0 5 8 9 8-4 8-9V6zM9 12l2 2 4-5"/></svg>Requests <span></span></button>
   </div>
   <div id="list-label">Recent sessions</div>
   <div id="items"></div>
   <footer><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Local workspace</footer>
 </nav>
 <main>
-  <header><strong id="section">Sessions</strong>
+  <header><button id="navigation" aria-label="Back to workspace navigation" title="Workspace navigation"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><strong id="section">Sessions</strong>
     <span id="sync" role="status">Connecting…</span>
     <button aria-label="Refresh" title="Refresh" id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10A8 8 0 1 0 18 17M20 4v6h-6"/></svg></button>
     <button id="panel" title="Run details" aria-label="Run details" aria-controls="inspector" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM15 4v16"/></svg></button><button id="lock" hidden>Lock</button>
@@ -50,13 +50,13 @@
   <div id="view">
     <article>
       <button hidden id="billing" title="Model connection"></button>
+      <div id="summary"></div>
+      <div id="events"></div>
+      <button id="more" hidden>Load older events</button>
       <form id="composer" hidden>
         <textarea required maxlength="32000" rows="2" aria-label="Message" placeholder="Ask Argo…"></textarea>
         <button aria-label="Send message">↑</button>
       </form>
-      <div id="summary"></div>
-      <div id="events"></div>
-      <button id="more" hidden>Load older events</button>
     </article>
     <aside id="inspector"></aside>
   </div>
@@ -69,6 +69,7 @@
   <div class="dialog-head"><h2 id="settings-title">Settings</h2><button id="close-settings" aria-label="Close settings">×</button></div>
   <div class="choices">
     <button data-pane="appearance">Appearance</button>
+    <button data-pane="chat-options">Chat</button>
     <button data-pane="connections">Connections</button>
     <button data-pane="project-form">Projects</button>
   </div>
@@ -81,6 +82,13 @@
     </div>
     <label class="reduce"><input type="checkbox" id="reduce"> Reduce transparency</label>
     <p>Appearance preferences are saved in this browser.</p>
+  </section>
+  <section id="chat-options" hidden>
+    <h3>Questions · Preview</h3>
+    <label class="reduce"><input type="checkbox" id="interactive" autocomplete="off"> Allow the agent to ask for input</label>
+    <p>For new turns in this tab, the agent can pause and send a question to Needs you.
+      Some models may still ask in chat. Replies go to the model and never grant tool permissions.</p>
+    <p>This setting resets on lock or reload.</p>
   </section>
   <section id="connections" hidden>
     <h3>Default model</h3><strong id="model"></strong><p id="protocol"></p>

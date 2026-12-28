@@ -1078,7 +1078,7 @@ def _control_goal(goal_id: str, workspace: str | None, paused: bool) -> None:
         raise typer.Exit(1)
     status = "pausing" if state["pause_requested"] else state["status"]
     console.print(f"{goal_id} {status}")
-    if status not in (("paused", "pausing") if paused else ("pending",)):
+    if status not in (("paused", "pausing") if paused else ("pending", "awaiting_answer", "waiting_children")):
         raise typer.Exit(1)
 
 
@@ -1115,15 +1115,50 @@ def goal_history(goal_id: str, limit: int = typer.Option(50, "--limit", min=1, m
 
 @app.command("enqueue")
 def enqueue_cmd(goal: str = typer.Argument(...), priority: int = typer.Option(5, "--priority"),
+                interactive: bool = typer.Option(False, "--interactive", help="Allow durable clarification requests."),
                 specialist: Optional[str] = typer.Option(None, "--specialist"),
                 workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
     """Add a goal to the always-on queue."""
     from .daemon import GoalQueue
     cfg = _cfg(None, None, workspace)
     cfg = _select_specialist(cfg, specialist)
-    q = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
-    gid = q.enqueue(goal, source="cli", priority=priority, specialist=cfg.specialist_scope)
+    if interactive and cfg.specialist_scope:
+        raise typer.BadParameter("Interactive goals require a standalone workspace")
+    q = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite", cfg.workspace)
+    gid = q.enqueue(goal, source="cli", priority=priority, specialist=cfg.specialist_scope, interactive=interactive)
     console.print(f"queued {gid}" if gid else "duplicate pending goal; not queued")
+
+
+@app.command("questions")
+def questions_cmd(workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
+    """List pending standalone daemon questions in this workspace."""
+    from .daemon import GoalQueue
+    cfg = _cfg(None, None, workspace)
+    queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite", cfg.workspace)
+    try:
+        typer.echo(json.dumps(queue.pending_questions(), indent=2))
+    finally:
+        queue.db.close()
+
+
+@app.command("answer")
+def answer_cmd(question_id: str, session_id: str,
+               cancel: bool = typer.Option(False, "--cancel-goal", help="Cancel the waiting goal permanently."),
+               workspace: Optional[str] = typer.Option(None, "--workspace")) -> None:
+    """Reply to an exact daemon question. This never approves a tool."""
+    from .daemon import GoalQueue
+    cfg = _cfg(None, None, workspace)
+    queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite", cfg.workspace)
+    try:
+        if cancel:
+            typer.confirm("Permanently cancel the waiting goal?", abort=True)
+        answer = None if cancel else typer.prompt("Answer (1–2000 characters, no secrets)")
+        if not queue.resolve_question(question_id, session_id, answer, cancel=cancel):
+            typer.echo("Question unavailable or invalid answer. Check argo questions.", err=True)
+            raise typer.Exit(1)
+        typer.echo("Goal cancelled." if cancel else "Answer saved.")
+    finally:
+        queue.db.close()
 
 
 @app.command("outbox")

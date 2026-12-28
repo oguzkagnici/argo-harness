@@ -1,0 +1,291 @@
+{
+  "protocol": "eb6447e",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "logs": [
+        "Earlier failures 96, latest failures 79.",
+        "Earlier failures 52, latest failures 17.",
+        ""
+      ],
+      "expected": [
+        "79",
+        "17",
+        "96"
+      ],
+      "planner": {
+        "tokens": 285,
+        "tasks": [
+          "Check A",
+          "Check B",
+          "Sum"
+        ],
+        "after": [
+          [],
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "valid": true,
+        "ms": 12784
+      },
+      "arms": [
+        {
+          "jobs": 1,
+          "calls": {
+            "Check A": {
+              "answer": "79",
+              "tokens": 320,
+              "stop": "stop"
+            },
+            "Check B": {
+              "answer": "17",
+              "tokens": 198,
+              "stop": "stop"
+            },
+            "Sum": {
+              "answer": "96",
+              "tokens": 114,
+              "stop": "stop"
+            }
+          },
+          "ms": 36286,
+          "tokens": 917,
+          "valid": true,
+          "correct": true
+        },
+        {
+          "jobs": 2,
+          "calls": {
+            "Check A": {
+              "answer": "79",
+              "tokens": 299,
+              "stop": "stop"
+            },
+            "Check B": {
+              "answer": "17",
+              "tokens": 198,
+              "stop": "stop"
+            },
+            "Sum": {
+              "answer": "96",
+              "tokens": 113,
+              "stop": "stop"
+            }
+          },
+          "ms": 27013,
+          "tokens": 895,
+          "valid": true,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "logs": [
+        "Earlier failures 3, latest failures 52.",
+        "Earlier failures 55, latest failures 57.",
+        ""
+      ],
+      "expected": [
+        "52",
+        "57",
+        "109"
+      ],
+      "planner": {
+        "tokens": 293,
+        "tasks": [
+          "Check A",
+          "Check B",
+          "Sum"
+        ],
+        "after": [
+          [],
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "valid": true,
+        "ms": 7239
+      },
+      "arms": [
+        {
+          "jobs": 2,
+          "calls": {
+            "Check A": {
+              "answer": "52",
+              "tokens": 683,
+              "stop": "stop"
+            },
+            "Check B": {
+              "answer": "57",
+              "tokens": 409,
+              "stop": "stop"
+            },
+            "Sum": {
+              "answer": "109",
+              "tokens": 114,
+              "stop": "stop"
+            }
+          },
+          "ms": 65405,
+          "tokens": 1499,
+          "valid": true,
+          "correct": true
+        },
+        {
+          "jobs": 1,
+          "calls": {
+            "Check A": {
+              "answer": "52",
+              "tokens": 414,
+              "stop": "stop"
+            },
+            "Check B": {
+              "answer": "112",
+              "tokens": 175,
+              "stop": "stop"
+            },
+            "Sum": {
+              "answer": "164",
+              "tokens": 139,
+              "stop": "stop"
+            }
+          },
+          "ms": 50924,
+          "tokens": 1021,
+          "valid": true,
+          "correct": false
+        }
+      ]
+    },
+    {
+      "logs": [
+        "Earlier failures 80, latest failures 94.",
+        "Earlier failures 22, latest failures 17.",
+        ""
+      ],
+      "expected": [
+        "94",
+        "17",
+        "111"
+      ],
+      "planner": {
+        "tokens": 341,
+        "tasks": [
+          "Check A: Inspect log A and report the latest failing test count.",
+          "Check B: Inspect log B and report the latest failing test count.",
+          "Sum: Add the latest failing test counts reported by Check A and Check B."
+        ],
+        "after": [
+          [],
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "valid": false,
+        "ms": 8812
+      },
+      "arms": []
+    },
+    {
+      "logs": [
+        "Earlier failures 47, latest failures 80.",
+        "Earlier failures 49, latest failures 79.",
+        ""
+      ],
+      "expected": [
+        "80",
+        "79",
+        "159"
+      ],
+      "planner": {
+        "tokens": 274,
+        "tasks": [
+          "Check A",
+          "Check B",
+          "Sum"
+        ],
+        "after": [
+          [],
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "valid": true,
+        "ms": 4094
+      },
+      "arms": [
+        {
+          "jobs": 2,
+          "calls": {
+            "Check A": {
+              "answer": "80",
+              "tokens": 476,
+              "stop": "stop"
+            },
+            "Check B": {
+              "answer": "128",
+              "tokens": 175,
+              "stop": "stop"
+            },
+            "Sum": {
+              "answer": "208",
+              "tokens": 114,
+              "stop": "stop"
+            }
+          },
+          "ms": 18536,
+          "tokens": 1039,
+          "valid": true,
+          "correct": false
+        },
+        {
+          "jobs": 1,
+          "calls": {
+            "Check A": {
+              "answer": "80",
+              "tokens": 232,
+              "stop": "stop"
+            },
+            "Check B": {
+              "answer": "79",
+              "tokens": 601,
+              "stop": "stop"
+            },
+            "Sum": {
+              "answer": "159",
+              "tokens": 114,
+              "stop": "stop"
+            }
+          },
+          "ms": 53318,
+          "tokens": 1221,
+          "valid": true,
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "scores": {
+    "tokens": [
+      3159,
+      3433
+    ],
+    "correct": [
+      2,
+      2
+    ],
+    "median_reduction": 0.25555310588105606,
+    "passes": false,
+    "pairs": 3,
+    "incomplete": true
+  }
+}

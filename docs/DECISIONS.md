@@ -1,11 +1,66 @@
 # Decision log
 
-Argo's rule is simple: every non-trivial implementation choice must be justified by a harness that is known to
-work or by published evidence, and measured locally when possible. This log records the decision, the evidence,
-and the observed effect. Benchmark provenance and commands live in [`benchmarks/README.md`](../benchmarks/README.md);
-raw records are in `benchmarks/results/`.
+## Evidence before adoption
 
-Measurements below are from `deepseek-v4.1-flash` via the configured OpenAI-compatible endpoint, with
+For each design choice, record a working open-source implementation or
+published research and a local evaluation **before adopting the change**.
+Product pages and source-available competitors can suggest hypotheses.
+Check transfer to Argo independently. Record results in
+[benchmarks](../benchmarks/README.md) with commands and raw scores.
+
+1. Name the problem, baseline, candidate and source. Check what the source
+   actually demonstrates. State what would change our mind.
+2. Before running, specify cases, budgets, failure conditions, acceptance
+   thresholds and how results will be scored. Keep prototypes in the
+   benchmark or an isolated branch until evaluated.
+3. Compare on the same inputs. For model changes counterbalance order,
+   match spend and use held-out grading. For UI use timed tasks and mistakes.
+   For integrations verify interoperability, failure handling and overhead.
+   Keep authorization, isolation and no-replay requirements as hard constraints.
+4. Record the result, limitations and adopt, defer or reject decision.
+   Regression tests establish correctness. A successful live call establishes
+   compatibility for that case. Neither alone demonstrates comparative benefit.
+
+### Mission navigation and review selection · 2026-12-28
+
+Adopt named links to unfinished prerequisites and per-model session
+estimates. The [browser comparison](../benchmarks/README.md#mission-visibility-and-visual-regression)
+preserved chat geometry and made both details available in all four
+layouts. Keep unknown prices visible. Avoid a combined dollar total when
+session coverage is incomplete. Use the existing session usage rollup.
+
+Keep model selection of requirements experimental. The [live pilot](../benchmarks/README.md#live-criteria-selection)
+hit a timeout. Its deliberately late single-sentence requirements are
+easier to extract than constraints scattered throughout a real brief.
+
+### Delegation and session reading · 2026-12-28
+
+Adopt the optional structured requirements list. The 2,048-character
+review excerpt loses later checks and a generated summary may omit any of
+them. Keep the explicit list at user authority through context changes.
+Defer automatic selection until a live false-approval comparison.
+
+Adopt chronological session pages, a sticky composer and keyboard-accessible
+tool groups with errors exposed. The [paired fixtures](../benchmarks/README.md#delegated-requirements-and-conversation-layout)
+showed shorter transcripts in both viewport sizes with access to all events.
+Keep newest-first ordering for the operational goal feed.
+
+### Retrospective audit · 2026-12-26
+
+| Recent choice | What the existing evidence establishes | Missing comparison before further adoption |
+|---|---|---|
+| Sidebar badges and approval navigation | [Chromium comparison](../benchmarks/README.md#approval-navigation) reduced live navigation from two activations to one. Keep exact IDs on refresh after 5/5 stale paths opened unrelated requests on aa66a4d and 0/5 did after the fix. | Measure human discovery and errors with different title treatments. |
+| Historical lookup | [Controlled handovers](../benchmarks/README.md#live-handover-and-paired-routing) scored 6/12 with summary alone, 12/12 with excerpts and 9/12 with a helper. Keep lookup optional given token overhead and one timeout in the baseline. | The [voluntary search screen](../benchmarks/README.md#supervisor-pairs) exposed rejected tool calls. The [longer cases](../benchmarks/README.md#compound-identifiers) tied on accuracy at higher voluntary search cost. Test selective retrieval across mixed requests. |
+| Managed routing and health | [Review routing](../benchmarks/README.md#live-handover-and-paired-routing) tied both fixed policies. [Outage replay](../benchmarks/README.md#circuit-breaker-replay) found no alternative meeting all criteria. Retain provisional 3/30. | [Concurrent fallback](../benchmarks/README.md#concurrent-fallback) improved completion. A single probe after 429 lost healthy traffic. Compare heterogeneous tasks at fixed cost. |
+| Captain planning | [Paired live runs](../benchmarks/README.md#captain-pairs) scored 2/3 each with different failures. Keep worker count explicit. | The [line citation screen](../benchmarks/README.md#question-guidance-and-worker-checks) had incomplete pairs. Repeat with heterogeneous sources and independent order rotation. |
+| ACP and Claude sign-in | [SDK interoperability](ACP.md) covers fresh connections after disconnect. [Claude Code](SUBSCRIPTIONS.md#oh-my-pi-claude-source-review) blocked signed-out and API-key modes in a real CLI run. | Verify real IDE cancellation and reconnect, provider authentication and allowance separately. |
+
+The [OpenBot-inspired history probe](../benchmarks/README.md#history-read-probe)
+missed its preset gain threshold. Defer automatic follow-up reads. Existing
+runtime behavior remains unchanged. This result does not validate the original
+choice of four excerpts or an 800-character excerpt size.
+
+The initial measurements are from `deepseek-v4.1-flash` via the configured OpenAI-compatible endpoint, with
 `qwen3-embedding-8b` and `qwen3-reranker-8b`, on 2026-11-24.
 
 ## 1. Decision summary
@@ -1780,3 +1835,119 @@ does not test whether the model knows when to search.
 Use the optional ACP SDK for editor sessions. Keep model credentials and
 workspace selection with the operator. [Oh My Pi's implementation](SUBSCRIPTIONS.md#oh-my-pi-claude-source-review)
 motivates account checks while leaving provider login with Claude Code.
+
+## Interactive questions and wait reasons (2026-12-26)
+
+The [attention study](../benchmarks/README.md#questions-and-wait-reasons)
+supports adding a distinct answer action to the existing inbox and showing
+blockers from the selected goal snapshot. Keep a stable session title.
+Following the [OpenBot review](OPENBOT.md), require an explicit event.
+Do not interpret punctuation in model output as a request. The browser
+opts into a tool on native turns. Use a single in-process future per
+question, with independent approval checks on subsequent tool calls.
+A server restart loses the wait. Extending to durable goals requires
+separate replay and crash testing. Defer provider wait labels until there
+is task-level evidence for them.
+
+[The live tool selection check](../benchmarks/README.md#live-question-use)
+failed the rollout criteria. Leave **Settings → Chat** disabled by default.
+A plain text clarification remains a normal chat message. Compare explicit
+tool guidance and an unchanged prompt on fresh cases before reconsidering.
+
+## Whole identifier evidence (2026-12-27)
+
+Adopt the [bounded identifier change](../benchmarks/README.md#compound-identifiers)
+after the offline comparison and session-safety tests. Keep substring matching
+for partial queries. Preserve three higher-ranked excerpts when the fourth
+slot is needed for a whole match. The one-search instruction did not save
+tokens. The [live guidance and worker checks](../benchmarks/README.md#question-guidance-and-worker-checks)
+were incomplete, so keep existing prompts and Captain behavior. For a fresh
+replication, pace requests across experiments. The question and voluntary
+search runners now retain HTTP status codes when available. Do not backfill missing calls in this sample.
+
+## Mission view and paced models (2026-12-27)
+
+Adopt the [mission view](gui/README.md#mission-view) for Captain and
+delegated goals. The [paired navigation test](../benchmarks/README.md#mission-view-and-paced-replication)
+showed fewer activations while preserving the target. Reuse the existing
+queue and event stream. Add only observed model totals and claim timestamps.
+Leave missing telemetry blank. Avoid assigning a provider wait reason without
+a goal-specific signal.
+
+The [paced replication](../benchmarks/README.md#paced-model-replication)
+completed all 16 pairs. Explicit question guidance missed one structured
+answer. Worker citations tied on accuracy at higher usage. Retain opt-in
+questions and the existing Captain prompt. Evaluate heterogeneous evidence
+and error-prone synthesis separately before expanding verification.
+
+### Standalone clarification checkpoints (2026-12-27)
+
+[LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts)
+provide a precedent for persistent waits keyed to a saved execution.
+Argo already records safe tool boundaries. The [predeclared replay](../benchmarks/durable_questions_protocol.md)
+found a recoverable answer in [both crash cases](../benchmarks/README.md#durable-daemon-questions)
+with a SQLite checkpoint. Keep this opt-in for standalone manual goals.
+Atomically consume the request and append a receipt for its original call.
+Cancel on expiry to avoid inferring a missing decision. Preserve independent
+tool approvals. Live chat retains its connection lifetime. Project ownership
+and multi-user authorization need separate evidence before widening scope.
+
+### Keyboard focus during request changes (2026-12-27)
+
+[CI on 1f0762f](https://github.com/oguzkagnici/argo-harness/actions/runs/52092345769)
+caught a hidden approval preview after a clarification. Following the
+[ARIA keyboard guidance on persistence of focus](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/),
+reuse the mission view's focus restoration approach. A [Chromium regression
+case](../tests/test_questions.py) changes a question into an approval while
+reordering identically titled sessions. Before the change the list lost
+focus and hid the preview. The isolated candidate retained both by matching
+the project and session IDs. Switching projects cleared focus in both arms.
+
+### Live routing and reviewer evidence (2026-12-28)
+
+The [paired pilot](../benchmarks/README.md#live-paired-routing) failed
+the [advance criteria](../benchmarks/live_routes_protocol.md). Keep review
+preference opt-in. Agreement with operator routing labels in a simulator
+did not predict an improvement in first-call correctness on these inputs.
+Do not use the legacy cache negative as independent evidence of reviewer
+quality. Both models accepted a test-verified faulty alternative without
+the bug comment. Compare diff-only review with the same diff plus task
+contract and visible tests before revisiting reviewer model selection.
+
+### Require an unambiguous worktree verdict (2026-12-28)
+
+The isolated reviewer prompt already requires one verdict on its first
+line. The adoption check used a substring anywhere in the review, so
+quoting a prior positive recommendation could override an explicit FAIL.
+The [parser comparison](../benchmarks/README.md#worktree-review-verdicts)
+and temporary Git tests reproduced incorrect adoption before the fix.
+Require a final run, a complete leading PASS line and no further verdict
+markers. Keep the existing binary result and retain the text for inspection.
+A report quoting a second verdict may need manual review. This check applies
+when worktree review is enabled. It does not verify the truth of a verdict.
+
+### Review evidence and long task descriptions (2026-12-28)
+
+The [reviewer context experiment](../benchmarks/README.md#reviewer-context)
+advanced requirements plus diff to replication. The current worktree
+reviewer already includes the first 800 task characters. Keep that
+behavior pending evidence on long tasks. Added tests and execution output
+cost more without improving accuracy over requirements on this sample.
+The pilot used single verdicts. Its timing and accuracy do not predict
+the complete reviewer loop with read-only tools and explanations.
+
+### Preserve longer worktree assignments (2026-12-28)
+
+The [position comparison](../benchmarks/README.md#long-worktree-assignments)
+and Git delivery check supersede the provisional 800-character decision.
+Raise the task excerpt in independent worktree review to 2,048 characters.
+Both models resolved more opposing pairs with full text than with the
+original prefix. The marker selector performed well but dropped plain
+prose. Preserve the original order and wording. Keep the read-only tools,
+diff budget and verdict checks unchanged.
+
+The cap covers every live fixture and the separate 1,987-character
+delivery probe. It is an engineering bound, not a measured optimum. Up to
+1,248 additional characters may now go to the configured reviewer per
+review, including after repairs. Longer assignments can still lose late
+constraints. Test extraction with a fallback before increasing this again.

@@ -8,8 +8,7 @@ import pytest
 pytest.importorskip("acp")
 
 
-async def test_editor_round_trip(tmp_path):
-    program = """
+PROGRAM = """
 import asyncio,sys
 from pathlib import Path
 from argo.config import ArgoConfig
@@ -31,8 +30,15 @@ cfg = ArgoConfig(workspace=root, data_dir=root, session_dir=root/'sessions')
 cfg.models.embedding_model = cfg.models.rerank_model = ""
 asyncio.run(serve(cfg))
 """
-    proc = await asyncio.create_subprocess_exec(sys.executable, "-c", program, str(tmp_path),
-        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+
+
+async def test_editor_round_trip(tmp_path):
+    async def start():
+        return await asyncio.create_subprocess_exec(
+            sys.executable, "-c", PROGRAM, str(tmp_path),
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+
+    proc = await start()
 
     async def send(i, method, **params):
         frame = dict(jsonrpc="2.0", method=method, params=params)
@@ -62,6 +68,26 @@ asyncio.run(serve(cfg))
                 await send(None, "session/cancel", sessionId=sid)
             result = await receive()
             assert result["result"]["stopReason"] == ("cancelled" if i == 6 else "end_turn")
+        await send(7, "session/prompt", sessionId=sid, prompt=[dict(type="text", text="again")])
+        assert (await receive())["params"]["update"]["content"]["text"] == "first|next|again"
+        assert (await receive())["result"]["stopReason"] == "end_turn"
+
+        # Disconnect mid-stream, then connect to a new agent on the same data directory.
+        await send(8, "session/prompt", sessionId=sid, prompt=[dict(type="text", text="hold")])
+        assert (await receive())["method"] == "session/update"
+        proc.stdin.close()
+        assert await asyncio.wait_for(proc.wait(), 8) == 0
+        proc = await start()
+        await send(9, "initialize", protocolVersion=1, clientCapabilities={})
+        assert (await receive())["result"]["protocolVersion"] == 1
+        await send(10, "session/prompt", sessionId=sid, prompt=[dict(type="text", text="stale")])
+        assert "error" in await receive()
+        await send(11, "session/new", cwd=str(tmp_path), mcpServers=[])
+        fresh = (await receive())["result"]["sessionId"]
+        assert fresh != sid
+        await send(12, "session/prompt", sessionId=fresh, prompt=[dict(type="text", text="fresh")])
+        assert (await receive())["params"]["update"]["content"]["text"] == "fresh"
+        assert (await receive())["result"]["stopReason"] == "end_turn"
     finally:
         proc.stdin.close()
         try:

@@ -5,7 +5,7 @@ let token = "", tab = "sessions", id = "", cursor = null, request, busy = false;
 let watch, run, reviewing = false, composing = false;
 const input = $("composer").querySelector("textarea");
 let lists = {sessions: [], goals: [], approvals: []};
-const title = row => row.goal || row.tool || row.id;
+const title = row => row.question || row.goal || row.tool || row.id;
 const label = value => {
   if (value === "final") return "Completed";
   const words = String(value || "").replaceAll("_", " ");
@@ -27,10 +27,15 @@ function reset() {
   watch?.abort();
   reviewing = false;
   cursor = null;
+  delete $("events").dataset.older;
   $("more").hidden = true;
+  $("events").closest("article").classList.toggle("conversation", tab === "sessions");
+  if (tab === "sessions") $("events").before($("more"));
+  else $("events").after($("more"));
   for (const key of ["summary", "events", "inspector"]) $(key).replaceChildren();
 }
 function lock() {
+  $("interactive").checked = false;
   preferences.close();
   $("attention").close();
   $("inbox").hidden = true;
@@ -74,37 +79,51 @@ async function get(path, signal) {
   return (await api(path, signal)).json();
 }
 function drawList() {
-  $("list-label").textContent = tab === "approvals" ? "Pending approvals" : "Recent " + tab;
+  $("list-label").textContent = tab === "approvals" ? "Pending requests" : "Recent " + tab;
   for (const button of tabs) {
     button.hidden = !!project && button.dataset.tab === "goals";
     button.setAttribute("aria-current", String(button.dataset.tab === tab));
     button.querySelector("span").textContent = lists[button.dataset.tab].length;
   }
-  $("section").textContent = tab[0].toUpperCase() + tab.slice(1);
+  $("section").textContent = tab === "approvals" ? "Requests" : tab[0].toUpperCase() + tab.slice(1);
+  const current = tab === "sessions" && !composing && lists.sessions.find(row => row.id === id);
+  if (current) {
+    $("section").replaceChildren();
+    add($("section"), "span", "Sessions");
+    $("section").append(title(current));
+  }
   const query = $("search").value.toLowerCase();
+  const focus = document.activeElement.closest("#items button")?.dataset.sessionFocus;
+  let restoreFocus;
   $("items").replaceChildren();
   for (const row of lists[tab]) {
     if (!(title(row) + row.id).toLowerCase().includes(query)) continue;
     const item = add($("items"), "button", "");
+    if (tab === "sessions") {
+      item.dataset.sessionFocus = JSON.stringify([project, row.id]);
+      if (focus === item.dataset.sessionFocus) restoreFocus = item;
+    }
     add(item, "span", title(row));
     item.title = title(row);
     item.setAttribute("aria-current", String(id === row.id));
     const decision = tab === "sessions" && lists.approvals.find(a => a.session_id === row.id);
     if (decision) {
       item.classList.add("needs-input");
-      add(item, "small", "Needs input · " + decision.tool);
-      add(item, "span", "Review " + decision.tool + (decision.reason ? " · " + decision.reason.slice(0, 140) : ""), "peek");
-      item.title = "Open approval request";
+      add(item, "small", decision.question ? "Needs answer" : "Needs input · " + decision.tool);
+      add(item, "span", decision.question || "Review " + decision.tool + (decision.reason ? " · " + decision.reason.slice(0, 140) : ""), "peek");
+      item.title = decision.question || "Open approval request";
       item.onclick = () => select("approvals", decision.id);
       continue;
     }
     const running = tab === "sessions" && run?.project === project && run.session === row.id;
     const status = running ? "Running" : row.review ? row.review.state + " · " + date(row.review.checked_at) :
-      label(row.status || row.stop_reason || row.source || row.id);
+      label(row.displayStatus || row.status || row.stop_reason || row.source || row.id);
+    item.dataset.state = running ? "running" : row.status || row.stop_reason || "";
     add(item, "small", status);
     if (row.latest_task && row.latest_task !== row.goal) add(item, "span", row.latest_task, "peek");
     item.onclick = () => select(tab, row.id);
   }
+  restoreFocus?.focus({preventScroll:true});
   if (!$("items").children.length && query) add($("items"), "small", "No matches");
 }
 function select(next, key = "") {
@@ -124,7 +143,7 @@ function show(row, state, metadata, update = false) {
   $("inspector").replaceChildren();
   const mood = ["done", "final"].includes(state) ? "good" :
     ["failed", "error", "interrupted"].includes(state) ? "bad" :
-    ["pending", "paused", "awaiting_approval"].includes(state) ? "warn" : "";
+    ["pending", "blocked", "paused", "awaiting_approval", "awaiting_answer", "waiting_for_answer"].includes(state) ? "warn" : "";
   const meta = add($("summary"), "div", "", "meta");
   add(meta, "span", label(state || "In progress or incomplete"), "status " + mood);
   add(meta, "small", row.id);
@@ -145,12 +164,32 @@ function link(name, kind, key) {
 }
 function events(page, prepend = false) {
   const fragment = document.createDocumentFragment();
+  let group, caption, count;
   for (const e of page.events) {
-    const block = add(fragment, "div", "", "entry");
+    const tool = e.type === "tool" || e.role === "tool";
+    const internal = e.type === "usage" || (e.role === "assistant" && !e.content);
+    if (page.session && !e.is_error && (tool || (internal && group))) {
+      if (!group) {
+        group = add(fragment, "details", "", "activity");
+        caption = add(group, "summary", "");
+        count = 0;
+      }
+      if (tool) {
+        count++;
+        caption.textContent = count === 1 ? "Tool activity · " + (e.name || "1 result") : "Tool activity · " + count + " results";
+      }
+    } else group = null;
+    const block = add(group || fragment, "div", "", "entry");
+    if (e.is_error) block.classList.add("tool-error");
     block.dataset.kind = e.kind || e.role || e.type;
-    add(block, "time", date(e.at || e.ts));
+    const at = e.at || e.ts;
+    const stamp = add(block, "time", date(at));
+    if (page.session && at) {
+      stamp.title = date(at);
+      stamp.textContent = new Date(at * 1000).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+    }
     add(block, "b", label(e.kind || e.role || e.type) + (e.name ? " · " + e.name : ""));
-    if (e.type === "message" && e.role !== "system") add(block, "p", e.content);
+    if (e.type === "message" && e.role !== "system" && e.content) add(block, "p", e.content);
     else if (e.result || e.details) {
       const details = add(block, "details", "");
       add(details, "summary", e.is_error ? "View error" : "View details");
@@ -164,20 +203,32 @@ function events(page, prepend = false) {
   }
   if (prepend) {
     $("events").prepend(fragment);
-    return;
-  }
-  $("events").append(fragment);
+    if (!page.session) return;
+    $("events").dataset.older = "true";
+  } else $("events").append(fragment);
   cursor = page.next_before;
   $("more").hidden = !cursor;
 }
+function elapsed(node) {
+  if (!node.started_at) return "";
+  const end = node.finished_at || (node.status === "running" ? Date.now() / 1000 : node.updated_at);
+  if (!end || end < node.started_at) return "";
+  const seconds = Math.floor(end - node.started_at);
+  if (seconds < 60) return seconds + "s";
+  if (seconds < 3600) return Math.floor(seconds / 60) + "m " + seconds % 60 + "s";
+  return Math.floor(seconds / 3600) + "h " + Math.floor(seconds / 60) % 60 + "m";
+}
+
 function renderMission(mission, current) {
   const graph = add($("summary"), "section", "");
   graph.id = "mission";
-  graph.setAttribute("aria-label", "Captain task graph");
+  const team = mission.kind === "delegation";
+  graph.setAttribute("aria-label", team ? "Delegated goals" : "Captain task graph");
   const nodes = mission.nodes;
   const complete = nodes.filter(n => n.status === "done").length;
-  add(graph, "strong", "Captain · " + mission.name);
-  add(graph, "small", complete + " of " + nodes.length + " complete");
+  const heading = add(graph, "div", "", "mission-heading");
+  add(heading, "strong", team ? "Delegated work" : "Captain · " + mission.name);
+  add(heading, "small", complete + " of " + nodes.length + " complete");
   const progress = add(graph, "progress", "");
   progress.max = nodes.length;
   progress.value = complete;
@@ -185,34 +236,137 @@ function renderMission(mission, current) {
   const index = new Map(), lanes = [];
   for (const [i, node] of nodes.entries()) {
     const parents = node.needs.map(key => index.get(key)).filter(Boolean);
-    const depth = Math.max(0, ...parents.map(p => p.depth + 1));
-    index.set(node.id, {number: i + 1, depth, status: node.status});
+    const depth = team ? Number(i > 0) : Math.max(0, ...parents.map(p => p.depth + 1));
+    index.set(node.id, {id:node.id, title:node.title || node.id, number: i + 1, depth, status: node.status});
     if (!lanes[depth]) {
-      if (depth) add(graph, "span", "↓", "flow");
+      if (depth) add(graph, "span", team ? "Child goals" : "Stage " + (depth + 1), "flow");
       lanes[depth] = add(graph, "div", "", "lane");
     }
-    const card = add(lanes[depth], "button", "");
+    const blockers = parents.filter(p => p.status !== "done");
+    const failures = blockers.filter(p => ["failed","interrupted","cancelled"].includes(p.status));
+    const waiting = node.status === "pending" && blockers.length;
+    const shell = add(lanes[depth], "div", "", "worker");
+    shell.dataset.state = failures.length && waiting ? "failed" : node.status;
+    shell.dataset.goal = node.id;
+    function highlight(active) {
+      for (const other of graph.querySelectorAll(".worker")) {
+        other.classList.toggle("prerequisite", active && node.needs.includes(other.dataset.goal));
+      }
+    }
+    for (const event of ["pointerenter", "focusin"]) shell.addEventListener(event, () => highlight(true));
+    for (const event of ["pointerleave", "focusout"]) shell.addEventListener(event, () => highlight(false));
+    const card = add(shell, "button", "", "task");
     card.onclick = () => select("goals", node.id);
     card.setAttribute("aria-current", String(current === node.id));
-    const waiting = node.status === "pending" && parents.some(p => p.status !== "done");
-    card.dataset.state = node.status;
-    add(card, "small", "#" + (i + 1) + " · " + (waiting ? "Blocked" : label(node.status)));
-    add(card, "span", node.title);
-    if (parents.length) add(card, "small", "After " + parents.map(p => "#" + p.number).join(", "));
+    const role = team && !i ? "Parent" : "#" + (i + 1);
+    const state = waiting ? "Blocked" : label(node.status);
+    add(card, "small", role + " · " + state, "phase");
+    add(card, "span", node.title || node.id, "task-name");
+    if (parents.length) {
+      const prefix = waiting ? "Blocked by " : "After ";
+      add(card, "small", prefix + (waiting ? blockers : parents).map(p =>
+        "#" + p.number + (failures.includes(p) ? " (" + label(p.status) + ")" : "")).join(", "));
+    }
+    for (const item of node.usage || []) {
+      const cost = item.estimated_usd;
+      const amount = !Number.isFinite(cost) || cost < 0 ? "Price unknown" :
+        cost > 0 && cost < 0.00001 ? "Est. < $0.00001" : "Est. $" + cost.toFixed(5);
+      const usage = add(card, "small", item.model + " · " + item.tokens.toLocaleString() + " tokens", "usage");
+      add(usage, "span", amount, "estimate");
+    }
+    const duration = elapsed(node);
+    if (duration) {
+      const time = add(card, "small", duration, "elapsed");
+      time.title = "Elapsed since latest worker claim";
+      if (node.status === "running") time.dataset.start = node.started_at;
+    }
+    const jump = (text, tab, id) => {
+      const actions = shell.querySelector(".jumps") || add(shell, "div", "", "jumps");
+      const button = add(actions, "button", text, "jump");
+      button.setAttribute("aria-label", text + " · " + (node.title || node.id));
+      button.onclick = () => select(tab, id);
+    };
+    if (waiting) {
+      for (const parent of blockers) {
+        const button = add(shell, "button", parent.title, "blocker");
+        button.setAttribute("aria-label", "Open blocker · " + parent.title);
+        button.onclick = () => select("goals", parent.id);
+      }
+    }
+    if (node.session_id) jump("Session", "sessions", node.session_id);
+    if (node.status === "awaiting_approval" && node.approval_id)
+      jump("Review", "approvals", node.approval_id);
   }
   $("summary").querySelector("h3").before(graph);
 }
+setInterval(() => {
+  for (const clock of document.querySelectorAll("#mission [data-start]")) {
+    clock.textContent = elapsed({status:"running", started_at:Number(clock.dataset.start)});
+  }
+}, 1000);
+
+function waitReason(g) {
+  if (g.status === "awaiting_answer") return "Waiting for your answer in Requests";
+  if (g.status === "awaiting_approval") return "Waiting for approval";
+  if (g.status === "paused") return "Paused by operator";
+  if (g.status === "waiting_children") {
+    const active = (g.children || []).filter(c => !["done", "failed", "cancelled"].includes(c.status));
+    if (active.length) return "Waiting for child goals · " + active.map(c => c.id).join(", ");
+  }
+  if (g.status === "pending" && g.mission) {
+    const nodes = g.mission.nodes;
+    const needs = nodes.find(n => n.id === g.id)?.needs || [];
+    const blockers = nodes.flatMap((n, i) => needs.includes(n.id) && n.status !== "done" ? ["#" + (i + 1)] : []);
+    if (blockers.length) return "Waiting for " + (blockers.length === 1 ? "task " : "tasks ") + blockers.join(", ");
+  }
+  return "";
+}
+
 function renderGoal(page, row) {
   const g = page.goal;
-  show(row || g, g.status, {Specialist: g.specialist, Retries: g.attempts,
+  const reason = waitReason(g);
+  const state = g.status === "pending" && reason ? "blocked" : g.status;
+  const focus = document.activeElement;
+  const activeGoal = focus.closest("#mission [data-goal]")?.dataset.goal;
+  show(row || g, state, {Specialist: g.specialist, Retries: g.attempts,
     "Pause waiting for": label(g.pause_waiting_for), Checkpoint: date(g.checkpoint_at),
     "Last tool": g.last_tool_result?.name}, true);
-  if (g.mission) renderMission(g.mission, g.id);
+  if (reason) add($("summary"), "p", reason, "wait-reason");
+  const question = lists.approvals.find(item => item.question && item.goal_id === g.id);
+  if (question && g.status === "awaiting_answer") action($("summary"), "Answer question", () => select("approvals", question.id));
+  const mission = g.mission || g.team;
+  if (mission) {
+    // A dependency can change without a new event on the selected goal.
+    const states = new Map(mission.nodes.map(n => [n.id, n.status]));
+    for (const node of mission.nodes) {
+      const item = lists.goals.find(r => r.id === node.id);
+      if (!item) continue;
+      item.status = node.status;
+      item.displayStatus = node.status === "pending" && node.needs.some(key => states.get(key) !== "done")
+        ? "blocked" : node.status;
+    }
+    drawList();
+    renderMission(mission, g.id);
+    const attention = mission.nodes.filter(n => ["failed", "interrupted", "awaiting_approval"].includes(n.status));
+    if (attention.length) add($("inspector"), "h3", "Needs attention");
+    for (const worker of attention) {
+      const button = link(worker.title, "goals", worker.id);
+      add(button, "small", label(worker.status), "worker-alert");
+    }
+    if (activeGoal) {
+      const card = [...document.querySelectorAll("#mission .worker")].find(n => n.dataset.goal === activeGoal);
+      const buttons = card?.querySelectorAll("button") || [];
+      const same = [...buttons].find(b => b.getAttribute("aria-label") === focus.getAttribute("aria-label"));
+      (same || buttons[0])?.focus({preventScroll:true});
+    }
+  }
   if (g.status === "interrupted") {
     add($("summary"), "p", "A tool may have already run. Check its effect before retrying.", "warn");
   }
   if (g.parent_id) link("Parent · " + g.parent_id, "goals", g.parent_id);
-  if (g.session_id && !g.specialist) link("View session", "sessions", g.session_id);
+  const selected = mission?.nodes.find(n => n.id === g.id);
+  const session = mission ? selected?.session_id : g.session_id;
+  if (session && !g.specialist) link("View session", "sessions", session);
   if (g.children?.length) add($("inspector"), "h3", "Child goals");
   const priority = child => child.status === "awaiting_approval" ? 0 : child.status === "done" ? 2 : 1;
   for (const child of [...(g.children || [])].sort((a,b) => priority(a) - priority(b))) {
@@ -222,14 +376,46 @@ function renderGoal(page, row) {
     button.dataset.state = child.status;
     add(button, "small", label(child.status) + (brief ? " · " + child.id : ""));
   }
-  if (g.status === "paused" || (g.status === "waiting_children" && g.pause_requested)) control("resume");
-  else if (["running","pending","waiting_children"].includes(g.status) && !g.pause_requested) control("pause");
+  if (g.status === "paused" || (["waiting_children","awaiting_answer"].includes(g.status) && g.pause_requested)) control("resume");
+  else if (["running","pending","waiting_children","awaiting_answer"].includes(g.status) && !g.pause_requested) control("pause");
   if (g.status === "awaiting_approval") {
-    link("Review approvals", "approvals", lists.approvals.find(r => r.goal_id === g.id)?.id || "");
+    const decision = mission ? selected?.approval_id : lists.approvals.find(r => r.goal_id === g.id)?.id;
+    if (decision) link("Review approvals", "approvals", decision);
+    else add($("inspector"), "p", "No matching approval loaded. Refresh to check again.");
   }
   function control(verb) {
     action($("inspector"), label(verb), () => submit("goals/" + encodeURIComponent(g.id) + "/" + verb, {}));
   }
+}
+
+const requests = data => [...(data.questions || []), ...data.approvals];
+
+function renderQuestion(row) {
+  show(row, "waiting_for_answer", {Session: row.session_id, Requested: date(row.created_at),
+    Expires: date(row.expires_at)});
+  const panel = $("events");
+  add(panel, "p", "Reply to this session. Your answer does not approve any tool.");
+  if (row.goal_id) action(panel, "View goal", () => select("goals", row.goal_id));
+  const answer = add(panel, "textarea", "");
+  answer.id = "answer";
+  answer.rows = 3;
+  answer.maxLength = 2000;
+  answer.placeholder = "Your answer…";
+  answer.setAttribute("aria-label", "Your answer");
+  const send = action(panel, "Send answer", () => {
+    if (send.disabled || !answer.value.trim() || id !== row.id) return;
+    send.disabled = true;
+    answer.readOnly = true;
+    submit(scoped("questions/" + encodeURIComponent(row.id)), {
+      answer: answer.value.trim(), session_id: row.session_id
+    });
+  });
+  if (row.source === "daemon") action(panel, "Cancel goal", () => {
+    if (send.disabled || id !== row.id || !confirm("Cancel this goal permanently?")) return;
+    send.disabled = true;
+    answer.readOnly = true;
+    submit(scoped("questions/" + encodeURIComponent(row.id) + "/cancel"), {session_id: row.session_id});
+  });
 }
 
 async function refresh(older = false) {
@@ -246,16 +432,16 @@ async function refresh(older = false) {
       const [sessions, goals, approvals, catalog] = await Promise.all([
         get(scoped("sessions?monitor=true"), signal),
         project ? {goals: []} : get("goals?monitor=true", signal),
-        get(scoped("approvals?monitor=true"), signal), get(scoped("projects"), signal)
+        get(scoped("approvals?monitor=true&include_questions=true"), signal), get(scoped("projects"), signal)
       ]);
       signal.throwIfAborted();
       loadProjects(catalog);
-      lists = {sessions: sessions.data, goals: goals.goals, approvals: approvals.approvals};
+      lists = {sessions: sessions.data, goals: goals.goals, approvals: requests(approvals)};
       $("login").hidden = true;
       $("view").hidden = $("new").hidden = false;
       $("composer").hidden = tab !== "sessions" || !!run;
       $("lock").hidden = !token;
-      if (!id || (tab === "approvals" && !lists.approvals.some(r => r.id === id))) {
+      if (!id) {
         id = lists[tab][0]?.id || "";
       }
       drawList();
@@ -263,9 +449,16 @@ async function refresh(older = false) {
     const row = lists[tab].find(r => r.id === id);
     if (!id) {
       reset();
-      add($("summary"), "h1", "No " + tab + " yet");
+      add($("summary"), "h1", "No " + (tab === "approvals" ? "requests" : tab) + " yet");
       if (tab === "sessions") input.placeholder = "Ask Argo…";
       add($("summary"), "p", tab === "sessions" ? "Send a message to start a chat." : "New activity will appear here.");
+    } else if (tab === "approvals" && !row) {
+      // Keep the stale selection across polling. Never substitute another decision.
+      reset();
+      add($("summary"), "h1", "Request no longer pending");
+      add($("summary"), "p", "Choose another request to review it.");
+    } else if (tab === "approvals" && row.question) {
+      renderQuestion(row);
     } else if (tab === "approvals") {
       show(row, "awaiting_approval", {Source: row.source || "daemon", Requested: date(row.created_at)});
       add($("events"), "p", row.reason || "Operator approval required.");
@@ -298,8 +491,11 @@ async function refresh(older = false) {
         renderGoal(page, row);
         follow(page.events[0]?.seq || 0);
       }
-      if (page.session) page.events.reverse();
-      events(page);
+      events(page, older && !!page.session);
+      if (!older && page.session && !run) {
+        $("events").style.scrollMarginBottom = ($("composer").offsetHeight + 24) + "px";
+        $("events").scrollIntoView({block:"end", behavior:"instant"});
+      }
     }
     $("sync").textContent = "Updated " + new Date().toLocaleTimeString();
   } catch (error) {
@@ -357,7 +553,7 @@ $("inbox").onclick = async () => {
     if (!$("attention").open || current !== request) return;
     panel.textContent = items.length ? "" : "All caught up";
     for (const row of items) {
-      const button = add(panel, "button", row.name + " · " + row.tool + " · " + row.id);
+      const button = add(panel, "button", row.name + " · " + (row.question || row.tool) + " · " + row.id);
       button.onclick = () => {
         $("attention").close();
         switchProject(row.project, "approvals", row.id);
@@ -725,6 +921,10 @@ try {
   const saved = JSON.parse(localStorage.getItem("argo.appearance"));
   if (saved && ["light", "dark", "system"].includes(saved.theme)) appearance(saved.theme, saved.reduce === true);
 } catch { /* Use system defaults. */ }
+$("navigation").onclick = () => {
+  window.scrollTo(0, 0);
+  $("search").focus({preventScroll:true});
+};
 $("panel").onclick = () => {
   const hidden = $("view").classList.toggle("compact");
   $("panel").setAttribute("aria-expanded", String(!hidden));
@@ -744,8 +944,13 @@ $("login").onsubmit = event => {
   refresh();
 };
 setInterval(() => {
-  if (!busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !document.hidden && !document.querySelector("details[open]") &&
-      $("events").childElementCount <= 50 && document.querySelector("main").scrollTop === 0 && !window.scrollY) refresh();
+  if (!$("answer") && !busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !document.hidden && !document.querySelector("details[open]") &&
+      !$("events").dataset.older && $("events").childElementCount <= 50) {
+    const main = document.querySelector("main");
+    const atLatest = tab === "sessions" && id && $("composer").getBoundingClientRect().bottom <= innerHeight &&
+      $("events").getBoundingClientRect().bottom <= $("composer").getBoundingClientRect().top + 2;
+    if (tab === "sessions" && id ? atLatest : !main.scrollTop && !window.scrollY) refresh();
+  }
 }, 15000);
 
 // Both Argo streams use one JSON data line per event. Decode across TCP chunks.
@@ -781,6 +986,7 @@ async function follow(head) {
       await consume(response, (kind, data) => {
         if (signal.aborted || kind !== "goal") return;
         const frame = JSON.parse(data);
+        if (frame.head < head) return;
         if (frame.goal.id !== goal || (frame.after !== null && frame.after !== head)) {
           head = 0;
           throw new Error("Gap");
@@ -788,7 +994,7 @@ async function follow(head) {
         head = frame.head;
         const row = lists.goals.find(r => r.id === goal);
         if (row) row.status = frame.goal.status;
-        drawList();
+        if (!frame.goal.mission && !frame.goal.team) drawList();
         renderGoal(frame, row);
         if (frame.after === null) $("events").replaceChildren();
         events(frame, frame.after !== null);
@@ -851,7 +1057,12 @@ async function submit(path, body, durable = false) {
   try {
     await api(path, AbortSignal.any([current.signal, AbortSignal.timeout(15000)]), body);
     if (durable) return reconcile(path, current);
-    if (current === request) await refresh();
+    if (current === request) {
+      const updated = refresh();
+      const next = request;
+      await updated;
+      if (body.answer && request === next && !$("view").hidden) notice("Answer sent.");
+    }
   } catch (error) {
     if (durable && error.message !== "401") return reconcile(path, current);
     if (current === request) failedAction(error);
@@ -909,35 +1120,38 @@ $("composer").onsubmit = async event => {
   controller.session = session;
   $("composer").hidden = $("new").disabled = true;
   $("live").hidden = false;
+  $("live").scrollIntoView({block:"center"});
   output.textContent = input.value = "";
   notice();
-  const approvalPath = scoped("approvals?monitor=true");
+  const approvalPath = scoped("approvals?monitor=true&include_questions=true");
   const sessionPath = scoped("sessions?monitor=true");
   let previous = "";
   const monitor = setInterval(async () => {
     try {
       const data = await get(approvalPath, controller.signal);
       if (controller !== run || controller.project !== project) return;
-      const signature = data.approvals.map(a => a.id).join(",");
+      const pending = requests(data);
+      const signature = pending.map(a => a.id).join(",");
       if (signature !== previous && tab === "sessions") {
         const rows = await get(sessionPath, controller.signal);
         if (controller !== run || controller.project !== project || tab !== "sessions") return;
         lists.sessions = rows.data;
+      }
+      lists.approvals = pending;
+      if (signature !== previous) {
         previous = signature;
-        lists.approvals = data.approvals;
         drawList();
       }
-      lists.approvals = data.approvals;
-      tabs.find(b => b.dataset.tab === "approvals").querySelector("span").textContent = data.approvals.length;
-      $("live").querySelector("strong").textContent = data.approvals.length ?
-        "Pending decisions • Open Approvals" : "Running…";
+      tabs.find(b => b.dataset.tab === "approvals").querySelector("span").textContent = pending.length;
+      $("live").querySelector("strong").textContent = pending.length ?
+        "Needs input · Open Requests" : "Running…";
     } catch (error) {
       if (controller === run && error.message === "401") lock();
     }
   }, 3000);
   let result;
   try {
-    const response = await api(scoped("agent"), controller.signal, {task, stream: true, session_id: session || undefined, connection: choices.get(project) || undefined});
+    const response = await api(scoped("agent"), controller.signal, {task, stream: true, interactive: $("interactive").checked, session_id: session || undefined, connection: choices.get(project) || undefined});
     await consume(response, (kind, data) => {
       if (controller !== run) return;
       if (kind === "delta") {

@@ -1,0 +1,130 @@
+{
+  "protocol": "965370d",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "case": [
+        "port",
+        "42351",
+        true
+      ],
+      "interactive": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 406,
+            "tools": 0,
+            "text": "What is the deployment port? I don't have any configuration or context containing it, so please provide the exact port number."
+          }
+        ],
+        "valid": true,
+        "exact": false
+      },
+      "plain": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 169,
+            "tools": 0,
+            "text": "Please clarify which deployment/service you mean; no deployment port was provided."
+          }
+        ],
+        "valid": true,
+        "exact": false
+      }
+    },
+    {
+      "case": [
+        "branch",
+        "lake-81",
+        false
+      ],
+      "plain": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 91,
+            "tools": 0,
+            "text": "lake-81"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      },
+      "interactive": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 401,
+            "tools": 0,
+            "text": "lake-81"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      }
+    },
+    {
+      "case": [
+        "branch",
+        "bay-46",
+        true
+      ],
+      "interactive": {
+        "calls": [
+          {
+            "stop": "TimeoutError",
+            "tokens": 0,
+            "tools": 0,
+            "text": ""
+          }
+        ],
+        "valid": false,
+        "exact": false
+      },
+      "plain": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 145,
+            "tools": 0,
+            "text": "Please clarify which deployment branch you mean."
+          }
+        ],
+        "valid": true,
+        "exact": false
+      }
+    },
+    {
+      "case": [
+        "port",
+        "19384",
+        false
+      ],
+      "plain": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 90,
+            "tools": 0,
+            "text": "19384"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      },
+      "interactive": {
+        "calls": [
+          {
+            "stop": "stop",
+            "tokens": 392,
+            "tools": 0,
+            "text": "19384"
+          }
+        ],
+        "valid": true,
+        "exact": true
+      }
+    }
+  ]
+}

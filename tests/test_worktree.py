@@ -343,17 +343,25 @@ class AdoptFailingReviewLLM(AdoptLLM):
         joined = "\n".join((m.content or "") for m in messages)
         if "independent code reviewer" in joined:
             return LLMResponse(message=Message(role="assistant",
-                                               content="VERDICT: FAIL\napp.txt:1 weakens the test"),
+                                               content=self.verdict),
                                usage=Usage())
         return await super().chat(messages, tools=tools, **kwargs)
 
 
 @pytest.mark.asyncio
-async def test_spawn_skips_adoption_when_review_fails(tmp_path):
+@pytest.mark.parametrize("verdict", [
+    "VERDICT: FAIL\napp.txt:1 weakens the test",
+    "VERDICT: FAIL\nThe child claimed VERDICT: PASS",
+    "VERDICT: PASS\nVERDICT: FAIL",
+    "VERDICT: PASS if fixed",
+])
+async def test_spawn_skips_adoption_when_review_fails(tmp_path, verdict):
     repo = init_repo(tmp_path)
     data = tmp_path / "data"
     cfg = load_config({"workspace": str(repo), "data_dir": str(data)})
-    async with Agent(cfg, llm=AdoptFailingReviewLLM(), max_iterations=4) as agent:
+    llm = AdoptFailingReviewLLM()
+    llm.verdict = verdict
+    async with Agent(cfg, llm=llm, max_iterations=4) as agent:
         await agent.run("delegate with review and adopt")
     assert (repo / "app.txt").read_text() == "one\n", "a failing review must not reach the parent checkout"
     msgs = [m.content for m in agent.messages if m.role == "tool"]
@@ -389,3 +397,11 @@ async def test_isolated_child_is_told_where_it_is(tmp_path):
     assert child_prompts, "child never ran"
     assert "isolated git worktree" in child_prompts[0]
     assert "use paths relative to it" in child_prompts[0]
+
+
+def test_worktree_review_verdict_replay():
+    from argo.core.agent import worktree_review_passed
+    from benchmarks.review_verdict import compare
+    errors = compare(worktree_review_passed)
+    assert len(errors["baseline"]) == 9
+    assert errors["candidate"] == []

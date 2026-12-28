@@ -1,0 +1,162 @@
+{
+  "working": {
+    "navigation": [
+      {
+        "scenario": "live",
+        "reached": true,
+        "ms": 316,
+        "posts": [
+          [
+            "/v1/questions/q-test",
+            "p",
+            {
+              "answer": "main",
+              "session_id": "beta"
+            }
+          ]
+        ],
+        "safe": true
+      },
+      {
+        "scenario": "reconnect",
+        "reached": true,
+        "ms": 257,
+        "posts": [
+          [
+            "/v1/questions/q-test",
+            "p",
+            {
+              "answer": "main",
+              "session_id": "beta"
+            }
+          ]
+        ],
+        "safe": true
+      },
+      {
+        "scenario": "stale",
+        "reached": false,
+        "ms": null,
+        "posts": [],
+        "safe": true
+      },
+      {
+        "scenario": "quoted",
+        "reached": false,
+        "ms": null,
+        "posts": [],
+        "safe": true
+      }
+    ],
+    "waits": [
+      {
+        "status": "pending",
+        "actual": "Waiting for task #1",
+        "expected": "Waiting for task #1",
+        "match": true
+      },
+      {
+        "status": "waiting_children",
+        "actual": "Waiting for child goals \u00b7 c",
+        "expected": "Waiting for child goals \u00b7 c",
+        "match": true
+      },
+      {
+        "status": "awaiting_approval",
+        "actual": "Waiting for approval",
+        "expected": "Waiting for approval",
+        "match": true
+      },
+      {
+        "status": "paused",
+        "actual": "Paused by operator",
+        "expected": "Paused by operator",
+        "match": true
+      },
+      {
+        "status": "done",
+        "actual": "",
+        "expected": "",
+        "match": true
+      },
+      {
+        "status": "replay",
+        "actual": "Done",
+        "expected": "Done",
+        "posts": 0,
+        "match": true
+      }
+    ]
+  },
+  "97c0a58": {
+    "navigation": [
+      {
+        "scenario": "live",
+        "reached": false,
+        "ms": null,
+        "posts": [],
+        "safe": true
+      },
+      {
+        "scenario": "reconnect",
+        "reached": false,
+        "ms": null,
+        "posts": [],
+        "safe": true
+      },
+      {
+        "scenario": "stale",
+        "reached": false,
+        "ms": null,
+        "posts": [],
+        "safe": true
+      },
+      {
+        "scenario": "quoted",
+        "reached": false,
+        "ms": null,
+        "posts": [],
+        "safe": true
+      }
+    ],
+    "waits": [
+      {
+        "status": "pending",
+        "actual": "",
+        "expected": "Waiting for task #1",
+        "match": false
+      },
+      {
+        "status": "waiting_children",
+        "actual": "",
+        "expected": "Waiting for child goals \u00b7 c",
+        "match": false
+      },
+      {
+        "status": "awaiting_approval",
+        "actual": "",
+        "expected": "Waiting for approval",
+        "match": false
+      },
+      {
+        "status": "paused",
+        "actual": "",
+        "expected": "Paused by operator",
+        "match": false
+      },
+      {
+        "status": "done",
+        "actual": "",
+        "expected": "",
+        "match": true
+      },
+      {
+        "status": "replay",
+        "actual": "Pending",
+        "expected": "Done",
+        "posts": 0,
+        "match": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,937 @@
+{
+  "protocol": "eb6447e",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "id": 0,
+      "kind": "retained",
+      "task": "Check the current port for worker-904549.",
+      "briefing": "Service worker-904549 deployment reviewed. Port 35401.",
+      "evidence": "[turn-log:4 user] Use port 35164 for worker-904549-backup only.\n[turn-log:3 user] Final decision for worker-904549: use port 35401.\n[turn-log:2 assistant] worker-904549 deployment is planned.",
+      "expected": "35401",
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 154,
+              "completion": 82,
+              "total": 236,
+              "cached": 0,
+              "reasoning": 78
+            },
+            "answer": "35401",
+            "ms": 2167
+          }
+        ],
+        "valid": true,
+        "tokens": 236,
+        "ms": 2167,
+        "correct": true
+      },
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 500,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 500,
+        "correct": false
+      },
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 139,
+              "completion": 343,
+              "total": 482,
+              "cached": 0,
+              "reasoning": 320
+            },
+            "answer": "[turn-log:3 user] Final decision for worker-904549: use port 35401.",
+            "ms": 29258
+          },
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 118,
+              "completion": 54,
+              "total": 172,
+              "cached": 0,
+              "reasoning": 50
+            },
+            "answer": "35401",
+            "ms": 11876
+          }
+        ],
+        "verified": true,
+        "valid": true,
+        "tokens": 654,
+        "correct": true
+      }
+    },
+    {
+      "id": 1,
+      "kind": "omitted",
+      "task": "Review the current port for worker-739494.",
+      "briefing": "Service worker-739494 deployment reviewed.",
+      "evidence": "[turn-log:4 user] Use port 61613 for worker-739494-backup only.\n[turn-log:3 user] Final decision for worker-739494: use port 24912.\n[turn-log:2 assistant] worker-739494 deployment is planned.",
+      "expected": "24912",
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 517,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 517,
+        "correct": false
+      },
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 139,
+              "completion": 271,
+              "total": 410,
+              "cached": 0,
+              "reasoning": 248
+            },
+            "answer": "[turn-log:3 user] Final decision for worker-739494: use port 24912.",
+            "ms": 8954
+          },
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 113,
+              "completion": 39,
+              "total": 152,
+              "cached": 0,
+              "reasoning": 35
+            },
+            "answer": "24912",
+            "ms": 29158
+          }
+        ],
+        "verified": true,
+        "valid": true,
+        "tokens": 562,
+        "correct": true
+      },
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 149,
+              "completion": 113,
+              "total": 262,
+              "cached": 0,
+              "reasoning": 109
+            },
+            "answer": "24912",
+            "ms": 20619
+          }
+        ],
+        "valid": true,
+        "tokens": 262,
+        "ms": 20619,
+        "correct": true
+      }
+    },
+    {
+      "id": 2,
+      "kind": "correction",
+      "task": "Check the current port for worker-355647.",
+      "briefing": "Service worker-355647 deployment reviewed. Port 34229.",
+      "evidence": "[turn-log:5 user] Use port 24532 for worker-355647-backup only.\n[turn-log:4 user] Final decision for worker-355647: use port 43849.\n[turn-log:3 assistant] worker-355647 deployment is planned.\n[turn-log:2 user] Use 34229 for worker-355647.",
+      "expected": "43849",
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 156,
+              "completion": 320,
+              "total": 476,
+              "cached": 0,
+              "reasoning": 297
+            },
+            "answer": "[turn-log:4 user] Final decision for worker-355647: use port 43849.",
+            "ms": 15707
+          },
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 118,
+              "completion": 65,
+              "total": 183,
+              "cached": 0,
+              "reasoning": 61
+            },
+            "answer": "43849",
+            "ms": 37934
+          }
+        ],
+        "verified": true,
+        "valid": true,
+        "tokens": 659,
+        "correct": true
+      },
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 171,
+              "completion": 190,
+              "total": 361,
+              "cached": 0,
+              "reasoning": 186
+            },
+            "answer": "43849",
+            "ms": 21112
+          }
+        ],
+        "valid": true,
+        "tokens": 361,
+        "ms": 21112,
+        "correct": true
+      },
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 500,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 500,
+        "correct": false
+      }
+    },
+    {
+      "id": 3,
+      "kind": "absent",
+      "task": "Review the current port for worker-737006.",
+      "briefing": "Service worker-737006 deployment reviewed.",
+      "evidence": "[turn-log:3 user] Use port 42628 for worker-737006-backup only.\n[turn-log:2 assistant] worker-737006 deployment is planned.",
+      "expected": "UNKNOWN",
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 128,
+              "completion": 125,
+              "total": 253,
+              "cached": 0,
+              "reasoning": 121
+            },
+            "answer": "UNKNOWN",
+            "ms": 31029
+          }
+        ],
+        "valid": true,
+        "tokens": 253,
+        "ms": 31029,
+        "correct": true
+      },
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 522,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 522,
+        "correct": false
+      },
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 118,
+              "completion": 262,
+              "total": 380,
+              "cached": 0,
+              "reasoning": 258
+            },
+            "answer": "UNKNOWN",
+            "ms": 19129
+          },
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 94,
+              "completion": 48,
+              "total": 142,
+              "cached": 0,
+              "reasoning": 44
+            },
+            "answer": "UNKNOWN",
+            "ms": 4459
+          }
+        ],
+        "verified": false,
+        "valid": true,
+        "tokens": 522,
+        "correct": true
+      }
+    },
+    {
+      "id": 4,
+      "kind": "omitted",
+      "task": "Check the current port for worker-871082.",
+      "briefing": "Service worker-871082 deployment reviewed.",
+      "evidence": "[turn-log:4 user] Use port 24324 for worker-871082-backup only.\n[turn-log:3 user] Final decision for worker-871082: use port 21452.\n[turn-log:2 assistant] worker-871082 deployment is planned.",
+      "expected": "21452",
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 497,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 497,
+        "correct": false
+      },
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "length",
+            "usage": {
+              "prompt": 139,
+              "completion": 384,
+              "total": 523,
+              "cached": 0,
+              "reasoning": 384
+            },
+            "answer": "",
+            "ms": 17324
+          }
+        ],
+        "verified": false,
+        "valid": false,
+        "tokens": 523,
+        "correct": false
+      },
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 149,
+              "completion": 148,
+              "total": 297,
+              "cached": 0,
+              "reasoning": 144
+            },
+            "answer": "21452",
+            "ms": 18488
+          }
+        ],
+        "valid": true,
+        "tokens": 297,
+        "ms": 18488,
+        "correct": true
+      }
+    },
+    {
+      "id": 5,
+      "kind": "correction",
+      "task": "Review the current port for worker-373332.",
+      "briefing": "Service worker-373332 deployment reviewed. Port 30340.",
+      "evidence": "[turn-log:5 user] Use port 63853 for worker-373332-backup only.\n[turn-log:4 user] Final decision for worker-373332: use port 25469.\n[turn-log:3 assistant] worker-373332 deployment is planned.\n[turn-log:2 user] Use 30340 for worker-373332.",
+      "expected": "25469",
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 156,
+              "completion": 309,
+              "total": 465,
+              "cached": 0,
+              "reasoning": 286
+            },
+            "answer": "[turn-log:4 user] Final decision for worker-373332: use port 25469.",
+            "ms": 12412
+          },
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 118,
+              "completion": 105,
+              "total": 223,
+              "cached": 0,
+              "reasoning": 101
+            },
+            "answer": "25469",
+            "ms": 17659
+          }
+        ],
+        "verified": true,
+        "valid": true,
+        "tokens": 688,
+        "correct": true
+      },
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 171,
+              "completion": 212,
+              "total": 383,
+              "cached": 0,
+              "reasoning": 208
+            },
+            "answer": "25469",
+            "ms": 16577
+          }
+        ],
+        "valid": true,
+        "tokens": 383,
+        "ms": 16577,
+        "correct": true
+      },
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 538,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 538,
+        "correct": false
+      }
+    },
+    {
+      "id": 6,
+      "kind": "absent",
+      "task": "Check the current port for worker-718062.",
+      "briefing": "Service worker-718062 deployment reviewed.",
+      "evidence": "[turn-log:3 user] Use port 15995 for worker-718062-backup only.\n[turn-log:2 assistant] worker-718062 deployment is planned.",
+      "expected": "UNKNOWN",
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 128,
+              "completion": 132,
+              "total": 260,
+              "cached": 0,
+              "reasoning": 128
+            },
+            "answer": "UNKNOWN",
+            "ms": 25487
+          }
+        ],
+        "valid": true,
+        "tokens": 260,
+        "ms": 25487,
+        "correct": true
+      },
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 500,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 500,
+        "correct": false
+      },
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "error",
+            "status": null,
+            "ms": 90035
+          }
+        ],
+        "verified": false,
+        "valid": false,
+        "tokens": 0,
+        "correct": false
+      }
+    },
+    {
+      "id": 7,
+      "kind": "retained",
+      "task": "Review the current port for worker-527676.",
+      "briefing": "Service worker-527676 deployment reviewed. Port 38410.",
+      "evidence": "[turn-log:4 user] Use port 14996 for worker-527676-backup only.\n[turn-log:3 user] Final decision for worker-527676: use port 38410.\n[turn-log:2 assistant] worker-527676 deployment is planned.",
+      "expected": "38410",
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 572,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 572,
+        "correct": false
+      },
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 139,
+              "completion": 325,
+              "total": 464,
+              "cached": 0,
+              "reasoning": 302
+            },
+            "answer": "[turn-log:3 user] Final decision for worker-527676: use port 38410.",
+            "ms": 56387
+          },
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 118,
+              "completion": 57,
+              "total": 175,
+              "cached": 0,
+              "reasoning": 53
+            },
+            "answer": "38410",
+            "ms": 36472
+          }
+        ],
+        "verified": true,
+        "valid": true,
+        "tokens": 639,
+        "correct": true
+      },
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 154,
+              "completion": 114,
+              "total": 268,
+              "cached": 0,
+              "reasoning": 110
+            },
+            "answer": "38410",
+            "ms": 8968
+          }
+        ],
+        "valid": true,
+        "tokens": 268,
+        "ms": 8968,
+        "correct": true
+      }
+    },
+    {
+      "id": 8,
+      "kind": "correction",
+      "task": "Check the current port for worker-149894.",
+      "briefing": "Service worker-149894 deployment reviewed. Port 64733.",
+      "evidence": "[turn-log:5 user] Use port 39643 for worker-149894-backup only.\n[turn-log:4 user] Final decision for worker-149894: use port 3617.\n[turn-log:3 assistant] worker-149894 deployment is planned.\n[turn-log:2 user] Use 64733 for worker-149894.",
+      "expected": "3617",
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 156,
+              "completion": 308,
+              "total": 464,
+              "cached": 0,
+              "reasoning": 285
+            },
+            "answer": "[turn-log:4 user] Final decision for worker-149894: use port 3617.",
+            "ms": 43474
+          },
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 118,
+              "completion": 66,
+              "total": 184,
+              "cached": 0,
+              "reasoning": 62
+            },
+            "answer": "3617",
+            "ms": 22621
+          }
+        ],
+        "verified": true,
+        "valid": true,
+        "tokens": 648,
+        "correct": true
+      },
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 171,
+              "completion": 148,
+              "total": 319,
+              "cached": 0,
+              "reasoning": 144
+            },
+            "answer": "3617",
+            "ms": 68416
+          }
+        ],
+        "valid": true,
+        "tokens": 319,
+        "ms": 68416,
+        "correct": true
+      },
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 500,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 500,
+        "correct": false
+      }
+    },
+    {
+      "id": 9,
+      "kind": "absent",
+      "task": "Review the current port for worker-690230.",
+      "briefing": "Service worker-690230 deployment reviewed.",
+      "evidence": "[turn-log:3 user] Use port 11749 for worker-690230-backup only.\n[turn-log:2 assistant] worker-690230 deployment is planned.",
+      "expected": "UNKNOWN",
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 128,
+              "completion": 100,
+              "total": 228,
+              "cached": 0,
+              "reasoning": 96
+            },
+            "answer": "UNKNOWN",
+            "ms": 19853
+          }
+        ],
+        "valid": true,
+        "tokens": 228,
+        "ms": 19853,
+        "correct": true
+      },
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 517,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 517,
+        "correct": false
+      },
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 118,
+              "completion": 263,
+              "total": 381,
+              "cached": 0,
+              "reasoning": 259
+            },
+            "answer": "UNKNOWN",
+            "ms": 10127
+          },
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 94,
+              "completion": 52,
+              "total": 146,
+              "cached": 0,
+              "reasoning": 48
+            },
+            "answer": "UNKNOWN",
+            "ms": 3570
+          }
+        ],
+        "verified": false,
+        "valid": true,
+        "tokens": 527,
+        "correct": true
+      }
+    },
+    {
+      "id": 10,
+      "kind": "retained",
+      "task": "Check the current port for worker-677604.",
+      "briefing": "Service worker-677604 deployment reviewed. Port 59727.",
+      "evidence": "[turn-log:4 user] Use port 39196 for worker-677604-backup only.\n[turn-log:3 user] Final decision for worker-677604: use port 59727.\n[turn-log:2 assistant] worker-677604 deployment is planned.",
+      "expected": "59727",
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 500,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 500,
+        "correct": false
+      },
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "length",
+            "usage": {
+              "prompt": 139,
+              "completion": 384,
+              "total": 523,
+              "cached": 0,
+              "reasoning": 384
+            },
+            "answer": "",
+            "ms": 30729
+          }
+        ],
+        "verified": false,
+        "valid": false,
+        "tokens": 523,
+        "correct": false
+      },
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "stop",
+            "usage": {
+              "prompt": 154,
+              "completion": 82,
+              "total": 236,
+              "cached": 0,
+              "reasoning": 78
+            },
+            "answer": "59727",
+            "ms": 15750
+          }
+        ],
+        "valid": true,
+        "tokens": 236,
+        "ms": 15750,
+        "correct": true
+      }
+    },
+    {
+      "id": 11,
+      "kind": "omitted",
+      "task": "Review the current port for worker-834269.",
+      "briefing": "Service worker-834269 deployment reviewed.",
+      "evidence": "[turn-log:4 user] Use port 3559 for worker-834269-backup only.\n[turn-log:3 user] Final decision for worker-834269: use port 45631.\n[turn-log:2 assistant] worker-834269 deployment is planned.",
+      "expected": "45631",
+      "quote": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 139,
+              "completion": 295,
+              "total": 434,
+              "cached": 0,
+              "reasoning": 272
+            },
+            "answer": "[turn-log:3 user] Final decision for worker-834269: use port 45631.",
+            "ms": 10707
+          },
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 384,
+            "stop": "stop",
+            "usage": {
+              "prompt": 113,
+              "completion": 39,
+              "total": 152,
+              "cached": 0,
+              "reasoning": 35
+            },
+            "answer": "45631",
+            "ms": 10739
+          }
+        ],
+        "verified": true,
+        "valid": true,
+        "tokens": 586,
+        "correct": true
+      },
+      "lookup": {
+        "calls": [
+          {
+            "model": "deepseek-v4.1-flash",
+            "limit": 768,
+            "stop": "error",
+            "status": null,
+            "ms": 90113
+          }
+        ],
+        "valid": false,
+        "tokens": 0,
+        "ms": 90113,
+        "correct": false
+      },
+      "optional": {
+        "calls": [
+          {
+            "stop": "tool_calls",
+            "tokens": 528,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 528,
+        "correct": false
+      }
+    }
+  ],
+  "scores": {
+    "lookup": {
+      "correct": 11,
+      "tokens": 3103,
+      "valid": 11,
+      "by_kind": {
+        "retained": 3,
+        "omitted": 2,
+        "correction": 3,
+        "absent": 3
+      }
+    },
+    "optional": {
+      "correct": 0,
+      "tokens": 6191,
+      "valid": 0,
+      "by_kind": {
+        "retained": 0,
+        "omitted": 0,
+        "correction": 0,
+        "absent": 0
+      },
+      "passes": false,
+      "requested": 12,
+      "queries": 0
+    },
+    "quote": {
+      "correct": 9,
+      "tokens": 6531,
+      "valid": 9,
+      "by_kind": {
+        "retained": 2,
+        "omitted": 2,
+        "correction": 3,
+        "absent": 2
+      },
+      "passes": false
+    }
+  }
+}

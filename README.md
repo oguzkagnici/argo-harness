@@ -20,7 +20,7 @@ argo run "Research anthropic agent memory, write report.docx, and build a 6-slid
 
 ---
 
-[Harnesses, orchestration tools and benchmark index](docs/REFERENCES.md) · [Roadmap](docs/ROADMAP.md)
+[What Argo borrowed and why](docs/RESEARCH_SUMMARY.md) · [Harnesses, orchestration tools and benchmark index](docs/REFERENCES.md) · [Roadmap](docs/ROADMAP.md)
 
 ## ChatGPT plan preview
 

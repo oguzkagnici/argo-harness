@@ -1,0 +1,63 @@
+{
+  "protocol": "a25184d",
+  "rows": [
+    {
+      "version": "695f7e8",
+      "width": 1360,
+      "posts": [],
+      "metrics": false,
+      "overflow": false,
+      "Session": 2,
+      "Review": 2,
+      "replay": {
+        "failed": false,
+        "complete": true,
+        "final": "Done"
+      }
+    },
+    {
+      "version": "working",
+      "width": 1360,
+      "posts": [],
+      "metrics": true,
+      "overflow": false,
+      "Session": 1,
+      "Review": 1,
+      "replay": {
+        "failed": true,
+        "complete": true,
+        "final": "Done"
+      },
+      "stale_safe": true
+    },
+    {
+      "version": "working",
+      "width": 390,
+      "posts": [],
+      "metrics": true,
+      "overflow": false,
+      "Session": 1,
+      "Review": 1,
+      "replay": {
+        "failed": true,
+        "complete": true,
+        "final": "Done"
+      },
+      "stale_safe": true
+    },
+    {
+      "version": "695f7e8",
+      "width": 390,
+      "posts": [],
+      "metrics": false,
+      "overflow": false,
+      "Session": 2,
+      "Review": 2,
+      "replay": {
+        "failed": false,
+        "complete": true,
+        "final": "Done"
+      }
+    }
+  ]
+}

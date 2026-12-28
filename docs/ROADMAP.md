@@ -1,12 +1,47 @@
 # Roadmap
 
-Argo is a noncommercial project. Account controls help users track their own
+Argo is a noncommercial project. The GUI targets desktop only. Account controls help users track their own
 plan allowances and API expenses. [Optional hosting ideas](#hosting-brainstorm)
 are recorded for future discussion only.
 
-Argo delivers small features alongside evaluation. Ship a useful workflow with a reproducible
-check, then use broader benchmark results to decide which settings to promote to defaults.
+Before adopting an implementation, record a working open-source precedent
+or published evidence and run an Argo comparison against the current behavior.
+Keep unvalidated alternatives in experiments. Follow the [decision process](DECISIONS.md#evidence-before-adoption).
+The [OpenBot review](OPENBOT.md) led to a GUI Phase 3 preview for
+[structured questions and wait reasons](../benchmarks/README.md#questions-and-wait-reasons).
+The inbox supports active interactive turns and [durable standalone daemon
+questions](OPERATIONS.md#durable-daemon-questions).
 See [NEXT.md](NEXT.md) for the detailed backlog and [STATUS.md](STATUS.md) for the implementation snapshot.
+
+The [retrospective audit](DECISIONS.md#retrospective-audit--2026-12-26)
+tracks missing comparisons for shipped features. The [paired orchestration
+screens](../benchmarks/README.md#paired-orchestration) leave worker count,
+retrieval and fallback defaults unchanged. The [evidence follow-ups](../benchmarks/README.md#evidence-follow-ups)
+improved whole identifier recovery. The [mission view](gui/README.md#mission-view)
+now covers Captain and delegated goals in GUI Phase 3. The [paced replication](../benchmarks/README.md#paced-model-replication)
+leaves question and worker prompts unchanged. The [restart screen](../benchmarks/README.md#durable-daemon-questions)
+supports opt-in checkpointed questions. The [two-provider replay](../benchmarks/README.md#matched-routing-budgets)
+led to a [live paired pilot](../benchmarks/README.md#live-paired-routing).
+The review preference missed the quality and cost gate. Keep it optional.
+The [reviewer context pilot](../benchmarks/README.md#reviewer-context)
+advanced requirements plus diff. The [long assignment comparison](../benchmarks/README.md#long-worktree-assignments)
+raised the worktree excerpt to 2,048 characters. The [offline comparison](../benchmarks/README.md#delegated-requirements-and-conversation-layout)
+supports an optional criteria list through delegation, review and context resets.
+The GUI now opens chronological sessions at the latest reply. The
+[mission comparison](../benchmarks/README.md#mission-visibility-and-visual-regression)
+covers named blocker links, worker estimates and shared design variables.
+Next check navigation on larger graphs with long titles and measure
+how quickly people locate errors and resume work in compact and wide desktop windows.
+
+The [long-brief pilot](../benchmarks/README.md#live-criteria-selection)
+was interrupted by a provider timeout. Keep automatic selection experimental.
+Next compare selection against giving the full brief to the reviewer on a
+fresh set with multiple constraints and corrections in varying positions.
+Require a complete run, fewer false approvals, preserved correct approvals
+and bounded token and credit costs.
+Only display provider waits with authoritative task-level attribution.
+Keep real editor interoperability and signed-in CLI checks separate from
+offline fixtures.
 
 ## How the delivery queue fits the roadmap
 

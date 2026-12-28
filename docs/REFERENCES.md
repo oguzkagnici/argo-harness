@@ -1,5 +1,7 @@
 # Argo reference index
 
+For a feature-by-feature overview, see [What Argo borrowed and why](RESEARCH_SUMMARY.md).
+
 Start here to find the systems Argo has studied, what we learned and which evaluations we actually ran. The [decision log](DECISIONS.md) records the reasoning behind individual changes. [Status](STATUS.md) tracks what ships today. Older reviews describe the code at the time of the review.
 
 [Harnesses](#harnesses) · [Terminals and orchestration](#terminals-and-orchestration) · [Related systems](#related-systems) · [Benchmark coverage](#benchmark-coverage) · [All benchmark scripts](#all-benchmark-scripts) · [Source review notes](#source-review-notes)
@@ -34,10 +36,15 @@ Start here to find the systems Argo has studied, what we learned and which evalu
 
 ## Terminals and orchestration
 
+[Workspace spacing audit](gui/REFERENCES.md#spacing-and-navigation-audit) ·
+[Sloppenheimer post](https://x.com/sloppenheimer/status/2137316206050963861) ·
+[Yasir Ahmad Noori dashboard video](https://x.com/yasirahmadnoori/status/2137165745285153208)
+
 These tools operate at different layers. A terminal can keep a process reachable. A controller can track several agents. The harness still owns the model loop, tool policy and durable effects.
 
 | Reference | Review and role | Argo connection or test |
 |---|---|---|
+| [OpenBot](https://openbot.run/) | [Source review and experiment queue](OPENBOT.md) · PolyForm Noncommercial | Explicit questions, queue reasons, history references and incremental routine updates. [Paired read probe](../benchmarks/README.md#history-read-probe). |
 | [Pi Roam](https://pi.dev/roam) | [Server and collaboration review](PROJECTS.md#pi-roam-and-collaborative-sessions) | Local hosting, session workers, permission checks and explicit sharing. |
 | [Capy](https://capy.ai/) | [Product documentation review](ROADMAP.md#capy-orchestration-experiments) · parallel agents | Group child completions, separate attention from thread state, approve swarm budgets and distinguish [subscription billing](SUBSCRIPTIONS.md#capy-and-claude-subscriptions) from compute. |
 | [T3 Code](https://github.com/pingdotgg/t3code) | [Source review](SUBSCRIPTIONS.md#what-t3-code-and-oh-my-pi-contribute) · external agent control plane | Distinguish provider instances and sign-in methods. Keep child accounting separate and recheck worktree isolation before rollback. |
@@ -100,10 +107,25 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Area | Scripts |
 |---|---|
 | Code generation and repair | [HumanEval](../benchmarks/humaneval.py) · [SWE-bench Lite](../benchmarks/swebench_lite.py) · [Local repair](../benchmarks/repair.py) |
-| Supervisor handoff | [Same-session evidence lookup](../benchmarks/handoff_lookup.py) |
+| Durable questions | [Protocol](../benchmarks/durable_questions_protocol.md) · [Restart and reply replay](../benchmarks/durable_questions.py) |
+| Mission view | [Protocol](../benchmarks/mission_protocol.md) · [Navigation and status replay](../benchmarks/mission_view.py) |
+| Evidence follow-ups | [Protocol](../benchmarks/evidence_protocol.md) · [Live clarification and worker checks](../benchmarks/evidence_pairs.py) · [Long identifier histories](../benchmarks/identifier_history.py) · [Long supervisor](../benchmarks/long_supervisor.py) |
+| Interactive requests | [Protocol](../benchmarks/attention_protocol.md) · [Questions and waits](../benchmarks/attention.py) · [Live question use](../benchmarks/question_use.py) |
+| Paired orchestration | [Protocol](../benchmarks/orchestration_protocol.md) · [Captain](../benchmarks/captain_pairs.py) · [Supervisor](../benchmarks/supervisor_pairs.py) · [Concurrent fallback](../benchmarks/fallback_bursts.py) |
+| Continuity and reliability | [Protocol](../benchmarks/continuity_protocol.md) · [Live handoff and routing](../benchmarks/continuity_eval.py) · [Breaker replay](../benchmarks/breaker_replay.py) · [Sidebar navigation](../benchmarks/sidebar_navigation.py) |
+| Supervisor handoff | [Same-session evidence lookup](../benchmarks/handoff_lookup.py) · [Paired message reads](../benchmarks/history_read_probe.py) |
 | Captain scheduling | [Serial and parallel replay](../benchmarks/captain.py) |
 | Stage 7 competition | [Paired proposals](../benchmarks/worktree_competition.py) · [Local grading](../benchmarks/grade_competition.py) · [Mutation control](../benchmarks/competition_replay.py) · [Public reproducer replay](../benchmarks/competition_witness.py) |
 | Function calls and routing | [BFCL pilot](../benchmarks/bfcl_pilot.py) · [Multi-turn traces](../benchmarks/bfcl_multi_turn.py) · [Role replay](../benchmarks/role_replay.py) · [Reviewer choice](../benchmarks/reviewer_router.py) |
+| Live paired routing | [Protocol](../benchmarks/live_routes_protocol.md) · [BFCL and patch review](../benchmarks/live_routes.py) |
+| Reviewer context | [Protocol](../benchmarks/reviewer_context_protocol.md) · [Patch grading and execution feedback](../benchmarks/reviewer_context.py) |
+| Long assignments | [Protocol](../benchmarks/long_review_protocol.md) · [Position-controlled review](../benchmarks/long_review.py) |
+| Worktree transfer | [Delivery check](../benchmarks/review_transfer.py) · [Criteria](../benchmarks/long_review_protocol.md#worktree-transfer-check) |
+| Live reviewer and mission visibility | [Protocol](../benchmarks/reviewer_mission_protocol.md) · [Review pairs](../benchmarks/criteria_review.py) · [Mission comparison](../benchmarks/mission_view.py) |
+| Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
+| Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
+| Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |
+| Matched routing | [Protocol](../benchmarks/matched_routes_protocol.md) · [Two-provider quota replay](../benchmarks/matched_routes.py) |
 | Managed routing | [Provider fault simulator](../benchmarks/provider_sim.py) · [Fixed versus task preference](../benchmarks/managed_routes.py) · [Measurements](../benchmarks/README.md#managed-routing-control) |
 | Provider protocols and budgets | [Wire parity](../benchmarks/provider_parity.py) · [Concurrency](../benchmarks/provider_capacity.py) · [Limits and fallback](../benchmarks/provider_scheduling.py) |
 | Context and question retention | [Policy matrix](../benchmarks/context_bench.py) · [Live token chain](../benchmarks/context_live.py) · [Question anchor](../benchmarks/question_anchor.py) |

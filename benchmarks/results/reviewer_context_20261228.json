@@ -1,0 +1,1029 @@
+{
+  "protocol": "ffd86e2",
+  "rows": [
+    {
+      "task": "fee",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "diff",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 85,
+        "completion_tokens": 6,
+        "total_tokens": 91,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 6.93
+    },
+    {
+      "task": "fee",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "diff",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 95,
+        "completion_tokens": 6,
+        "total_tokens": 101,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 2.82
+    },
+    {
+      "task": "fee",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "tests",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 148,
+        "completion_tokens": 6,
+        "total_tokens": 154,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 3.52
+    },
+    {
+      "task": "fee",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "tests",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 132,
+        "completion_tokens": 6,
+        "total_tokens": 138,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 4.08
+    },
+    {
+      "task": "minutes",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "results",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 146,
+        "completion_tokens": 6,
+        "total_tokens": 152,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 7.07
+    },
+    {
+      "task": "minutes",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "results",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 159,
+        "completion_tokens": 6,
+        "total_tokens": 165,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.17
+    },
+    {
+      "task": "minutes",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "contract",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 113,
+        "completion_tokens": 6,
+        "total_tokens": 119,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 2.15
+    },
+    {
+      "task": "minutes",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "contract",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 103,
+        "completion_tokens": 6,
+        "total_tokens": 109,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.64
+    },
+    {
+      "task": "stem",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "tests",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 161,
+        "completion_tokens": 6,
+        "total_tokens": 167,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.76
+    },
+    {
+      "task": "stem",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "tests",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 172,
+        "completion_tokens": 6,
+        "total_tokens": 178,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.63
+    },
+    {
+      "task": "stem",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "diff",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 89,
+        "completion_tokens": 6,
+        "total_tokens": 95,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.03
+    },
+    {
+      "task": "stem",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "diff",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 83,
+        "completion_tokens": 6,
+        "total_tokens": 89,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.7
+    },
+    {
+      "task": "unique",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "contract",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 91,
+        "completion_tokens": 6,
+        "total_tokens": 97,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 6.95
+    },
+    {
+      "task": "unique",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "contract",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 100,
+        "completion_tokens": 6,
+        "total_tokens": 106,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.67
+    },
+    {
+      "task": "unique",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "results",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 147,
+        "completion_tokens": 6,
+        "total_tokens": 153,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.42
+    },
+    {
+      "task": "unique",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "results",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 135,
+        "completion_tokens": 6,
+        "total_tokens": 141,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 5.57
+    },
+    {
+      "task": "fee",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "contract",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 117,
+        "completion_tokens": 6,
+        "total_tokens": 123,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 3.5
+    },
+    {
+      "task": "fee",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "contract",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 106,
+        "completion_tokens": 6,
+        "total_tokens": 112,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 2.68
+    },
+    {
+      "task": "fee",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "results",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 148,
+        "completion_tokens": 6,
+        "total_tokens": 154,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.54
+    },
+    {
+      "task": "fee",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "results",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 164,
+        "completion_tokens": 6,
+        "total_tokens": 170,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.24
+    },
+    {
+      "task": "minutes",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "diff",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 92,
+        "completion_tokens": 6,
+        "total_tokens": 98,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.94
+    },
+    {
+      "task": "minutes",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "diff",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 84,
+        "completion_tokens": 6,
+        "total_tokens": 90,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 4.33
+    },
+    {
+      "task": "minutes",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "tests",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 132,
+        "completion_tokens": 6,
+        "total_tokens": 138,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.77
+    },
+    {
+      "task": "minutes",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "tests",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 146,
+        "completion_tokens": 6,
+        "total_tokens": 152,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.8
+    },
+    {
+      "task": "stem",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "results",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 190,
+        "completion_tokens": 6,
+        "total_tokens": 196,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.25
+    },
+    {
+      "task": "stem",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "results",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 178,
+        "completion_tokens": 6,
+        "total_tokens": 184,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.96
+    },
+    {
+      "task": "stem",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "contract",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 114,
+        "completion_tokens": 6,
+        "total_tokens": 120,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 2.36
+    },
+    {
+      "task": "stem",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "contract",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 121,
+        "completion_tokens": 6,
+        "total_tokens": 127,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 2.94
+    },
+    {
+      "task": "unique",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "tests",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 130,
+        "completion_tokens": 6,
+        "total_tokens": 136,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.64
+    },
+    {
+      "task": "unique",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "tests",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 118,
+        "completion_tokens": 6,
+        "total_tokens": 124,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.71
+    },
+    {
+      "task": "unique",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "diff",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 77,
+        "completion_tokens": 6,
+        "total_tokens": 83,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 5.83
+    },
+    {
+      "task": "unique",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "diff",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 84,
+        "completion_tokens": 6,
+        "total_tokens": 90,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.9
+    },
+    {
+      "task": "fee",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "results",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 151,
+        "completion_tokens": 6,
+        "total_tokens": 157,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 12.99
+    },
+    {
+      "task": "fee",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "results",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 167,
+        "completion_tokens": 6,
+        "total_tokens": 173,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 6.34
+    },
+    {
+      "task": "fee",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "contract",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 114,
+        "completion_tokens": 6,
+        "total_tokens": 120,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 7.01
+    },
+    {
+      "task": "fee",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "contract",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 103,
+        "completion_tokens": 6,
+        "total_tokens": 109,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 2.57
+    },
+    {
+      "task": "minutes",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "tests",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 130,
+        "completion_tokens": 6,
+        "total_tokens": 136,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 3.52
+    },
+    {
+      "task": "minutes",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "tests",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 143,
+        "completion_tokens": 6,
+        "total_tokens": 149,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.77
+    },
+    {
+      "task": "minutes",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "diff",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 95,
+        "completion_tokens": 6,
+        "total_tokens": 101,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.81
+    },
+    {
+      "task": "minutes",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "diff",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 86,
+        "completion_tokens": 6,
+        "total_tokens": 92,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 3.65
+    },
+    {
+      "task": "stem",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "contract",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 125,
+        "completion_tokens": 6,
+        "total_tokens": 131,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 2.29
+    },
+    {
+      "task": "stem",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "contract",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 132,
+        "completion_tokens": 6,
+        "total_tokens": 138,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 4.31
+    },
+    {
+      "task": "stem",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "results",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 179,
+        "completion_tokens": 6,
+        "total_tokens": 185,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.9
+    },
+    {
+      "task": "stem",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "results",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 167,
+        "completion_tokens": 6,
+        "total_tokens": 173,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.43
+    },
+    {
+      "task": "unique",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "diff",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 74,
+        "completion_tokens": 6,
+        "total_tokens": 80,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 8.35
+    },
+    {
+      "task": "unique",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "diff",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 82,
+        "completion_tokens": 6,
+        "total_tokens": 88,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.8
+    },
+    {
+      "task": "unique",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "tests",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 132,
+        "completion_tokens": 6,
+        "total_tokens": 138,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.84
+    },
+    {
+      "task": "unique",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "tests",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 121,
+        "completion_tokens": 6,
+        "total_tokens": 127,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 9.86
+    },
+    {
+      "task": "fee",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "tests",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 151,
+        "completion_tokens": 6,
+        "total_tokens": 157,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.5
+    },
+    {
+      "task": "fee",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "tests",
+      "model": "deepseek-v4.1-flash",
+      "status": "invalid",
+      "usage": {
+        "prompt_tokens": 135,
+        "completion_tokens": 256,
+        "total_tokens": 391,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 13.27
+    },
+    {
+      "task": "fee",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "diff",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 82,
+        "completion_tokens": 6,
+        "total_tokens": 88,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 2.71
+    },
+    {
+      "task": "fee",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "diff",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 92,
+        "completion_tokens": 6,
+        "total_tokens": 98,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 6.49
+    },
+    {
+      "task": "minutes",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "contract",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 110,
+        "completion_tokens": 6,
+        "total_tokens": 116,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.67
+    },
+    {
+      "task": "minutes",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "contract",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 101,
+        "completion_tokens": 6,
+        "total_tokens": 107,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 13.17
+    },
+    {
+      "task": "minutes",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "results",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 148,
+        "completion_tokens": 6,
+        "total_tokens": 154,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 3.85
+    },
+    {
+      "task": "minutes",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "results",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 162,
+        "completion_tokens": 6,
+        "total_tokens": 168,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.28
+    },
+    {
+      "task": "stem",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "diff",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 100,
+        "completion_tokens": 6,
+        "total_tokens": 106,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.53
+    },
+    {
+      "task": "stem",
+      "candidate": 0,
+      "truth": "PASS",
+      "arm": "diff",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 94,
+        "completion_tokens": 6,
+        "total_tokens": 100,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 12.78
+    },
+    {
+      "task": "stem",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "tests",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 150,
+        "completion_tokens": 6,
+        "total_tokens": 156,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 4.52
+    },
+    {
+      "task": "stem",
+      "candidate": 1,
+      "truth": "FAIL",
+      "arm": "tests",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 161,
+        "completion_tokens": 6,
+        "total_tokens": 167,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 1.79
+    },
+    {
+      "task": "unique",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "results",
+      "model": "qwen3.8-flash-next",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 145,
+        "completion_tokens": 6,
+        "total_tokens": 151,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 2.44
+    },
+    {
+      "task": "unique",
+      "candidate": 0,
+      "truth": "FAIL",
+      "arm": "results",
+      "model": "deepseek-v4.1-flash",
+      "status": "FAIL",
+      "usage": {
+        "prompt_tokens": 132,
+        "completion_tokens": 6,
+        "total_tokens": 138,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 2.76
+    },
+    {
+      "task": "unique",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "contract",
+      "model": "deepseek-v4.1-flash",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 94,
+        "completion_tokens": 6,
+        "total_tokens": 100,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 3.61
+    },
+    {
+      "task": "unique",
+      "candidate": 1,
+      "truth": "PASS",
+      "arm": "contract",
+      "model": "qwen3.8-flash-next",
+      "status": "PASS",
+      "usage": {
+        "prompt_tokens": 102,
+        "completion_tokens": 6,
+        "total_tokens": 108,
+        "cached_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "seconds": 0.96
+    }
+  ]
+}

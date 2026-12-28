@@ -29,7 +29,7 @@ from rich.markup import escape
 from .config import ArgoConfig
 from .core.agent import Agent
 from .core.session import Session, _scrub
-from .core.types import Message, ToolCall
+from .core.types import Message, ToolCall, ToolResult
 from .memory.dream import DreamEngine
 from .memory.store import MemoryStore
 
@@ -51,6 +51,10 @@ CREATE TABLE IF NOT EXISTS goals (
   checkpoint_at REAL, last_tool_result TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_goals_status ON goals(status, priority DESC, created_at);
+CREATE TABLE IF NOT EXISTS goal_questions (
+  id TEXT PRIMARY KEY, goal_id TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL,
+  call_id TEXT NOT NULL, question TEXT NOT NULL, created_at REAL NOT NULL, expires_at REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS captain_edges (
   goal TEXT NOT NULL, needs TEXT NOT NULL, PRIMARY KEY(goal,needs)
 );
@@ -114,8 +118,12 @@ def _checkpoint_payload(state: dict[str, Any]) -> str:
                       ensure_ascii=False)
 
 
+QUESTION_TTL = 24 * 60 * 60
+
+
 class GoalQueue:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, workspace: Path | None = None):
+        self.workspace = str(workspace.resolve()) if workspace else None
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(str(path), check_same_thread=False)
@@ -123,6 +131,7 @@ class GoalQueue:
         self.db.executescript(SCHEMA)
         for ddl in (
             "ALTER TABLE goals ADD COLUMN specialist TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE goals ADD COLUMN question_workspace TEXT",
             "ALTER TABLE goals ADD COLUMN attempts INTEGER DEFAULT 0",
             "ALTER TABLE goals ADD COLUMN worker_id TEXT",
             "ALTER TABLE goals ADD COLUMN heartbeat_at REAL",
@@ -155,27 +164,121 @@ class GoalQueue:
             (gid, kind, time.time(), json.dumps(details), gid))
 
     def enqueue(self, goal: str, source: str = "manual", trigger_id: str | None = None,
-                priority: int = 5, dedupe_key: str | None = None, *, specialist: str = "") -> str | None:
+                priority: int = 5, dedupe_key: str | None = None, *, specialist: str = "", interactive: bool = False) -> str | None:
+        if interactive and (not self.workspace or specialist or trigger_id or source not in ("cli", "manual")):
+            raise ValueError("Interactive goals require a standalone manual workspace")
         with self.db:
-            return self._enqueue(goal, source, trigger_id, priority, dedupe_key, specialist=specialist)
+            return self._enqueue(goal, source, trigger_id, priority, dedupe_key, specialist=specialist,
+                                 question_workspace=self.workspace if interactive else None)
 
     def _enqueue(self, goal: str, source: str, trigger_id: str | None = None,
-                 priority: int = 5, dedupe_key: str | None = None, *, specialist: str = "") -> str | None:
+                 priority: int = 5, dedupe_key: str | None = None, *, specialist: str = "",
+                 question_workspace: str | None = None) -> str | None:
         key = dedupe_key or hashlib.sha1((goal.strip().lower() + (trigger_id or "")).encode()).hexdigest()
+        if question_workspace:
+            key = f"interactive:{question_workspace}:{key}"
         if specialist:
             key = f"{specialist}:{key}"
         gid = f"g_{uuid.uuid4().hex[:10]}"
         now = time.time()
         cur = self.db.execute(
-            """INSERT INTO goals(id,goal,source,trigger_id,priority,status,dedupe_key,created_at,updated_at,specialist)
-               SELECT ?,?,?,?,?,'pending',?,?,?,? WHERE NOT EXISTS
+            """INSERT INTO goals(id,goal,source,trigger_id,priority,status,dedupe_key,created_at,updated_at,specialist,question_workspace)
+               SELECT ?,?,?,?,?,'pending',?,?,?,?,? WHERE NOT EXISTS
                    (SELECT 1 FROM goals WHERE dedupe_key=?
-                    AND status IN ('pending','running','paused','awaiting_approval','waiting_children'))""",
-            (gid, goal, source, trigger_id, priority, key, now, now, specialist, key))
+                    AND status IN ('pending','running','paused','awaiting_approval','waiting_children','awaiting_answer'))""",
+            (gid, goal, source, trigger_id, priority, key, now, now, specialist, question_workspace, key))
         if not cur.rowcount:
             return None
         self._goal_event(gid, "queued")
         return gid
+
+    def park_question(self, gid: str, worker: str, session: str, state: dict[str, Any],
+                      timeout: float = QUESTION_TTL) -> str | None:
+        """Park one standalone clarification at a safe tool boundary."""
+        calls = state["messages"][-1].tool_calls
+        if (len(calls) != 1 or calls[0].name != "ask_user" or not session
+                or not isinstance(calls[0].id, str) or not calls[0].id or _scrub(calls[0].id) != calls[0].id):
+            return None
+        args = calls[0].args()
+        text = args.get("question")
+        if set(args) != {"question"} or not isinstance(text, str) or not text.strip() or len(text) > 500:
+            return None
+        qid = "dq-" + uuid.uuid4().hex
+        now = time.time()
+        with self.db:
+            cur = self.db.execute(
+                """UPDATE goals SET status='awaiting_answer',checkpoint=?,checkpoint_at=?,session_id=?,
+                          worker_id=NULL,heartbeat_at=NULL,updated_at=?
+                   WHERE id=? AND status='running' AND worker_id=? AND question_workspace=?
+                   AND tools_in_flight=0 AND pause_requested=0""",
+                (_checkpoint_payload(state), now, session, now, gid, worker, self.workspace))
+            if not cur.rowcount:
+                row = self.db.execute("SELECT 1 FROM goals WHERE id=? AND worker_id=? AND status='running'",
+                                      (gid, worker)).fetchone()
+                return None if row else "lease_lost"
+            self.db.execute("INSERT INTO goal_questions VALUES(?,?,?,?,?,?,?)",
+                            (qid, gid, session, calls[0].id, _scrub(text.strip()), now, now + timeout))
+            self._goal_event(gid, "question_requested", question_id=qid)
+        return "awaiting_answer"
+
+    def pending_questions(self) -> list[dict[str, Any]]:
+        rows = self.db.execute(
+            """SELECT q.id,q.goal_id,q.session_id,q.question,q.created_at,q.expires_at
+               FROM goal_questions q JOIN goals g ON q.goal_id=g.id
+               WHERE g.question_workspace=? AND g.status='awaiting_answer'
+               AND g.session_id=q.session_id AND q.expires_at>? ORDER BY q.created_at""",
+            (self.workspace, time.time()))
+        return [dict(r, source="daemon", project="") for r in rows]
+
+    def resolve_question(self, qid: str, session: str, answer: str | None = None, *,
+                         cancel: bool = False, expire: bool = False) -> bool:
+        """Consume the request and checkpoint the result in the same transaction."""
+        if not (cancel or expire) and (not isinstance(answer, str) or not answer.strip() or len(answer) > 2000):
+            return False
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            row = self.db.execute(
+                """SELECT q.*,g.checkpoint FROM goal_questions q JOIN goals g ON q.goal_id=g.id
+                   WHERE q.id=? AND q.session_id=? AND g.session_id=q.session_id
+                   AND g.question_workspace=? AND g.status='awaiting_answer'""",
+                (qid, session, self.workspace)).fetchone()
+            if not row:
+                return False
+            gid = row["goal_id"]
+            now = time.time()
+            expired = row["expires_at"] <= now
+            if expire and not expired:
+                return False
+            if expired or cancel:
+                event = "question_expired" if expired else "question_cancelled"
+                self.db.execute(
+                    """UPDATE goals SET status='cancelled',checkpoint=NULL,finished_at=?,updated_at=?,
+                              pause_requested=0,error=? WHERE id=?""", (now, now, event, gid))
+            else:
+                state = json.loads(row["checkpoint"])
+                calls = state["messages"][-1]["tool_calls"]
+                if (len(calls) != 1 or calls[0]["name"] != "ask_user" or calls[0]["id"] != row["call_id"]):
+                    raise ValueError("Question does not match checkpoint")
+                receipt = Message("tool", "User clarification (no tool authorization): " + _scrub(answer.strip()),
+                                  tool_call_id=row["call_id"], name="ask_user")
+                state["messages"].append(asdict(receipt))
+                state["tool_calls"] += 1
+                last = state["last_tool_result"] = {"name": "ask_user", "ok": True}
+                self.db.execute(
+                    """UPDATE goals SET status=CASE WHEN pause_requested THEN 'paused' ELSE 'pending' END,
+                              pause_requested=0,checkpoint=?,checkpoint_at=?,last_tool_result=?,updated_at=?
+                       WHERE id=?""", (json.dumps(state), now, json.dumps(last), now, gid))
+                event = "question_answered"
+            self.db.execute("DELETE FROM goal_questions WHERE id=?", (qid,))
+            self._goal_event(gid, event, question_id=qid)
+        return expire or not expired
+
+    def expire_questions(self) -> None:
+        due = self.db.execute(
+            """SELECT q.id,q.session_id FROM goal_questions q JOIN goals g ON q.goal_id=g.id
+               WHERE g.question_workspace=? AND q.expires_at<=?""", (self.workspace, time.time())).fetchall()
+        for row in due:
+            self.resolve_question(row["id"], row["session_id"], expire=True)
 
     def can_delegate(self, gid: str) -> bool:
         return not self.db.execute(
@@ -269,10 +372,11 @@ class GoalQueue:
                 return None
             row = self.db.execute(
                 "SELECT * FROM goals WHERE status='pending' AND "
+                " (question_workspace IS NULL OR question_workspace=?) AND "
                 "NOT EXISTS (SELECT 1 FROM captain_edges e LEFT JOIN goals p ON p.id=e.needs "
                 "WHERE e.goal=goals.id AND p.status IS NOT 'done') AND "
                 "((? IS NULL AND coalesce(source,'') NOT LIKE 'captain:%') OR source=?) "
-                "ORDER BY priority DESC, created_at ASC LIMIT 1", (batch, batch)).fetchone()
+                "ORDER BY priority DESC, created_at ASC LIMIT 1", (self.workspace, batch, batch)).fetchone()
             if not row:
                 self.db.rollback()
                 return None
@@ -356,14 +460,14 @@ class GoalQueue:
             if paused:
                 cur = self.db.execute(
                     """UPDATE goals SET status=CASE WHEN status='pending' THEN 'paused' ELSE status END,
-                                        pause_requested=(status IN ('running','waiting_children')), updated_at=?
-                       WHERE id=? AND (status='pending' OR (status IN ('running','waiting_children') AND pause_requested=0))""",
+                                        pause_requested=(status IN ('running','waiting_children','awaiting_answer')), updated_at=?
+                       WHERE id=? AND (status='pending' OR (status IN ('running','waiting_children','awaiting_answer') AND pause_requested=0))""",
                     (now, gid))
             else:
                 cur = self.db.execute(
                     """UPDATE goals SET status=CASE WHEN status='paused' THEN 'pending' ELSE status END,
                        pause_requested=0,error=NULL,updated_at=?
-                       WHERE id=? AND (status='paused' OR (status='waiting_children' AND pause_requested))""", (now, gid))
+                       WHERE id=? AND (status='paused' OR (status IN ('waiting_children','awaiting_answer') AND pause_requested))""", (now, gid))
             row = self.db.execute(
                 "SELECT id,status,pause_requested,session_id FROM goals WHERE id=?", (gid,)).fetchone()
             if cur.rowcount:
@@ -445,6 +549,23 @@ class GoalQueue:
                       started_at,finished_at,session_id,result,error,attempts,worker_id,heartbeat_at,
                       pause_requested FROM goals ORDER BY created_at DESC LIMIT ?""", (limit,)).fetchall()]
 
+    def _mission_nodes(self, ids: list[str]) -> list[dict[str, Any]]:
+        """Only display fields. Never link private specialist transcripts."""
+        marks = ",".join("?" for _ in ids)
+        rows = self.db.execute(f"""
+            SELECT id, status, substr(goal,1,140) AS title, started_at, updated_at, finished_at,
+                   CASE WHEN coalesce(specialist,'')='' THEN session_id END AS session_id
+            FROM goals WHERE id IN ({marks})""", ids)
+        nodes = {r["id"]: dict(r, needs=[]) for r in rows}
+        approvals = self.db.execute(f"""
+            SELECT goal_id, min(id) AS id FROM approvals
+            WHERE status='pending' AND goal_id IN ({marks}) GROUP BY goal_id HAVING count(*)=1""", ids)
+        for request in approvals:
+            node = nodes.get(request["goal_id"])
+            if node and node["status"] == "awaiting_approval":
+                node["approval_id"] = request["id"]
+        return [nodes[key] for key in ids if key in nodes]
+
     def goal_history(self, gid: str, limit: int = 50, before: int | None = None) -> dict[str, Any] | None:
         limit = max(1, min(100, limit))
         rows = self.db.execute(
@@ -462,15 +583,15 @@ class GoalQueue:
         latest = rows[0]
         goal = {key: latest[key] for key in ("id", "status", "session_id", "attempts", "checkpoint_at")}
         if (latest["source"] or "").startswith("captain:"):
-            nodes = self.db.execute(
-                "SELECT id,status,substr(goal,1,140) AS title FROM goals WHERE source=? ORDER BY rowid",
-                (latest["source"],)).fetchall()
-            needs = {node["id"]: [] for node in nodes}
+            ids = [r["id"] for r in self.db.execute(
+                "SELECT id FROM goals WHERE source=? ORDER BY rowid", (latest["source"],))]
+            nodes = self._mission_nodes(ids)
+            needs = {node["id"]: node["needs"] for node in nodes}
             for edge in self.db.execute("SELECT e.* FROM captain_edges e JOIN goals g ON e.goal=g.id "
                                         "WHERE g.source=? ORDER BY e.rowid", (latest["source"],)):
-                needs[edge["goal"]].append(edge["needs"])
-            goal["mission"] = _scrub({"name": latest["source"][8:],
-                               "nodes": [dict(node, needs=needs[node["id"]]) for node in nodes]})
+                if edge["goal"] in needs:
+                    needs[edge["goal"]].append(edge["needs"])
+            goal["mission"] = _scrub({"name": latest["source"][8:], "nodes": nodes})
         if latest["specialist"]:
             goal["specialist"] = latest["specialist"].partition(":")[0]
         goal["pause_requested"] = bool(latest["pause_requested"])
@@ -481,6 +602,8 @@ class GoalQueue:
         goal["last_tool_result"] = json.loads(latest["last_tool_result"] or "null")
         if goal["status"] == "waiting_children" and goal["pause_requested"]:
             goal["pause_waiting_for"] = "children"
+        if goal["status"] == "awaiting_answer" and goal["pause_requested"]:
+            goal["pause_waiting_for"] = "answer"
         links = self.db.execute(
             """SELECT d.parent_id,d.child_id,g.status FROM goal_dependencies d JOIN goals g ON g.id=d.child_id
                WHERE d.parent_id=? OR d.child_id=? ORDER BY d.position""", (gid, gid)).fetchall()
@@ -489,6 +612,11 @@ class GoalQueue:
                 goal["parent_id"] = link["parent_id"]
             else:
                 goal.setdefault("children", []).append({"id": link["child_id"], "status": link["status"]})
+        if links and "mission" not in goal:
+            parent = goal.get("parent_id", gid)
+            ids = [parent] + [r["child_id"] for r in self.db.execute(
+                "SELECT child_id FROM goal_dependencies WHERE parent_id=? ORDER BY position", (parent,))]
+            goal["team"] = _scrub({"kind": "delegation", "nodes": self._mission_nodes(ids)})
         events = [{"seq": row["seq"], "kind": row["kind"], "at": row["at"], "details": json.loads(row["details"])}
                   for row in rows[:limit] if row["seq"] is not None]
         return {"goal": goal, "events": events, "next_before": events[-1]["seq"] if len(rows) > limit else None}
@@ -762,7 +890,7 @@ class Daemon:
         # showed one pass already reaches full recall, so dreaming on a timer with no new transcripts is waste).
         self.dream_min_new = (max(0, dream_min_new) if dream_min_new is not None
                               else int(getattr(cfg, "dream_min_new_transcripts", 5) or 0))
-        self.queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite")
+        self.queue = GoalQueue(Path(cfg.data_dir) / "daemon.sqlite", cfg.workspace)
         # Route goal results/approvals to a delivery channel when configured ([outbox] default_channel).
         self.outbox_channel = str(getattr(cfg.outbox, "default_channel", "user") or "user")
         self.worker_id = f"{__import__('socket').gethostname()}:{__import__('os').getpid()}:{uuid.uuid4().hex[:6]}"
@@ -774,6 +902,7 @@ class Daemon:
                       f"triggers: {len(self.queue.triggers())} · poll {self.poll_seconds}s[/]")
         while self.running:
             try:
+                self.queue.expire_questions()
                 self._enqueue_due()
                 recovered = self.queue.recover_stale(self.stale_claim_seconds)
                 if recovered:
@@ -917,12 +1046,19 @@ class Daemon:
                 allow = {"read_file", "list_dir", "glob_files", "grep_files", "web_search", "fetch_url",
                          "wikipedia_search", "arxiv_search", "read_document", "recall", "memory_stats",
                          "update_plan", "which", "list_skills", "read_skill", "list_workflows", "show_workflow"}
-        delegate = (self.durable_delegation and allow is None and self.queue.can_delegate(gid)
+        interactive = (bool(goal.get("question_workspace")) and goal["question_workspace"] == self.queue.workspace
+                       and goal["source"] in ("cli", "manual") and not goal["specialist"] and allow is None)
+        delegate = (not interactive and self.durable_delegation and allow is None and self.queue.can_delegate(gid)
                     and not goal["source"].startswith("approval:"))
+        extra = {"daemon_queue": self.queue, "goal_id": gid, "durable_delegation": delegate}
+        if interactive:
+            async def unsupported(ctx, question):
+                return ToolResult("No answer received. Ask one question alone with no background work.", is_error=True)
+            extra.update(ask_user=unsupported, question_timeout=QUESTION_TTL)
         agent = Agent(cfg, approvals=self._approvals(goal["id"]), max_iterations=self.cfg.max_iterations,
                       role="engineer" if goal["source"].startswith("child:") else "coordinator",
                       allow_tools=allow,
-                      extra={"daemon_queue": self.queue, "goal_id": gid, "durable_delegation": delegate})
+                      extra=extra)
         agent.events.subscribe(lambda ev: None)
         started = time.time()
         lease = asyncio.create_task(self._renew_lease(gid))
@@ -960,12 +1096,19 @@ class Daemon:
             async def prepare_tools(batch_id, state, background_active, registry):
                 nonlocal prepared_batch
                 calls = state["messages"][-1].tool_calls
-                if delegate and not background_active and len(calls) == 1 and calls[0].name == "delegate_goals":
-                    policy = await registry.execute("delegate_goals", calls[0].arguments, preview=True)
-                    if not policy.is_error:
-                        transition = self.queue.delegate(gid, self.worker_id, sess.id, state)
-                        if transition:
-                            return transition
+                if not background_active and len(calls) == 1:
+                    call = calls[0]
+                    park = None
+                    if interactive and call.name == "ask_user":
+                        park = self.queue.park_question
+                    elif delegate and call.name == "delegate_goals":
+                        park = self.queue.delegate
+                    if park:
+                        policy = await registry.execute(call.name, call.arguments, preview=True)
+                        if not policy.is_error:
+                            transition = park(gid, self.worker_id, sess.id, state)
+                            if transition:
+                                return transition
                 approvals = {row["call_index"]: row for row in self.queue.batch_approvals(gid, batch_id)}
                 decisions = {}
                 for index, call in enumerate(state["messages"][-1].tool_calls):
@@ -995,7 +1138,7 @@ class Daemon:
                 prepare = None if goal["source"].startswith("approval:") else prepare_tools
                 result = await agent.run(goal["goal"], session=sess, checkpoint=checkpoint, restore=restored,
                                          prepare_tools=prepare)
-            if result.stop_reason in ("paused", "lease_lost", "awaiting_approval", "waiting_children"):
+            if result.stop_reason in ("paused", "lease_lost", "awaiting_approval", "waiting_children", "awaiting_answer"):
                 console.print(f"[yellow]{result.stop_reason}[/] {gid}")
                 return
             if not self.queue.finish(gid, result=result.output, session_id=result.session_id,

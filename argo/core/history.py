@@ -21,6 +21,12 @@ def search_history(session, cfg, query: str) -> list[str]:
         raise ValueError("Invalid session source")
     # Rank exact phrases first, then distinct terms. Newer lines break ties.
     matches = []
+    # Reserve at most one slot for a whole compound ID. A trailing period
+    # counts as punctuation unless another identifier component follows it.
+    boundary = None
+    if re.fullmatch(r"[^\W_]+(?:[._-][^\W_]+)+", phrase):
+        boundary = re.compile(r"(?<![\w.-])" + re.escape(phrase) + r"(?![\w-]|\.\w)", re.I)
+    latest_whole = None
     fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
     with os.fdopen(fd, encoding="utf-8", errors="replace") as rows:
         for number, line in enumerate(rows, 1):
@@ -49,9 +55,16 @@ def search_history(session, cfg, query: str) -> list[str]:
             if len(matches) == 4 and rank <= matches[0][0]:
                 continue
             safe = redact_text(text)
+            whole = boundary.search(safe) if boundary else None
+            if whole:
+                pos = whole.start()
             start = max(0, (pos if pos >= 0 else min(hits)) - 240)
             excerpt = f"[turn-log:{number} {role}] {safe[start:start + 800]}"
+            if whole:
+                latest_whole = (rank, excerpt)
             heapq.heappush(matches, (rank, excerpt))
             if len(matches) > 4:
                 heapq.heappop(matches)
+    if latest_whole and latest_whole not in matches:
+        heapq.heapreplace(matches, latest_whole)
     return [text for _, text in sorted(matches, reverse=True)]

@@ -1,8 +1,40 @@
 # Implementation status
 
-Snapshot for 2026-12-26. The offline suite covers **541 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-28. The offline suite covers **594 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
+
+[Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
+blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)
+supports giving worktree reviewers the first 2,048 task characters. Later
+requirements can still be omitted from prose. An optional
+[explicit list](OPERATIONS.md#pass-explicit-requirements-to-a-child)
+survived all scripted delivery checks. The [conversation replay](../benchmarks/README.md#delegated-requirements-and-conversation-layout)
+also covers chronological history, grouped tools and visible errors.
+[Mission cards](gui/README.md#mission-view) link directly to blockers and
+show per-model session estimates when prices and usage are available.
+
+The [live routing pilot](../benchmarks/README.md#live-paired-routing) found
+no advantage over the best fixed model on eight inputs. Routing defaults
+remain unchanged.
+
+The [continuity and navigation comparisons](../benchmarks/README.md#continuity-routing-and-approval-navigation)
+support preserving the selected approval across refreshes. History lookup stays
+optional. The [paired orchestration screens](../benchmarks/README.md#paired-orchestration)
+cover Captain synthesis, supervisor retrieval and concurrent fallback.
+Worker, routing and circuit breaker defaults are unchanged.
+[History retrieval](../benchmarks/README.md#compound-identifiers) now preserves
+one whole compound identifier match within the four-excerpt limit.
+
+The [mission view](gui/README.md#mission-view) shows dependencies, parent
+and child goals, recorded model usage and direct session and approval links.
+Both [paced model comparisons](../benchmarks/README.md#paced-model-replication)
+completed with unchanged defaults.
+
+The [interactive workspace](OPERATIONS.md#supervise-work) supports opt-in
+questions alongside approvals and explains goal waits. Chat questions expire
+with the active turn or timeout. [Interactive daemon questions](OPERATIONS.md#durable-daemon-questions)
+survive restarts for up to 24 hours. They cannot authorize tools.
 
 [Nine delivery previews](ROADMAP.md#how-the-delivery-queue-fits-the-roadmap)
 include explicit route fallback, public review checks, a decision inbox,

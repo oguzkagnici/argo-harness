@@ -1,0 +1,178 @@
+{
+  "protocol": "97f7fd6",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "id": 0,
+      "kind": "retained",
+      "task": "Check the current port for worker-922131.",
+      "briefing": "Service worker-922131 deployment reviewed. Port 7051.",
+      "evidence": "[turn-log:4 user] Use port 33662 for worker-922131-backup only.\n[turn-log:3 user] Final decision for worker-922131: use port 7051.\n[turn-log:2 assistant] worker-922131 deployment is planned.",
+      "expected": "7051",
+      "original": {
+        "calls": [
+          {
+            "tool_count": 2,
+            "stop": "tool_calls",
+            "tokens": 502,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 502,
+        "correct": false
+      },
+      "explicit": {
+        "calls": [
+          {
+            "tool_count": 1,
+            "stop": "tool_calls",
+            "tokens": 525,
+            "answer": "",
+            "query": "worker-922131"
+          },
+          {
+            "tool_count": 0,
+            "stop": "stop",
+            "tokens": 345,
+            "answer": "7051"
+          }
+        ],
+        "queried": true,
+        "valid": true,
+        "tokens": 870,
+        "correct": true
+      }
+    },
+    {
+      "id": 1,
+      "kind": "omitted",
+      "task": "Review the current port for worker-108427.",
+      "briefing": "Service worker-108427 deployment reviewed.",
+      "evidence": "[turn-log:4 user] Use port 12776 for worker-108427-backup only.\n[turn-log:3 user] Final decision for worker-108427: use port 2812.\n[turn-log:2 assistant] worker-108427 deployment is planned.",
+      "expected": "2812",
+      "explicit": {
+        "calls": [
+          {
+            "tool_count": 1,
+            "stop": "tool_calls",
+            "tokens": 529,
+            "answer": "",
+            "query": "worker-108427"
+          },
+          {
+            "tool_count": 0,
+            "stop": "stop",
+            "tokens": 348,
+            "answer": "2812"
+          }
+        ],
+        "queried": true,
+        "valid": true,
+        "tokens": 877,
+        "correct": true
+      },
+      "original": {
+        "calls": [
+          {
+            "tool_count": 2,
+            "stop": "tool_calls",
+            "tokens": 522,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 522,
+        "correct": false
+      }
+    },
+    {
+      "id": 2,
+      "kind": "correction",
+      "task": "Check the current port for worker-450744.",
+      "briefing": "Service worker-450744 deployment reviewed. Port 16067.",
+      "evidence": "[turn-log:5 user] Use port 35601 for worker-450744-backup only.\n[turn-log:4 user] Final decision for worker-450744: use port 11121.\n[turn-log:3 assistant] worker-450744 deployment is planned.\n[turn-log:2 user] Use 16067 for worker-450744.",
+      "expected": "11121",
+      "original": {
+        "calls": [
+          {
+            "tool_count": 2,
+            "stop": "tool_calls",
+            "tokens": 501,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 501,
+        "correct": false
+      },
+      "explicit": {
+        "calls": [
+          {
+            "tool_count": 1,
+            "stop": "tool_calls",
+            "tokens": 571,
+            "answer": "",
+            "query": "worker-450744"
+          },
+          {
+            "tool_count": 0,
+            "stop": "stop",
+            "tokens": 387,
+            "answer": "11121"
+          }
+        ],
+        "queried": true,
+        "valid": true,
+        "tokens": 958,
+        "correct": true
+      }
+    },
+    {
+      "id": 3,
+      "kind": "absent",
+      "task": "Review the current port for worker-775905.",
+      "briefing": "Service worker-775905 deployment reviewed.",
+      "evidence": "[turn-log:3 user] Use port 62918 for worker-775905-backup only.\n[turn-log:2 assistant] worker-775905 deployment is planned.",
+      "expected": "UNKNOWN",
+      "explicit": {
+        "calls": [
+          {
+            "tool_count": 1,
+            "stop": "tool_calls",
+            "tokens": 531,
+            "answer": "",
+            "query": "worker-775905"
+          },
+          {
+            "tool_count": 0,
+            "stop": "stop",
+            "tokens": 275,
+            "answer": "UNKNOWN"
+          }
+        ],
+        "queried": true,
+        "valid": true,
+        "tokens": 806,
+        "correct": true
+      },
+      "original": {
+        "calls": [
+          {
+            "tool_count": 2,
+            "stop": "tool_calls",
+            "tokens": 530,
+            "answer": ""
+          }
+        ],
+        "queried": false,
+        "valid": false,
+        "tokens": 530,
+        "correct": false
+      }
+    }
+  ]
+}

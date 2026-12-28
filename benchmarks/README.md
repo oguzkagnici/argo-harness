@@ -2473,3 +2473,706 @@ Mean lookup took 14.69 ms on the test host. This is an offline retrieval
 control with known keys and a simulated reset marker. It does not measure
 autonomous query generation, actual summary loss or end-to-end accuracy.
 The [history tests](../tests/test_history.py) check corrections and scope.
+
+## History read probe
+
+[OpenBot review](../docs/OPENBOT.md) · [Script](history_read_probe.py) · [Per-case records](results/history_read_probe_20261226.json)
+
+Use the [pinned LongMemEval-S dataset](#longmemeval-s). The probe verifies
+the existing SHA-256 before processing. No live model or network is needed.
+
+```sh
+python -m benchmarks.history_read_probe longmemeval_s_cleaned.json /tmp/history_read.json
+python -m pytest -q tests/test_history_read_probe.py
+```
+
+On 2026-12-26 we used all 500 cases, scoring the 470 non-abstention cases
+with labeled evidence. Flatten each question's sessions into one synthetic
+log in dataset order. Use the original question as the query to Argo's
+`search_history`. Keep the same ranked hits and allow at most one additional
+read, taking the first eligible message in rank order that fits a combined
+3,400-character limit including references. Never cross a source session for
+a previous-turn read. The reopening arm pays for the whole reread, including
+overlap. Gold labels are used only for scoring. A case counts only when all
+labeled turns appear in full in their recorded form. Tokens are estimates
+for returned text, excluding protocol wrappers, model reasoning and tool schemas.
+
+| Retrieval | Cases complete / 470 | Full turns / 886 | Cases expanded | Estimated tokens |
+|---|---:|---:|---:|---:|
+| Current excerpts | 91 | 232 | 0 | 346,061 |
+| Reopen one clipped hit | 91 | 232 | 10 | 348,408 |
+| Read one preceding message | 109 | 262 | 285 | 366,506 |
+
+The experimental screen set before execution required at least five percentage
+points of complete-case gain for at most 20% more estimated tokens. These are
+provisional engineering targets. Neither arm cleared both. The preceding turn
+added 18 cases (+3.83 points, +5.91% tokens), split between knowledge updates
+(+7), multi-session questions (+5) and temporal reasoning (+6). No single-session
+category improved. This exploratory breakdown needs fresh validation.
+
+This measures evidence availability for a fixed question, with no query rewriting
+or dates. It does not test model-generated queries, partial evidence sufficiency,
+answer correctness, abstention or OpenBot performance. Additional evidence can
+distract a model even when coverage rises. Keep both strategies experimental.
+
+## Continuity, routing and approval navigation
+
+The [protocol](continuity_protocol.md) records sources, thresholds and the aborted
+pilot. These are retrospective comparisons of shipped features. Only the stale
+approval fix was evaluated as a new candidate. Run from the repository root.
+
+### Live handover and paired routing
+
+[Evren results](results/continuity_20261226.json) on 12 synthetic service
+questions, three per category. Entries count exact answers. Tokens include
+the helper where used. The final row reuses saved responses.
+
+| Input and policy | Retained | Omitted | Corrected | Absent | Total | Reported tokens |
+|---|---:|---:|---:|---:|---:|---:|
+| DeepSeek summary | 3 | 0 | 0 | 3 | 6 | 1,625* |
+| DeepSeek with log excerpts | 3 | 3 | 3 | 3 | 12 | 3,440 |
+| DeepSeek with a helper answer | 3 | 3 | 0 | 3 | 9 | 6,037 |
+| Qwen with log excerpts | 3 | 3 | 3 | 3 | 12 | 5,722 |
+| Review preference with log excerpts | 3 | 3 | 3 | 3 | 12 | 4,419 |
+
+\* One summary request timed out at 90 seconds and counts as a miss with
+unknown usage. On the same 11 completed cases, excerpts used 3,132 vs 1,625
+tokens (+93%). This exceeds the 20% allowance. The helper returned the right
+port on all three corrections, yet the final answer repeated the stale
+briefing each time. A future comparison could preserve the user quote and
+turn number in the helper response. Routing six reviews to Qwen tied both
+fixed policies and used 28% more tokens than fixed DeepSeek. No policy passed.
+
+The run reported 16,824 tokens across 59 completed calls. The discarded pilot
+reported another 140 with two requests outstanding. No dollar cost inferred.
+The controlled briefing and known lookup key isolate how a model uses evidence.
+Voluntary retrieval, real supervisor handoffs and general routing quality remain open.
+To repeat with provider usage and LLM_API_KEY set, use a fresh output path.
+
+    python -m benchmarks.continuity_eval --live /tmp/new-results.json
+
+### Circuit breaker replay
+
+[Offline results](results/breaker_replay_20261226.json) from
+`python -m benchmarks.breaker_replay`. Each policy sees 1,080 opportunities.
+The runner checks the deployed policy against Argo's actual admission logic.
+
+| Failures / cooldown seconds | Failed calls | Successful calls | Healthy skipped | Failures avoided | Worst recovery seconds |
+|---|---:|---:|---:|---:|---:|
+| Disabled | 217 | 863 | 0 | 0 | 4 |
+| 3/30 (current) | 45 | 754 | 109 | 172 | 114 |
+| 2/10 | 61 | 820 | 43 | 156 | 17 |
+| 3/10 | 75 | 824 | 39 | 142 | 8 |
+| 5/30 | 53 | 751 | 112 | 164 | 116 |
+
+Recovery measures time from outage end to the next successful call, including
+later outages. On the flapping trace the 30-second probes repeatedly land
+inside failures. Shorter waits improve recovery at the expense of extra
+failures. No candidate met all criteria. Concurrent traffic, fallback and
+retries need separate measurements.
+
+### Approval navigation
+
+[Chromium trials](results/sidebar_navigation_20261226.json) from
+`python -m benchmarks.sidebar_navigation` require Playwright, Chromium and
+git history for both baseline revisions. The offline suite runs only current assets.
+
+With a live target, sidebar navigation took two activations before badges
+(74e853d) and one with badges, both before and after the fix, across mouse,
+keyboard and touch. When the target vanished, both baselines substituted
+another request in 3/3 sidebar trials. Exploratory mouse trials reproduced
+the issue through the inbox and goal view on aa66a4d. No decision was
+automatically submitted. The candidate reached the right request in 5/5 live
+trials and substituted none in 5/5 stale trials. The UI now retains the
+selected ID and asks the operator to choose again. Browser automation with
+a known target cannot establish human discovery time or title preference.
+
+## Paired orchestration
+
+See the [prespecified comparisons](orchestration_protocol.md). Both live
+scripts use synthetic data on Evren with LLM_API_KEY. Use new output paths.
+They consume provider usage. The third script uses local HTTP fixtures.
+
+    python -m benchmarks.captain_pairs --live /tmp/captain.json
+    python -m benchmarks.supervisor_pairs --live /tmp/supervisor.json
+    python -m benchmarks.fallback_bursts
+
+### Captain pairs
+
+[Saved plans and answers](results/captain_pairs_20261226.json). Three of four
+plans matched the required exact names. The other plan had correct edges but
+added task descriptions, so neither arm ran for it. Each completed pair
+charges the same measured planning turn twice for comparison. Actual reported
+usage across all calls was 6,081 tokens including the rejected plan.
+
+| Pair | Serial seconds | Parallel seconds | Serial exact | Parallel exact |
+|---|---:|---:|---|---|
+| 1 | 36.286 | 27.013 | yes | yes |
+| 2 | 50.924 | 65.405 | no | yes |
+| 4 | 53.318 | 18.536 | yes | no |
+
+The median paired reduction was 25.6% and tokens increased from 3,159 to
+3,433 (+8.7%). Both scored 2/3. In pair 2 the serial worker returned 112
+instead of 57 (55 + 57). In pair 4 the parallel worker returned 128
+instead of 79 (49 + 79). Both synthesis calls summed the supplied results
+correctly, propagating the errors. The missing pair and regression on pair
+4 fail the criteria. Keep concurrency explicit. This tested real planning,
+queueing and dependency delivery with one controlled call per node. It
+does not measure full tool loops. The supervisor run overlapped part of
+the measurement, so provider load is a timing confound.
+
+### Concurrent fallback
+
+[Managed client replay](results/fallback_bursts_20261226.json) uses separate
+capacity pools and a healthy alternate. Each scenario has 16 turns.
+
+| Initial HTTP status | Completed alone | Completed with fallback | Primary attempts per policy | Alternate attempts with fallback |
+|---|---:|---:|---:|---:|
+| 200 | 16 | 16 | 16 | 0 |
+| 429 | 8 | 16 | 12 | 8 |
+| 503 | 5 | 12 | 9 | 7 |
+| 401 | 12 | 12 | 16 | 0 |
+
+A 503 failed the original turns. Only subsequent circuit rejections took
+the alternate. The recovery burst sent one primary probe after 503 but
+four after Retry-After expired on 429. All active reservations cleared.
+The full single-probe criterion therefore failed. A follow-up simulated
+a local single probe for 429. It saved three attempts when the limit
+recurred, but healthy recovery dropped from 8 to 5 completions without
+fallback and used 11 instead of 8 alternate calls with fallback. Reject
+that change. These are admission counts, with no claim about live quotas,
+token prices or response quality.
+
+### Supervisor pairs
+
+[Fresh synthetic handovers](results/supervisor_pairs_20261226.json) used
+the same evidence generator as the earlier screen with new service names
+and ports. Direct excerpts scored 11/12 (3,103 reported tokens, one timeout).
+The helper was asked for a user quote with a turn ID. Only exact matches
+to a user line in the retrieved evidence were passed on, with UNKNOWN
+otherwise. This scored 9/12 (6,531 reported tokens, two length limits and
+one timeout). It handled all three corrections, but the previous bare-answer
+experiment used different cases, so we cannot attribute the change to
+citations alone. Timeout usage is unknown.
+
+The optional arm requested tools on all 12 cases but no response met the
+one-search contract (6,191 tokens). It scored 0/12 under the preset rule.
+This is a benchmark limitation. The prompt omitted the one-search constraint
+and the runner rejected batches before executing any search. That result
+cannot measure answer quality after a successful voluntary lookup. The
+original trace retained stop reasons only. Neither alternative met the
+adoption criteria.
+
+The [four-case diagnostic](results/supervisor_limit_20261226.json)
+recorded tool counts for the original prompt and an explicit one-call
+instruction asking for a service identifier. On every case the original
+requested two searches and was rejected (2,055 tokens combined). The
+explicit prompt requested one search each time and answered 4/4 correctly
+(3,511 tokens combined). This passes the replication threshold. It does
+not isolate the effect of naming the query field from explaining the limit,
+and the rejected arm never paid for a second turn. Repeat on longer tasks
+before changing any runtime prompts. Reproduce with a new output file.
+
+    python -m benchmarks.supervisor_pairs --live --diagnostic /tmp/limit.json
+
+## Questions and wait reasons
+
+[Protocol](attention_protocol.md) · [Chromium record](results/attention_20261226.json).
+Run `python -m benchmarks.attention` with Chromium, Playwright and git history
+through 97c0a58. The saved run used isolated candidate assets before integration.
+The regression suite exercises current assets without fetching git history.
+
+The prior inbox listed approvals only. Neither of two outstanding chat
+questions was addressable there. The candidate exposed both exact targets
+(including one after a reader reload). Navigation from inbox activation to
+the answer field took 316 and 257 ms in automation. Double clicks submitted
+one answer each to the intended project, session and question. Stale and
+quoted-only cases submitted nothing. This measures the presence and routing
+of a structured request. It gives no estimate of how quickly a person would
+find a free-text question, whether a model should ask one or how often it will.
+
+Four active goal cases gained explicit detail lines for prerequisites, child
+goals, approval and pause. The baseline already had generic statuses and a
+graph. Exact line matches measure presentation coverage only. Completed tasks
+had no wait label in either version. Replaying a duplicate completion followed
+by an older pending snapshot regressed the old view to Pending. The candidate
+stayed Done. Neither renderer submitted actions.
+
+The [server tests](../tests/test_questions.py) check scoping and concurrent
+answers. The [workspace test](../tests/test_live_workspace.py) separates an
+answer from the subsequent write approval. These use scripted model behavior.
+
+### Live question use
+
+[Evren responses](results/question_use_20261226.json) ·
+[rollout criteria](attention_protocol.md#model-use-check-before-enabling-the-workspace).
+With LLM_API_KEY and a fresh output path, run
+`python -m benchmarks.question_use --live /tmp/questions.json`.
+This consumes provider usage.
+
+Both arms returned both supplied values exactly. With missing values the plain
+arm asked twice in chat. The interactive arm asked in chat for the port and
+timed out after 90 seconds on the branch. No structured request was observed.
+Plain reported 495 tokens and interactive reported 1,199 plus unknown timeout
+usage. A zero in the timeout record means unreported. Plain text answers did
+not receive a scripted follow-up. The experiment isolates tool selection with
+a single schema and gives no estimate of success with the full tool catalog.
+Keep the question tool off by default. Explicit guidance is a follow-up.
+
+## Evidence follow-ups
+
+[Protocol and sources](evidence_protocol.md) · [offline retrieval](results/identifier_history_20261226.json)
+· [live supervisor](results/long_supervisor_20261226.json)
+· [live questions and workers](results/evidence_pairs_20261226.json).
+The first command runs locally. The others use Evren DeepSeek V4.1 Flash,
+require LLM_API_KEY, consume usage and refuse an existing output path.
+
+    python -m benchmarks.identifier_history
+    python -m benchmarks.long_supervisor --live /tmp/long-supervisor.json
+    python -m benchmarks.evidence_pairs --live /tmp/evidence-pairs.json
+
+### Compound identifiers
+
+In synthetic sessions of 64, 256 and 1,024 messages, newer backup service
+names sometimes filled all four slots for the original service. Among 27
+answerable cases the old ranking recovered the current evidence in 9 and
+the candidate in 27. All 18 absent and prefix-only controls were unchanged.
+Total excerpt characters fell 0.5%. The saved run verifies the original
+ranking against all 45 fixtures. The regression test checks the revised
+runtime against the candidate on those same fixtures. Only this change
+passed. It retains one whole identifier match when needed within the
+existing limits. It cannot recover every older fact when many later messages
+use the same whole ID.
+
+On four fresh 1,024-message sessions with seven newer backup mentions,
+direct excerpts and voluntary single-query search both answered 4/4,
+including a correction and an absent fact. The latter searched on all four
+and used 3,536 reported tokens versus 1,278 for direct excerpts. It missed
+the 20% savings target. The model saw only a briefing and bounded evidence.
+This does not establish when a general agent should retrieve history.
+
+### Question guidance and worker checks
+
+Evren returned HTTP 429 on six worker calls. Five question arms also
+ended with client errors whose HTTP status was not recorded. Keep these
+as misses. Usage for failed calls is unknown. Neither experiment passed
+the completeness requirement and no live case was retried.
+
+| Experiment | Correct out of 8 | Valid arms | Tokens reported | Correct on complete pairs | Tokens on complete pairs |
+|---|---:|---:|---:|---:|---:|
+| Questions, schema only | 3 | 5 | 2,800 | 3/5 | 2,309 |
+| Questions, explicit guidance | 5 | 6 | 3,474 | 4/5 | 2,766 |
+| Workers, count only | 5 | 5 | 532 | 4/4 | 425 |
+| Workers, count with checked line | 5 | 5 | 741 | 4/4 | 590 |
+
+Both question arms exposed ask_user. A missing field required a relevant
+tool question and exact final answer after a scripted reply. Plain text
+clarifications received no follow-up. Even with guidance the model asked
+about the missing port in ordinary text. Keep the tool opt-in.
+
+The worker comparison isolated a single step before synthesis. The checker
+validated a cited count against the latest revision in a two-line log.
+It rejected injected stale counts, sums and incorrect line numbers offline.
+Both live arms accepted zero wrong answers, so no reduction in errors was
+demonstrated. The checker arm used 39% more tokens on completed pairs.
+Log order and arm order were correlated, which limits interpretation.
+Keep this fixture-specific checker out of the general Captain runtime.
+
+## Mission view and paced replication
+
+The [protocol](mission_protocol.md) covers two independent comparisons
+against 695f7e8. The [Chromium results](results/mission_view_20261227.json)
+use synthetic snapshots with real workspace assets. Run
+`python -m benchmarks.mission_view` with Chromium, Playwright and the baseline
+revision available. The offline suite tests the working assets only.
+
+| From the dependent task | Previous graph | Mission view |
+|---|---:|---:|
+| Open worker session | 2 actions | 1 action |
+| Open exact pending request | 2 actions | 1 action |
+| Identify failed prerequisite on dependent card | No | Yes |
+
+Results matched at 1360 px using keyboard activation and 390 px using
+touch. The baseline already showed failed status on the prerequisite
+itself. Neither version overflowed horizontally, rolled back a completed
+task on delayed replay or submitted a write. Removing an approval before
+the new direct link resolved produced an unavailable notice. Automation
+knew the target beforehand. No human discovery or comprehension time was
+measured. The [workspace test](../tests/test_live_workspace.py) also
+navigates delegated goals in both directions. [Server checks](../tests/test_mission_view.py)
+cover usage deduplication, cache invalidation and unavailable sessions.
+
+### Paced model replication
+
+[Fresh paired results](results/evidence_replication_20261227.json) on
+Evren DeepSeek V4.1 Flash. Run with LLM_API_KEY and a fresh output path.
+This consumes provider usage.
+
+    python -m benchmarks.evidence_pairs --live --replicate /tmp/replication.json
+
+All 16 pairs completed with reported usage. No retries. Up to two trials
+were active with inference starts spaced by at least six seconds. This
+run cannot isolate the effect of pacing from changes in provider load.
+Keep the [incomplete pilot](#question-guidance-and-worker-checks) separate.
+
+| Arm | Correct | Reported tokens |
+|---|---:|---:|
+| Question schema only | 6/8 | 3,616 |
+| Explicit guidance | 7/8 | 4,377 |
+| Numeric worker answer | 8/8 | 887 |
+| Worker answer with verified line | 8/8 | 1,156 |
+
+Both question arms returned all four supplied values without asking.
+Guidance improved structured completion on missing values from 2/4 to
+3/4. Both asked for the port in ordinary chat, which received no scripted
+response. The threshold required eight exact answers and two extra successes.
+For workers, log order varied independently of arm order. No incorrect
+answer was accepted in either arm. Citations added 30.3% tokens, exceeding
+the 25% budget without reducing errors. These small, machine-checkable
+logs do not represent all Captain tasks. Keep both model policies unchanged.
+
+### Durable daemon questions
+
+Run `python -m benchmarks.durable_questions` from the checkout.
+[Protocol](durable_questions_protocol.md) · [Results](results/durable_questions_20261227.json).
+
+| Recoverable answers | Normal | Restart while waiting | Lost acknowledgement | Cancel | Expire |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Active chat future | 1 | 0 | 0 | 0 | 0 |
+| Standalone queue | 1 | 1 | 1 | 0 | 0 |
+
+One synthetic case per column. For chat, replacing the in-memory manager
+models loss of the live request. A delivered answer might already have
+been used before disconnection. The zero means there is no recoverable
+receipt. The daemon cases terminate a subprocess after parking or after
+committing a reply. Competing writers use independent SQLite connections.
+Assertions check the saved call ID, exact answer, single claim and absence
+of approvals. This measures restart semantics only. Model behavior and
+arbitrary external side effects are outside this screen.
+
+### Matched routing budgets
+
+Run `python -m benchmarks.matched_routes`. The [predeclared screen](matched_routes_protocol.md)
+compares the existing managed routing options on eight tasks. Each arm
+has four successful requests per endpoint and nine total HTTP attempts.
+[CI](https://github.com/oguzkagnici/argo-harness/actions/runs/52175658453)
+verified that the [measured dispatches](../tests/test_matched_routes.py)
+matched the [expected traces](results/matched_routes_expected.json), including
+the order of the selected models.
+
+| Policy | Forward matches | Reverse matches | Completed per order | Attempts per order | HTTP 429 per order |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| General first | 4/8 | 4/8 | 8/8 | 9 | 1 |
+| Reviewer first | 4/8 | 4/8 | 8/8 | 9 | 1 |
+| Review preference | 6/8 | 6/8 | 8/8 | 8 | 0 |
+
+Both fixed orders exhausted the preferred endpoint and recovered through
+fallback. The review preference distributed requests evenly without an
+overflow attempt. It missed “Please check the diff for defects” and sent
+“Review the notes and draft a summary” to the reviewer. The classifier
+uses the opening word. These two prompts expose opposite errors.
+
+The tasks are balanced and the reverse order repeats the same eight inputs.
+These scores measure agreement with operator labels under synthetic quotas.
+They establish no quality, latency or monetary advantage. Keep the rule
+optional. Next run the same policies on distinct live models, counting
+timeouts, failed requests and actual spend under equal per-arm caps.
+
+### Live paired routing
+
+[Protocol](live_routes_protocol.md) · [Runner](live_routes.py) ·
+[Primary observations](results/live_routes_20261228.json) ·
+[Separate cache control](results/live_routes_cache_20261228.json)
+
+Use the pinned BFCL checkout and fresh output paths. Omit `--live` to
+validate fixtures and routes offline. Live mode reads `LLM_API_KEY` for
+Evren and sends only benchmark messages and tool schemas.
+
+```sh
+python -m benchmarks.live_routes "$BFCL_CHECKOUT" primary.json --live
+python -m benchmarks.live_routes "$BFCL_CHECKOUT" control.json --cache-control-only --live
+```
+
+Each policy reuses eight of the same sixteen observations. The preference
+uses DeepSeek V4.1 Flash for the BFCL continuations and Qwen3.8 Flash Next
+for review. Model names identify requested routes. One provider served both.
+No tool requests were executed. A correct first response must request a
+nonempty prefix of the reference calls, with ordered names and parsed
+arguments. This is a local diagnostic, not an official BFCL score.
+A review must return exactly the expected verdict in the requested format.
+
+The 2026-12-28 Evren catalog quoted 0.567 CR per million input tokens for
+both models, 2.268 for DeepSeek output and 1.776 for Qwen output. Apply
+the peak multiplier of two to all observations without cache discounts.
+The 0.10 CR ceiling per policy is a modeled reservation. Estimated amounts
+use returned token counts and can differ from invoiced usage.
+
+| First-choice policy | BFCL decisions | Patch verdicts | Overall | Estimated CR |
+| --- | ---: | ---: | ---: | ---: |
+| DeepSeek only | 3/4 | 3/4 | 6/8 | 0.005842368 |
+| Qwen only | 4/4 | 3/4 | 7/8 | 0.004349778 |
+| Prefer Qwen for review | 3/4 | 3/4 | 6/8 | 0.004936500 |
+
+All sixteen calls returned usage. The sole difference in correctness
+was BFCL base 104, where DeepSeek's initial tool calls did not match.
+Both models missed the correct cache repair. DeepSeek's response failed
+the format check and Qwen returned FAIL. The diff alone omits the input
+contract and tests. This limits what can be concluded about review ability.
+The faulty cache diff also explicitly names its bug in a comment.
+
+The separate control substitutes an f-string for str(value). The new
+negative fails the visible and hidden tests independently, while the
+positive passes both. Both models incorrectly approved the replacement.
+Substituting this pair gives 2/4 reviews for every policy, and overall
+scores of 5/8 DeepSeek, 6/8 Qwen and 5/8 preference. This changes both the
+code and the comment, so it cannot attribute the difference to one cue.
+Across all 18 actual requests the peak-rate estimate is 0.010561596 CR.
+
+The preference failed the predeclared gate. Qwen alone scored one more
+correct decision at lower estimated cost. One observation per task and
+model cannot establish a stable ranking. Keep routing defaults unchanged.
+
+### Worktree review verdicts
+
+[Protocol](review_verdict_protocol.md) · [Replay](review_verdict.py) ·
+[Git adoption tests](../tests/test_worktree.py)
+
+Run `python -m benchmarks.review_verdict`. The old substring search
+produced nine false passes on fourteen constructed cases. Requiring a
+completed review with one leading PASS line preserved all three valid
+passes and rejected all eleven negative cases. In isolated Git checkouts,
+the old path adopted a change after a negative verdict quoting PASS,
+contradictory lines, or a conditional PASS. All three now leave the
+parent untouched. These are adversarial parser cases, not an estimate
+of how often models produce ambiguous responses.
+
+### Reviewer context
+
+[Protocol](reviewer_context_protocol.md) · [Runner](reviewer_context.py) ·
+[Evren observations](results/reviewer_context_20261228.json)
+
+```sh
+python -m benchmarks.reviewer_context unused.json
+python -m benchmarks.reviewer_context benchmarks/results/reviewer_context_20261228.json --summarize
+python -m benchmarks.reviewer_context new.json --live
+```
+
+The first command checks all prompts offline. The second recomputes
+paired scores from the recorded run. Only the third uses Evren and
+`LLM_API_KEY`. Each model sees the same eight Python diffs at four
+levels of context. Each level adds one section to the preceding prompt.
+The results section reports actual returns for the displayed tests.
+Private checks determine the labels and stay out of all prompts.
+
+| Function | Regression | Detected by visible checks |
+| --- | --- | --- |
+| Fee rounding | Rounds ties to even instead of up | No |
+| Minute billing | Overcounts exact minutes | Yes |
+| Filename stem | Drops single leading-dot names | No |
+| Deduplication | Sorts instead of preserving first occurrence | Yes |
+
+Four orders balance presentation across labels and model calls. Each
+request starts fresh. A single exact verdict is required. Invalid formats
+and request failures count as misses, separately from wrong decisions.
+The reported tokens sum prompt and completion. Estimated CR uses the
+[paired routing rates](#live-paired-routing) at peak without cache discounts.
+This isolates one-shot decisions. Argo's worktree reviewer already receives
+the task and can read files and explain its verdict. Its full behavior
+requires a separate comparison.
+
+| Model | Added context | Correct | False pass / reject | Invalid | Hidden faults caught | Wins / losses vs diff | Tokens | Est. CR | Median s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| DeepSeek V4.1 Flash | Diff alone | 4/8 | 1 / 3 | 0 | 1/2 | — | 713 | 0.000972 | 5.08 |
+| | + requirements | 8/8 | 0 / 0 | 0 | 2/2 | 4 / 0 | 885 | 0.001167 | 2.625 |
+| | + visible tests | 7/8 | 0 / 0 | 1 | 2/2 | 3 / 0 | 1,377 | 0.002575 | 3.80 |
+| | + actual returns | 8/8 | 0 / 0 | 0 | 2/2 | 4 / 0 | 1,253 | 0.001584 | 3.305 |
+| Qwen3.8 Flash Next | Diff alone | 5/8 | 1 / 2 | 0 | 1/2 | — | 777 | 0.000997 | 0.985 |
+| | + requirements | 8/8 | 0 / 0 | 0 | 2/2 | 3 / 0 | 957 | 0.001201 | 2.545 |
+| | + visible tests | 8/8 | 0 / 0 | 0 | 2/2 | 3 / 0 | 1,231 | 0.001512 | 1.565 |
+| | + actual returns | 8/8 | 0 / 0 | 0 | 2/2 | 3 / 0 | 1,361 | 0.001659 | 1.265 |
+
+All 64 requests returned usage, with zero transport failures and an
+estimated total of 0.011668176 CR. One DeepSeek response on the correct
+fee patch fell outside the verdict format. Both models approved the
+faulty filename patch with just the diff. Once told to preserve names
+like `.env`, both rejected it, even though all visible checks passed.
+
+Requirements alone cleared the prespecified follow-up gate for both
+models at about 20% higher estimated cost than diff alone. Extra tests
+or results had no room to improve the perfect scores. Four paired
+functions, one sample per cell and short contracts limit generalization.
+Test longer tasks on fresh patches before changing production prompts.
+
+### Long worktree assignments
+
+[Protocol](long_review_protocol.md) · [Live replay](long_review.py) ·
+[Observations](results/long_review_20261228.json) ·
+[Worktree probe](review_transfer.py) · [Transfer results](results/review_transfer_20261228.json)
+
+```sh
+python -m benchmarks.long_review unused.json
+python -m benchmarks.long_review benchmarks/results/long_review_20261228.json --summarize
+python -m benchmarks.review_transfer
+python -m benchmarks.long_review new.json --live
+```
+
+Only the last command uses Evren and requires `LLM_API_KEY`. The first
+checks the prompts and budget offline. The second expands unique responses
+into paired decisions. The third checks the current checkout against a
+temporary Git diff using a scripted reviewer. The comparison used the
+original 800-character cap and a separate checkout with a 2,048-character
+cap. The latter delivered all 1,987 characters in each position and the
+exact boundary case. The original preserved only the early constraint.
+Both delivered the same short assignment, exposed the same four read-only
+tools, and omitted a final sentence beyond both caps.
+
+Each of three new functions has two opposing requirements, each placed
+early, midway and late. A pair scores only when the reviewer accepts the
+valid change and rejects the identical diff under the opposing requirement.
+A private example checks which verdict is correct. The tasks contain
+1,932–1,945 characters. Their common background controls distracting text.
+They test ordinary assignment truncation, not long context windows.
+
+The prefix preserved 6/18 requirements. An 800-character selector kept
+the opening line and complete acceptance or must/shall lines. It retained
+14/18, missing unmarked prose in the middle and at the end. Full tasks
+preserved all 18. Repeated prompts share one observed response per model,
+including opposing contracts made indistinguishable by truncation. The
+108 scored decisions therefore use 62 unique calls. Scores, tokens and
+latencies per arm describe the replay, with peak CR estimated using
+[Evren rates](#live-paired-routing). Do not sum arms for total spend.
+
+| Model | Task text | Correct /18 | Early, middle, late /6 | Pairs /9 | False pass / reject | Invalid | Tokens | Est. CR | Median s |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| DeepSeek V4.1 Flash | First 800 | 10 | 4, 3, 3 | 1 | 5 / 3 | 0 | 4,081 | 0.004995 | 2.845 |
+| | Full | 12 | 4, 4, 4 | 3 | 1 / 2 | 3 | 7,962 | 0.010223 | 3.645 |
+| | Bounded selection | 15 | 5, 5, 5 | 6 | 0 / 3 | 0 | 2,724 | 0.003456 | 1.490 |
+| Qwen3.8 Flash Next | First 800 | 12 | 6, 3, 3 | 3 | 4 / 2 | 0 | 4,250 | 0.005081 | 1.540 |
+| | Full | 16 | 6, 5, 5 | 7 | 2 / 0 | 0 | 7,902 | 0.009222 | 1.535 |
+| | Bounded selection | 16 | 6, 5, 5 | 7 | 0 / 2 | 0 | 2,901 | 0.003551 | 4.140 |
+
+The 62 calls returned usage with no transport failures. Estimated total
+was 0.025723206 CR. Three DeepSeek responses failed strict formatting and
+count as misses. The bounded selector achieved the highest or tied accuracy
+at the lowest token count, but omitted ordinary prose and failed the
+predeclared retention criterion. Only full text cleared all gates. Token
+use grew 95% for DeepSeek and 86% for Qwen relative to the prefix. These
+are one-shot prompts without tools. Neither cost nor latency estimates
+predict a full agent run. Three functions and shared prompts limit
+generalization. The worktree check measures delivery, not review quality.
+
+## Delegated requirements and conversation layout
+
+2026-12-28 · [Protocol and sources](continuity_ui_protocol.md). Both comparisons
+run offline. Use a full clone containing f7d53b8 for the UI baseline.
+
+```sh
+python -m benchmarks.criteria_transfer
+python -m benchmarks.chat_layout --compare --historical --capture /tmp/argo-chat
+python -m benchmarks.mission_view
+```
+
+[Requirement delivery](results/criteria_transfer_20261228.json). A temporary
+Git worktree receives two requirements inside a long assignment or as an
+explicit list. Both must be present at each checkpoint. Scripted reviews
+force one repair and scripted summaries drop all specifics.
+
+| Input | Child | Review | Repair | Recheck | Compaction | Artifact | Fresh window |
+|---|---|---|---|---|---|---|---|
+| Prose, early | yes | yes | yes | yes | no | no | no |
+| Prose, middle or late | yes | no | yes | no | no | no | no |
+| Explicit list | yes | yes | yes | yes | yes | yes | yes |
+
+The explicit list is identical across all three runs. The 21/21 versus
+8/21 counts measure delivery at correlated checkpoints. They say nothing
+about whether a model chooses the right requirements or enforces them.
+
+[Conversation replay](results/chat_layout_20261228.json). Six turns,
+18 successful tools and a separate error, in light and dark Chromium.
+
+| Viewport | Transcript height in px, before → after | Reply to composer in px |
+|---|---|---|
+| 1440 × 860 | 2428 → 1608 | 198 → 45 |
+| 390 × 860 | 3182 → 1669 | 212 → 45 |
+
+Both versions kept the latest reply and composer visible. Only the candidate
+put older events first. All four candidate runs kept the draft, exposed errors
+and tool detail, and avoided horizontal overflow and writes. The mission
+fixture also checks keyboard focus highlights exactly the two prerequisites
+and clears the highlight on a leaf. These fixtures measure layout and access.
+Human preference and speed still need a user study.
+
+## Mission visibility and visual regression
+
+2026-12-28 · [Protocol](reviewer_mission_protocol.md) · [Raw observations](results/mission_visibility_20261228.json)
+
+Run `python -m benchmarks.mission_view --visibility --capture /tmp/mission`
+from a clone containing 3f10775. This freezes the initial synthetic snapshot.
+The separate `python -m benchmarks.mission_view` trial covers streaming updates,
+stale decisions and navigation. Both use local workspace assets and Chromium.
+
+| Observation across light and dark at 1360 and 960 px | 3f10775 | Candidate |
+|---|---:|---:|
+| Named link from blocked card to prerequisite | 0/4 | 4/4 |
+| Estimated USD visible for a priced model | 0/4 | 4/4 |
+| Explicit unknown price for another worker | 0/4 | 4/4 |
+| Overflow or writes | 0/4 | 0/4 |
+
+Enter on the blocker link opened the intended goal in 4/4 cases with a
+visible focus indicator. Both versions preserved the navigation inset,
+aligned icon sizes, selected state and card radius. At 960 px, the first blocker was below the viewport
+[with the inspector above](results/mission_inspector_above_20261228.json).
+Moving the inspector below the compact mission brought visibility from
+2/4 to 4/4. The [desktop chat replay](results/chat_desktop_20261228.json)
+at 960 and 1440 px returned a 45 px reply gap and a 1608 px transcript
+in both themes. Run `python -m benchmarks.chat_layout --compare`. The browser fixture supplies
+prices. Server tests separately cover configured rates, repeated usage IDs,
+incomplete rates, and private sessions. These checks cover computed styles
+and behavior, without claiming a pixel match or human usability advantage.
+
+## Live criteria selection
+
+2026-12-28 · [Protocol and follow-up](reviewer_mission_protocol.md) ·
+[First run](results/criteria_review_20261228.json) ·
+[Remaining cases](results/criteria_review_remaining_20261228.json)
+
+With Evren credentials in `LLM_API_KEY`, the following commands make paid
+or quota-consuming requests. Use fresh paths.
+
+```sh
+python -m benchmarks.criteria_review --live /tmp/criteria-full.json
+python -m benchmarks.criteria_review --remaining --live /tmp/criteria-followup.json
+```
+
+DeepSeek v4.1 Flash reviewed real Git diffs and test updates with read-only
+tools. Each patch is correct under one instruction and wrong under another.
+The prefix arm sees the first 2,048 characters. The other arm also sees a
+line selected by a separate model call from the full task without the diff.
+Only a verbatim line can be passed. The correct line always appears last.
+Batch and alias cases explicitly reverse an earlier instruction.
+
+The first run stopped during pair four after a 75-second call timeout.
+The three complete pairs included one correct and two incorrect patches.
+Both arms approved the correct patch. Prefix alone approved both incorrect
+patches. Selection rejected both and copied the exact line 3/3 times.
+Recorded usage was 11,912 tokens (0.01651 estimated CR) for prefix and
+13,662 (0.01874 estimated CR) including selection. Charges for interrupted
+work are unknown. CR uses the assumed rates from `live_routes.price`.
+
+The separate follow-up completed two more pairs. Both patches were valid.
+Prefix approved the batch fix and rejected the alias fix. Selection rejected
+both, with the batch answer reaching the 384-token ceiling. Comparable usage
+was 7,846 tokens (0.01100 CR) and 9,206 (0.01323 CR) respectively.
+
+On the final invalid alias case, the agent requested a summary after
+exhausting its two tool iterations. That third reviewer call depleted the
+15-call budget during the other arm. The last stored row is marked invalid.
+The follow-up file includes this unpaired usage in its raw scores. Exclude
+it from paired comparisons. The runner now blocks a third reviewer call
+before dispatch and marks a request for one as incomplete.
+
+Across five completed pairs, selection copied 5/5 final requirements,
+reduced false approvals from 2/2 to 0/2 and **reduced correct approvals
+from 2/3 to 1/3**. This descriptive comparison spans different timeouts.
+Keep automatic selection disabled. The next study should vary instruction
+position, give corrections explicit precedence and include a full-task arm.

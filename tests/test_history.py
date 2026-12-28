@@ -32,3 +32,36 @@ async def test_handoff_evidence(tmp_path):
     session.path.unlink()
     session.path.symlink_to(next(tmp_path.glob("*.jsonl")))
     assert (await _search_history(ctx, "deploy port")).is_error
+
+
+def test_identifier_rescue_against_prespecified_histories():
+    import json
+    from pathlib import Path
+
+    from benchmarks.identifier_history import run
+
+    saved = Path(__file__).resolve().parents[1] / "benchmarks/results/identifier_history_20261226.json"
+    before = json.loads(saved.read_text())
+    after = run()
+    assert before["passes"] and all(r["matches_baseline"] for r in before["records"])
+    assert all(r["matches_candidate"] for r in after["records"])
+    for report in (before, after):
+        for row in report["records"]:
+            del row["matches_baseline"], row["matches_candidate"]
+    assert before == after
+
+
+def test_identifier_excerpt_and_redaction(tmp_path):
+    from argo.core.history import search_history
+
+    cfg = ArgoConfig(session_dir=tmp_path, workspace=tmp_path)
+    session = Session.create(cfg)
+    session.log_message(Message("user", "job-42-aux " + "." * 900 + " Use JOB-42. Bearer privatecredentials"))
+    session.log_message(Message("assistant", "job-42 internal", internal=True))
+    session.log_tool("search_history", {}, "recursive job-42", False)
+    for suffix in (".beta", "_other", "-old", "0", "-aux"):
+        session.log_message(Message("assistant", "job-42" + suffix))
+    hits = search_history(session, cfg, "job-42")
+    assert len(hits) == 4 and "Use JOB-42." in hits[-1]
+    assert all(word not in "\n".join(hits) for word in ("privatecredentials", "internal", "recursive"))
+    assert "job-42-aux" in hits[0]
