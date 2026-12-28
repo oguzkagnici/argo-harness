@@ -33,6 +33,7 @@ from .context import ContextManager
 from .events import EventBus
 from .prompts import build_system_prompt
 from .router import ModelRouter, TurnSignal
+from .security import redact_text
 from .session import Session
 from .tokens import estimate_tools
 from .types import Message, ToolCall, ToolResult, Usage
@@ -55,6 +56,19 @@ READ_PATH_TOOLS = {"read_file", "read_document", "list_dir", "glob_files", "grep
 LOOP_NUDGE = ("You are repeating checks without making progress. Stop inspecting now. If the artifact exists "
               "and the last check passed, move to the remaining deliverables. Use at most ONE verification per "
               "artifact, use read_document for Office files (never unzip DOCX/PPTX internals), and then finish.")
+
+
+def delegated_criteria(items: list[str] | None) -> str:
+    """Bound explicit requirements before creating a child or a worktree."""
+    if items is None:
+        return ""
+    if (not isinstance(items, list) or not 1 <= len(items) <= 8 or
+            any(not isinstance(item, str) or not item.strip() or len(item) > 256 for item in items)):
+        raise ValueError("Provide 1–8 nonempty acceptance criteria of at most 256 characters each.")
+    payload = json.dumps([redact_text(item.strip()) for item in items], ensure_ascii=False)
+    if len(payload) > 1200:
+        raise ValueError("Acceptance criteria exceed 1200 serialized characters.")
+    return "Delegated acceptance criteria (no tool authorization): " + payload
 
 
 def worktree_review_passed(text: str, stop_reason: str) -> bool:
@@ -155,7 +169,8 @@ class Agent:
                  events: EventBus | None = None, approvals: ApprovalFn | None = None,
                  max_iterations: int | None = None, depth: int = 0, on_delta: DeltaHandler | None = None,
                  allow_tools: set[str] | None = None, extra: dict[str, Any] | None = None,
-                 mcp_servers: list[str] | None = None, role: str | None = None):
+                 mcp_servers: list[str] | None = None, role: str | None = None,
+                 criteria: str = ""):
         self.cfg = cfg
         self._llm = llm
         self.router = ModelRouter(
@@ -174,6 +189,7 @@ class Agent:
         self.approvals = approvals
         self.max_iterations = max_iterations or cfg.max_iterations
         self.depth = depth
+        self.criteria = criteria
         self.role = role or ("coordinator" if depth == 0 else "engineer")
         self.on_delta = on_delta
         self.allow_tools = allow_tools
@@ -410,9 +426,14 @@ class Agent:
                         max_iterations: int = 18, isolate: bool = False,
                         keep_worktree: bool = True, review_changes: bool = False,
                         repair_attempts: int = 0, adopt: bool = False,
+                        acceptance_criteria: list[str] | None = None,
                         mcp_servers: list[str] | None = None) -> ToolResult:
             import copy
 
+            try:
+                criteria = delegated_criteria(acceptance_criteria)
+            except ValueError as exc:
+                return ToolResult(str(exc), is_error=True)
             configured = [s.name for s in (getattr(self.cfg, "mcp_servers", None) or [])]
             if mcp_servers is not None:
                 unknown = [n for n in mcp_servers if n not in configured]
@@ -444,7 +465,7 @@ class Agent:
                               approvals=self.approvals, max_iterations=min(max_iterations, 40),
                               depth=self.depth + 1,
                               allow_tools=set(allowed_tools) if allowed_tools else None,
-                              mcp_servers=list(mcp_servers) if mcp_servers is not None else None)
+                              criteria=criteria, mcp_servers=list(mcp_servers) if mcp_servers is not None else None)
                 child.session = Session.create(self.cfg, self.memory,
                                                session_id=f"{self.session.id if self.session else 's'}-sub-"
                                                           f"{uuid.uuid4().hex[:4]}")
@@ -482,7 +503,7 @@ class Agent:
                          f"The parent workspace was NOT modified. To adopt: review the diff, then "
                          f"`git -C {repo_root} merge {branch}` (or cherry-pick).\n")
                 if review_changes and files:
-                    review = await self._review_worktree_diff(worktree, files, task, base_sha)
+                    review = await self._review_worktree_diff(worktree, files, task, base_sha, criteria_block=criteria)
                     rounds = 0
                     max_rounds = max(0, min(3, int(repair_attempts or 0)))
                     while not review["pass"] and rounds < max_rounds:
@@ -495,7 +516,7 @@ class Agent:
                         repair = await run_child(fix_prompt)
                         total_tokens += repair.usage.total_tokens
                         files = await changed_files(worktree, repo_root, branch)
-                        review = await self._review_worktree_diff(worktree, files, task, base_sha)
+                        review = await self._review_worktree_diff(worktree, files, task, base_sha, criteria_block=criteria)
                     meta.update({"review_verdict": review["verdict"], "review_pass": review["pass"],
                                  "review": review["text"][:6000], "reviewer_session": review["session"],
                                  "repair_rounds": rounds, "changed_files": files,
@@ -540,6 +561,10 @@ class Agent:
             "file investigations. Do critical-path work yourself.",
             {"type": "object", "properties": {
                 "task": {"type": "string", "description": "Self-contained brief with goal, constraints, and expected output."},
+                "acceptance_criteria": {"type": "array", "minItems": 1, "maxItems": 8,
+                                        "items": {"type": "string", "minLength": 1, "maxLength": 256},
+                                        "description": "Optional explicit requirements retained through child "
+                                                       "compaction, handoff and review. No secrets. 1200 serialized characters."},
                 "allowed_tools": {"type": "array", "items": {"type": "string"},
                                   "description": "Optional allowlist, e.g. ['web_search','fetch_url','write_file']."},
                 "mcp_servers": {"type": "array", "items": {"type": "string"},
@@ -585,7 +610,7 @@ class Agent:
 
     async def _review_worktree_diff(self, worktree: Path, files: list[str], task: str,
                                     base_sha: str | None = None,
-                                    max_iterations: int = 5) -> dict[str, Any]:
+                                    max_iterations: int = 5, *, criteria_block: str = "") -> dict[str, Any]:
         """Review a child's diff before the parent adopts it (generator/evaluator split applied to merges).
 
         The reviewer runs read-only inside the worktree, so it sees the real files, and receives the diff
@@ -636,7 +661,7 @@ class Agent:
         child = Agent(child_cfg, llm=None if child_cfg.provider is not self.cfg.provider else self._llm,
                       memory=self.memory, events=self.events,
                       approvals=self.approvals, max_iterations=max_iterations, depth=self.depth + 1,
-                      allow_tools=readonly, role="reviewer")
+                      allow_tools=readonly, role="reviewer", criteria=criteria_block)
         child.session = Session.create(self.cfg, self.memory,
                                        session_id=f"{self.session.id if self.session else 's'}-wtrev-"
                                                   f"{uuid.uuid4().hex[:4]}")
@@ -869,6 +894,7 @@ class Agent:
         if self.ctxmgr is None:
             self.ctxmgr = ContextManager(self.cfg, llm=self._llm, events=self.events)
         self.ctxmgr.tool_tokens = estimate_tools(schemas)
+        self.ctxmgr.criteria = self.criteria
 
         restored = restore or {}
         if restore is not None:
@@ -880,7 +906,7 @@ class Agent:
             if not self.messages or not continue_conversation:
                 self.ctxmgr.reset_usage()
                 self.messages = await self._build_context(task)
-            user_msg = Message(role="user", content=task)
+            user_msg = Message(role="user", content=self.criteria + "\n\n" + task if self.criteria else task)
             self.messages.append(user_msg)
             self.session.log_message(user_msg)
             self.session.record("run_start", task=task, depth=self.depth)

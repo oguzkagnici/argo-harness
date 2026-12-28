@@ -3060,3 +3060,44 @@ use grew 95% for DeepSeek and 86% for Qwen relative to the prefix. These
 are one-shot prompts without tools. Neither cost nor latency estimates
 predict a full agent run. Three functions and shared prompts limit
 generalization. The worktree check measures delivery, not review quality.
+
+## Delegated requirements and conversation layout
+
+2026-12-28 · [Protocol and sources](continuity_ui_protocol.md). Both comparisons
+run offline. Use a full clone containing f7d53b8 for the UI baseline.
+
+```sh
+python -m benchmarks.criteria_transfer
+python -m benchmarks.chat_layout --compare --capture /tmp/argo-chat
+python -m benchmarks.mission_view
+```
+
+[Requirement delivery](results/criteria_transfer_20261228.json). A temporary
+Git worktree receives two requirements inside a long assignment or as an
+explicit list. Both must be present at each checkpoint. Scripted reviews
+force one repair and scripted summaries drop all specifics.
+
+| Input | Child | Review | Repair | Recheck | Compaction | Artifact | Fresh window |
+|---|---|---|---|---|---|---|---|
+| Prose, early | yes | yes | yes | yes | no | no | no |
+| Prose, middle or late | yes | no | yes | no | no | no | no |
+| Explicit list | yes | yes | yes | yes | yes | yes | yes |
+
+The explicit list is identical across all three runs. The 21/21 versus
+8/21 counts measure delivery at correlated checkpoints. They say nothing
+about whether a model chooses the right requirements or enforces them.
+
+[Conversation replay](results/chat_layout_20261228.json). Six turns,
+18 successful tools and a separate error, in light and dark Chromium.
+
+| Viewport | Transcript height in px, before → after | Reply to composer in px |
+|---|---|---|
+| 1440 × 860 | 2428 → 1608 | 198 → 45 |
+| 390 × 860 | 3182 → 1669 | 212 → 45 |
+
+Both versions kept the latest reply and composer visible. Only the candidate
+put older events first. All four candidate runs kept the draft, exposed errors
+and tool detail, and avoided horizontal overflow and writes. The mission
+fixture also checks keyboard focus highlights exactly the two prerequisites
+and clears the highlight on a leaf. These fixtures measure layout and access.
+Human preference and speed still need a user study.

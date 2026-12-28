@@ -9,7 +9,7 @@ The static shell contains no records.
 
 ![Live workspace with fixture session data](live.png)
 
-[Dark workspace](live-dark.png) · [Dark chat study](workspace-dark.png) · [Design sources and NanoCode comparison](REFERENCES.md)
+[Dark desktop](live-dark.png) · [Light phone](live-mobile.png) · [Dark phone](live-mobile-dark.png) · [Dark chat study](workspace-dark.png) · [Design sources and NanoCode comparison](REFERENCES.md)
 
 Open **Settings** beside the sail. Appearance saves system, light or dark
 mode and reduced transparency in this browser. Connections shows the server's
@@ -72,7 +72,11 @@ The CLI and trace viewer continue to show standalone history.
   and any usage the provider did not report. Specialist transcripts stay private.
 
 Search filters the loaded 30 sessions, 50 goals or pending requests. History
-pages show 50 events, newest first. Refresh reloads the lists. Idle session
+pages show up to 50 events. Sessions open at the latest reply and read
+from oldest to newest. Load earlier events above the transcript. Expand
+tool activity to inspect results. Errors remain visible outside the group.
+Goals still show newest events first. Focus or hover over a mission task
+to highlight its immediate prerequisites. Refresh reloads the lists. Idle session
 and request lists refresh every 15 seconds outside review or drafting.
 
 ## Mission view

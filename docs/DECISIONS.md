@@ -21,6 +21,18 @@ Check transfer to Argo independently. Record results in
    Regression tests establish correctness. A successful live call establishes
    compatibility for that case. Neither alone demonstrates comparative benefit.
 
+### Delegation and session reading · 2026-12-28
+
+Adopt the optional structured requirements list. The 2,048-character
+review excerpt loses later checks and a generated summary may omit any of
+them. Keep the explicit list at user authority through context changes.
+Defer automatic selection until a live false-approval comparison.
+
+Adopt chronological session pages, a sticky composer and keyboard-accessible
+tool groups with errors exposed. The [paired fixtures](../benchmarks/README.md#delegated-requirements-and-conversation-layout)
+showed shorter transcripts in both viewport sizes with access to all events.
+Keep newest-first ordering for the operational goal feed.
+
 ### Retrospective audit · 2026-12-26
 
 | Recent choice | What the existing evidence establishes | Missing comparison before further adoption |

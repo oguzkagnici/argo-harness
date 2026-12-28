@@ -224,6 +224,7 @@ class ContextManager:
         self.llm = llm
         self.events = events
         self.stats = ContextStats()
+        self.criteria = ""
         self.reserve_output = cfg.models.max_output_tokens
         self.tool_tokens = 0
         self._last_usage: int | None = None
@@ -380,6 +381,26 @@ class ContextManager:
                 return first_result - 1
         return start
 
+    def _summary_source(self, messages: list[Message]) -> list[Message]:
+        """Keep the explicit user block out of generated system summaries and fact ledgers."""
+        if not self.criteria:
+            return messages
+        source = []
+        for msg in messages:
+            if msg.role == "user" and (msg.content or "").startswith(self.criteria):
+                remaining = msg.content[len(self.criteria):].lstrip()
+                if not remaining:
+                    continue
+                msg = replace(msg, content=remaining)
+            source.append(msg)
+        return source
+
+    def _retain_criteria(self, tail: list[Message]) -> list[Message]:
+        # Keep delegated requirements at user authority, outside system summaries.
+        if self.criteria and not any(m.role == "user" and (m.content or "").startswith(self.criteria) for m in tail):
+            return [Message(role="user", content=self.criteria), *tail]
+        return tail
+
     async def compact(self, messages: list[Message], keep_recent_tokens: int | None = None, *,
                       min_tail_messages: int = 0, require_shrink: bool = False) -> list[Message]:
         keep_recent_tokens = keep_recent_tokens or self.cfg.keep_recent_tokens
@@ -403,6 +424,7 @@ class ContextManager:
         if len(head) < int(getattr(self.cfg, "compact_min_head_messages", 3)):
             self._compact_insufficient = True
             return messages
+        head = self._summary_source(head)
         history = self._render_history(head)
         variant = str(getattr(self.cfg, "summary_prompt_variant", "default") or "default")
         cheap = getattr(self.cfg, "cheap_model", "") or None
@@ -439,7 +461,7 @@ class ContextManager:
             self._emit("context_fact_ledger", lines=facts.count("\n") + 1, chars=len(facts))
         block_text += "\n</compacted_context>"
         block = Message(role="system", content=block_text)
-        new_messages = sys_msgs[:1] + [block] + sys_msgs[1:] + tail
+        new_messages = sys_msgs[:1] + [block] + sys_msgs[1:] + self._retain_criteria(tail)
         if require_shrink and self._visible_size(new_messages) >= self._visible_size(messages):
             return messages
         self.reset_usage()
@@ -490,7 +512,8 @@ class ContextManager:
 
     async def make_handoff(self, messages: list[Message], state_summary: str = "") -> tuple[str, list[Message]]:
         convo = [m for m in messages if m.role != "system"]
-        recent = self._render_history(convo[-12:])[:30_000]
+        source = self._summary_source(convo)
+        recent = self._render_history(source[-12:])[:30_000]
         prompt = HANDOFF_PROMPT.format(summary=state_summary[:4000] or "(see recent messages)", recent=recent)
         try:
             resp = await self.llm.chat([Message(role="user", content=prompt)], tools=None,
@@ -501,10 +524,13 @@ class ContextManager:
             handoff = ""
         if not handoff:
             handoff = state_summary or "Continue the task from the recent messages."
-        facts = extract_fact_lines(convo) if getattr(self.cfg, "compact_fact_ledger", True) else ""
+        facts = extract_fact_lines(source) if getattr(self.cfg, "compact_fact_ledger", True) else ""
         if facts:
             handoff += ("\n\n## VERBATIM FACTS (authoritative; copied from raw history, do not paraphrase)\n"
                         + facts)
+        summary = handoff
+        if self.criteria:
+            handoff += "\n\n" + self.criteria
         directory = Path(self.cfg.session_dir)
         directory.mkdir(parents=True, exist_ok=True)
         with NamedTemporaryFile(mode="w", prefix="handoff_", suffix=".md", dir=directory,
@@ -515,11 +541,11 @@ class ContextManager:
         note = Message(role="system", content=(
             "<handoff>\nYou are continuing a task in a fresh context window. "
             f"A full handoff was written to {path}. Read it with read_file if you need details.\n\n"
-            + handoff + "\n</handoff>"))
+            + summary + "\n</handoff>"))
         self.stats.resets += 1
         self.stats.history.append({"type": "reset", "handoff": str(path), "ts": time.time()})
         self._emit("context_reset", handoff=str(path))
-        return handoff, [note] + keep
+        return handoff, [note] + self._retain_criteria(keep)
 
     # ---------------------------------------------------------------- policy
     async def manage(self, messages: list[Message], state_summary: str = "") -> list[Message]:

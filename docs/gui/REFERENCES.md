@@ -46,3 +46,18 @@ Add stable usage IDs per billable attempt and parent links. Count a replay once 
 ### 4. Evaluate code-driven tool batches separately
 
 NanoCode exposes [execution and waiting](https://github.com/nanocodexyz/nanocode/blob/217e037f7f57de4a8bcc052fb97a5f1bec06b101/crates/runtime/code-mode/src/code_mode/description.rs) for programmatic orchestration. Argo can already [run code](../../argo/tools/shell.py). A script that can call registered tools also needs per-call policy, approval, cancellation, budget and trace handling. Start with a read-only experiment on matched multi-step lookup tasks. Compare answer accuracy, model turns, tokens and wall time with normal tool calls. Reject any policy bypass or unrecorded call. Keep this experiment outside the GUI delivery path.
+
+## Spacing and navigation audit
+
+The [design audit post](https://x.com/sloppenheimer/status/2137316206050963861)
+asks for consistent margins, padding and borders, with consultation on changes
+to typography and icons. The [quoted dashboard video](https://x.com/yasirahmadnoori/status/2137165745285153208)
+shows spacing guides at 1–2 seconds, corner and alignment checks at 3–5
+seconds and a more legible sidebar hierarchy by 8–9 seconds.
+
+Argo uses a common sidebar inset, a shared icon column, quieter selection
+backgrounds, a persistent session title and subtle rules between inspector
+groups. The phone header prioritizes the session title over the last refresh
+time. We kept the sail, existing typeface and palette. The [browser
+comparison](../../benchmarks/README.md#delegated-requirements-and-conversation-layout)
+tests the combined layout. It cannot isolate the effect of a particular radius or color.

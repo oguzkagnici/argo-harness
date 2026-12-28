@@ -34,6 +34,10 @@ Start here to find the systems Argo has studied, what we learned and which evalu
 
 ## Terminals and orchestration
 
+[Workspace spacing audit](gui/REFERENCES.md#spacing-and-navigation-audit) ·
+[Sloppenheimer post](https://x.com/sloppenheimer/status/2137316206050963861) ·
+[Yasir Ahmad Noori dashboard video](https://x.com/yasirahmadnoori/status/2137165745285153208)
+
 These tools operate at different layers. A terminal can keep a process reachable. A controller can track several agents. The harness still owns the model loop, tool policy and durable effects.
 
 | Reference | Review and role | Argo connection or test |
@@ -115,6 +119,8 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Reviewer context | [Protocol](../benchmarks/reviewer_context_protocol.md) · [Patch grading and execution feedback](../benchmarks/reviewer_context.py) |
 | Long assignments | [Protocol](../benchmarks/long_review_protocol.md) · [Position-controlled review](../benchmarks/long_review.py) |
 | Worktree transfer | [Delivery check](../benchmarks/review_transfer.py) · [Criteria](../benchmarks/long_review_protocol.md#worktree-transfer-check) |
+| Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
+| Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |
 | Matched routing | [Protocol](../benchmarks/matched_routes_protocol.md) · [Two-provider quota replay](../benchmarks/matched_routes.py) |
 | Managed routing | [Provider fault simulator](../benchmarks/provider_sim.py) · [Fixed versus task preference](../benchmarks/managed_routes.py) · [Measurements](../benchmarks/README.md#managed-routing-control) |

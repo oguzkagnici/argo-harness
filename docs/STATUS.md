@@ -1,13 +1,16 @@
 # Implementation status
 
-Snapshot for 2026-12-28. The offline suite covers **586 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-28. The offline suite covers **590 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)
 supports giving worktree reviewers the first 2,048 task characters. Later
-requirements can still be omitted.
+requirements can still be omitted from prose. An optional
+[explicit list](OPERATIONS.md#pass-explicit-requirements-to-a-child)
+survived all scripted delivery checks. The [conversation replay](../benchmarks/README.md#delegated-requirements-and-conversation-layout)
+also covers chronological history, grouped tools and visible errors.
 
 The [live routing pilot](../benchmarks/README.md#live-paired-routing) found
 no advantage over the best fixed model on eight inputs. Routing defaults

@@ -25,9 +25,13 @@ led to a [live paired pilot](../benchmarks/README.md#live-paired-routing).
 The review preference missed the quality and cost gate. Keep it optional.
 The [reviewer context pilot](../benchmarks/README.md#reviewer-context)
 advanced requirements plus diff. The [long assignment comparison](../benchmarks/README.md#long-worktree-assignments)
-raised the worktree excerpt to 2,048 characters. Next test assignments
-beyond that cap. Compare the new prefix with explicit criteria selection
-plus prose fallback. Include conflicting requirements and late corrections.
+raised the worktree excerpt to 2,048 characters. The [offline comparison](../benchmarks/README.md#delegated-requirements-and-conversation-layout)
+supports an optional criteria list through delegation, review and context resets.
+The GUI now opens chronological sessions at the latest reply. Next measure
+how quickly people locate errors and resume work on phone and desktop.
+
+For long assignments, compare the prefix alone against a model choosing
+explicit criteria with the same prose fallback. Include conflicting requirements and late corrections.
 Require complete retention and measure false approvals, token use and
 cost in the actual read-only reviewer loop.
 Only display provider waits with authoritative task-level attribution.

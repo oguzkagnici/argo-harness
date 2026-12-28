@@ -226,3 +226,23 @@ tool arguments and previous lookup results. Persisted text may already be
 redacted or truncated. A different chat has no lookup access to this session.
 No old model process or extra inference call is required for the search itself.
 See the [long-session control](../benchmarks/README.md#handoff-lookup).
+
+## Pass explicit requirements to a child
+
+When using `spawn_subagent`, put specific checks in the optional list alongside
+the self-contained task. For example, use the following tool arguments.
+
+```json
+{
+  "task": "Update the CSV exporter and run its tests.",
+  "acceptance_criteria": ["Preserve input row order.", "Keep leading zeros in identifiers."],
+  "isolate": true,
+  "review_changes": true
+}
+```
+
+Use 1–8 nonblank strings of at most 256 characters each, up to 1,200 characters
+of serialized JSON. Keep secrets out. The child, repair agent and worktree
+reviewers receive the list as user content. It survives child compaction
+and a fresh context window and is saved in the handoff file. It grants no
+permissions and provides no automatic verification or cross-session retrieval.

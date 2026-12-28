@@ -27,7 +27,11 @@ function reset() {
   watch?.abort();
   reviewing = false;
   cursor = null;
+  delete $("events").dataset.older;
   $("more").hidden = true;
+  $("events").closest("article").classList.toggle("conversation", tab === "sessions");
+  if (tab === "sessions") $("events").before($("more"));
+  else $("events").after($("more"));
   for (const key of ["summary", "events", "inspector"]) $(key).replaceChildren();
 }
 function lock() {
@@ -82,6 +86,12 @@ function drawList() {
     button.querySelector("span").textContent = lists[button.dataset.tab].length;
   }
   $("section").textContent = tab === "approvals" ? "Requests" : tab[0].toUpperCase() + tab.slice(1);
+  const current = tab === "sessions" && !composing && lists.sessions.find(row => row.id === id);
+  if (current) {
+    $("section").replaceChildren();
+    add($("section"), "span", "Sessions");
+    $("section").append(title(current));
+  }
   const query = $("search").value.toLowerCase();
   const focus = document.activeElement.closest("#items button")?.dataset.sessionFocus;
   let restoreFocus;
@@ -108,6 +118,7 @@ function drawList() {
     const running = tab === "sessions" && run?.project === project && run.session === row.id;
     const status = running ? "Running" : row.review ? row.review.state + " · " + date(row.review.checked_at) :
       label(row.displayStatus || row.status || row.stop_reason || row.source || row.id);
+    item.dataset.state = running ? "running" : row.status || row.stop_reason || "";
     add(item, "small", status);
     if (row.latest_task && row.latest_task !== row.goal) add(item, "span", row.latest_task, "peek");
     item.onclick = () => select(tab, row.id);
@@ -153,12 +164,32 @@ function link(name, kind, key) {
 }
 function events(page, prepend = false) {
   const fragment = document.createDocumentFragment();
+  let group, caption, count;
   for (const e of page.events) {
-    const block = add(fragment, "div", "", "entry");
+    const tool = e.type === "tool" || e.role === "tool";
+    const internal = e.type === "usage" || (e.role === "assistant" && !e.content);
+    if (page.session && !e.is_error && (tool || (internal && group))) {
+      if (!group) {
+        group = add(fragment, "details", "", "activity");
+        caption = add(group, "summary", "");
+        count = 0;
+      }
+      if (tool) {
+        count++;
+        caption.textContent = count === 1 ? "Tool activity · " + (e.name || "1 result") : "Tool activity · " + count + " results";
+      }
+    } else group = null;
+    const block = add(group || fragment, "div", "", "entry");
+    if (e.is_error) block.classList.add("tool-error");
     block.dataset.kind = e.kind || e.role || e.type;
-    add(block, "time", date(e.at || e.ts));
+    const at = e.at || e.ts;
+    const stamp = add(block, "time", date(at));
+    if (page.session && at) {
+      stamp.title = date(at);
+      stamp.textContent = new Date(at * 1000).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+    }
     add(block, "b", label(e.kind || e.role || e.type) + (e.name ? " · " + e.name : ""));
-    if (e.type === "message" && e.role !== "system") add(block, "p", e.content);
+    if (e.type === "message" && e.role !== "system" && e.content) add(block, "p", e.content);
     else if (e.result || e.details) {
       const details = add(block, "details", "");
       add(details, "summary", e.is_error ? "View error" : "View details");
@@ -172,9 +203,9 @@ function events(page, prepend = false) {
   }
   if (prepend) {
     $("events").prepend(fragment);
-    return;
-  }
-  $("events").append(fragment);
+    if (!page.session) return;
+    $("events").dataset.older = "true";
+  } else $("events").append(fragment);
   cursor = page.next_before;
   $("more").hidden = !cursor;
 }
@@ -217,6 +248,13 @@ function renderMission(mission, current) {
     const shell = add(lanes[depth], "div", "", "worker");
     shell.dataset.state = failures.length && waiting ? "failed" : node.status;
     shell.dataset.goal = node.id;
+    function highlight(active) {
+      for (const other of graph.querySelectorAll(".worker")) {
+        other.classList.toggle("prerequisite", active && node.needs.includes(other.dataset.goal));
+      }
+    }
+    for (const event of ["pointerenter", "focusin"]) shell.addEventListener(event, () => highlight(true));
+    for (const event of ["pointerleave", "focusout"]) shell.addEventListener(event, () => highlight(false));
     const card = add(shell, "button", "", "task");
     card.onclick = () => select("goals", node.id);
     card.setAttribute("aria-current", String(current === node.id));
@@ -442,8 +480,11 @@ async function refresh(older = false) {
         renderGoal(page, row);
         follow(page.events[0]?.seq || 0);
       }
-      if (page.session) page.events.reverse();
-      events(page);
+      events(page, older && !!page.session);
+      if (!older && page.session && !run) {
+        $("events").style.scrollMarginBottom = ($("composer").offsetHeight + 24) + "px";
+        $("events").scrollIntoView({block:"end", behavior:"instant"});
+      }
     }
     $("sync").textContent = "Updated " + new Date().toLocaleTimeString();
   } catch (error) {
@@ -869,6 +910,10 @@ try {
   const saved = JSON.parse(localStorage.getItem("argo.appearance"));
   if (saved && ["light", "dark", "system"].includes(saved.theme)) appearance(saved.theme, saved.reduce === true);
 } catch { /* Use system defaults. */ }
+$("navigation").onclick = () => {
+  window.scrollTo(0, 0);
+  $("search").focus({preventScroll:true});
+};
 $("panel").onclick = () => {
   const hidden = $("view").classList.toggle("compact");
   $("panel").setAttribute("aria-expanded", String(!hidden));
@@ -889,7 +934,12 @@ $("login").onsubmit = event => {
 };
 setInterval(() => {
   if (!$("answer") && !busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !document.hidden && !document.querySelector("details[open]") &&
-      $("events").childElementCount <= 50 && document.querySelector("main").scrollTop === 0 && !window.scrollY) refresh();
+      !$("events").dataset.older && $("events").childElementCount <= 50) {
+    const main = document.querySelector("main");
+    const atLatest = tab === "sessions" && id && $("composer").getBoundingClientRect().bottom <= innerHeight &&
+      $("events").getBoundingClientRect().bottom <= $("composer").getBoundingClientRect().top + 2;
+    if (tab === "sessions" && id ? atLatest : !main.scrollTop && !window.scrollY) refresh();
+  }
 }, 15000);
 
 // Both Argo streams use one JSON data line per event. Decode across TCP chunks.
@@ -1059,6 +1109,7 @@ $("composer").onsubmit = async event => {
   controller.session = session;
   $("composer").hidden = $("new").disabled = true;
   $("live").hidden = false;
+  $("live").scrollIntoView({block:"center"});
   output.textContent = input.value = "";
   notice();
   const approvalPath = scoped("approvals?monitor=true&include_questions=true");

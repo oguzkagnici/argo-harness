@@ -70,6 +70,13 @@ async def trial(browser, files, width, version):
             await select_root()
             graph = page.locator("#mission")
             if goal == "a":
+                if version == "working":
+                    await graph.locator('[data-goal="c"] .task').focus()
+                    highlighted = await graph.locator(".worker.prerequisite").evaluate_all(
+                        "items => items.map(item => item.dataset.goal).sort()")
+                    assert highlighted == ["a", "b"], highlighted
+                    await graph.locator('[data-goal="a"] .task').focus()
+                    assert not await graph.locator(".worker.prerequisite").count()
                 content = await graph.inner_text()
                 result["metrics"] = all(t in content for t in ("model-a", "420 tokens", "1m 25s"))
                 result["overflow"] = await page.evaluate("""() => [document.documentElement,document.querySelector('main'),
