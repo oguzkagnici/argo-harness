@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-28. The offline suite covers **590 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-28. The offline suite covers **594 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -11,6 +11,8 @@ requirements can still be omitted from prose. An optional
 [explicit list](OPERATIONS.md#pass-explicit-requirements-to-a-child)
 survived all scripted delivery checks. The [conversation replay](../benchmarks/README.md#delegated-requirements-and-conversation-layout)
 also covers chronological history, grouped tools and visible errors.
+[Mission cards](gui/README.md#mission-view) link directly to blockers and
+show per-model session estimates when prices and usage are available.
 
 The [live routing pilot](../benchmarks/README.md#live-paired-routing) found
 no advantage over the best fixed model on eight inputs. Routing defaults

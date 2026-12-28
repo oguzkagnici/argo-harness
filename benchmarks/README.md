@@ -3068,7 +3068,7 @@ run offline. Use a full clone containing f7d53b8 for the UI baseline.
 
 ```sh
 python -m benchmarks.criteria_transfer
-python -m benchmarks.chat_layout --compare --capture /tmp/argo-chat
+python -m benchmarks.chat_layout --compare --historical --capture /tmp/argo-chat
 python -m benchmarks.mission_view
 ```
 
@@ -3101,3 +3101,78 @@ and tool detail, and avoided horizontal overflow and writes. The mission
 fixture also checks keyboard focus highlights exactly the two prerequisites
 and clears the highlight on a leaf. These fixtures measure layout and access.
 Human preference and speed still need a user study.
+
+## Mission visibility and visual regression
+
+2026-12-28 · [Protocol](reviewer_mission_protocol.md) · [Raw observations](results/mission_visibility_20261228.json)
+
+Run `python -m benchmarks.mission_view --visibility --capture /tmp/mission`
+from a clone containing 3f10775. This freezes the initial synthetic snapshot.
+The separate `python -m benchmarks.mission_view` trial covers streaming updates,
+stale decisions and navigation. Both use local workspace assets and Chromium.
+
+| Observation across light and dark at 1360 and 960 px | 3f10775 | Candidate |
+|---|---:|---:|
+| Named link from blocked card to prerequisite | 0/4 | 4/4 |
+| Estimated USD visible for a priced model | 0/4 | 4/4 |
+| Explicit unknown price for another worker | 0/4 | 4/4 |
+| Overflow or writes | 0/4 | 0/4 |
+
+Enter on the blocker link opened the intended goal in 4/4 cases with a
+visible focus indicator. Both versions preserved the navigation inset,
+aligned icon sizes, selected state and card radius. At 960 px, the first blocker was below the viewport
+[with the inspector above](results/mission_inspector_above_20261228.json).
+Moving the inspector below the compact mission brought visibility from
+2/4 to 4/4. The [desktop chat replay](results/chat_desktop_20261228.json)
+at 960 and 1440 px returned a 45 px reply gap and a 1608 px transcript
+in both themes. Run `python -m benchmarks.chat_layout --compare`. The browser fixture supplies
+prices. Server tests separately cover configured rates, repeated usage IDs,
+incomplete rates, and private sessions. These checks cover computed styles
+and behavior, without claiming a pixel match or human usability advantage.
+
+## Live criteria selection
+
+2026-12-28 · [Protocol and follow-up](reviewer_mission_protocol.md) ·
+[First run](results/criteria_review_20261228.json) ·
+[Remaining cases](results/criteria_review_remaining_20261228.json)
+
+With Evren credentials in `LLM_API_KEY`, the following commands make paid
+or quota-consuming requests. Use fresh paths.
+
+```sh
+python -m benchmarks.criteria_review --live /tmp/criteria-full.json
+python -m benchmarks.criteria_review --remaining --live /tmp/criteria-followup.json
+```
+
+DeepSeek v4.1 Flash reviewed real Git diffs and test updates with read-only
+tools. Each patch is correct under one instruction and wrong under another.
+The prefix arm sees the first 2,048 characters. The other arm also sees a
+line selected by a separate model call from the full task without the diff.
+Only a verbatim line can be passed. The correct line always appears last.
+Batch and alias cases explicitly reverse an earlier instruction.
+
+The first run stopped during pair four after a 75-second call timeout.
+The three complete pairs included one correct and two incorrect patches.
+Both arms approved the correct patch. Prefix alone approved both incorrect
+patches. Selection rejected both and copied the exact line 3/3 times.
+Recorded usage was 11,912 tokens (0.01651 estimated CR) for prefix and
+13,662 (0.01874 estimated CR) including selection. Charges for interrupted
+work are unknown. CR uses the assumed rates from `live_routes.price`.
+
+The separate follow-up completed two more pairs. Both patches were valid.
+Prefix approved the batch fix and rejected the alias fix. Selection rejected
+both, with the batch answer reaching the 384-token ceiling. Comparable usage
+was 7,846 tokens (0.01100 CR) and 9,206 (0.01323 CR) respectively.
+
+On the final invalid alias case, the agent requested a summary after
+exhausting its two tool iterations. That third reviewer call depleted the
+15-call budget during the other arm. The last stored row is marked invalid.
+The follow-up file includes this unpaired usage in its raw scores. Exclude
+it from paired comparisons. The runner now blocks a third reviewer call
+before dispatch and marks a request for one as incomplete.
+
+Across five completed pairs, selection copied 5/5 final requirements,
+reduced false approvals from 2/2 to 0/2 and **reduced correct approvals
+from 2/3 to 1/3**. This descriptive comparison spans different timeouts.
+Keep automatic selection disabled. The next study should vary instruction
+position, give corrections explicit precedence and include a full-task arm.

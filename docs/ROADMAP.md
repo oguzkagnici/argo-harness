@@ -1,6 +1,6 @@
 # Roadmap
 
-Argo is a noncommercial project. Account controls help users track their own
+Argo is a noncommercial project. The GUI targets desktop only. Account controls help users track their own
 plan allowances and API expenses. [Optional hosting ideas](#hosting-brainstorm)
 are recorded for future discussion only.
 
@@ -27,13 +27,18 @@ The [reviewer context pilot](../benchmarks/README.md#reviewer-context)
 advanced requirements plus diff. The [long assignment comparison](../benchmarks/README.md#long-worktree-assignments)
 raised the worktree excerpt to 2,048 characters. The [offline comparison](../benchmarks/README.md#delegated-requirements-and-conversation-layout)
 supports an optional criteria list through delegation, review and context resets.
-The GUI now opens chronological sessions at the latest reply. Next measure
-how quickly people locate errors and resume work on phone and desktop.
+The GUI now opens chronological sessions at the latest reply. The
+[mission comparison](../benchmarks/README.md#mission-visibility-and-visual-regression)
+covers named blocker links, worker estimates and shared design variables.
+Next check navigation on larger graphs with long titles and measure
+how quickly people locate errors and resume work in compact and wide desktop windows.
 
-For long assignments, compare the prefix alone against a model choosing
-explicit criteria with the same prose fallback. Include conflicting requirements and late corrections.
-Require complete retention and measure false approvals, token use and
-cost in the actual read-only reviewer loop.
+The [long-brief pilot](../benchmarks/README.md#live-criteria-selection)
+was interrupted by a provider timeout. Keep automatic selection experimental.
+Next compare selection against giving the full brief to the reviewer on a
+fresh set with multiple constraints and corrections in varying positions.
+Require a complete run, fewer false approvals, preserved correct approvals
+and bounded token and credit costs.
 Only display provider waits with authoritative task-level attribution.
 Keep real editor interoperability and signed-in CLI checks separate from
 offline fixtures.
