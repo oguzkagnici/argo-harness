@@ -24,11 +24,12 @@ supports opt-in checkpointed questions. The [two-provider replay](../benchmarks/
 led to a [live paired pilot](../benchmarks/README.md#live-paired-routing).
 The review preference missed the quality and cost gate. Keep it optional.
 The [reviewer context pilot](../benchmarks/README.md#reviewer-context)
-advanced requirements plus diff. Next test fresh patches with acceptance
-criteria near the beginning, middle and end of long tasks. Compare the
-current 800-character prefix against full requirements and bounded
-extraction, holding the diff and tool access constant. Measure missed
-constraints, false approvals, false rejections, format errors and cost.
+advanced requirements plus diff. The [long assignment comparison](../benchmarks/README.md#long-worktree-assignments)
+raised the worktree excerpt to 2,048 characters. Next test assignments
+beyond that cap. Compare the new prefix with explicit criteria selection
+plus prose fallback. Include conflicting requirements and late corrections.
+Require complete retention and measure false approvals, token use and
+cost in the actual read-only reviewer loop.
 Only display provider waits with authoritative task-level attribution.
 Keep real editor interoperability and signed-in CLI checks separate from
 offline fixtures.

@@ -1911,3 +1911,19 @@ behavior pending evidence on long tasks. Added tests and execution output
 cost more without improving accuracy over requirements on this sample.
 The pilot used single verdicts. Its timing and accuracy do not predict
 the complete reviewer loop with read-only tools and explanations.
+
+### Preserve longer worktree assignments (2026-12-28)
+
+The [position comparison](../benchmarks/README.md#long-worktree-assignments)
+and Git delivery check supersede the provisional 800-character decision.
+Raise the task excerpt in independent worktree review to 2,048 characters.
+Both models resolved more opposing pairs with full text than with the
+original prefix. The marker selector performed well but dropped plain
+prose. Preserve the original order and wording. Keep the read-only tools,
+diff budget and verdict checks unchanged.
+
+The cap covers every live fixture and the separate 1,987-character
+delivery probe. It is an engineering bound, not a measured optimum. Up to
+1,248 additional characters may now go to the configured reviewer per
+review, including after repairs. Longer assignments can still lose late
+constraints. Test extraction with a fallback before increasing this again.

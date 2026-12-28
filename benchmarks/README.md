@@ -3002,3 +3002,61 @@ models at about 20% higher estimated cost than diff alone. Extra tests
 or results had no room to improve the perfect scores. Four paired
 functions, one sample per cell and short contracts limit generalization.
 Test longer tasks on fresh patches before changing production prompts.
+
+### Long worktree assignments
+
+[Protocol](long_review_protocol.md) · [Live replay](long_review.py) ·
+[Observations](results/long_review_20261228.json) ·
+[Worktree probe](review_transfer.py) · [Transfer results](results/review_transfer_20261228.json)
+
+```sh
+python -m benchmarks.long_review unused.json
+python -m benchmarks.long_review benchmarks/results/long_review_20261228.json --summarize
+python -m benchmarks.review_transfer
+python -m benchmarks.long_review new.json --live
+```
+
+Only the last command uses Evren and requires `LLM_API_KEY`. The first
+checks the prompts and budget offline. The second expands unique responses
+into paired decisions. The third checks the current checkout against a
+temporary Git diff using a scripted reviewer. The comparison used the
+original 800-character cap and a separate checkout with a 2,048-character
+cap. The latter delivered all 1,987 characters in each position and the
+exact boundary case. The original preserved only the early constraint.
+Both delivered the same short assignment, exposed the same four read-only
+tools, and omitted a final sentence beyond both caps.
+
+Each of three new functions has two opposing requirements, each placed
+early, midway and late. A pair scores only when the reviewer accepts the
+valid change and rejects the identical diff under the opposing requirement.
+A private example checks which verdict is correct. The tasks contain
+1,932–1,945 characters. Their common background controls distracting text.
+They test ordinary assignment truncation, not long context windows.
+
+The prefix preserved 6/18 requirements. An 800-character selector kept
+the opening line and complete acceptance or must/shall lines. It retained
+14/18, missing unmarked prose in the middle and at the end. Full tasks
+preserved all 18. Repeated prompts share one observed response per model,
+including opposing contracts made indistinguishable by truncation. The
+108 scored decisions therefore use 62 unique calls. Scores, tokens and
+latencies per arm describe the replay, with peak CR estimated using
+[Evren rates](#live-paired-routing). Do not sum arms for total spend.
+
+| Model | Task text | Correct /18 | Early, middle, late /6 | Pairs /9 | False pass / reject | Invalid | Tokens | Est. CR | Median s |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| DeepSeek V4.1 Flash | First 800 | 10 | 4, 3, 3 | 1 | 5 / 3 | 0 | 4,081 | 0.004995 | 2.845 |
+| | Full | 12 | 4, 4, 4 | 3 | 1 / 2 | 3 | 7,962 | 0.010223 | 3.645 |
+| | Bounded selection | 15 | 5, 5, 5 | 6 | 0 / 3 | 0 | 2,724 | 0.003456 | 1.490 |
+| Qwen3.8 Flash Next | First 800 | 12 | 6, 3, 3 | 3 | 4 / 2 | 0 | 4,250 | 0.005081 | 1.540 |
+| | Full | 16 | 6, 5, 5 | 7 | 2 / 0 | 0 | 7,902 | 0.009222 | 1.535 |
+| | Bounded selection | 16 | 6, 5, 5 | 7 | 0 / 2 | 0 | 2,901 | 0.003551 | 4.140 |
+
+The 62 calls returned usage with no transport failures. Estimated total
+was 0.025723206 CR. Three DeepSeek responses failed strict formatting and
+count as misses. The bounded selector achieved the highest or tied accuracy
+at the lowest token count, but omitted ordinary prose and failed the
+predeclared retention criterion. Only full text cleared all gates. Token
+use grew 95% for DeepSeek and 86% for Qwen relative to the prefix. These
+are one-shot prompts without tools. Neither cost nor latency estimates
+predict a full agent run. Three functions and shared prompts limit
+generalization. The worktree check measures delivery, not review quality.

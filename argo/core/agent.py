@@ -612,7 +612,7 @@ class Agent:
             untracked = ""
         diff = (diff + (f"\nNEW FILES: {untracked}" if untracked else ""))[:60_000]
         criteria = (
-            f"The subagent was asked to: {task[:800]}\n"
+            f"The subagent was asked to: {task[:2048]}\n"
             "Judge the diff against these checks:\n"
             "1. It implements the requested change and nothing unrelated (no drive-by edits).\n"
             "2. It does not delete or weaken tests, and behavior changes come with test updates.\n"

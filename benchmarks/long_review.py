@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import random
 import re
+from statistics import median
 import tempfile
 import time
 
@@ -99,6 +100,65 @@ def plan():
             yield key, model, unique[key]
 
 
+def summarize(rows):
+    """Expand unique responses to scored cells, keeping actual spend separate."""
+    indexed = {(r["key"], r["model"]): r for r in rows}
+    if len(indexed) != len(rows) or indexed.keys() != {(key, model) for key, model, _ in plan()}:
+        raise ValueError("Expected one observation per unique prompt and model")
+    design = list(cells())
+    scores = {}
+    for model in (D, Q):
+        scores[model] = {}
+        for arm in ARMS:
+            group = [c for c in design if c["arm"] == arm]
+            observed = [indexed[c["key"], model] for c in group]
+            pairs = {}
+            by_position = dict.fromkeys(POSITIONS, 0)
+            false_pass = false_fail = invalid = errors = 0
+            for cell, row in zip(group, observed, strict=True):
+                status = row["status"]
+                correct = cell["truth"] == status
+                by_position[cell["position"]] += correct
+                pairs.setdefault((cell["case"], cell["position"]), []).append(correct)
+                false_pass += status == "PASS" and not correct
+                false_fail += status == "FAIL" and not correct
+                invalid += status == "invalid"
+                errors += status not in ("PASS", "FAIL", "invalid")
+            usage = [r.get("usage") or {} for r in observed]
+            complete = all(u.get("prompt_tokens", 0) > 0 and u.get("completion_tokens", 0) > 0 for u in usage)
+            prompt = sum(u["prompt_tokens"] for u in usage) if complete else 0
+            completion = sum(u["completion_tokens"] for u in usage) if complete else 0
+            scores[model][arm] = dict(
+                correct=sum(by_position.values()), by_position=by_position,
+                pairs=sum(all(p) for p in pairs.values()), lost=sum(not c["retained"] for c in group),
+                false_pass=false_pass, false_fail=false_fail, invalid=invalid, errors=errors,
+                tokens=prompt + completion if complete else None,
+                estimated_cr=price(model, prompt, completion) if complete else None,
+                median_seconds=round(median(r["seconds"] for r in observed), 3))
+    complete = all(s["tokens"] is not None for arms in scores.values() for s in arms.values())
+    total = sum(price(r["model"], r["usage"]["prompt_tokens"], r["usage"]["completion_tokens"])
+                for r in rows) if complete else None
+    return dict(unique=len(rows), estimated_cr=round(total, 9) if complete else None,
+                scores=scores, advance=advance(scores))
+
+
+def advance(scores):
+    if any(s["errors"] or s["tokens"] is None for arms in scores.values() for s in arms.values()):
+        return None
+    eligible = {}
+    for arm in ARMS[1:]:
+        for model in (D, Q):
+            base, trial = scores[model]["prefix"], scores[model][arm]
+            if (trial["lost"] or trial["correct"] <= base["correct"] or trial["pairs"] <= base["pairs"]
+                    or trial["false_pass"] > base["false_pass"]
+                    or trial["by_position"]["early"] < base["by_position"]["early"]
+                    or trial["tokens"] > 3 * base["tokens"]):
+                break
+        else:
+            eligible[arm] = sum(scores[m][arm]["tokens"] for m in (D, Q))
+    return min(eligible, key=eligible.get, default=None)
+
+
 async def run(output, live):
     requests = list(plan())
     if len(requests) > 66 or len(requests) * price(D, 5000, 256) > .46:
@@ -148,5 +208,11 @@ async def run(output, live):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--live", action="store_true")
-    asyncio.run(run(**vars(parser.parse_args())))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true")
+    mode.add_argument("--summarize", action="store_true")
+    args = parser.parse_args()
+    if args.summarize:
+        print(json.dumps(summarize(json.loads(args.output.read_text())["rows"]), indent=2))
+    else:
+        asyncio.run(run(args.output, args.live))
