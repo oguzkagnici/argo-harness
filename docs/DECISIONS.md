@@ -1901,3 +1901,13 @@ Require a final run, a complete leading PASS line and no further verdict
 markers. Keep the existing binary result and retain the text for inspection.
 A report quoting a second verdict may need manual review. This check applies
 when worktree review is enabled. It does not verify the truth of a verdict.
+
+### Review evidence and long task descriptions (2026-12-28)
+
+The [reviewer context experiment](../benchmarks/README.md#reviewer-context)
+advanced requirements plus diff to replication. The current worktree
+reviewer already includes the first 800 task characters. Keep that
+behavior pending evidence on long tasks. Added tests and execution output
+cost more without improving accuracy over requirements on this sample.
+The pilot used single verdicts. Its timing and accuracy do not predict
+the complete reviewer loop with read-only tools and explanations.

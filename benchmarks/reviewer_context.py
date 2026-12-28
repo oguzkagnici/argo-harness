@@ -7,6 +7,7 @@ from inspect import getsource
 import json
 import os
 from pathlib import Path
+from statistics import median
 import tempfile
 import time
 from typing import Callable
@@ -119,6 +120,62 @@ def schedule():
                 yield name, position, truth, ARMS[arm], model, texts[arm]
 
 
+def summarize(rows):
+    """Validate the paired design before scoring. Never silently drop failures."""
+    expected = {(name, pos, model, arm): truth for name, pos, truth, arm, model, _ in schedule()}
+    cells = {}
+    for row in rows:
+        key = row["task"], row["candidate"], row["model"], row["arm"]
+        if key in cells or key not in expected or row["truth"] != expected[key]:
+            raise ValueError("Unexpected, mislabeled or duplicate observation")
+        cells[key] = row
+    if cells.keys() != expected.keys():
+        raise ValueError("Incomplete crossover")
+
+    hidden = {task.name for task in TASKS if not task.visible_fault}
+    report = {}
+    for model in (D, Q):
+        report[model] = {}
+        for arm in ARMS:
+            group = [r for r in rows if r["model"] == model and r["arm"] == arm]
+            baseline = [cells[r["task"], r["candidate"], model, "diff"] for r in group]
+            statuses = [r["status"] for r in group]
+            correct = [r["truth"] == r["status"] for r in group]
+            before = [r["truth"] == r["status"] for r in baseline]
+            usage = [r.get("usage") or {} for r in group]
+            complete = all(u.get("prompt_tokens", 0) > 0 and u.get("completion_tokens", 0) > 0 for u in usage)
+            prompt = sum(u.get("prompt_tokens", 0) for u in usage)
+            completion = sum(u.get("completion_tokens", 0) for u in usage)
+            report[model][arm] = dict(
+                correct=sum(correct),
+                false_approvals=sum(r["truth"] == "FAIL" and r["status"] == "PASS" for r in group),
+                false_rejections=sum(r["truth"] == "PASS" and r["status"] == "FAIL" for r in group),
+                invalid=statuses.count("invalid"),
+                errors=sum(s not in ("PASS", "FAIL", "invalid") for s in statuses),
+                hidden_rejections=sum(r["task"] in hidden and r["truth"] == r["status"] == "FAIL" for r in group),
+                wins=sum(a and not b for a, b in zip(correct, before)),
+                losses=sum(b and not a for a, b in zip(correct, before)),
+                tokens=prompt + completion if complete else None,
+                estimated_cr=price(model, prompt, completion) if complete else None,
+                median_seconds=round(median(r["seconds"] for r in group), 3))
+    return report
+
+
+def advance(report):
+    for arm in ARMS[1:]:
+        for model in (D, Q):
+            base, trial = report[model]["diff"], report[model][arm]
+            if (any(r["errors"] or r["estimated_cr"] is None for r in report[model].values())
+                    or trial["correct"] <= base["correct"]
+                    or trial["false_approvals"] > base["false_approvals"]
+                    or trial["hidden_rejections"] < base["hidden_rejections"]
+                    or trial["estimated_cr"] > 2 * base["estimated_cr"]):
+                break
+        else:
+            return arm
+    return None
+
+
 async def run(output, live=False):
     plan = list(schedule())
     if len(plan) != 64 or len(plan) * price(D, 4000, 256) > .37:
@@ -168,5 +225,12 @@ async def run(output, live=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--live", action="store_true")
-    asyncio.run(run(**vars(parser.parse_args())))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true")
+    mode.add_argument("--summarize", action="store_true")
+    args = parser.parse_args()
+    if args.summarize:
+        report = summarize(json.loads(args.output.read_text())["rows"])
+        print(json.dumps(dict(scores=report, advance=advance(report)), indent=2))
+    else:
+        asyncio.run(run(args.output, args.live))

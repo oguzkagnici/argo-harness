@@ -23,9 +23,12 @@ leaves question and worker prompts unchanged. The [restart screen](../benchmarks
 supports opt-in checkpointed questions. The [two-provider replay](../benchmarks/README.md#matched-routing-budgets)
 led to a [live paired pilot](../benchmarks/README.md#live-paired-routing).
 The review preference missed the quality and cost gate. Keep it optional.
-Next isolate the effect of giving reviewers the task contract and visible
-tests on unseen, unlabeled patches. Include a strict verdict-format check
-and report invalid responses separately from incorrect verdicts.
+The [reviewer context pilot](../benchmarks/README.md#reviewer-context)
+advanced requirements plus diff. Next test fresh patches with acceptance
+criteria near the beginning, middle and end of long tasks. Compare the
+current 800-character prefix against full requirements and bounded
+extraction, holding the diff and tool access constant. Measure missed
+constraints, false approvals, false rejections, format errors and cost.
 Only display provider waits with authoritative task-level attribution.
 Keep real editor interoperability and signed-in CLI checks separate from
 offline fixtures.

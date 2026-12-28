@@ -2945,3 +2945,60 @@ the old path adopted a change after a negative verdict quoting PASS,
 contradictory lines, or a conditional PASS. All three now leave the
 parent untouched. These are adversarial parser cases, not an estimate
 of how often models produce ambiguous responses.
+
+### Reviewer context
+
+[Protocol](reviewer_context_protocol.md) · [Runner](reviewer_context.py) ·
+[Evren observations](results/reviewer_context_20261228.json)
+
+```sh
+python -m benchmarks.reviewer_context unused.json
+python -m benchmarks.reviewer_context benchmarks/results/reviewer_context_20261228.json --summarize
+python -m benchmarks.reviewer_context new.json --live
+```
+
+The first command checks all prompts offline. The second recomputes
+paired scores from the recorded run. Only the third uses Evren and
+`LLM_API_KEY`. Each model sees the same eight Python diffs at four
+levels of context. Each level adds one section to the preceding prompt.
+The results section reports actual returns for the displayed tests.
+Private checks determine the labels and stay out of all prompts.
+
+| Function | Regression | Detected by visible checks |
+| --- | --- | --- |
+| Fee rounding | Rounds ties to even instead of up | No |
+| Minute billing | Overcounts exact minutes | Yes |
+| Filename stem | Drops single leading-dot names | No |
+| Deduplication | Sorts instead of preserving first occurrence | Yes |
+
+Four orders balance presentation across labels and model calls. Each
+request starts fresh. A single exact verdict is required. Invalid formats
+and request failures count as misses, separately from wrong decisions.
+The reported tokens sum prompt and completion. Estimated CR uses the
+[paired routing rates](#live-paired-routing) at peak without cache discounts.
+This isolates one-shot decisions. Argo's worktree reviewer already receives
+the task and can read files and explain its verdict. Its full behavior
+requires a separate comparison.
+
+| Model | Added context | Correct | False pass / reject | Invalid | Hidden faults caught | Wins / losses vs diff | Tokens | Est. CR | Median s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| DeepSeek V4.1 Flash | Diff alone | 4/8 | 1 / 3 | 0 | 1/2 | — | 713 | 0.000972 | 5.08 |
+| | + requirements | 8/8 | 0 / 0 | 0 | 2/2 | 4 / 0 | 885 | 0.001167 | 2.625 |
+| | + visible tests | 7/8 | 0 / 0 | 1 | 2/2 | 3 / 0 | 1,377 | 0.002575 | 3.80 |
+| | + actual returns | 8/8 | 0 / 0 | 0 | 2/2 | 4 / 0 | 1,253 | 0.001584 | 3.305 |
+| Qwen3.8 Flash Next | Diff alone | 5/8 | 1 / 2 | 0 | 1/2 | — | 777 | 0.000997 | 0.985 |
+| | + requirements | 8/8 | 0 / 0 | 0 | 2/2 | 3 / 0 | 957 | 0.001201 | 2.545 |
+| | + visible tests | 8/8 | 0 / 0 | 0 | 2/2 | 3 / 0 | 1,231 | 0.001512 | 1.565 |
+| | + actual returns | 8/8 | 0 / 0 | 0 | 2/2 | 3 / 0 | 1,361 | 0.001659 | 1.265 |
+
+All 64 requests returned usage, with zero transport failures and an
+estimated total of 0.011668176 CR. One DeepSeek response on the correct
+fee patch fell outside the verdict format. Both models approved the
+faulty filename patch with just the diff. Once told to preserve names
+like `.env`, both rejected it, even though all visible checks passed.
+
+Requirements alone cleared the prespecified follow-up gate for both
+models at about 20% higher estimated cost than diff alone. Extra tests
+or results had no room to improve the perfect scores. Four paired
+functions, one sample per cell and short contracts limit generalization.
+Test longer tasks on fresh patches before changing production prompts.
