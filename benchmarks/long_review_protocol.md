@@ -38,3 +38,22 @@ models improve accuracy and paired correctness over prefix, neither
 increases false approvals or loses early accuracy, all calls return usage
 and each model stays within 3x baseline tokens. Require a subsequent
 worktree integration comparison before changing runtime behavior.
+
+## Worktree transfer check
+
+Before the live comparison finishes, exercise the delivery path offline.
+If full assignments advance, the production candidate is a 2,048-character
+prefix, the next power of two covering the longest experimental input
+(1,945 characters). This bounds extra task text at 1,248 characters per
+review. No claim about optimal cutoffs or preserving longer tasks.
+
+Use an actual temporary Git diff and the worktree review method. A
+scripted model records delivery of a required sentence and returns a
+fixed negative verdict. Compare original and candidate in separate
+checkouts. Test an already short assignment, three positions on an
+unseen assignment of about 2,000 characters, the exact cap and an
+oversized task. Require byte-identical short task delivery, all three
+in-range positions, a bounded prefix on overflow, a real diff and no
+expanded reviewer tools. This check measures transport only. No model
+performance is inferred from the scripted verdict. Change production
+only if both live and integration gates pass.
