@@ -3176,3 +3176,19 @@ reduced false approvals from 2/2 to 0/2 and **reduced correct approvals
 from 2/3 to 1/3**. This descriptive comparison spans different timeouts.
 Keep automatic selection disabled. The next study should vary instruction
 position, give corrections explicit precedence and include a full-task arm.
+
+## Provider transport and account regression checks
+
+Run `python -m pytest -q tests/test_anthropic_wire.py tests/test_accounts.py tests/test_connections.py`
+in a clean environment. Use [Messages streaming](https://platform.claude.com/docs/en/build-with-claude/streaming),
+[cache usage](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+and [OpenRouter PKCE](https://openrouter.ai/docs/guides/overview/auth/oauth)
+as protocol references. This comparison uses mocks and a real loopback callback.
+
+At a6d7a09 six new cases failed. The native client inherited another
+provider's key, omitted cache reads and writes from prompt usage, accepted
+each of two incomplete terminal sequences, lost a saved fallback credential
+and failed to create a private account root. After fixes all six passed.
+The combined 30 cases include cancellation, malformed tool calls and
+truncated arguments. No provider logins, balances or live model quality
+were evaluated.

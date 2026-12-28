@@ -177,3 +177,17 @@ ANTHROPIC_API_KEY it reported `api_key`. Both returned a null allowance and
 the guarded external command exited 1 before sending the synthetic prompt.
 The positive `claude.ai` path remains fixture-only. No signed-in subscription
 or real balance was tested.
+
+## Oh My Pi account integration inventory
+
+Audit of `can1357/oh-my-pi` `packages/catalog/src/compat/rules/auth/` (119 rule
+files excluding `_order.kdl`):
+
+- **Implemented as public provider interfaces with offline fixture coverage**
+  - `openrouter` — public PKCE browser sign-in returning a user-owned API key (`argo subscription login openrouter`).
+  - `kilo` — Kilo Gateway device-code flow (`argo subscription login kilo`).
+  - `anthropic` — official Messages API with `ANTHROPIC_API_KEY` (`x-api-key` + `anthropic-version`), separate from the unmodified local `claude` CLI runtime.
+  - Major OpenAI-compatible presets and keyless local engines (`Gemini`, `Groq`, `xAI`, `Mistral`, `Together`, `Fireworks`, `Cerebras`, `DeepInfra`, `HuggingFace`, `Ollama`, `LM Studio`, `llama.cpp`).
+- **Not copied (third-party OAuth client impersonation, client-identity spoofing, or disabled upstream):**
+  - `anthropic` / `anthropic-long-lived` (Claude Pro/Max OAuth), `github-copilot` (uses OpenCode's OAuth client ID and mimics Copilot CLI headers), `openai-codex` / `openai-codex-device`, `google-ai-ultra` (disabled upstream), `antigravity-cli`, `cursor`, `perplexity`, `zai-coding-plan`, `kimi-code` / `kimi-code-global`, `xai-oauth`, `muse-code`, `devin-cli` / `devin-windsurf`.
+  - Argo keeps ChatGPT plan access on OpenAI's documented [Sign in with ChatGPT open-source preview](https://developers.openai.com/siwc/token-sharing-open-source) and Claude Code on the unmodified local `claude` CLI.

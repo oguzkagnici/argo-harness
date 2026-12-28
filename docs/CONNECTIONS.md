@@ -19,9 +19,23 @@ the read-only inventory. The page never requests model API keys.
 |---|---|---|
 | Server default | Existing server configuration | Existing routing policy |
 | OpenAI | `OPENAI_API_KEY` | Responses |
+| Anthropic | `ANTHROPIC_API_KEY` | Anthropic Messages |
 | DeepSeek | `DEEPSEEK_API_KEY` | Chat Completions |
-| OpenRouter | `OPENROUTER_API_KEY` | Chat Completions |
-| `custom:NAME` | The variable bound to `[providers.NAME]`, or keyless | Configured Chat Completions or Responses |
+| OpenRouter | `OPENROUTER_API_KEY` (or `argo subscription login openrouter`) | Chat Completions |
+| Kilo | `KILO_API_KEY` (or `argo subscription login kilo`) | Chat Completions |
+| Gemini | `GEMINI_API_KEY` | Chat Completions |
+| Groq | `GROQ_API_KEY` | Chat Completions |
+| xAI | `XAI_API_KEY` | Chat Completions |
+| Mistral | `MISTRAL_API_KEY` | Chat Completions |
+| Together | `TOGETHER_API_KEY` | Chat Completions |
+| Fireworks | `FIREWORKS_API_KEY` | Chat Completions |
+| Cerebras | `CEREBRAS_API_KEY` | Chat Completions |
+| DeepInfra | `DEEPINFRA_API_KEY` | Chat Completions |
+| HuggingFace | `HF_TOKEN` | Chat Completions |
+| Ollama | Keyless (`127.0.0.1:11434/v1`) | Chat Completions |
+| LM Studio | Keyless (`127.0.0.1:1234/v1`) | Chat Completions |
+| llama.cpp | Keyless (`127.0.0.1:8080/v1`) | Chat Completions |
+| `custom:NAME` | The variable bound to `[providers.NAME]`, or keyless | Configured Chat Completions, Responses, or Anthropic Messages |
 
 Choose a provider, enter a model ID and apply. The label above the composer
 shows the selection for the next message. Selection applies to this project's
@@ -111,6 +125,27 @@ The server resolves the name against its own configuration. The request
 cannot override the endpoint, pass credentials or name an environment variable.
 The default, daemon and other clients retain their configuration.
 
+## Anthropic Messages
+
+Select **Anthropic** in Settings or configure the default client in
+`~/.argo/config.toml` with an available model ID.
+
+```toml
+[provider]
+wire_api = "anthropic"
+base_url = "https://api.anthropic.com/v1"
+model = "claude-sonnet-4-6"
+```
+
+Set `ANTHROPIC_API_KEY` in the environment. This uses the
+[Messages API](https://platform.claude.com/docs/en/api/messages) and its API
+billing. Claude subscription tokens are unsupported. The default Messages
+client disables embedding and reranking calls. It ignores inferred Codex
+settings and generic API key variables. For a compatible gateway, configure
+its own URL and dedicated `env_key` together. Token counts include cache reads
+and writes. Simple input/output price estimates do not account for distinct
+cache rates.
+
 ## Subscription accounts
 
 **ChatGPT registrations** opens the server's default browser for sign-in
@@ -125,14 +160,25 @@ registration. CLI equivalents and the text-only chat command follow.
 
 ```sh
 argo subscription connect --profile work
+argo subscription login openrouter
+argo subscription login kilo
 argo subscription list
 argo subscription rename work office
+argo subscription logout openrouter
 argo subscription chat --profile office
 ```
 
-Sign in again to chat. No subscription is used for the GUI composer, tools
-or background workers. See [plan eligibility and alternatives](SUBSCRIPTIONS.md).
-The [route tests](../tests/test_connections.py), [browser checks](../tests/test_live_workspace.py)
+`openrouter` (public PKCE browser sign-in) and `kilo` (device-code flow) save
+minted API keys privately under `~/.config/argo/accounts/` (`0700` dir, `0600`
+files). These are plaintext files restricted by OS permissions. Only the
+`default` profile is resolved for a preset. Its environment variable takes
+precedence, including on explicitly selected fallback routes. Logout removes
+the local file. Revoke the credential separately at the provider. ChatGPT
+registrations remain separate: sign in again to chat, and no ChatGPT
+subscription is used for the GUI composer, tools or background workers. See
+[plan eligibility and alternatives](SUBSCRIPTIONS.md).
+The [route tests](../tests/test_connections.py), [browser checks](../tests/test_live_workspace.py),
+[account tests](../tests/test_accounts.py), [Anthropic wire tests](../tests/test_anthropic_wire.py)
 and [identity tests](../tests/test_chatgpt_plan.py) use fixtures. Live model
 quality, account eligibility and quota remain unmeasured.
 
