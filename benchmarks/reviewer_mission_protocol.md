@@ -31,3 +31,10 @@ the beginning and run pairs five and six in the original order. Allow 150
 seconds per call instead of 75, with at most 15 new calls. Stop on failure.
 Neither partial file can advance a policy. Report only completed calls
 and leave unreported charges unknown.
+
+## Desktop scope clarification
+
+Argo targets desktop only. Replace the narrow phone fixture for the new
+visual gate with a 960 px desktop window. Keep the 1360 px desktop case,
+both themes and all checks. Replay chat at 960 and 1440 px. Existing
+historical runs retain their original measurements.
