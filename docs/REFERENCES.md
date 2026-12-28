@@ -129,6 +129,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Archive search and dependency paths | [Protocol](../benchmarks/archive_paths_protocol.md) · [FTS5 replay](../benchmarks/archive_search.py) · [Dependency replay](../benchmarks/dependency_paths.py) |
 | Usage and memory controls | [Protocol](../benchmarks/usage_memory_protocol.md) · [Accounting and note replay](../benchmarks/usage_memory.py) |
 | Scheduled occurrences and desktop controls | [Protocol](../benchmarks/schedule_protocol.md) · [Crash and restart replay](../benchmarks/schedule_replay.py) |
+| Worker health, inbox and incremental search | [Protocol](../benchmarks/monitor_protocol.md) · [Worker replay](../benchmarks/worker_monitor.py) · [Archive replay](../benchmarks/incremental_archive.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

@@ -29,6 +29,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 
 from .config import ArgoConfig
+from . import monitor
 from .projects import Projects
 from .recall import ArchiveSearch, change_memory, inspect_memory, search_history
 from .usage_view import usage_view
@@ -529,16 +530,35 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         return rows
 
     @app.get("/v1/inbox")
-    async def inbox(request: Request):
+    async def inbox(request: Request, count_only: bool = False):
         owner = authorize(request)
         names = {p["id"]: p["name"] for p in projects.list()}
         rows = [dict(p["record"], project=p["project_id"]) for p in pending.values()]
         rows.extend(queue.pending_approvals())
-        return {"items": _scrub([{"id": row["id"], "tool": row["tool"],
-                                  "project": row.get("project", ""),
-                                  "name": names.get(row.get("project"), "Standalone")} for row in rows] +
-                                [dict(q, name=names.get(q["project"], "Standalone"))
-                                 for q in visible_questions(owner)])}
+        questions_waiting = visible_questions(owner)
+        failures = monitor.alerts(queue) if local_writer(request) else []
+        count = len(rows) + len(questions_waiting) + len(failures)
+        if count_only:
+            return JSONResponse({"count": count}, headers={"Cache-Control": "no-store"})
+        items = [{"id": row["id"], "tool": row["tool"], "project": row.get("project", ""),
+                  "name": names.get(row.get("project"), "Standalone")} for row in rows]
+        items.extend(dict(q, name=names.get(q["project"], "Standalone")) for q in questions_waiting)
+        return JSONResponse(_scrub({"items": items, "failures": failures, "count": count}),
+                            headers={"Cache-Control": "no-store"})
+
+    @app.post("/v1/inbox/{goal_id}/dismiss")
+    async def dismiss_failure(goal_id: str, request: Request):
+        authorize(request)
+        if not local_writer(request):
+            raise HTTPException(403, "Local operator required")
+        try:
+            body = await request.json()
+        except ValueError:
+            raise HTTPException(400, "Invalid JSON") from None
+        updated = body.get("updated_at") if isinstance(body, dict) else None
+        if not (type(updated) in (int, float) and 0 <= updated < 2**63 and monitor.dismiss(queue, goal_id, updated)):
+            raise HTTPException(409, "Run no longer current")
+        return {"ok": True}
 
     @app.post("/v1/questions/{question_id}")
     async def answer_question(question_id: str, request: Request, project_id: str = ""):
@@ -577,7 +597,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                               rates=[dict(name=name, model=model, **values) for (name, model), values
                                      in observations.items() if values], prices=cfg.model_prices)
         return JSONResponse({
-            "management": management, "automations": local_writer(request) and not project_id,
+            "management": management, "inbox_count": True, "automations": local_writer(request) and not project_id,
             "projects": projects.list(), "model": cfg.provider.model,
             "protocol": cfg.provider.wire_api, "connectors": [m.name for m in cfg.mcp_servers],
         }, headers={"Cache-Control": "no-store"})

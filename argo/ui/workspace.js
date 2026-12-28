@@ -44,7 +44,9 @@ function lock() {
   preferences.close();
   $("attention").close();
   $("inbox").hidden = true;
-  $("decisions").replaceChildren();
+  countEnabled = false;
+  clearInbox();
+  inboxCount(0);
   $("quota").textContent = "";
   $("fallback").replaceChildren();
   resetConnections();
@@ -617,29 +619,77 @@ function reviewLink(session) {
   action(container, "Check status", () => link.value.trim() && check(link.value.trim()));
   if (saved) action(container, "Unlink", () => check(""));
 }
-$("dismiss").onclick = () => $("attention").close();
-$("inbox").onclick = async () => {
-  const current = request;
-  const panel = $("decisions");
-  panel.textContent = "Loading…";
-  $("attention").showModal();
-  try {
-    const {items} = await get("inbox", AbortSignal.timeout(10000));
-    if (!$("attention").open || current !== request) return;
-    panel.textContent = items.length ? "" : "All caught up";
-    for (const row of items) {
-      const button = add(panel, "button", row.name + " · " + (row.question || row.tool) + " · " + row.id);
-      button.onclick = () => {
-        $("attention").close();
-        switchProject(row.project, "approvals", row.id);
-      };
-    }
-  } catch (error) {
-    if (current !== request) return;
-    if (error.message === "401") return lock();
-    panel.textContent = "Inbox unavailable";
+let inboxRequest, countEnabled = false;
+function inboxCount(count) {
+  $("inbox-count").hidden = !count;
+  $("inbox-count").textContent = count ? String(count) : "";
+}
+function clearInbox() {
+  inboxRequest?.abort();
+  inboxRequest = null;
+  $("decisions").replaceChildren();
+  $("inbox-message").textContent = "";
+}
+function openInboxItem(next, tab, key) {
+  if (input.value || $("answer")?.value) {
+    $("inbox-message").textContent = "Finish your draft before switching.";
+    return;
   }
+  $("attention").close();
+  switchProject(next, tab, key);
+}
+function displayInbox(items, failures) {
+  const panel = $("decisions");
+  panel.replaceChildren();
+  if (items.length) add(panel, "h3", "Requests");
+  for (const row of items) {
+    const button = add(panel, "button", row.name + " · " + (row.question || row.tool) + " · " + row.id);
+    button.onclick = () => openInboxItem(row.project, "approvals", row.id);
+  }
+  if (failures.length) add(panel, "h3", "Automation runs");
+  for (const run of failures) {
+    const row = add(panel, "div", "", "run-alert");
+    const jump = add(row, "button", run.name);
+    add(jump, "small", label(run.status) + " · " + date(run.updated_at));
+    jump.onclick = () => openInboxItem("", "goals", run.id);
+    const dismiss = add(row, "button", "Dismiss");
+    dismiss.setAttribute("aria-label", "Dismiss " + run.name);
+    dismiss.onclick = () => refreshInbox(false, run);
+  }
+  $("inbox-message").textContent = items.length || failures.length ? "" : "All caught up";
+}
+async function refreshInbox(countOnly = false, dismiss = null) {
+  if (countOnly && (!countEnabled || inboxRequest || document.hidden || $("attention").open)) return;
+  inboxRequest?.abort();
+  const current = inboxRequest = new AbortController();
+  const timer = setTimeout(() => current.abort(), 10000);
+  try {
+    if (!countOnly) $("inbox-message").textContent = dismiss ? "Dismissing…" : "Loading…";
+    if (dismiss) await api("inbox/" + encodeURIComponent(dismiss.id) + "/dismiss", current.signal,
+      {updated_at:dismiss.updated_at});
+    const data = await get(countOnly ? "inbox?count_only=true" : "inbox", current.signal);
+    if (current !== inboxRequest) return;
+    inboxCount(data.count);
+    if (!countOnly && $("attention").open) displayInbox(data.items, data.failures || []);
+  } catch (error) {
+    if (current !== inboxRequest) return;
+    if (error.message === "401") return lock();
+    inboxCount(0);
+    if (!countOnly) $("inbox-message").textContent = "Refresh to check the latest inbox state.";
+  } finally {
+    clearTimeout(timer);
+    if (current === inboxRequest) inboxRequest = null;
+  }
+}
+$("dismiss").onclick = () => $("attention").close();
+$("attention").onclose = () => { if (!$("attention").open) clearInbox(); };
+$("inbox").onclick = () => {
+  $("attention").showModal();
+  refreshInbox();
 };
+$("refresh-inbox").onclick = () => refreshInbox();
+setInterval(() => refreshInbox(true), 15000);
+document.addEventListener("visibilitychange", () => refreshInbox(true));
 let lookup, catalogRows = [];
 function clearDiscovery() {
   lookup?.abort();
@@ -921,6 +971,8 @@ function loadProjects(data) {
   $("protocol").textContent = data.protocol === "responses" ? "Responses API" : "Chat Completions API";
   management = data.management;
   $("inbox").hidden = false;
+  countEnabled = !!data.inbox_count;
+  refreshInbox(true);
   if (!choices.has(project) && management) choices.set(project, management.saved || null);
   showRoute();
   $("connectors").replaceChildren();
@@ -1743,6 +1795,7 @@ function closeSchedules() {
   scheduleRequest?.abort();
   scheduleRequest = null;
   $("automations").close();
+  $("worker-health").replaceChildren();
   $("automations").inert = false;
   $("schedule-form").reset();
   $("schedule-list").replaceChildren();
@@ -1765,6 +1818,18 @@ function openSchedules() {
   scheduleMode(false);
   $("automations").showModal();
   schedules();
+}
+function workerHealth(health) {
+  const panel = $("worker-health");
+  panel.replaceChildren();
+  if (!health) return;
+  const labels = {online:"Online", busy:"Busy", unknown:"No heartbeat yet",
+    stale:"Heartbeat overdue", stopped:"Stopped", error:"Poll error"};
+  const warning = ["stale","error","stopped"].includes(health.state);
+  add(panel, "strong", "Daemon · " + labels[health.state], warning ? "warn" : "");
+  if (health.workers) add(panel, "span", quantity(health.workers, "worker") + " · " + health.busy + " busy");
+  if (health.seen) add(panel, "small", "Last heartbeat " + date(health.seen));
+  if (health.overdue_s != null) add(panel, "small", "Oldest schedule due " + health.overdue_s + "s ago", "warn");
 }
 function renderSchedules(rows) {
   const list = $("schedule-list");
@@ -1800,7 +1865,8 @@ function renderSchedules(rows) {
       if (failed || run.status === "awaiting_approval") attention++;
       const jump = add(card, "button", "", "scheduled-run");
       add(jump, "span", label(run.status), failed ? "bad" : run.status === "done" ? "good" : "");
-      add(jump, "small", date(run.created_at) + "  →");
+      add(jump, "small", date(run.created_at) +
+        (Number.isFinite(run.delay_s) ? " · Started +" + run.delay_s + "s" : "") + "  →");
       jump.onclick = () => {
         if (protectedWork()) {
           $("schedule-status").textContent = "Finish the current draft or action before switching.";
@@ -1827,6 +1893,7 @@ async function schedules(change) {
     const data = await get("automations", current.signal);
     if (current !== scheduleRequest) return;
     scheduleMode(false);
+    workerHealth(data.health);
     renderSchedules(data.schedules);
   } catch (error) {
     if (current !== scheduleRequest) return;

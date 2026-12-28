@@ -245,7 +245,7 @@ dialog .themes button { display:flex; flex:1; width:auto; justify-content:center
 #persist { display:flex; align-items:center; gap:var(--space-2); margin-top:12px }
 #persist input { width:auto; margin:0 }
 #inbox { color:var(--dim); font-size:13px }
-#decisions button { width:100%; text-align:left; overflow-wrap:anywhere; color:var(--blue); padding:12px }
+#decisions button { text-align:left; overflow-wrap:anywhere; color:var(--blue); padding:12px }
 #inspector details { margin-top:12px; font-size:13px }
 #inspector input { width:100%; padding:8px; background:var(--tint); border-radius:var(--radius-control) }
 #inspector summary { color:var(--blue); cursor:pointer }
@@ -492,3 +492,17 @@ header { box-shadow:0 1px var(--hair) }
 #schedule-form textarea { min-height:94px; resize:vertical }
 #schedule-form button { width:auto; margin:0; padding:10px 14px }
 #library-actions { flex-wrap:wrap }
+
+#worker-health { display:grid; grid-template-columns:1fr auto; gap:4px 12px; padding:12px 14px; border-radius:14px; background:var(--tint); font-size:13px }
+#worker-health:empty { display:none }
+#worker-health small { grid-column:1/-1; color:var(--dim); font-size:12px }
+#inbox-count { margin-left:auto; padding:2px 7px; background:var(--navy); color:white; font-size:12px; border-radius:12px }
+#attention { width:min(520px,90vw) }
+#attention .dialog-head button { margin-left:auto }
+#refresh-inbox { background:var(--wash); color:var(--blue) }
+#decisions { max-height:52vh; overflow:auto }
+#decisions > button,.run-alert { width:100%; text-align:left; border-radius:14px; background:var(--tint); margin-top:6px }
+.run-alert { display:flex; gap:4px; padding:4px; align-items:center }
+#decisions .run-alert button:first-child { display:block; flex:1; min-width:0; text-align:left; overflow-wrap:anywhere; font-weight:600 }
+.run-alert small { display:block; font-weight:400; color:var(--bad); margin-top:4px }
+#decisions button:hover { background:var(--wash) }

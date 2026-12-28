@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "protocol": "d6f128b",
+    "states": {
+      "initial": "unknown",
+      "idle": "online",
+      "busy": "stale",
+      "lost": "stale",
+      "stopped": "stale",
+      "two_workers": "online"
+    },
+    "visible_failures": 0
+  },
+  "candidate": {
+    "protocol": "d6f128b",
+    "states": {
+      "initial": "unknown",
+      "idle": "online",
+      "busy": "busy",
+      "lost": "stale",
+      "stopped": "stopped",
+      "two_workers": "online"
+    },
+    "visible_failures": 1
+  }
+}

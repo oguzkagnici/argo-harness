@@ -3411,3 +3411,27 @@ The baseline desktop had no schedule manager. The new Chromium fixture
 at 960 light and 1360 dark created, paused, resumed and removed a schedule.
 It followed the failed run to the correct goal and retained both goals
 after removal. No live agent calls or external notifications were made.
+
+## Worker health, notifications and incremental search
+
+[Protocol](monitor_protocol.md) at d6f128b against 39d6606.
+Run `python -m benchmarks.worker_monitor`, `python -m benchmarks.incremental_archive`
+and `python -m pytest -q tests/test_monitor.py tests/test_recall.py` from the repository root.
+
+The [worker replay](results/worker_monitor_20261228.json) compared the same
+45-second cutoff on the previous end-of-poll timestamp and per-worker pulses.
+The old timestamp misclassified a 90-second task and a clean exit as stale.
+The candidate distinguished both and flagged lost contact at 45 seconds.
+It reported the scripted 15-second start delay. One failed run became
+reachable from the inbox, up from zero. Three refreshes preserved one entry.
+Dismissal survived reopening and the next interruption appeared. Desktop
+checks at 960 and 1360 pixels covered drafts, navigation and pending approval.
+Synthetic timing does not establish outage detection rates in production.
+
+The [archive replay](results/incremental_archive_20261228.json) measured
+median search after append across five cycles on 96 mixed files at 95.77 ms
+for rebuild and 6.35 ms for session replacement (15.1×). On 201 files a
+single append took 360.76 vs 16.08 ms. Warm medians were 15.17 and 15.08 ms.
+Literal results and ordering matched. The candidate cold query still took
+390.49 ms against a 183.83 ms direct scan on the larger archive. Keep indexed
+search optional. These local timings cover short sequences only.

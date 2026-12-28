@@ -2047,3 +2047,16 @@ policy. Keep desktop schedules separate from CLI and webhook management.
 When a legacy trigger has disappeared, default its queued jobs to the
 restricted tool list. A visible recent-run status is the first notification
 surface. External delivery remains a separate operator choice.
+
+## Worker health, inbox and archive updates
+
+The [protocol](../benchmarks/monitor_protocol.md) draws on Kubernetes leases,
+GitHub inbox triage and SQLite FTS5. In the [replay](../benchmarks/README.md#worker-health-notifications-and-incremental-search)
+an end-of-poll timestamp misclassified a busy worker. Record independent
+workspace pulses for display only. Keep goal recovery on its existing leases.
+Tie dismissal to a run ID and revision so new failures remain visible.
+
+Replace changed sessions as a unit. This handles edits and deletions while
+preserving search order and the existing byte limits. Continue checking the
+bounded snapshot on every query. Keep full rebuilds on older SQLite and
+invalidate the entire index on scope or credential changes.

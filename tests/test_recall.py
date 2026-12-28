@@ -177,3 +177,26 @@ def test_replaced_during_index_build(tmp_path, monkeypatch):
         pytest.skip("SQLite trigram tokenizer unavailable")
     assert result["partial"] and not result["items"]
     assert index.search(tmp_path, "after")["items"]
+
+
+@pytest.mark.parametrize("incremental", [True, False])
+def test_archive_session_replacement(tmp_path, incremental):
+    from argo.recall import ArchiveSearch
+
+    archive = ArchiveSearch()
+    if incremental and not archive.incremental:
+        pytest.skip("SQLite contentless-delete unavailable")
+    archive.incremental = incremental
+    path = tmp_path / "edited.jsonl"
+    path.write_text('{"type":"tool","result":"before"}\n')
+    (tmp_path / "fixed.jsonl").write_text('{"type":"tool","result":"stable"}\n')
+    if archive.search(tmp_path, "before")["engine"] == "scan":
+        pytest.skip("SQLite trigram tokenizer unavailable")
+    original = archive.db
+    path.write_text('{"type":"tool","result":"after"}\n')
+    assert not archive.search(tmp_path, "before")["items"]
+    assert (archive.db is original) == incremental
+    assert archive.search(tmp_path, "after")["items"][0]["id"] == "edited"
+    path.unlink()
+    assert not archive.search(tmp_path, "after")["items"]
+    assert archive.search(tmp_path, "stable")["items"][0]["id"] == "fixed"

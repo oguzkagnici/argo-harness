@@ -118,6 +118,7 @@ class ArchiveSearch:
     budget = 16 << 20
 
     def __init__(self):
+        self.incremental = sqlite3.sqlite_version_info >= (3, 43, 0)
         self.lock = threading.Lock()
         self.db = None
         self.key = None
@@ -137,6 +138,39 @@ class ArchiveSearch:
                     self._discard()
         return dict(search_history(directory, query, files=self.files), engine="scan")
 
+    def _sync(self, directory, snapshot, bounded):
+        # Row IDs identify files independently of changing recency order.
+        scope = directory, hashlib.sha256(json.dumps(secret_values()).encode()).digest()
+        fingerprints = {path: (hashlib.sha256(raw).digest(), bounded and i == len(snapshot))
+                        for i, (path, raw) in enumerate(snapshot, 1)}
+        if self.key != scope or (not self.incremental and self.fingerprints != fingerprints):
+            self._discard()
+            self.db = sqlite3.connect(":memory:", check_same_thread=False)
+            self.db.execute("PRAGMA temp_store=MEMORY")
+            option = ", contentless_delete=1" if self.incremental else ""
+            self.db.execute("CREATE VIRTUAL TABLE docs USING fts5("
+                            "body, content='', tokenize='trigram case_sensitive 1'" + option + ")")
+            self.key = scope
+            self.fingerprints = {}
+            self.entries = {}
+        if fingerprints == self.fingerprints:
+            return
+        entries = self.entries.copy()
+        with self.db:
+            for path, (rowid, _) in self.entries.items():
+                if self.fingerprints[path] != fingerprints.get(path):
+                    self.db.execute("DELETE FROM docs WHERE rowid=?", (rowid,))
+                    del entries[path]
+            for path, raw in snapshot:
+                if path in entries:
+                    continue
+                state = {"remaining": len(raw) if fingerprints[path][1] else self.budget, "partial": False}
+                text = "\n".join(s.casefold() for _, s in _observations(io.BytesIO(raw), state))
+                cursor = self.db.execute("INSERT INTO docs(body) VALUES (?)", (text,))
+                entries[path] = cursor.lastrowid, state["partial"]
+        self.entries = entries
+        self.fingerprints = fingerprints
+
     def _indexed(self, directory, needle):
         result = {"items": [], "partial": False, "engine": "fts5"}
         sources = _sources(directory, result)
@@ -154,26 +188,13 @@ class ArchiveSearch:
             except OSError:
                 result["partial"] = True
         result["scanned"] = len(snapshot)
-        key = (directory, hashlib.sha256(json.dumps(secret_values()).encode()).digest(),
-               [(p.name, hashlib.sha256(raw).digest()) for p, raw in snapshot])
-        if key != self.key:
-            self._discard()
-            self.db = sqlite3.connect(":memory:", check_same_thread=False)
-            self.db.execute("PRAGMA temp_store=MEMORY")
-            self.db.execute("""CREATE VIRTUAL TABLE docs USING fts5(
-                body, content='', tokenize='trigram case_sensitive 1')""")
-            state = {"remaining": self.budget, "partial": False}
-            with self.db:
-                for index, (_, raw) in enumerate(snapshot, 1):
-                    text = "\n".join(s.casefold() for _, s in _observations(io.BytesIO(raw), state))
-                    self.db.execute("INSERT INTO docs(rowid,body) VALUES (?,?)", (index, text))
-            self.incomplete = state["partial"]
-            self.key = key
-        result["partial"] |= self.incomplete or not remaining
+        self._sync(directory, snapshot, remaining == 0)
+        result["partial"] |= not remaining or any(partial for _, partial in self.entries.values())
         phrase = '"' + needle.replace('"', '""') + '"'
-        rows = self.db.execute("SELECT rowid FROM docs WHERE docs MATCH ? ORDER BY rowid", (phrase,))
-        for (index,) in rows:
-            path, raw = snapshot[index - 1]
+        matches = {row[0] for row in self.db.execute("SELECT rowid FROM docs WHERE docs MATCH ?", (phrase,))}
+        for index, (path, raw) in enumerate(snapshot, 1):
+            if self.entries[path][0] not in matches:
+                continue
             # A cold build can take long enough for a writer to replace a chat.
             # Recheck candidates before exposing excerpts from the snapshot.
             try:

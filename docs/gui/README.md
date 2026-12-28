@@ -244,8 +244,9 @@ scan. A missing result in that case does not rule out an older match.
 
 Enable **Search up to 500 sessions** for a larger archive. The same
 16 MiB total and 20-chat result limits apply. The first query can be
-slower. Repeated queries reuse an in-memory index until a project,
-transcript or redaction change requires rebuilding it. Short terms and
+slower. The server reuses an in-memory index.
+SQLite 3.43 and newer can replace just the changed sessions. Older versions
+rebuild on transcript changes. A project or redaction change forces a rebuild. Short terms and
 systems without SQLite trigram support use a direct scan. The checkbox
 resets when you close the dialog. The server can retain its latest index
 until a rebuild or shutdown. No index file is written.
@@ -332,3 +333,23 @@ is polling.
 * The scheduler combines overdue occurrences into one catch-up run.
   Desktop schedules do not appear in the CLI trigger list. Existing CLI
   and webhook triggers remain managed through their original interfaces.
+
+## Worker health and notifications
+
+Open **Automations** or choose **Refresh** to check workers in this workspace.
+The daemon reports every 15 seconds, including during long tasks. After
+45 seconds without contact the display can show **Stale**. A blocked event
+loop can also delay contact. Check the daemon before intervening. **Busy**
+means all reporting workers are occupied. A late schedule and the delay
+between a scheduled time and a run starting are shown separately.
+
+![Worker status and start delay](workers-dark.png)
+
+**Needs you** counts pending decisions and, for the local operator, failed
+or interrupted scheduled runs. The badge checks every 15 seconds while
+the visible workspace has the inbox closed. Use **Refresh** inside the inbox.
+Select a run to inspect it. Finish a draft first. **Dismiss** hides that run
+revision across restarts. The run history and pending approvals stay intact.
+These notifications stay inside Argo.
+
+![Requests and automation runs](inbox-light.png)

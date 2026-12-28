@@ -6,6 +6,7 @@ import time
 from fastapi import HTTPException
 
 from .core.session import _scrub
+from .monitor import health, start_delay
 
 
 def overview(queue):
@@ -14,11 +15,14 @@ def overview(queue):
             WHERE schedule_workspace=? ORDER BY created_at DESC""", (queue.workspace,)):
         item = dict(row)
         item["spec"] = json.loads(item["spec"])
-        item["runs"] = [dict(run) for run in queue.db.execute("""
-            SELECT id,status,created_at FROM goals WHERE trigger_id=? AND schedule_workspace=?
+        item["runs"] = [dict(id=run["id"], status=run["status"], created_at=run["created_at"],
+                             delay_s=start_delay(run)) for run in queue.db.execute("""
+            SELECT id,status,created_at,started_at,
+              (SELECT details FROM goal_events WHERE goal_id=goals.id AND kind='scheduled' LIMIT 1) AS schedule_event
+            FROM goals WHERE trigger_id=? AND schedule_workspace=?
             ORDER BY created_at DESC, rowid DESC LIMIT 5""", (row["id"], queue.workspace))]
         schedules.append(item)
-    return _scrub({"schedules": schedules})
+    return _scrub({"schedules": schedules, "health": health(queue)})
 
 
 def create_schedule(queue, body):

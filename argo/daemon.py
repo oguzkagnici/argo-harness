@@ -27,6 +27,7 @@ from rich.console import Console
 from rich.markup import escape
 
 from .config import ArgoConfig
+from . import monitor
 from .core.agent import Agent
 from .core.session import Session, _scrub
 from .core.types import Message, ToolCall, ToolResult
@@ -72,6 +73,10 @@ CREATE TABLE IF NOT EXISTS approvals (
   status TEXT DEFAULT 'pending', created_at REAL, decided_at REAL, decision TEXT,
   consumed INTEGER DEFAULT 0, batch_id TEXT, call_index INTEGER
 );
+CREATE TABLE IF NOT EXISTS worker_pulses (
+  worker TEXT PRIMARY KEY, workspace TEXT, phase TEXT, seen REAL
+);
+CREATE TABLE IF NOT EXISTS dismissed_runs (goal TEXT PRIMARY KEY, updated_at REAL);
 CREATE TABLE IF NOT EXISTS daemon_state (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS outbox (
   id TEXT PRIMARY KEY, goal_id TEXT, channel TEXT DEFAULT 'user', message TEXT,
@@ -934,7 +939,30 @@ class Daemon:
         self.worker_id = f"{__import__('socket').gethostname()}:{__import__('os').getpid()}:{uuid.uuid4().hex[:6]}"
         self.running = True
 
+    def _report(self, phase):
+        self._phase = phase
+        try:
+            monitor.pulse(self.queue, self.worker_id, phase)
+        except sqlite3.Error:
+            # Monitoring must not prevent work or change lease ownership.
+            pass
+
+    async def _pulse_loop(self):
+        while True:
+            await asyncio.sleep(monitor.PULSE_SECONDS)
+            self._report(self._phase)
+
     async def run(self) -> None:
+        self._report("idle")
+        reporter = asyncio.create_task(self._pulse_loop())
+        try:
+            await self._poll_loop()
+        finally:
+            reporter.cancel()
+            await asyncio.gather(reporter, return_exceptions=True)
+            self._report("stopped")
+
+    async def _poll_loop(self):
         console.print(f"[bold]Argo daemon[/] pid={__import__('os').getpid()} workspace={self.cfg.workspace}")
         console.print(f"[dim]queue: {len(self.queue.list_goals())} goals · "
                       f"triggers: {len(self.queue.triggers(include_desktop=True))} · poll {self.poll_seconds}s[/]")
@@ -947,9 +975,12 @@ class Daemon:
                     console.print(f"[yellow]requeued {len(recovered)} stale goal(s)[/]")
                 goal = self.queue.claim_next(self.worker_id)
                 if goal:
+                    self._report("busy")
                     await self._execute(goal)
                 elif self._dream_due():
+                    self._report("busy")
                     await self._dream()
+                self._report("idle")
                 self._heartbeat()
                 self._deliver_outbox()
                 if self.once:
@@ -958,6 +989,7 @@ class Daemon:
             except KeyboardInterrupt:
                 break
             except Exception as exc:  # noqa: BLE001
+                self._report("error")
                 console.print(f"[red]daemon error:[/] {type(exc).__name__}: {exc}")
                 if self.once:
                     break

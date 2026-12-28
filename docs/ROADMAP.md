@@ -39,11 +39,13 @@ supports opt-in indexed searches and links to upstream blockers.
 The [usage dashboard and reversible note controls](../benchmarks/README.md#usage-and-memory-controls)
 passed fixture checks. [Desktop automations](gui/README.md#automations) and
 [atomic scheduled occurrences](../benchmarks/README.md#scheduled-occurrences-and-desktop-controls)
-passed the crash, concurrent poll and approval checks. Next measure daemon
-liveness and due-to-start delay under long-running goals. Compare a stale
-heartbeat warning against worker outages and busy workers. Include daily
-times that repeat or disappear during clock changes. Before raising archive limits, profile diverse
-transcripts and incremental updates. Measure human accuracy in tracing
+passed the crash, concurrent poll and approval checks. The
+[worker and archive replay](../benchmarks/README.md#worker-health-notifications-and-incremental-search)
+supports workspace heartbeats, start delays, in-app failure alerts and
+incremental session replacement. Keep archive limits fixed pending sustained
+churn and memory measurements. Next compare orchestration strategies on
+matched live tasks with equal budgets. Also test daily schedules across
+repeated and missing local times. Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure
 how quickly people locate errors and resume work in compact and wide desktop windows.
 

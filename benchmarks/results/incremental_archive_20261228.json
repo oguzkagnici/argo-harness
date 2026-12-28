@@ -1,0 +1,60 @@
+{
+  "baseline": {
+    "protocol": "d6f128b",
+    "mixed": {
+      "cold_ms": 111.75,
+      "append_ms": [
+        95.46,
+        97.48,
+        95.77,
+        156.4,
+        89.12
+      ],
+      "median_ms": 95.77
+    },
+    "large": {
+      "protocol": "4d3f08d",
+      "scan_ms": 185.38,
+      "cold_ms": 432.06,
+      "warm_ms": [
+        17.98,
+        16.48,
+        15.17,
+        15.01,
+        15.12
+      ],
+      "median_ms": 15.17,
+      "append_ms": 360.76,
+      "database_bytes": 11022336
+    }
+  },
+  "candidate": {
+    "protocol": "d6f128b",
+    "mixed": {
+      "cold_ms": 94.05,
+      "append_ms": [
+        6.45,
+        6.35,
+        5.86,
+        5.96,
+        7.17
+      ],
+      "median_ms": 6.35
+    },
+    "large": {
+      "protocol": "4d3f08d",
+      "scan_ms": 183.83,
+      "cold_ms": 390.49,
+      "warm_ms": [
+        16.35,
+        15.08,
+        14.49,
+        19.01,
+        14.35
+      ],
+      "median_ms": 15.08,
+      "append_ms": 16.08,
+      "database_bytes": 11022336
+    }
+  }
+}
