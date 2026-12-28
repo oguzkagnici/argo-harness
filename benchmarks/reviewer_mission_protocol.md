@@ -22,3 +22,12 @@ page, keyboard navigation to the blocker, no invented totals on missing prices,
 no horizontal overflow or writes, preserved session and approval navigation.
 Check computed navigation spacing, icon dimensions, selection and focus,
 and rerun the chat geometry baseline. Compare a separate candidate before adoption.
+
+## Recovery after the first timeout
+
+The initial run stopped in pair four after three complete pairs. Keep those
+observations separate. For a descriptive follow-up, rerun pair four from
+the beginning and run pairs five and six in the original order. Allow 150
+seconds per call instead of 75, with at most 15 new calls. Stop on failure.
+Neither partial file can advance a policy. Report only completed calls
+and leave unreported charges unknown.
