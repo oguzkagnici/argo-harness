@@ -1,0 +1,23 @@
+{
+  "protocol": "efa888c",
+  "baseline": {
+    "before_restart": 1,
+    "restart": 2,
+    "interval": 1,
+    "stale": 2,
+    "next_due": 731.0,
+    "late": 1,
+    "decision": "pending",
+    "approval": 1
+  },
+  "candidate": {
+    "before_restart": 0,
+    "restart": 1,
+    "interval": 2,
+    "stale": 1,
+    "next_due": 720.0,
+    "late": 1,
+    "decision": "pending",
+    "approval": 1
+  }
+}

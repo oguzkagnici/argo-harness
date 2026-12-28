@@ -923,3 +923,17 @@ def test_durable_answer_resumes_once_without_authorizing_shell(tmp_path, monkeyp
     assert d.queue.goal_history(gid)["goal"]["status"] == "awaiting_approval"
     approval, = d.queue.pending_approvals()
     assert approval["tool"] == "bash"
+
+
+async def test_removed_desktop_schedule_keeps_restricted_tools(tmp_path, monkeypatch):
+    from argo.automations import change_schedule
+    from benchmarks.schedule_replay import poll
+
+    monkeypatch.setattr(daemon_mod, "Agent", CaptureAgent)
+    d = Daemon(make_cfg(tmp_path))
+    tid = d.queue.add_trigger("audit", "once", {"seconds": 60, "read_only": True}, "audit", desktop=True)
+    poll(d, d.queue.get_trigger(tid)["next_run"])
+    change_schedule(d.queue, dict(d.queue.get_trigger(tid), action="remove"))
+    await d._execute(d.queue.claim_next(d.worker_id))
+    allowed = CaptureAgent.last.kwargs["allow_tools"]
+    assert "read_file" in allowed and not {"bash", "write_file", "run_code"} & allowed

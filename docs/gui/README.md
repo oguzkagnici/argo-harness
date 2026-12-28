@@ -305,3 +305,30 @@ switch or duplicate active note can prevent an undo. Reopen memory and
 inspect the current state after a conflict or unconfirmed save. Original
 sources and evidence stay attached. The inspector does not rewrite prior
 transcripts or messages already sent to a model.
+
+## Automations
+
+In **Standalone**, press **Ctrl+K** or **⌘K** and choose **Automations**.
+A loopback connection with a single configured server key is required.
+Run `argo daemon` alongside `argo serve` with the same data directory and
+workspace. Use the same updated Argo version for all workers. The desktop
+does not start a worker. An active schedule can be overdue if no daemon
+is polling.
+
+![Desktop schedule with simulated successful and failed runs](automations-light.png)
+
+* Choose **New schedule** and enter a unique name and goal. Choose a one-time
+  delay, a repeating interval in minutes, a daily daemon-local time or a
+  seven-day period starting at creation. Runs use the daemon's model and
+  can spend credits. Restricted tools include web access. Keep credentials
+  out of the instructions.
+* **Pause** stops future scheduling. **Resume** calculates a fresh delay or
+  the next daily time. A completed one-time schedule stays disabled.
+  Removing a schedule requires confirmation and retains its existing goals.
+* **Refresh** reloads schedules and up to five recent runs per schedule.
+  Failed, interrupted and approval-waiting runs contribute to **Needs
+  attention**. Select a run to inspect its goal. A schedule's enabled
+  state is independent of the outcome of a particular run.
+* The scheduler combines overdue occurrences into one catch-up run.
+  Desktop schedules do not appear in the CLI trigger list. Existing CLI
+  and webhook triggers remain managed through their original interfaces.

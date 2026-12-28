@@ -2028,3 +2028,22 @@ inside a SQLite write transaction. Preserve source metadata and recompute
 derived fields. Store one inverse operation in the open dialog to avoid
 persisting another copy of the old note. Superseded notes remain read-only
 pending human evaluation of provenance and stale-note identification.
+
+### Scheduled occurrences (2026-12-28)
+
+[Predeclared protocol and references](../benchmarks/schedule_protocol.md)
+· [Crash comparison](../benchmarks/README.md#scheduled-occurrences-and-desktop-controls).
+A minute-based deduplication key merged distinct 30-second ticks and
+changed when a crashed worker restarted in the next minute. Revalidate
+the trigger ID, due time, workspace and enabled state inside a SQLite
+immediate transaction. Insert the goal and advance the trigger together.
+After downtime enqueue one catch-up. Keep intervals and seven-day periods
+aligned to the previous due time. Compute the next daily local date with
+the system calendar to avoid shifting the hour after an offset change.
+
+Desktop schedules belong to their originating workspace. Copy that scope
+onto the goal so that deleting a trigger cannot loosen the claim or tool
+policy. Keep desktop schedules separate from CLI and webhook management.
+When a legacy trigger has disappeared, default its queued jobs to the
+restricted tool list. A visible recent-run status is the first notification
+surface. External delivery remains a separate operator choice.

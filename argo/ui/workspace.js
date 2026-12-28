@@ -35,6 +35,8 @@ function reset() {
   for (const key of ["summary", "events", "inspector"]) $(key).replaceChildren();
 }
 function lock() {
+  closeSchedules();
+  $("schedules-open").hidden = true;
   closeRecall();
   $("jump").hidden = true;
   closePalette();
@@ -894,6 +896,8 @@ $("rename-form").onsubmit = async event => {
 };
 
 function switchProject(key, next = "sessions", record = "") {
+  closeSchedules();
+  $("schedules-open").hidden = true;
   closeRecall();
   project = key;
   showRoute();
@@ -907,6 +911,7 @@ function switchProject(key, next = "sessions", record = "") {
   select(next, record);
 }
 function loadProjects(data) {
+  $("schedules-open").hidden = !!project || !data.automations;
   const picker = $("project");
   picker.replaceChildren(new Option("Standalone", ""));
   for (const row of data.projects) picker.add(new Option(row.name, row.id));
@@ -1018,7 +1023,7 @@ $("login").onsubmit = event => {
   refresh();
 };
 setInterval(() => {
-  if (!$("answer") && !busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !$("palette").open && !$("recall").open && !document.hidden && !document.querySelector("details[open]") &&
+  if (!$("answer") && !busy && !reviewing && !composing && !input.value && !run && (tab !== "goals" || !id) && $("login").hidden && !$("attention").open && !preferences.open && !$("palette").open && !$("recall").open && !$("automations").open && !document.hidden && !document.querySelector("details[open]") &&
       !$("events").dataset.older && $("events").childElementCount <= 50) {
     const main = document.querySelector("main");
     const atLatest = tab === "sessions" && id && $("composer").getBoundingClientRect().bottom <= innerHeight &&
@@ -1383,6 +1388,7 @@ function destinations() {
   }
   option("Models and connections", "Settings", () => pane("connections"));
   option("Appearance", "Settings", () => pane("appearance"));
+  if (!$("schedules-open").hidden) option("Automations", "Workspace", openSchedules);
   for (const [group, kind] of [["approvals","Request"], ["goals","Goal"], ["sessions","Chat"]]) {
     const counts = new Map();
     for (const row of lists[group]) counts.set(title(row), (counts.get(title(row)) || 0) + 1);
@@ -1731,3 +1737,124 @@ function noteControls(item, note) {
   });
   button("Archive", () => changeNote(note, "archive"));
 }
+
+let scheduleRequest;
+function closeSchedules() {
+  scheduleRequest?.abort();
+  scheduleRequest = null;
+  $("automations").close();
+  $("automations").inert = false;
+  $("schedule-form").reset();
+  $("schedule-list").replaceChildren();
+  $("schedule-status").textContent = "";
+}
+function scheduleMode(creating) {
+  $("schedule-form").hidden = !creating;
+  $("schedule-list").hidden = creating;
+  $("add-schedule").parentElement.hidden = creating;
+  $("schedule-status").textContent = "";
+  if (creating) {
+    $("schedule-form").reset();
+    $("schedule-kind").onchange();
+    $("schedule-name").focus();
+  }
+}
+function openSchedules() {
+  if (project || $("schedules-open").hidden) return;
+  closePalette();
+  scheduleMode(false);
+  $("automations").showModal();
+  schedules();
+}
+function renderSchedules(rows) {
+  const list = $("schedule-list");
+  list.replaceChildren();
+  let attention = 0;
+  for (const row of rows) {
+    const card = add(list, "section", "", "schedule");
+    const heading = add(card, "div", "", "schedule-toolbar");
+    add(heading, "strong", row.name);
+    const state = !row.next_run ? "Completed schedule" : row.enabled ? "Active" : "Paused";
+    add(heading, "span", state, row.enabled ? "status good" : "status");
+    add(card, "p", row.goal);
+    const frequency = {daily:"Daily at " + row.spec.at + " (daemon time)", weekly:"Every 7 days",
+      interval:"Every " + quantity(row.spec.seconds / 60, "minute"), once:"Once"}[row.kind];
+    add(card, "small", frequency + (row.enabled ? " · Next due " + date(row.next_run) : ""));
+    const controls = add(card, "div", "", "schedule-toolbar");
+    const change = action => schedules({action, id:row.id, enabled:row.enabled, next_run:row.next_run});
+    if (row.next_run) {
+      const toggle = add(controls, "button", row.enabled ? "Pause" : "Resume");
+      toggle.onclick = () => change(row.enabled ? "pause" : "resume");
+    }
+    const remove = add(controls, "button", "Remove");
+    remove.onclick = () => {
+      controls.replaceChildren();
+      add(controls, "small", "Remove schedule? Queued runs stay.");
+      add(controls, "button", "Confirm removal").onclick = () => change("remove");
+      add(controls, "button", "Cancel").onclick = () => renderSchedules(rows);
+    };
+    if (!row.runs.length) continue;
+    add(card, "small", "Recent runs");
+    for (const run of row.runs) {
+      const failed = ["failed","interrupted"].includes(run.status);
+      if (failed || run.status === "awaiting_approval") attention++;
+      const jump = add(card, "button", "", "scheduled-run");
+      add(jump, "span", label(run.status), failed ? "bad" : run.status === "done" ? "good" : "");
+      add(jump, "small", date(run.created_at) + "  →");
+      jump.onclick = () => {
+        if (protectedWork()) {
+          $("schedule-status").textContent = "Finish the current draft or action before switching.";
+          return;
+        }
+        closeSchedules();
+        select("goals", run.id);
+      };
+    }
+  }
+  $("schedule-status").textContent = rows.length ?
+    quantity(rows.length, "schedule") + (attention ? " · Needs attention · " + attention : "") :
+    "No desktop schedules yet.";
+}
+async function schedules(change) {
+  if (scheduleRequest) return;
+  const current = scheduleRequest = new AbortController();
+  const timer = setTimeout(() => current.abort(), 15000);
+  const status = $("schedule-status");
+  status.textContent = change ? "Saving…" : "Loading…";
+  $("automations").inert = true;
+  try {
+    if (change) await api("automations", current.signal, change);
+    const data = await get("automations", current.signal);
+    if (current !== scheduleRequest) return;
+    scheduleMode(false);
+    renderSchedules(data.schedules);
+  } catch (error) {
+    if (current !== scheduleRequest) return;
+    if (error.message === "401") return lock();
+    status.textContent = error.message === "409" ? "Name in use or schedule changed. Refresh and check." :
+      error.message === "400" ? "Check the schedule fields and remove any credentials." :
+      "Could not confirm schedules. Refresh before retrying.";
+  } finally {
+    clearTimeout(timer);
+    if (current === scheduleRequest) {
+      scheduleRequest = null;
+      $("automations").inert = false;
+    }
+  }
+}
+$("schedules-open").onclick = openSchedules;
+$("automations").oncancel = closeSchedules;
+$("close-automations").onclick = closeSchedules;
+$("add-schedule").onclick = () => scheduleMode(true);
+$("reload-schedules").onclick = () => schedules();
+$("cancel-schedule").onclick = () => { scheduleMode(false); schedules(); };
+$("schedule-kind").onchange = () => {
+  const kind = $("schedule-kind").value;
+  $("delay-label").hidden = $("schedule-minutes").disabled = !["once","interval"].includes(kind);
+  $("time-label").hidden = $("schedule-time").disabled = kind !== "daily";
+};
+$("schedule-form").onsubmit = event => {
+  event.preventDefault();
+  schedules({action:"create", name:$("schedule-name").value, goal:$("schedule-goal").value,
+    kind:$("schedule-kind").value, minutes:Number($("schedule-minutes").value), at:$("schedule-time").value});
+};

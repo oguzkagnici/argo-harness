@@ -37,12 +37,12 @@ passed the [scoped replay](../benchmarks/README.md#desktop-transcript-search-and
 The [archive and dependency comparison](../benchmarks/README.md#archive-search-and-dependency-paths)
 supports opt-in indexed searches and links to upstream blockers.
 The [usage dashboard and reversible note controls](../benchmarks/README.md#usage-and-memory-controls)
-passed fixture checks. Before adding desktop controls for existing
-daemon schedules, replay a crash between enqueue and trigger advancement,
-a restart across a minute boundary, two 30-second intervals in the same
-minute and a pending approval. Compare the current minute-based key
-with a key per scheduled occurrence. Require one enqueue per intended
-occurrence and no automatic approval. Before raising archive limits, profile diverse
+passed fixture checks. [Desktop automations](gui/README.md#automations) and
+[atomic scheduled occurrences](../benchmarks/README.md#scheduled-occurrences-and-desktop-controls)
+passed the crash, concurrent poll and approval checks. Next measure daemon
+liveness and due-to-start delay under long-running goals. Compare a stale
+heartbeat warning against worker outages and busy workers. Include daily
+times that repeat or disappear during clock changes. Before raising archive limits, profile diverse
 transcripts and incremental updates. Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure
 how quickly people locate errors and resume work in compact and wide desktop windows.

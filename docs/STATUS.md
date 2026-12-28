@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-28. The offline suite covers **647 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-28. The offline suite covers **654 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -17,6 +17,9 @@ model, provider and session. [Local memory controls](gui/README.md#edit-archive-
 support revision-checked edits, archive, restore and one-step undo.
 [Archive search and upstream blockers](../benchmarks/README.md#archive-search-and-dependency-paths)
 passed fixture comparisons. Archive indexing is opt-in.
+[Desktop automations](gui/README.md#automations) support restricted,
+workspace-bound schedules with five recent runs. [Crash replay](../benchmarks/README.md#scheduled-occurrences-and-desktop-controls)
+covers atomic enqueue and trigger advancement.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

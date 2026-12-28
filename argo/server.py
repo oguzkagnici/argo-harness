@@ -577,7 +577,7 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                               rates=[dict(name=name, model=model, **values) for (name, model), values
                                      in observations.items() if values], prices=cfg.model_prices)
         return JSONResponse({
-            "management": management,
+            "management": management, "automations": local_writer(request) and not project_id,
             "projects": projects.list(), "model": cfg.provider.model,
             "protocol": cfg.provider.wire_api, "connectors": [m.name for m in cfg.mcp_servers],
         }, headers={"Cache-Control": "no-store"})
@@ -724,13 +724,13 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
             raise HTTPException(409, "Usage unavailable")
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
 
-    def memory_writer(request):
+    def local_writer(request):
         return bool(standalone_operator and request.client and request.client.host in ("127.0.0.1", "::1"))
 
     @app.post("/v1/memory/change")
     async def memory_change(request: Request, project_id: str = ""):
         authorize(request)
-        if not memory_writer(request):
+        if not local_writer(request):
             raise HTTPException(403, "Local operator required")
         scoped = projects.scope(project_id)
         try:
@@ -747,8 +747,8 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         authorize(request)
         scoped = projects.scope(project_id)
         try:
-            result = inspect_memory(scoped.memory_db, writable=memory_writer(request))
-            result["writable"] = memory_writer(request)
+            result = inspect_memory(scoped.memory_db, writable=local_writer(request))
+            result["writable"] = local_writer(request)
         except (OSError, ValueError, sqlite3.Error):
             raise HTTPException(409, "Memory unavailable")
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
@@ -1092,12 +1092,43 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
         return {"ok": True, "approval_id": approval_id, "source": "daemon", "approved": approve,
                 "resumed_goal": res.get("resumed_goal")}
 
+    @app.get("/v1/automations")
+    async def automations(request: Request):
+        from .automations import overview
+        authorize(request)
+        if not local_writer(request) or request.query_params.get("project_id"):
+            raise HTTPException(403, "Local standalone operator required")
+        return JSONResponse(overview(queue), headers={"Cache-Control": "no-store"})
+
+    @app.post("/v1/automations")
+    async def update_automations(request: Request):
+        from .automations import change_schedule, create_schedule
+        authorize(request)
+        if not local_writer(request) or request.query_params.get("project_id"):
+            raise HTTPException(403, "Local standalone operator required")
+        try:
+            body = await request.json()
+        except ValueError:
+            raise HTTPException(400, "Expected JSON")
+        if not isinstance(body, dict):
+            raise HTTPException(400, "Expected a schedule")
+        if body.get("action") == "create":
+            try:
+                return {"id": create_schedule(queue, body)}
+            except ValueError:
+                raise HTTPException(409, "Choose a different name")
+        change_schedule(queue, body)
+        return {"ok": True}
+
     @app.post("/v1/triggers")
     async def add_trigger(request: Request) -> dict[str, Any]:
         authorize(request)
         body = await request.json()
-        tid = queue.add_trigger(body["name"], body.get("kind", "interval"), body.get("spec", {}),
-                                body["goal"], bool(body.get("enabled", True)))
+        try:
+            tid = queue.add_trigger(body["name"], body.get("kind", "interval"), body.get("spec", {}),
+                                    body["goal"], bool(body.get("enabled", True)))
+        except ValueError:
+            raise HTTPException(409, "Invalid trigger or schedule name in use")
         return {"id": tid}
 
     @app.get("/v1/triggers")

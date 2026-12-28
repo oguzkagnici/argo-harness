@@ -472,3 +472,23 @@ header { box-shadow:0 1px var(--hair) }
 #recall:has(.editing) :is(#note-filters,#note-undo,.note-actions:not(.editing)) { display:none }
 .note-actions.editing button:first-of-type { background:var(--navy); color:white }
 .note-actions input { box-shadow:inset 0 0 0 1px var(--hair) }
+
+#automations { width:min(590px,90vw) }
+#close-automations { margin-left:auto; font-size:20px }
+#automations > p { margin:6px 0 14px }
+.schedule-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 }
+.schedule-toolbar strong { flex:1; min-width:0 }
+.schedule-toolbar button { color:var(--blue); background:var(--wash) }
+#add-schedule,#schedule-form button:first-child { background:var(--navy); color:white }
+#schedule-list { max-height:51vh; overflow:auto; display:grid; gap:10px }
+#schedule-list section { background:var(--tint); border-radius:var(--radius-panel); padding:8px 16px 14px; max-width:100%; min-width:0 }
+.schedule p { color:var(--ink); margin:8px 0; white-space:pre-wrap }
+.schedule small { color:var(--dim) }
+.scheduled-run { margin-top:5px; width:100%; justify-content:space-between; background:var(--float) }
+.scheduled-run:hover { background:var(--wash) }
+#schedule-form { max-width:none; margin:0; padding:0 }
+#schedule-form label { display:block; flex:1; margin:10px 0; min-width:0 }
+#schedule-form :is(input,textarea,select) { display:block; margin:6px 0 0; width:100%; font:inherit; color:var(--ink); background:var(--solid); border:0; padding:10px; border-radius:10px }
+#schedule-form textarea { min-height:94px; resize:vertical }
+#schedule-form button { width:auto; margin:0; padding:10px 14px }
+#library-actions { flex-wrap:wrap }

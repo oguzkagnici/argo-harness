@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS goals (
   checkpoint_at REAL, last_tool_result TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_goals_status ON goals(status, priority DESC, created_at);
+CREATE INDEX IF NOT EXISTS idx_goal_trigger ON goals(trigger_id,created_at DESC);
 CREATE TABLE IF NOT EXISTS goal_questions (
   id TEXT PRIMARY KEY, goal_id TEXT UNIQUE NOT NULL, session_id TEXT NOT NULL,
   call_id TEXT NOT NULL, question TEXT NOT NULL, created_at REAL NOT NULL, expires_at REAL NOT NULL
@@ -132,6 +133,8 @@ class GoalQueue:
         for ddl in (
             "ALTER TABLE goals ADD COLUMN specialist TEXT NOT NULL DEFAULT ''",
             "ALTER TABLE goals ADD COLUMN question_workspace TEXT",
+            "ALTER TABLE goals ADD COLUMN schedule_workspace TEXT",
+            "ALTER TABLE triggers ADD COLUMN schedule_workspace TEXT",
             "ALTER TABLE goals ADD COLUMN attempts INTEGER DEFAULT 0",
             "ALTER TABLE goals ADD COLUMN worker_id TEXT",
             "ALTER TABLE goals ADD COLUMN heartbeat_at REAL",
@@ -373,10 +376,11 @@ class GoalQueue:
             row = self.db.execute(
                 "SELECT * FROM goals WHERE status='pending' AND "
                 " (question_workspace IS NULL OR question_workspace=?) AND "
+                " (schedule_workspace IS NULL OR schedule_workspace=?) AND "
                 "NOT EXISTS (SELECT 1 FROM captain_edges e LEFT JOIN goals p ON p.id=e.needs "
                 "WHERE e.goal=goals.id AND p.status IS NOT 'done') AND "
                 "((? IS NULL AND coalesce(source,'') NOT LIKE 'captain:%') OR source=?) "
-                "ORDER BY priority DESC, created_at ASC LIMIT 1", (self.workspace, batch, batch)).fetchone()
+                "ORDER BY priority DESC, created_at ASC LIMIT 1", (self.workspace, self.workspace, batch, batch)).fetchone()
             if not row:
                 self.db.rollback()
                 return None
@@ -734,14 +738,21 @@ class GoalQueue:
 
     # -------------------------------------------------------------- triggers
     def add_trigger(self, name: str, kind: str, spec: dict[str, Any], goal: str,
-                    enabled: bool = True) -> str:
+                    enabled: bool = True, *, desktop: bool = False) -> str:
         now = time.time()
         tid = f"tr_{uuid.uuid4().hex[:10]}"
         next_run = self._next_run(kind, spec, now)
-        self.db.execute("INSERT OR REPLACE INTO triggers(id,name,kind,spec,goal,enabled,next_run,created_at) "
-                        "VALUES(?,?,?,?,?,?,?,?)",
-                        (tid, name, kind, json.dumps(spec), goal, int(enabled), next_run, now))
-        self.db.commit()
+        if desktop and (not self.workspace or spec.get("read_only") is not True):
+            raise ValueError("Desktop schedules require a workspace and read-only tools")
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            existing = self.db.execute("SELECT schedule_workspace FROM triggers WHERE name=?", (name,)).fetchone()
+            if existing and (desktop or existing["schedule_workspace"] is not None):
+                raise ValueError("Schedule name already in use")
+            self.db.execute("""INSERT OR REPLACE INTO triggers
+                (id,name,kind,spec,goal,enabled,next_run,created_at,schedule_workspace) VALUES(?,?,?,?,?,?,?,?,?)""",
+                (tid, name, kind, json.dumps(spec), goal, int(enabled), next_run, now,
+                 self.workspace if desktop else None))
         return tid
 
     def _next_run(self, kind: str, spec: dict[str, Any], now: float) -> float:
@@ -751,7 +762,9 @@ class GoalQueue:
             hh, mm = (str(spec.get("at", "09:00")).split(":") + ["0"])[:2]
             t = time.localtime(now)
             target = time.mktime((t.tm_year, t.tm_mon, t.tm_mday, int(hh), int(mm), 0, 0, 0, -1))
-            return target if target > now else target + 86400
+            if target > now:
+                return target
+            return time.mktime((t.tm_year, t.tm_mon, t.tm_mday + 1, int(hh), int(mm), 0, 0, 0, -1))
         if kind == "weekly":
             return now + 7 * 86400
         if kind == "once":
@@ -759,28 +772,51 @@ class GoalQueue:
         return 0.0  # webhook / manual
 
     def due_triggers(self, now: float | None = None) -> list[dict[str, Any]]:
-        now = now or time.time()
-        rows = self.db.execute("SELECT * FROM triggers WHERE enabled=1 AND kind IN "
+        now = time.time() if now is None else now
+        rows = self.db.execute("SELECT * FROM triggers WHERE enabled=1 AND "
+                               "(schedule_workspace IS NULL OR schedule_workspace=?) AND kind IN "
                                "('interval','daily','weekly','once') AND next_run>0 AND next_run<=?",
-                               (now,)).fetchall()
+                               (self.workspace, now)).fetchall()
         return [dict(r) for r in rows]
 
-    def mark_trigger_ran(self, row: dict[str, Any]) -> None:
-        spec = json.loads(row["spec"] or "{}")
-        if row["kind"] == "once":
-            self.db.execute("UPDATE triggers SET last_run=?, next_run=0, enabled=0 WHERE id=?",
-                            (time.time(), row["id"]))
-        else:
-            nxt = self._next_run(row["kind"], spec, time.time())
-            self.db.execute("UPDATE triggers SET last_run=?, next_run=? WHERE id=?", (time.time(), nxt, row["id"]))
-        self.db.commit()
+    def fire_due(self, snapshot: dict[str, Any]) -> str | None:
+        """Claim the observed occurrence, enqueue and advance together, or roll back all three."""
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            now = time.time()
+            row = self.db.execute(
+                """SELECT * FROM triggers WHERE id=? AND enabled=1 AND next_run=? AND next_run>0
+                   AND next_run<=? AND kind IN ('interval','daily','weekly','once')
+                   AND (schedule_workspace IS NULL OR schedule_workspace=?)""",
+                (snapshot["id"], snapshot["next_run"], now, self.workspace)).fetchone()
+            if not row:
+                return None
+            spec = json.loads(row["spec"])
+            due = row["next_run"]
+            kind = row["kind"]
+            if kind == "once":
+                nxt = 0
+            elif kind == "daily":
+                nxt = self._next_run(kind, spec, now)
+            else:
+                # Coalesce overdue ticks and retain the original cadence.
+                period = 7 * 86400 if kind == "weekly" else max(30, int(spec.get("seconds", 300)))
+                nxt = due + (int((now - due) // period) + 1) * period
+            gid = self._enqueue(row["goal"], source=f"trigger:{row['name']}", trigger_id=row["id"],
+                                dedupe_key=f"scheduled:{row['id']}:{due}")
+            if gid:
+                self.db.execute("UPDATE goals SET schedule_workspace=? WHERE id=?", (row["schedule_workspace"], gid))
+                self._goal_event(gid, "scheduled", due=due)
+            self.db.execute("UPDATE triggers SET last_run=?, next_run=?, enabled=? WHERE id=?",
+                            (now, nxt, int(kind != "once"), row["id"]))
+            return gid
 
     def get_trigger(self, trigger_id: str) -> dict[str, Any] | None:
         row = self.db.execute("SELECT * FROM triggers WHERE id=?", (trigger_id,)).fetchone()
         return dict(row) if row else None
 
     def remove_trigger(self, name: str) -> bool:
-        cur = self.db.execute("DELETE FROM triggers WHERE name=?", (name,))
+        cur = self.db.execute("DELETE FROM triggers WHERE name=? AND schedule_workspace IS NULL", (name,))
         self.db.commit()
         return cur.rowcount > 0
 
@@ -857,11 +893,13 @@ class GoalQueue:
         return self.outbox(status="dead", limit=limit)
 
     def webhook_trigger(self, name: str) -> dict[str, Any] | None:
-        row = self.db.execute("SELECT * FROM triggers WHERE name=? AND enabled=1", (name,)).fetchone()
+        row = self.db.execute("SELECT * FROM triggers WHERE name=? AND enabled=1 AND schedule_workspace IS NULL", (name,)).fetchone()
         return dict(row) if row else None
 
-    def triggers(self) -> list[dict[str, Any]]:
-        return [dict(r) for r in self.db.execute("SELECT * FROM triggers ORDER BY created_at").fetchall()]
+    def triggers(self, *, include_desktop: bool = False) -> list[dict[str, Any]]:
+        rows = self.db.execute("""SELECT * FROM triggers WHERE schedule_workspace IS NULL
+            OR schedule_workspace=? ORDER BY created_at""", (self.workspace if include_desktop else None,))
+        return [dict(r) for r in rows]
 
     # ------------------------------------------------------------------ state
     def state(self, key: str, default: str = "") -> str:
@@ -899,7 +937,7 @@ class Daemon:
     async def run(self) -> None:
         console.print(f"[bold]Argo daemon[/] pid={__import__('os').getpid()} workspace={self.cfg.workspace}")
         console.print(f"[dim]queue: {len(self.queue.list_goals())} goals · "
-                      f"triggers: {len(self.queue.triggers())} · poll {self.poll_seconds}s[/]")
+                      f"triggers: {len(self.queue.triggers(include_desktop=True))} · poll {self.poll_seconds}s[/]")
         while self.running:
             try:
                 self.queue.expire_questions()
@@ -944,11 +982,9 @@ class Daemon:
 
     def _enqueue_due(self) -> None:
         for tr in self.queue.due_triggers():
-            gid = self.queue.enqueue(tr["goal"], source=f"trigger:{tr['name']}", trigger_id=tr["id"],
-                                     dedupe_key=f"{tr['id']}:{int(time.time() // 60)}")
+            gid = self.queue.fire_due(tr)
             if gid:
-                console.print(f"[cyan]trigger[/] {tr['name']} → {tr['goal'][:80]}")
-            self.queue.mark_trigger_ran(tr)
+                console.print(f"[cyan]trigger[/] {escape(tr['name'])} → {gid}")
 
     def _heartbeat(self) -> None:
         self.queue.set_state("heartbeat", json.dumps({"ts": time.time(), "pid": __import__("os").getpid()}))
@@ -1042,7 +1078,7 @@ class Daemon:
         if goal.get("trigger_id"):
             tr = self.queue.get_trigger(goal["trigger_id"])
             spec = json.loads((tr or {}).get("spec") or "{}")
-            if spec.get("read_only"):
+            if not tr or goal.get("schedule_workspace") or spec.get("read_only"):
                 allow = {"read_file", "list_dir", "glob_files", "grep_files", "web_search", "fetch_url",
                          "wikipedia_search", "arxiv_search", "read_document", "recall", "memory_stats",
                          "update_plan", "which", "list_skills", "read_skill", "list_workflows", "show_workflow"}

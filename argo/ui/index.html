@@ -70,7 +70,31 @@
   <div class="dialog-head"><input type="search" id="query" autofocus autocomplete="off" placeholder="Find a chat, goal, request or setting" aria-label="Find destination" role="combobox" aria-expanded="true" aria-controls="matches" aria-autocomplete="list"><button id="escape" aria-label="Close quick switch">Esc</button></div>
   <div id="matches" role="listbox" aria-label="Destinations"></div>
   <small id="hint" role="status"></small>
-  <div id="library-actions"><button id="history-open">Search transcripts</button><button id="notes-open">Inspect memory</button><button id="usage-open">Usage</button></div>
+  <div id="library-actions"><button id="history-open">Search transcripts</button><button id="notes-open">Inspect memory</button><button id="usage-open">Usage</button><button id="schedules-open" hidden>Automations</button></div>
+</dialog>
+<dialog id="automations" aria-labelledby="automation-title">
+  <div class="dialog-head"><h2 id="automation-title">Automations</h2><button id="close-automations" aria-label="Close automations">×</button></div>
+  <p>Standalone workspace · Read-only tools · Requires a running daemon</p>
+  <div class="schedule-toolbar">
+    <button id="add-schedule">New schedule</button>
+    <button id="reload-schedules">Refresh</button>
+  </div>
+  <form id="schedule-form" hidden>
+    <label>Name<input id="schedule-name" maxlength="60" placeholder="Morning review" required></label>
+    <label>Instructions<textarea id="schedule-goal" maxlength="2000" placeholder="Summarize recent changes and flag failed checks." required></textarea></label>
+    <div class="schedule-toolbar">
+      <label>Frequency<select id="schedule-kind">
+        <option value="once">Once</option><option value="interval">Repeat</option>
+        <option value="daily">Daily</option><option value="weekly">Every 7 days</option>
+      </select></label>
+      <label id="delay-label">Minutes<input type="number" id="schedule-minutes" value="60" min="1" max="525600" required></label>
+      <label id="time-label" hidden>Daemon local time<input type="time" id="schedule-time" value="09:00" required disabled></label>
+    </div>
+    <p>Runs use the daemon's model and can spend credits. Read-only tools include web access.</p>
+    <div class="schedule-toolbar"><button>Create schedule</button><button type="button" id="cancel-schedule">Cancel</button></div>
+  </form>
+  <p id="schedule-status" role="status"></p>
+  <div id="schedule-list"></div>
 </dialog>
 <dialog id="recall" aria-labelledby="recall-title">
   <div class="dialog-head"><h2 id="recall-title"></h2><button id="recall-close" aria-label="Close library">×</button></div>

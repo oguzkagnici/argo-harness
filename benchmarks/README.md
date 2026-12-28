@@ -3375,3 +3375,39 @@ source survived editing, the hash matched and the stale vector cleared.
 Two writers using one revision produced one winner. Browser tests at
 960 light and 1360 dark exercised the cost breakdown, note controls
 and stale undo. Human task completion time remains unmeasured.
+
+## Scheduled occurrences and desktop controls
+
+[Protocol](schedule_protocol.md) · [Raw counts](results/schedule_replay_20261228.json)
+· [Implementation decision](../docs/DECISIONS.md#scheduled-occurrences-2026-12-28)
+
+```sh
+python -m benchmarks.schedule_replay
+python -m pytest -q tests/test_schedules.py tests/test_daemon.py
+```
+
+The harness ran against f79f111 and the candidate using temporary
+databases and synthetic timestamps. A spawned process exits at the SQL
+trace callback before updating the trigger. The database is then reopened
+by a new worker.
+
+| Observable | Wall-clock minute key | Atomic scheduled occurrence | Expected |
+|---|---:|---:|---:|
+| Committed goals immediately after crash | 1 | 0 | 0 |
+| Goals after restart across minute boundary | 2 | 1 | 1 |
+| Goals due at seconds 600 and 630 | 1 | 2 | 2 |
+| Goals after stale worker sees a completed occurrence | 2 | 1 | 1 |
+| Catch-up goals after downtime | 1 | 1 | 1 |
+| Next interval after late poll at 701 | 731 | 720 | 720 |
+| Pending approval after polling again | Pending | Pending | Pending |
+
+Two independent SQLite connections racing on one snapshot produced one
+goal. A daily 09:00 schedule retained its local hour across a spring clock
+change. Tests also cover removal before execution and cross-workspace
+claims. Counts apply to durable queue insertion only. This replay does
+not establish exactly-once delivery of external side effects.
+
+The baseline desktop had no schedule manager. The new Chromium fixture
+at 960 light and 1360 dark created, paused, resumed and removed a schedule.
+It followed the failed run to the correct goal and retained both goals
+after removal. No live agent calls or external notifications were made.
