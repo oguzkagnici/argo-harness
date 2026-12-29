@@ -1,0 +1,261 @@
+{
+  "protocol": "f31f344",
+  "rows": [
+    {
+      "case": "replace",
+      "arm": "paired",
+      "calls": [
+        {
+          "ms": 44763,
+          "prompt": 1023,
+          "completion": 213,
+          "estimated_cr": 0.00212625,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "ms": 5935,
+          "prompt": 1265,
+          "completion": 286,
+          "estimated_cr": 0.002450382,
+          "stop": "stop",
+          "model": "qwen3.8-flash-next"
+        }
+      ],
+      "original": "478e201724359337442a73ed29bb8ee46e555a7f17fb8fa69098732c45640a90",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "cb16690b1d33095042d6fea499a7b20ced13d6d30e5d8841224632fc877e7eb1",
+      "invalid": null,
+      "reverse": true
+    },
+    {
+      "case": "replace",
+      "arm": "targeted",
+      "calls": [
+        {
+          "ms": 62331,
+          "prompt": 1066,
+          "completion": 738,
+          "estimated_cr": 0.004556412,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "478e201724359337442a73ed29bb8ee46e555a7f17fb8fa69098732c45640a90",
+      "scores": {
+        "visible": false,
+        "probe": false,
+        "combined": false,
+        "codes": {
+          "visible": 1,
+          "probe": 1,
+          "upstream": 1
+        }
+      },
+      "digest": "59f984d586bb1a3a7adda272d7a1781df99b88602c87473ac245185c055b1bed",
+      "invalid": null,
+      "reverse": true
+    },
+    {
+      "case": "one",
+      "arm": "paired",
+      "calls": [
+        {
+          "ms": 7767,
+          "prompt": 767,
+          "completion": 103,
+          "estimated_cr": 0.001336986,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "ms": 13932,
+          "prompt": 861,
+          "completion": 243,
+          "estimated_cr": 0.00183951,
+          "stop": "stop",
+          "model": "qwen3.8-flash-next"
+        }
+      ],
+      "original": "662af95990e8e3af503e3f06159d91d564f0a928ac99ebf6c1396a06ad591ded",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "bdd8281d47eba0612fec21557625e4631509c2a402ab6c4c30ee9297c274cf45",
+      "invalid": null,
+      "reverse": true
+    },
+    {
+      "case": "one",
+      "arm": "targeted",
+      "calls": [
+        {
+          "ms": 7996,
+          "prompt": 810,
+          "completion": 235,
+          "estimated_cr": 0.0019845,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "662af95990e8e3af503e3f06159d91d564f0a928ac99ebf6c1396a06ad591ded",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "bdd8281d47eba0612fec21557625e4631509c2a402ab6c4c30ee9297c274cf45",
+      "invalid": null,
+      "reverse": true
+    },
+    {
+      "case": "chunked_even",
+      "arm": "paired",
+      "calls": [
+        {
+          "ms": 3349,
+          "prompt": 709,
+          "completion": 150,
+          "estimated_cr": 0.001484406,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "ms": 7246,
+          "prompt": 881,
+          "completion": 92,
+          "estimated_cr": 0.001325838,
+          "stop": "stop",
+          "model": "qwen3.8-flash-next"
+        }
+      ],
+      "original": "544b19b1326aee60f9039d500920f720c30a23352309a45bb1783b709a5f89ac",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "4056de4e1d2ad985ba945e7f3f3792bb370aa5233d2cac77bbaed594cbff3e93",
+      "invalid": null,
+      "reverse": true
+    },
+    {
+      "case": "chunked_even",
+      "arm": "targeted",
+      "calls": [
+        {
+          "ms": 20980,
+          "prompt": 756,
+          "completion": 96,
+          "estimated_cr": 0.00129276,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "544b19b1326aee60f9039d500920f720c30a23352309a45bb1783b709a5f89ac",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "4056de4e1d2ad985ba945e7f3f3792bb370aa5233d2cac77bbaed594cbff3e93",
+      "invalid": null,
+      "reverse": true
+    },
+    {
+      "case": "_windowed_running_min",
+      "arm": "paired",
+      "calls": [
+        {
+          "ms": 15023,
+          "prompt": 286,
+          "completion": 99,
+          "estimated_cr": 0.000773388,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "ms": 13683,
+          "prompt": 421,
+          "completion": 84,
+          "estimated_cr": 0.000775782,
+          "stop": "stop",
+          "model": "qwen3.8-flash-next"
+        }
+      ],
+      "original": "4eab9ea587842d47f28035b110760c5bcf2eaa7b34a44ee11dac224581d0b4a7",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "a6c75da2434ef871fd933cd0f68b0d6c2897dae5ebb733fffff3b75f2c55ae0e",
+      "invalid": null,
+      "reverse": true
+    },
+    {
+      "case": "_windowed_running_min",
+      "arm": "targeted",
+      "calls": [
+        {
+          "ms": 6521,
+          "prompt": 333,
+          "completion": 69,
+          "estimated_cr": 0.000690606,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "4eab9ea587842d47f28035b110760c5bcf2eaa7b34a44ee11dac224581d0b4a7",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "a6c75da2434ef871fd933cd0f68b0d6c2897dae5ebb733fffff3b75f2c55ae0e",
+      "invalid": null,
+      "reverse": true
+    }
+  ]
+}

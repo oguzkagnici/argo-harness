@@ -89,7 +89,7 @@ def replace(source, nodes, patch):
     return "".join(lines)
 
 
-def grade(files, tests, source, *, capture=False):
+def grade(files, tests, source, *, capture=False, probe=None):
     with tempfile.TemporaryDirectory() as root:
         path = Path(root)
         cfg = ArgoConfig(workspace=path, sandbox="bwrap")
@@ -103,8 +103,15 @@ def grade(files, tests, source, *, capture=False):
         launch = ("import resource,pytest,sys; resource.setrlimit(resource.RLIMIT_FSIZE,(65536,65536)); "
                   "resource.setrlimit(resource.RLIMIT_AS,(512<<20,512<<20)); "
                   "sys.exit(pytest.main(['-q','--tb=short','--color=no','-p','no:cacheprovider',sys.argv[1]]))")
-        for key, target in [("visible", "test_visible.py"), ("upstream", "test_more.py::" + tests)]:
+        stages = [("visible", "test_visible.py")]
+        if probe is not None:
+            stages.append(("probe", "test_probe.py"))
+        stages.append(("upstream", "test_more.py::" + tests))
+        for key, target in stages:
+            if key == "probe":
+                (path / target).write_text(probe, encoding="utf8")
             if key == "upstream":
+                (path / "test_probe.py").unlink(missing_ok=True)
                 (path / "test_more.py").write_text(files["test_more.py"], encoding="utf8")
             cmd = _wrap_command(cfg, [sys.executable, "-B", "-c", launch, target], path, readonly_bwrap=True)
             with tempfile.TemporaryFile() as log:

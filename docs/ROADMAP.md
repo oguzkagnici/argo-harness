@@ -57,10 +57,12 @@ produced one full fix that did not repeat. The [targeted edit pilot](../benchmar
 recovered one additional issue in both orders at higher cost. Identical
 file substitutions now return a no-change error. Keep automatic escalation
 offline. The [Click transfer](../benchmarks/README.md#click-transfer) favored
-targeted edits. Pairing solved a different issue at greater cost. Next
-test direct targeted edits with a diagnostic fallback on visible failure
-using unseen tasks. Compare against direct and always-paired controls.
-Include cases where visible tests miss the fault.
+targeted edits. Pairing solved a different issue at greater cost. The
+[conditional follow-up](../benchmarks/README.md#interrupted-pilot-and-reversed-follow-up)
+missed cost and repeatability criteria. Keep adaptive repair offline.
+Next compare automatically generated edge-case tests with visible-only
+checks on both direct and paired outputs. Generate from public task details
+and parent source alone. Measure upstream misses, false alarms and cost.
 Test unknown edit locations and cross-file dependencies
 before changing worker defaults.
 

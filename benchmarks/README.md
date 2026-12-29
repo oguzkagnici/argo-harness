@@ -3810,3 +3810,78 @@ DeepSeek first yielded 4/4 at 0.012745 estimated CR over eight calls.
 Qwen first yielded 3/4 at 0.008812 over six. These are recombinations
 of recorded samples selected after the fact. Validate prospectively on
 new issues before changing routing.
+
+## Conditional escalation and independent checks
+
+[Protocol](escalation_protocol.md) at 26c4846 against 3715440. Use the
+[more-itertools setup](#automatic-method-context). The live command
+requires a new output path and spends Evren credits via LLM_API_KEY.
+The controls and scoring use no model calls.
+
+    python -m benchmarks.escalation --repo /tmp/more-itertools --check
+    python -m benchmarks.escalation --repo /tmp/more-itertools --live /tmp/escalation.json
+    python -m benchmarks.escalation --score /tmp/escalation.json
+
+Each task starts from the parent of the linked change with a known function
+location. The model sees the request, source and a small visible check.
+An additional hand-written property check runs in a separate process and
+can inform routing. It was written with knowledge of the bug before model
+calls. Only the visible and upstream checks determine final resolution.
+Neither the independent nor the upstream tests appear in prompts. The
+upstream test file enters the sandbox only after the other checks finish.
+
+| Regression | Independent check | Deliberately incomplete repair |
+| --- | --- | --- |
+| [replace](https://github.com/more-itertools/more-itertools/commit/af341af7fd98bd77246930eed7260ee64f83201e) | Empty iterators, predicate calls and actual None items | Special-case empty lists |
+| [one](https://github.com/more-itertools/more-itertools/commit/def2dabea858b6ecb84ee0c52e6e07929f2c409c) | Preserve exception identity without formatting input | Handle only empty lists |
+| [chunked_even](https://github.com/more-itertools/more-itertools/commit/fbd55137fe47b44f55190c3714c75f1b21bf834d) | Nonpositive sizes leave the iterator intact | Handle only zero |
+| [running_min](https://github.com/more-itertools/more-itertools/commit/d992be0de9383ddcaae3a24866a2d96b52132b07) | Compare tied objects by identity with Python min across window sizes | Fix only windows of two |
+
+All four parents failed all checks. The upstream fixes passed all checks.
+All four deliberately incomplete repairs passed the visible example and
+failed the independent check. The upstream classes also accepted the
+partial replace and running_min fixes. These artificial controls test
+coverage and are excluded from model scores.
+
+Direct uses DeepSeek V4.1 Flash for targeted edits. Paired uses DeepSeek
+diagnosis followed by Qwen3.8 Flash Next editing. Each arm starts from
+the same original source, with 1,200 total available completion tokens.
+Repeat in reverse order. Reuse the direct and paired calls to score two
+prespecified routing rules. Visible escalates an ordinary visible failure.
+Verified also escalates independent failures on visible passes. Malformed
+direct edits stay unresolved. Charge both routes on escalation. No
+upstream result selects a route. Credits use the prior peak-rate assumptions.
+
+### Interrupted pilot and reversed follow-up
+
+The [original report](results/escalation_interrupted_20261229.json)
+contains a complete forward block and an interrupted reversed block.
+A direct replace request timed out after 90 seconds. Its usage is unknown.
+The [follow-up](results/escalation_reverse_20261229.json) repeated the
+entire reversed block with a 240-second timeout under the same token
+ceilings. Score it with the original forward block using the command below.
+The original reversed block is excluded in full, including a length-limited
+diagnosis costing an estimated 0.002521 CR. This is a follow-up comparison
+only. Policy estimates count shared calls independently and cannot be
+summed to determine the provider bill.
+
+    python -m benchmarks.escalation --score benchmarks/results/escalation_interrupted_20261229.json --followup benchmarks/results/escalation_reverse_20261229.json
+
+| Policy | Resolved | Calls | Tokens | Peak CR estimate | CR per fix |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct | 5/8 | 8 | 8,207 | 0.017053 | 0.003411 |
+| Paired | 6/8 | 15 | 13,489 | 0.022133 | 0.003689 |
+| Visible fallback | 6/8 | 11 | 12,317 | 0.024151 | 0.004025 |
+| Verified fallback | 6/8 | 11 | 12,317 | 0.024151 | 0.004025 |
+
+Direct editing produced one invalid running_min response and failed both
+replace checks. The paired route exhausted its diagnosis budget on replace
+in the forward order and fixed it in the follow-up. Both fallback rules
+selected replace twice. They recovered one instance at 9.1% more estimated
+cost than always pairing. Neither met the repeated-gain or cost requirement.
+
+Of 12 model patches passing the visible check, one paired running_min
+patch failed upstream. The independent check caught it and flagged none
+of the 11 upstream passes. This met the small verification screen, but
+the miss was on the paired route. No direct visible pass needed additional
+routing. Four repeated tasks and one detected miss provide limited evidence.

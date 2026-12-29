@@ -15,10 +15,10 @@ from benchmarks.live_routes import D, ENDPOINT, price
 from benchmarks.strategy import CASES, FORMAT, RULE, OneShot
 
 
-async def ask(client, prompt, limit, *, model=D):
+async def ask(client, prompt, limit, *, model=D, timeout=90):
     start = time.monotonic()
     try:
-        async with asyncio.timeout(90):
+        async with asyncio.timeout(timeout):
             reply = await client.chat([Message("user", prompt)], temperature=0, max_tokens=limit)
     except (TimeoutError, LLMError) as exc:
         return dict(error=type(exc).__name__), None

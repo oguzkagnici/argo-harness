@@ -138,6 +138,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Diagnostic self-repair | [Protocol](../benchmarks/diagnostic_protocol.md) · [Paired retry and scoring](../benchmarks/diagnostic_repair.py) |
 | Targeted edits and repeats | [Protocol](../benchmarks/targeted_protocol.md) · [Matched edits](../benchmarks/targeted_edit.py) · [Identical edits](../benchmarks/edit_guard.py) |
 | Edit transfer and byte fidelity | [Protocol](../benchmarks/edit_transfer_protocol.md) · [Click model comparison](../benchmarks/edit_transfer.py) · [File replay](../benchmarks/edit_fidelity.py) |
+| Conditional escalation and independent checks | [Protocol](../benchmarks/escalation_protocol.md) · [Live controls and replay](../benchmarks/escalation.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

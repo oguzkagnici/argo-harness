@@ -2164,3 +2164,17 @@ advantage for targeted editing on one additional issue in both orders.
 A diagnosis and an edit on different models covered a different issue at
 higher cost. Keep the conditional replay experimental. Test the policy
 on unseen tasks and measure which failures visible checks miss.
+
+## Conditional repair and independent checks
+
+The [prospective test](../benchmarks/escalation_protocol.md) followed
+the Click replay on four new tasks. A transport timeout interrupted it.
+The [whole-block follow-up](../benchmarks/README.md#interrupted-pilot-and-reversed-follow-up)
+recovered one direct failure once, at higher estimated cost than always
+pairing. Keep automatic escalation and opt-in runtime routing unchanged.
+
+A separate property check detected a visible-only pass from the paired
+route. The check was authored with knowledge of the defect. Next measure
+whether an independent verifier can produce useful tests from the public
+task and parent source alone. Check accepted patches on both routes before
+testing more retries. Keep hidden tests for grading only.

@@ -19,9 +19,9 @@ CASES = ("help", "sentinel")
 ARMS = ("rewrite", "targeted", "qwen", "paired")
 
 
-async def attempt(name, arm, context, evaluate, send):
+async def attempt(name, arm, context, evaluate, send, *, project="Click"):
     parent = {name: context["code"]}
-    base = ("Repair this Click bug. Preserve the Python interface. The original snippet fails "
+    base = (f"Repair this {project} bug. Preserve the Python interface. The original snippet fails "
             "the visible test. Use top-level indentation. No markdown.\n"
             + json.dumps(dict(request=context["request"], file=context["file"], visible=context["visible"]))
             + "\nOriginal snippet by key: " + json.dumps(parent))
@@ -55,6 +55,10 @@ async def live(repo, path):
     if path.exists():
         raise ValueError("Use a new output path")
     fixtures = {k: fixture(repo, ISSUES[k]) for k in CASES}
+    await compare_live(path, fixtures, ARMS, "803932e", "Click")
+
+
+async def compare_live(path, fixtures, arms, protocol, project, *, orders=(False, True), timeout=90):
     with tempfile.TemporaryDirectory() as root, path.open("x") as out:
         provider = ProviderConfig(base_url=ENDPOINT, api_key=os.environ["LLM_API_KEY"])
         base = ArgoConfig(data_dir=Path(root), providers={"evren": provider})
@@ -71,16 +75,16 @@ async def live(repo, path):
             if cfg.provider.model != model:
                 raise ValueError("Unexpected route")
             async with OneShot(cfg) as client:
-                call, value = await ask(client, prompt, limit, model=model)
+                call, value = await ask(client, prompt, limit, model=model, timeout=timeout)
             return dict(call, model=model), value
 
-        for reverse in (False, True):
-            for name in CASES:
-                for arm in reversed(ARMS) if reverse else ARMS:
-                    row = await attempt(name, arm, *fixtures[name], send)
+        for reverse in orders:
+            for name in fixtures:
+                for arm in reversed(arms) if reverse else arms:
+                    row = await attempt(name, arm, *fixtures[name], send, project=project)
                     rows.append(dict(row, reverse=reverse))
                     out.seek(0)
-                    json.dump(dict(protocol="803932e", rows=rows), out, indent=2)
+                    json.dump(dict(protocol=protocol, rows=rows), out, indent=2)
                     out.write("\n")
                     out.truncate()
                     out.flush()
