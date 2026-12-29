@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import fnmatch
+import hashlib
 import os
 import re
 import shutil
@@ -27,6 +28,7 @@ def _read_file(ctx: ToolContext, path: str, offset: int = 0, limit: int = 2000) 
         return ToolResult(f"Cannot read {p}: {exc}", is_error=True)
     if b"\0" in raw[:4096]:
         return ToolResult(f"Binary file ({len(raw)} bytes): {p}. Use a code/doc tool instead.", is_error=True)
+    ctx.extra.setdefault("file_versions", {})[p] = hashlib.sha256(raw).digest()
     text = raw.decode("utf-8", errors="replace")
     lines = text.splitlines()
     start = max(0, int(offset))
@@ -47,27 +49,80 @@ def _write_file(ctx: ToolContext, path: str, content: str, mode: str = "overwrit
             fh.write(content)
     else:
         p.write_text(content, encoding="utf-8")
+    ctx.extra.get("file_versions", {}).pop(p, None)
     ctx.emit("file_written", path=str(p), chars=len(content))
     return ToolResult(f"Wrote {len(content)} chars to {p}", metadata={"path": str(p)})
+
+
+_NEWLINE = re.compile(r"\r\n|[\r\n]")
+
+
+def _replace_preserving_endings(text: str, logical: str, old: str, new: str, replace_all: bool) -> str:
+    limit = -1 if replace_all else 1
+    if "\r" not in text:
+        return text.replace(old, new, limit)
+    # Walk logical lines once. Untouched lines retain their own terminators.
+    endings = _NEWLINE.findall(text)
+    removed = old.count("\n")
+    line = 0
+    parts = []
+    for i, chunk in enumerate(logical.split(old, limit)):
+        if i:
+            # Reuse matched endings in order. Extra lines inherit the last
+            # matched ending, or the current line's style for inline edits.
+            matched = endings[line:line + removed]
+            fallback = matched[-1] if matched else endings[min(line, len(endings) - 1)]
+            styles = iter(matched)
+            parts.append(re.sub("\n", lambda _: next(styles, fallback), new))
+            line += removed
+        count = chunk.count("\n")
+        styles = iter(endings[line:line + count])
+        parts.append(re.sub("\n", lambda _: next(styles), chunk))
+        line += count
+    return "".join(parts)
 
 
 def _edit_file(ctx: ToolContext, path: str, old_text: str, new_text: str, replace_all: bool = False) -> ToolResult:
     p = ctx.resolve(path, write=True)
     if not p.exists():
         return ToolResult(f"File not found: {p}", is_error=True)
-    text = p.read_text(encoding="utf-8", errors="replace")
-    count = text.count(old_text)
-    if count == 0:
+    if not old_text:
+        return ToolResult("old_text cannot be empty. Use write_file to create content.", is_error=True)
+    raw = p.read_bytes()
+    versions = ctx.extra.setdefault("file_versions", {})
+    stale = "File changed since the last read or edit. Read the file again before editing."
+    if p in versions and versions[p] != hashlib.sha256(raw).digest():
+        return ToolResult(stale, is_error=True)
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return ToolResult("Cannot safely edit invalid UTF-8.", is_error=True)
+    if "\0" in text:
+        return ToolResult("Cannot edit binary content.", is_error=True)
+    logical = _NEWLINE.sub("\n", text)
+    old = _NEWLINE.sub("\n", old_text)
+    new = _NEWLINE.sub("\n", new_text)
+    first = logical.find(old)
+    if first < 0:
         return ToolResult("old_text not found. Read the file and match exactly, including whitespace.", is_error=True)
-    if count > 1 and not replace_all:
-        return ToolResult(f"old_text occurs {count} times; add context to make it unique or set replace_all=true.", is_error=True)
-    if old_text == new_text:
+    if not replace_all:
+        second = logical.find(old, first + 1)
+        if second >= 0:
+            lines = [logical.count("\n", 0, pos) + 1 for pos in (first, second)]
+            return ToolResult(f"old_text occurs more than once (first matches on lines {lines[0]} and {lines[1]}). "
+                              "Include surrounding text or set replace_all=true.", is_error=True)
+    if old == new:
         return ToolResult("No changes applied. old_text and new_text are identical. "
                           "Read the file and provide a different replacement if needed.", is_error=True)
-    updated = text.replace(old_text, new_text, -1 if replace_all else 1)
-    p.write_text(updated, encoding="utf-8")
+    updated = _replace_preserving_endings(text, logical, old, new, replace_all)
+    encoded = updated.encode("utf-8")
+    if p.read_bytes() != raw:
+        return ToolResult(stale, is_error=True)
+    p.write_bytes(encoded)
+    versions[p] = hashlib.sha256(encoded).digest()
     ctx.emit("file_written", path=str(p), chars=len(updated))
-    return ToolResult(f"Edited {p}: replaced {count if replace_all else 1} occurrence(s).", metadata={"path": str(p)})
+    count = logical.count(old) if replace_all else 1
+    return ToolResult(f"Edited {p}: replaced {count} occurrence(s).", metadata={"path": str(p)})
 
 
 def _list_dir(ctx: ToolContext, path: str = ".", depth: int = 1) -> ToolResult:
@@ -218,7 +273,8 @@ def register(reg: ToolRegistry) -> None:
             params({"path": {"type": "string"}, "content": {"type": "string"},
                     "mode": {"type": "string", "enum": ["overwrite", "append"], "default": "overwrite"}}, ["path", "content"]),
             _write_file, read_only=False)
-    reg.add("edit_file", "Exact string replacement in a file. new_text must differ from old_text. old_text must be unique unless replace_all=true.",
+    reg.add("edit_file", "Replace exact nonempty text, preserving line endings. Re-read after external changes. "
+            "new_text must differ from old_text. old_text must be unique unless replace_all=true.",
             params({"path": {"type": "string"}, "old_text": {"type": "string"},
                     "new_text": {"type": "string"}, "replace_all": {"type": "boolean", "default": False}},
                    ["path", "old_text", "new_text"]),

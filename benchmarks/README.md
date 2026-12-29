@@ -3754,3 +3754,59 @@ replay. Switching solved it but cost 0.002426 vs 0.002177 estimated CR,
 missing the cost threshold. These are three issues observed twice.
 Identical results on both repeats do not justify skipping verification
 in a changing workspace.
+
+## Edit transfer and byte fidelity
+
+[Protocol](edit_transfer_protocol.md) at 803932e against 5a0e369.
+The [offline file replay](results/edit_fidelity_20261229.json) improved
+from 3/10 to 10/10 checks. The earlier tool passed LF, duplicate rejection
+and fresh re-read. It failed CRLF, mixed endings, insertion, per-line
+replace-all, overlapping match detection, invalid UTF-8 rejection and a
+same-size external change with the original timestamp. The [operating
+guide](../docs/OPERATIONS.md#editing-text-files) describes scope and limits.
+
+Use the [Click setup](#scoped-click-repairs) for the live command. Only
+that command spends Evren credits via LLM_API_KEY. Choose a new output path.
+
+    python -m benchmarks.edit_fidelity
+    python -m benchmarks.edit_transfer --repo /tmp/click-source --live /tmp/transfer.json
+    python -m benchmarks.edit_transfer --score /tmp/transfer.json
+
+### Click transfer
+
+Take the two Click cases that all strategies missed in the original
+screen. Use the original faulty snippet and visible check for every arm.
+The parent and gold controls must pass their expected outcomes. The
+upstream tests remain hidden. Each direct arm may generate 1,200 tokens.
+The paired arm allocates 300 to DeepSeek diagnosis and 900 to Qwen
+application. Both calls count toward estimated peak CR. The comparison
+changes the model mix, available edit budget and input length together.
+It cannot establish either model's general relative strength.
+
+[Live report](results/edit_transfer_20261229.json). Two issues, each
+observed in both orders. A fix requires the visible reproduction and the
+suite with withheld upstream tests to pass. Costs use the earlier Evren
+peak-rate assumptions.
+
+| Strategy | Fixes | Calls | Tokens | Estimated CR | CR per fix |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DeepSeek rewrite | 0/4 | 4 | 2,933 | 0.007459 | — |
+| DeepSeek targeted | 2/4 | 4 | 3,230 | 0.008153 | 0.004077 |
+| Qwen targeted | 2/4 | 4 | 3,111 | 0.006567 | 0.003284 |
+| DeepSeek diagnosis and Qwen edit | 2/4 | 8 | 6,871 | 0.015067 | 0.007533 |
+
+Targeted edits cleared the transfer criterion. Both direct editors solved
+short help twice. The pair solved sentinel twice but lost short help, once
+through truncation and once through a visible-only pass. Pairing failed
+its criterion. Qwen's direct sentinel attempt in reverse order also passed
+only the visible check.
+
+### Exploratory conditional replay
+
+After inspecting the outcomes, replay a direct targeted attempt and use
+the paired result for the same issue and order only if the visible check
+failed. The fallback starts from the original source. Charge all calls.
+DeepSeek first yielded 4/4 at 0.012745 estimated CR over eight calls.
+Qwen first yielded 3/4 at 0.008812 over six. These are recombinations
+of recorded samples selected after the fact. Validate prospectively on
+new issues before changing routing.

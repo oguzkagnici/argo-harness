@@ -15,7 +15,7 @@ from benchmarks.live_routes import D, ENDPOINT, price
 from benchmarks.strategy import CASES, FORMAT, RULE, OneShot
 
 
-async def ask(client, prompt, limit):
+async def ask(client, prompt, limit, *, model=D):
     start = time.monotonic()
     try:
         async with asyncio.timeout(90):
@@ -24,7 +24,7 @@ async def ask(client, prompt, limit):
         return dict(error=type(exc).__name__), None
     p, c = reply.usage.prompt_tokens, reply.usage.completion_tokens
     row = dict(ms=round((time.monotonic()-start)*1000), prompt=p, completion=c,
-               estimated_cr=price(D, p, c), stop=reply.finish_reason)
+               estimated_cr=price(model, p, c), stop=reply.finish_reason)
     if not p or not c:
         row["error"] = "missing usage"
     elif reply.finish_reason == "stop" and c <= limit:

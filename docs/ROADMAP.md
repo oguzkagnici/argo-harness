@@ -56,8 +56,11 @@ selection offline. The [diagnostic retry screen](../benchmarks/README.md#diagnos
 produced one full fix that did not repeat. The [targeted edit pilot](../benchmarks/README.md#paired-retry-formats)
 recovered one additional issue in both orders at higher cost. Identical
 file substitutions now return a no-change error. Keep automatic escalation
-offline. Next replicate targeted edits on a different project and measure
-invalid matches, complete repairs and cost per fix against full rewrites.
+offline. The [Click transfer](../benchmarks/README.md#click-transfer) favored
+targeted edits. Pairing solved a different issue at greater cost. Next
+test direct targeted edits with a diagnostic fallback on visible failure
+using unseen tasks. Compare against direct and always-paired controls.
+Include cases where visible tests miss the fault.
 Test unknown edit locations and cross-file dependencies
 before changing worker defaults.
 

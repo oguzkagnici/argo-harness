@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "lf": true,
+    "crlf": false,
+    "mixed": false,
+    "insert": false,
+    "all": false,
+    "overlap": false,
+    "duplicate": true,
+    "invalid": false,
+    "stale": false,
+    "reread": true
+  },
+  "candidate": {
+    "lf": true,
+    "crlf": true,
+    "mixed": true,
+    "insert": true,
+    "all": true,
+    "overlap": true,
+    "duplicate": true,
+    "invalid": true,
+    "stale": true,
+    "reread": true
+  }
+}

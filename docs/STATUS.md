@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-29. The offline suite covers **685 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-29. The offline suite covers **691 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -39,6 +39,10 @@ in the other order. Automatic retries remain unchanged.
 [Identical substitutions](../benchmarks/README.md#identical-file-edits)
 now return an error without modifying the file. Targeted retries passed
 the pilot quality check. Switching on repeats missed its cost threshold.
+[File editing](OPERATIONS.md#editing-text-files) now checks stale reads
+and overlapping matches and preserves local line endings. The
+[Click transfer](../benchmarks/README.md#click-transfer) supports targeted
+edits. Multi-model escalation remains experimental.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

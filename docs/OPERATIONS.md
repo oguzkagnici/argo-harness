@@ -272,3 +272,19 @@ successful `read_file` observation with a marker, preserving the later text
 and the recent tail. The default length window is 160–1,400 characters.
 Look for `context_repeated_reads` and its `replaced` count. Leave it off to
 retain the existing age policy. [Replay and limitations](../benchmarks/README.md#read-retention-and-desktop-supervision).
+
+## Editing text files
+
+Within a tool context, `read_file` records a fingerprint of the entire
+file even for a partial read. A successful `edit_file` refreshes it. If
+another editor changes the file, read it again before retrying. An explicit
+`write_file` clears the previous fingerprint. Exact edits without a prior
+read are still available. These checks do not persist across tool contexts
+or lock out external writers between the final check and write.
+
+Use nonempty, unique text. An ambiguous edit reports the first two line
+numbers, including overlapping matches. Include surrounding text to select
+one occurrence. Explicit `replace_all` replaces non-overlapping matches.
+The tool requires UTF-8 and rejects NUL-containing files. It matches line
+breaks across LF, CRLF and CR, preserving the original terminators in order.
+Added lines inherit the last matched ending or the local line style.

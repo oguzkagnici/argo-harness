@@ -2148,3 +2148,19 @@ The [paired comparison](../benchmarks/README.md#paired-retry-formats)
 advanced targeted edits for replication. The one eligible switch improved
 correctness at additional cost. Leave automatic switching and verification
 unchanged pending more cases with independently attributable gains.
+
+## File fidelity and cross-model editing
+
+The [byte replay](../benchmarks/README.md#edit-transfer-and-byte-fidelity)
+and [precedents](../benchmarks/edit_transfer_protocol.md) support
+preserving local line endings, rejecting ambiguous overlapping matches
+and validating content after a read. Track fingerprints within the tool
+context so timestamp-preserving edits still invalidate old observations.
+Recheck before writing. This reduces stale edits without guaranteeing
+atomicity against other processes. Keep direct exact edits available.
+
+[Click transfer](../benchmarks/README.md#click-transfer) reproduced an
+advantage for targeted editing on one additional issue in both orders.
+A diagnosis and an edit on different models covered a different issue at
+higher cost. Keep the conditional replay experimental. Test the policy
+on unseen tasks and measure which failures visible checks miss.
