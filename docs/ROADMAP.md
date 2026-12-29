@@ -55,10 +55,6 @@ including coupled changes that require shared context. Compare bounded
 visible diagnostics with failure flags on unsolved tasks. Keep hidden
 tests for scoring only.
 
-Before connecting continuous repository events,
-[replay delivery identity and thread ownership](DSH_SUPERAGENT.md#local-probe-and-next-experiment)
-against generic hooks, including restarts and revoked access.
-
 Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure
 how quickly people locate errors and resume work in compact and wide desktop windows.
@@ -91,7 +87,7 @@ stage 9 remains learned routing. The numbered deliveries do not replace the stag
 |---|---|---|---|
 | 1 · Limits and pricing | 1–3, GUI 3 | [Reported rate headers, configured prices and recorded session costs](CONNECTIONS.md) | Reconcile late usage across children. Verify provider-specific reset windows and unknown subscription allowance. |
 | 2 · Preferences | 3–4, GUI 3 | Saved project routes and optional rate-limit fallback | Compare fixed and routed BFCL across providers and test concurrent preference edits. |
-| 3 · Forge status | GUI 3 | [Public PR/MR checks](OPERATIONS.md#supervise-work) with head and timestamp | Recheck changed heads, add scoped private credentials and CI evidence. |
+| 3 · Forge status | GUI 3 | [Public PR/MR checks](OPERATIONS.md#supervise-work) with head and timestamp | Recheck changed heads, add scoped private credentials and CI evidence. For future [repository events](DSH_SUPERAGENT.md), deduplicate deliveries across restarts, give each follow-up one owner and keep related threads read-only. Recheck permissions before resuming. |
 | 4 · Needs you | 5, GUI 3 | Cross-project approval inbox | Measure decision time and add other blocker types. |
 | 5 · External programs | 8 | [Claude Code and Codex one-shot CLI adapters](OPERATIONS.md#external-turns) | Consenting live tests with provider-owned sign-in and allowance verification. |
 | 6 · ACP | 8 | [ACP v1 client and local editor agent](ACP.md) with read-only tools | Test Argo as a local JetBrains agent, version negotiation, cancellation and reconnect. |
