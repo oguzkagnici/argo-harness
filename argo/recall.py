@@ -147,6 +147,8 @@ class ArchiveSearch:
             self._discard()
             self.db = sqlite3.connect(":memory:", check_same_thread=False)
             self.db.execute("PRAGMA temp_store=MEMORY")
+            if self.incremental:
+                self.db.execute("PRAGMA auto_vacuum=FULL")
             option = ", contentless_delete=1" if self.incremental else ""
             self.db.execute("CREATE VIRTUAL TABLE docs USING fts5("
                             "body, content='', tokenize='trigram case_sensitive 1'" + option + ")")

@@ -1,0 +1,62 @@
+{
+  "initial": {
+    "protocol": "929e151",
+    "sqlite": "3.53.1",
+    "incremental": true,
+    "cycles": 100,
+    "initial_bytes": 724992,
+    "peak_bytes": 1613824,
+    "final_bytes": 1613824,
+    "median_ms": 3.06,
+    "peak_rss_kib": 22348
+  },
+  "followup": "3700c88",
+  "baseline": [
+    {
+      "protocol": "929e151",
+      "sqlite": "3.53.1",
+      "incremental": true,
+      "cycles": 100,
+      "initial_bytes": 724992,
+      "peak_bytes": 1613824,
+      "final_bytes": 1613824,
+      "median_ms": 2.8449999999999998,
+      "peak_rss_kib": 22512
+    },
+    {
+      "protocol": "929e151",
+      "sqlite": "3.53.1",
+      "incremental": true,
+      "cycles": 400,
+      "initial_bytes": 724992,
+      "peak_bytes": 1613824,
+      "final_bytes": 1613824,
+      "median_ms": 2.82,
+      "peak_rss_kib": 22608
+    }
+  ],
+  "candidate": [
+    {
+      "protocol": "929e151",
+      "sqlite": "3.53.1",
+      "incremental": true,
+      "cycles": 100,
+      "initial_bytes": 729088,
+      "peak_bytes": 966656,
+      "final_bytes": 851968,
+      "median_ms": 2.9450000000000003,
+      "peak_rss_kib": 22464
+    },
+    {
+      "protocol": "929e151",
+      "sqlite": "3.53.1",
+      "incremental": true,
+      "cycles": 400,
+      "initial_bytes": 729088,
+      "peak_bytes": 966656,
+      "final_bytes": 733184,
+      "median_ms": 2.825,
+      "peak_rss_kib": 22540
+    }
+  ]
+}

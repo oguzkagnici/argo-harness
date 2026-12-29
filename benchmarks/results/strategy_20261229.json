@@ -1,0 +1,240 @@
+{
+  "protocol": "929e151",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "case": 0,
+      "arm": "single",
+      "calls": {
+        "single": {
+          "prompt": 51,
+          "completion": 8,
+          "stop": "stop"
+        }
+      },
+      "ms": 6738,
+      "tokens": 59,
+      "estimated_cr": 9.4122e-05,
+      "valid": true,
+      "answer": [
+        22,
+        31,
+        53
+      ],
+      "correct": false
+    },
+    {
+      "case": 0,
+      "arm": "parallel",
+      "calls": {
+        "A": {
+          "prompt": 33,
+          "completion": 2,
+          "stop": "stop"
+        },
+        "B": {
+          "prompt": 33,
+          "completion": 2,
+          "stop": "stop"
+        }
+      },
+      "ms": 865,
+      "tokens": 70,
+      "estimated_cr": 9.2988e-05,
+      "valid": true,
+      "answer": [
+        17,
+        31,
+        48
+      ],
+      "correct": true
+    },
+    {
+      "case": 0,
+      "arm": "supervised",
+      "calls": {
+        "A": {
+          "prompt": 33,
+          "completion": 2,
+          "stop": "stop"
+        },
+        "B": {
+          "prompt": 33,
+          "completion": 2,
+          "stop": "stop"
+        },
+        "review": {
+          "prompt": 66,
+          "completion": 8,
+          "stop": "stop"
+        }
+      },
+      "ms": 6611,
+      "tokens": 144,
+      "estimated_cr": 0.00020412,
+      "valid": true,
+      "answer": [
+        17,
+        31,
+        48
+      ],
+      "correct": true
+    },
+    {
+      "case": 1,
+      "arm": "parallel",
+      "calls": {
+        "A": {
+          "prompt": 37,
+          "completion": 2,
+          "stop": "stop"
+        },
+        "B": {
+          "prompt": 33,
+          "completion": 2,
+          "stop": "stop"
+        }
+      },
+      "ms": 3324,
+      "tokens": 74,
+      "estimated_cr": 9.7524e-05,
+      "valid": true,
+      "answer": [
+        7,
+        13,
+        20
+      ],
+      "correct": false
+    },
+    {
+      "case": 1,
+      "arm": "supervised",
+      "calls": {
+        "A": {
+          "prompt": 37,
+          "completion": 2,
+          "stop": "stop"
+        },
+        "B": {
+          "prompt": 33,
+          "completion": 2,
+          "stop": "stop"
+        },
+        "review": {
+          "prompt": 70,
+          "completion": 8,
+          "stop": "stop"
+        }
+      },
+      "ms": 7973,
+      "tokens": 152,
+      "estimated_cr": 0.000213192,
+      "valid": true,
+      "answer": [
+        7,
+        13,
+        20
+      ],
+      "correct": false
+    },
+    {
+      "case": 1,
+      "arm": "single",
+      "calls": {
+        "single": {
+          "prompt": 55,
+          "completion": 8,
+          "stop": "stop"
+        }
+      },
+      "ms": 2466,
+      "tokens": 63,
+      "estimated_cr": 9.8658e-05,
+      "valid": true,
+      "answer": [
+        7,
+        13,
+        20
+      ],
+      "correct": false
+    },
+    {
+      "case": 2,
+      "arm": "supervised",
+      "calls": {
+        "A": {
+          "prompt": 40,
+          "completion": 2,
+          "stop": "stop"
+        },
+        "B": {
+          "prompt": 40,
+          "completion": 2,
+          "stop": "stop"
+        },
+        "review": {
+          "prompt": 79,
+          "completion": 8,
+          "stop": "stop"
+        }
+      },
+      "ms": 7862,
+      "tokens": 171,
+      "estimated_cr": 0.000234738,
+      "valid": true,
+      "answer": [
+        2,
+        12,
+        14
+      ],
+      "correct": false
+    },
+    {
+      "case": 2,
+      "arm": "single",
+      "calls": {
+        "single": {
+          "prompt": 65,
+          "completion": 8,
+          "stop": "stop"
+        }
+      },
+      "ms": 2369,
+      "tokens": 73,
+      "estimated_cr": 0.000109998,
+      "valid": true,
+      "answer": [
+        2,
+        1,
+        3
+      ],
+      "correct": false
+    },
+    {
+      "case": 2,
+      "arm": "parallel",
+      "calls": {
+        "A": {
+          "prompt": 40,
+          "completion": 2,
+          "stop": "stop"
+        },
+        "B": {
+          "prompt": 40,
+          "completion": 2,
+          "stop": "stop"
+        }
+      },
+      "ms": 1727,
+      "tokens": 84,
+      "estimated_cr": 0.000108864,
+      "valid": true,
+      "answer": [
+        14,
+        1,
+        15
+      ],
+      "correct": true
+    }
+  ]
+}

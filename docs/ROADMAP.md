@@ -42,10 +42,12 @@ passed fixture checks. [Desktop automations](gui/README.md#automations) and
 passed the crash, concurrent poll and approval checks. The
 [worker and archive replay](../benchmarks/README.md#worker-health-notifications-and-incremental-search)
 supports workspace heartbeats, start delays, in-app failure alerts and
-incremental session replacement. Keep archive limits fixed pending sustained
-churn and memory measurements. Next compare orchestration strategies on
-matched live tasks with equal budgets. Also test daily schedules across
-repeated and missing local times. Measure human accuracy in tracing
+incremental session replacement. The [live strategy pilot and reliability checks](../benchmarks/README.md#strategy-calendar-and-archive-churn)
+support deterministic daily times and reclaiming unused index pages.
+Keep archive limits and orchestration defaults unchanged. Next isolate
+review quality by replaying identical worker outputs through code and
+model synthesis, including zero counts and invalidated revisions. Then
+compare on repository tasks with executable checks. Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure
 how quickly people locate errors and resume work in compact and wide desktop windows.
 

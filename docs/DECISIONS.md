@@ -2060,3 +2060,18 @@ Replace changed sessions as a unit. This handles edits and deletions while
 preserving search order and the existing byte limits. Continue checking the
 bounded snapshot on every query. Keep full rebuilds on older SQLite and
 invalidate the entire index on scope or credential changes.
+
+## Daily times and sustained archive edits
+
+The [calendar and churn comparisons](../benchmarks/README.md#strategy-calendar-and-archive-churn)
+follow the [prespecified rules and sources](../benchmarks/strategy_protocol.md).
+For daily schedules use the first local occurrence and round-trip through a
+timestamp to skip nonexistent times. This follows RFC 5545 recurrence rules
+and avoids platform-dependent guesses during clock changes. Retain the
+existing single catch-up for delayed polling.
+
+Enable SQLite full auto-vacuum when creating an incremental in-memory
+archive. Reclaiming unused pages passed the allocation and latency checks
+at both durations. No claim of lower process RSS. The three live audits
+support a larger synthesis comparison with shared worker answers before
+changing any routing default.

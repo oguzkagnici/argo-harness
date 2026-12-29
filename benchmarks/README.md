@@ -3435,3 +3435,56 @@ single append took 360.76 vs 16.08 ms. Warm medians were 15.17 and 15.08 ms.
 Literal results and ordering matched. The candidate cold query still took
 390.49 ms against a 183.83 ms direct scan on the larger archive. Keep indexed
 search optional. These local timings cover short sequences only.
+
+## Strategy, calendar and archive churn
+
+[Protocol](strategy_protocol.md) from 929e151 against 2e48a76.
+The first command consumes Evren credits and requires LLM_API_KEY.
+Run each archive measurement in a fresh Linux process.
+
+    python -m benchmarks.strategy --live /tmp/new-strategy.json
+    python -m benchmarks.calendar_replay
+    python -m benchmarks.archive_churn --cycles 100
+    python -m benchmarks.archive_churn --cycles 400
+
+### Live release audits
+
+[All nine arms](results/strategy_20261229.json) completed within the
+prespecified ceilings on DeepSeek V4.1 Flash. Each received 900 available
+completion tokens across its calls. Estimated CR uses the earlier peak rate
+assumption, independent of actual billing. Elapsed times exclude the
+six-second pause between arms.
+
+| Strategy | Exact audits | Total tokens | Estimated CR | Median ms |
+| --- | ---: | ---: | ---: | ---: |
+| Single | 0/3 | 195 | 0.000303 | 2466 |
+| Parallel with code addition | 2/3 | 228 | 0.000299 | 1727 |
+| Parallel with model review | 1/3 | 467 | 0.000652 | 7862 |
+
+All three returned 7 for A when revision 11 superseded revision 10 with
+zero failures. Parallel succeeded on the void revision task where the
+review arm failed. Each arm made independent calls, so the comparison
+cannot attribute the difference to review alone. This measures fixed
+decomposition, prompts and synthesis together. It does not test autonomous
+planning, tool use or repository edits. Keep orchestration defaults unchanged.
+
+### Local clock and restart
+
+[Calendar replay](results/calendar_20261229.json) passed 3/12 before and
+12/12 after on Linux. New York, Berlin and Lord Howe each covered a missing
+time, first copy of a repeated time, restart after that copy and four-day
+catch-up. Seed the intended first occurrence for the latter two checks to
+isolate scheduling from initial selection. The old libc choice can depend on
+platform and preceding conversions. Existing stored deadlines are preserved.
+
+### Sustained session replacement
+
+[Raw runs](results/archive_churn_20261229.json) include the initial miss and
+follow-up at 3700c88. Replace one of 32 fixed-size sessions in rotation.
+Verify the new hit against a scan and check the old revision disappears.
+SQLite 3.53.1 first retained 2.23× its starting page allocation. At 100
+edits full auto-vacuum cut final bytes from 1,613,824 to 851,968 and
+median latency moved from 2.845 to 2.945 ms. At 400 edits final bytes fell
+from 1,613,824 to 733,184 and latency went from 2.820 to 2.825 ms.
+Peak process RSS stayed around 22 MiB. Database page allocation measures
+a different quantity from process memory. Keep archive caps fixed.

@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-28. The offline suite covers **660 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-29. The offline suite covers **666 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -23,6 +23,9 @@ covers atomic enqueue and trigger advancement.
 [Worker health and notifications](gui/README.md#worker-health-and-notifications) show
 worker contact, start delays and failed or interrupted local runs. SQLite 3.43+
 updates changed sessions in the optional archive index.
+[Daily schedules and archive churn](../benchmarks/README.md#strategy-calendar-and-archive-churn)
+passed clock-change and page allocation checks. The three live audits leave
+orchestration defaults unchanged.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

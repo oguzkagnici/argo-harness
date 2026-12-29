@@ -200,3 +200,14 @@ def test_archive_session_replacement(tmp_path, incremental):
     path.unlink()
     assert not archive.search(tmp_path, "after")["items"]
     assert archive.search(tmp_path, "stable")["items"][0]["id"] == "fixed"
+
+
+def test_archive_churn(tmp_path):
+    import sqlite3
+    import sys
+    if sys.platform != "linux" or sqlite3.sqlite_version_info < (3, 43, 0):
+        pytest.skip("Linux SQLite contentless-delete replay")
+    from benchmarks.archive_churn import run
+
+    result = run(tmp_path)
+    assert result["final_bytes"] < result["initial_bytes"] * 2

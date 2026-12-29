@@ -130,6 +130,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Usage and memory controls | [Protocol](../benchmarks/usage_memory_protocol.md) · [Accounting and note replay](../benchmarks/usage_memory.py) |
 | Scheduled occurrences and desktop controls | [Protocol](../benchmarks/schedule_protocol.md) · [Crash and restart replay](../benchmarks/schedule_replay.py) |
 | Worker health, inbox and incremental search | [Protocol](../benchmarks/monitor_protocol.md) · [Worker replay](../benchmarks/worker_monitor.py) · [Archive replay](../benchmarks/incremental_archive.py) |
+| Strategy, calendar and archive churn | [Protocol](../benchmarks/strategy_protocol.md) · [Live strategies](../benchmarks/strategy.py) · [Calendar](../benchmarks/calendar_replay.py) · [Churn](../benchmarks/archive_churn.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

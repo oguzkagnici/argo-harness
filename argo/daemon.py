@@ -20,6 +20,7 @@ import sqlite3
 import time
 import uuid
 from dataclasses import asdict
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -765,11 +766,15 @@ class GoalQueue:
             return now + max(30, int(spec.get("seconds", 300)))
         if kind == "daily":
             hh, mm = (str(spec.get("at", "09:00")).split(":") + ["0"])[:2]
-            t = time.localtime(now)
-            target = time.mktime((t.tm_year, t.tm_mon, t.tm_mday, int(hh), int(mm), 0, 0, 0, -1))
-            if target > now:
-                return target
-            return time.mktime((t.tm_year, t.tm_mon, t.tm_mday + 1, int(hh), int(mm), 0, 0, 0, -1))
+            local = datetime.fromtimestamp(now).replace(hour=int(hh), minute=int(mm),
+                                                         second=0, microsecond=0, fold=0)
+            # Choose the first copy of a repeated time. Missing local times
+            # normalize to a different wall clock, so skip that calendar day.
+            while True:
+                target = local.timestamp()
+                if target > now and datetime.fromtimestamp(target) == local:
+                    return target
+                local += timedelta(days=1)
         if kind == "weekly":
             return now + 7 * 86400
         if kind == "once":

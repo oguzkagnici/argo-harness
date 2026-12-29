@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "America/New_York/gap": false,
+    "America/New_York/first": false,
+    "America/New_York/restart": false,
+    "America/New_York/late": true,
+    "Europe/Berlin/gap": false,
+    "Europe/Berlin/first": false,
+    "Europe/Berlin/restart": false,
+    "Europe/Berlin/late": true,
+    "Australia/Lord_Howe/gap": false,
+    "Australia/Lord_Howe/first": false,
+    "Australia/Lord_Howe/restart": false,
+    "Australia/Lord_Howe/late": true
+  },
+  "candidate": {
+    "America/New_York/gap": true,
+    "America/New_York/first": true,
+    "America/New_York/restart": true,
+    "America/New_York/late": true,
+    "Europe/Berlin/gap": true,
+    "Europe/Berlin/first": true,
+    "Europe/Berlin/restart": true,
+    "Europe/Berlin/late": true,
+    "Australia/Lord_Howe/gap": true,
+    "Australia/Lord_Howe/first": true,
+    "Australia/Lord_Howe/restart": true,
+    "Australia/Lord_Howe/late": true
+  }
+}

@@ -325,6 +325,8 @@ is polling.
   out of the instructions.
 * **Pause** stops future scheduling. **Resume** calculates a fresh delay or
   the next daily time. A completed one-time schedule stays disabled.
+  Daily schedules skip missing local times and run at the first occurrence
+  of a repeated time. A late poll combines missed occurrences into one run.
   Removing a schedule requires confirmation and retains its existing goals.
 * **Refresh** reloads schedules and up to five recent runs per schedule.
   Failed, interrupted and approval-waiting runs contribute to **Needs
