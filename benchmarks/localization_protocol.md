@@ -38,3 +38,15 @@ same-module calls to top-level functions in source order, then the same
 BM25 results to fill three unique slots. Measure file and exact symbol
 recall only. Never supply the private helper name. No inferences about
 unassisted search, repair success or runtime adoption.
+
+## Short-key follow-up
+
+After four consecutive scope failures including two known-location
+calls, run a separate complete comparison using unique unqualified
+function names as the edit keys. Give an explicit list of valid keys.
+Keep qualified identity internally, reject ambiguous names before any
+calls and never apply unknown keys. Retain file paths as metadata.
+Reverse arm order per task relative to the first comparison. Use the
+same issue-only rankings, eight-call cap, stop conditions, model,
+budget and thresholds as the original. No API hints. Score separately.
+The changed prompt and order do not isolate the cause of scope errors.
