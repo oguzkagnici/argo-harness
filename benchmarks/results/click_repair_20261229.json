@@ -1,0 +1,424 @@
+{
+  "protocol": "c57a8d7",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "case": "help+sentinel",
+      "reverse": false,
+      "calls": {
+        "single": [
+          {
+            "ms": 12241,
+            "prompt": 818,
+            "completion": 608,
+            "estimated_cr": 0.0036855,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ],
+        "retry": [
+          {
+            "ms": 11983,
+            "prompt": 1034,
+            "completion": 428,
+            "estimated_cr": 0.003113964,
+            "stop": "stop",
+            "format_ok": true,
+            "key": "help"
+          },
+          {
+            "ms": 26866,
+            "prompt": 470,
+            "completion": 203,
+            "estimated_cr": 0.001453788,
+            "stop": "stop",
+            "format_ok": true,
+            "key": "sentinel"
+          }
+        ],
+        "full": [
+          {
+            "ms": 6203,
+            "prompt": 814,
+            "completion": 428,
+            "estimated_cr": 0.002864484,
+            "stop": "stop",
+            "format_ok": true
+          },
+          {
+            "ms": 5464,
+            "prompt": 815,
+            "completion": 181,
+            "estimated_cr": 0.001745226,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ],
+        "scoped": [
+          {
+            "ms": 4637,
+            "prompt": 596,
+            "completion": 428,
+            "estimated_cr": 0.002617272,
+            "stop": "stop",
+            "format_ok": true
+          },
+          {
+            "ms": 22329,
+            "prompt": 279,
+            "completion": 194,
+            "estimated_cr": 0.00119637,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ]
+      },
+      "scores": {
+        "single": {
+          "help": {
+            "visible": false,
+            "combined": false
+          },
+          "sentinel": {
+            "visible": false,
+            "combined": false
+          }
+        },
+        "conditional": {
+          "help": {
+            "visible": false,
+            "combined": false
+          },
+          "sentinel": {
+            "visible": false,
+            "combined": false
+          }
+        },
+        "full": {
+          "help": {
+            "visible": false,
+            "combined": false
+          },
+          "sentinel": {
+            "visible": false,
+            "combined": false
+          }
+        },
+        "scoped": {
+          "help": {
+            "visible": false,
+            "combined": false
+          },
+          "sentinel": {
+            "visible": false,
+            "combined": false
+          }
+        }
+      }
+    },
+    {
+      "case": "color+metavar",
+      "reverse": false,
+      "calls": {
+        "single": [
+          {
+            "ms": 16121,
+            "prompt": 1113,
+            "completion": 983,
+            "estimated_cr": 0.00572103,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ],
+        "retry": [],
+        "full": [
+          {
+            "ms": 12584,
+            "prompt": 1109,
+            "completion": 836,
+            "estimated_cr": 0.005049702,
+            "stop": "stop",
+            "format_ok": true
+          },
+          {
+            "ms": 6009,
+            "prompt": 1110,
+            "completion": 163,
+            "estimated_cr": 0.001998108,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ],
+        "scoped": [
+          {
+            "ms": 16795,
+            "prompt": 877,
+            "completion": 799,
+            "estimated_cr": 0.004618782,
+            "stop": "stop",
+            "format_ok": true
+          },
+          {
+            "ms": 13372,
+            "prompt": 293,
+            "completion": 143,
+            "estimated_cr": 0.00098091,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ]
+      },
+      "scores": {
+        "single": {
+          "color": {
+            "visible": true,
+            "combined": true
+          },
+          "metavar": {
+            "visible": true,
+            "combined": true
+          }
+        },
+        "conditional": {
+          "color": {
+            "visible": true,
+            "combined": true
+          },
+          "metavar": {
+            "visible": true,
+            "combined": true
+          }
+        },
+        "full": {
+          "color": {
+            "visible": true,
+            "combined": true
+          },
+          "metavar": {
+            "visible": true,
+            "combined": true
+          }
+        },
+        "scoped": {
+          "color": {
+            "visible": true,
+            "combined": true
+          },
+          "metavar": {
+            "visible": true,
+            "combined": true
+          }
+        }
+      }
+    },
+    {
+      "case": "help+sentinel",
+      "reverse": true,
+      "calls": {
+        "scoped": [
+          {
+            "ms": 3986,
+            "prompt": 596,
+            "completion": 428,
+            "estimated_cr": 0.002617272,
+            "stop": "stop",
+            "format_ok": true
+          },
+          {
+            "ms": 3373,
+            "prompt": 279,
+            "completion": 194,
+            "estimated_cr": 0.00119637,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ],
+        "full": [
+          {
+            "ms": 9228,
+            "prompt": 814,
+            "completion": 428,
+            "estimated_cr": 0.002864484,
+            "stop": "stop",
+            "format_ok": true
+          },
+          {
+            "ms": 8261,
+            "prompt": 815,
+            "completion": 181,
+            "estimated_cr": 0.001745226,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ],
+        "single": [
+          {
+            "ms": 10869,
+            "prompt": 818,
+            "completion": 608,
+            "estimated_cr": 0.0036855,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ],
+        "retry": [
+          {
+            "ms": 12334,
+            "prompt": 1034,
+            "completion": 428,
+            "estimated_cr": 0.003113964,
+            "stop": "stop",
+            "format_ok": true,
+            "key": "help"
+          },
+          {
+            "ms": 8420,
+            "prompt": 470,
+            "completion": 181,
+            "estimated_cr": 0.001353996,
+            "stop": "stop",
+            "format_ok": true,
+            "key": "sentinel"
+          }
+        ]
+      },
+      "scores": {
+        "scoped": {
+          "help": {
+            "visible": false,
+            "combined": false
+          },
+          "sentinel": {
+            "visible": false,
+            "combined": false
+          }
+        },
+        "full": {
+          "help": {
+            "visible": false,
+            "combined": false
+          },
+          "sentinel": {
+            "visible": false,
+            "combined": false
+          }
+        },
+        "single": {
+          "help": {
+            "visible": false,
+            "combined": false
+          },
+          "sentinel": {
+            "visible": false,
+            "combined": false
+          }
+        },
+        "conditional": {
+          "help": {
+            "visible": false,
+            "combined": false
+          },
+          "sentinel": {
+            "visible": false,
+            "combined": false
+          }
+        }
+      }
+    },
+    {
+      "case": "color+metavar",
+      "reverse": true,
+      "calls": {
+        "scoped": [
+          {
+            "ms": 16393,
+            "prompt": 877,
+            "completion": 836,
+            "estimated_cr": 0.004786614,
+            "stop": "stop",
+            "format_ok": true
+          },
+          {
+            "ms": 4541,
+            "prompt": 293,
+            "completion": 151,
+            "estimated_cr": 0.001017198,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ],
+        "full": [
+          {
+            "ms": 39795,
+            "prompt": 1109,
+            "completion": 797,
+            "estimated_cr": 0.004872798,
+            "stop": "stop",
+            "format_ok": true
+          },
+          {
+            "ms": 15313,
+            "prompt": 1110,
+            "completion": 151,
+            "estimated_cr": 0.001943676,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ],
+        "single": [
+          {
+            "ms": 14778,
+            "prompt": 1113,
+            "completion": 983,
+            "estimated_cr": 0.00572103,
+            "stop": "stop",
+            "format_ok": true
+          }
+        ],
+        "retry": []
+      },
+      "scores": {
+        "scoped": {
+          "color": {
+            "visible": true,
+            "combined": true
+          },
+          "metavar": {
+            "visible": true,
+            "combined": true
+          }
+        },
+        "full": {
+          "color": {
+            "visible": true,
+            "combined": true
+          },
+          "metavar": {
+            "visible": true,
+            "combined": true
+          }
+        },
+        "single": {
+          "color": {
+            "visible": true,
+            "combined": true
+          },
+          "metavar": {
+            "visible": true,
+            "combined": true
+          }
+        },
+        "conditional": {
+          "color": {
+            "visible": true,
+            "combined": true
+          },
+          "metavar": {
+            "visible": true,
+            "combined": true
+          }
+        }
+      }
+    }
+  ]
+}

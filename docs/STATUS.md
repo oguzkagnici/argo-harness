@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-29. The offline suite covers **672 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-29. The offline suite covers **676 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -28,6 +28,9 @@ passed clock-change and page allocation checks. The three live audits leave
 orchestration defaults unchanged.
 [Shared review and two-file repairs](../benchmarks/README.md#shared-proposals-and-two-file-repair)
 completed on Evren. Adaptive routing remains an offline benchmark.
+[Scoped Click repairs](../benchmarks/README.md#scoped-click-repairs)
+reduced estimated worker cost by 17.6% at equal resolution. Visible
+failure retries recovered none of the four failed attempts.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

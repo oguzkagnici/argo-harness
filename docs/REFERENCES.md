@@ -132,6 +132,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Worker health, inbox and incremental search | [Protocol](../benchmarks/monitor_protocol.md) · [Worker replay](../benchmarks/worker_monitor.py) · [Archive replay](../benchmarks/incremental_archive.py) |
 | Strategy, calendar and archive churn | [Protocol](../benchmarks/strategy_protocol.md) · [Live strategies](../benchmarks/strategy.py) · [Calendar](../benchmarks/calendar_replay.py) · [Churn](../benchmarks/archive_churn.py) |
 | Shared proposal and coding comparisons | [Protocol](../benchmarks/shared_review_protocol.md) · [Supervisor](../benchmarks/shared_review.py) · [Repairs](../benchmarks/paired_repair.py) · [Routing replay](../benchmarks/strategy_replay.py) |
+| Scoped context and conditional repair | [Protocol](../benchmarks/click_protocol.md) · [Click regressions](../benchmarks/click_repair.py) · [Offline scoring](../benchmarks/click_score.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

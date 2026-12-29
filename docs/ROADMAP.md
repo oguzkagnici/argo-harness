@@ -47,10 +47,13 @@ support deterministic daily times and reclaiming unused index pages.
 Keep archive limits and orchestration defaults unchanged. The
 [shared review and repair pilot](../benchmarks/README.md#shared-proposals-and-two-file-repair)
 found higher costs when routing independent files to parallel workers.
-Keep adaptive selection offline. Next test narrower worker context against
-full prompts on unseen tasks. Measure escalation only after a visible test
-failure, reserving hidden tests for scoring. Include multi-file tasks from
-real repositories and repeat in both orders before enabling a policy.
+Keep adaptive selection offline. The [Click pilot](../benchmarks/README.md#scoped-click-repairs)
+cleared the scoped worker cost threshold in aggregate with unchanged
+outcomes across both orders. Conditional retry missed its gate.
+Next replicate with automatic context selection on another repository,
+including coupled changes that require shared context. Compare bounded
+visible diagnostics with failure flags on unsolved tasks. Keep hidden
+tests for scoring only.
 Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure
 how quickly people locate errors and resume work in compact and wide desktop windows.

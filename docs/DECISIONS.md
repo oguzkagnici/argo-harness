@@ -2091,3 +2091,18 @@ cost on every independent pair. Under the [prespecified gate](../benchmarks/shar
 this rules out promoting dependency-only selection. Leave runtime routing
 and explicit review controls unchanged. Test scoped worker context and
 escalation after executable failures separately.
+
+## Scoped repair context and conditional retries
+
+The [Click pilot](../benchmarks/README.md#scoped-click-repairs) used
+[predeclared criteria](../benchmarks/click_protocol.md) informed by
+SWE-bench, Aider and Reflexion. Supplying just the assigned snippet reduced
+estimated worker cost by 17.6% with identical issue outcomes in both
+orders. The task boundaries were supplied manually and the joint call
+remained cheaper. Advance scoped workers to replication on another
+project with automatic context selection. Keep production defaults fixed.
+
+Repeating a failed request with its previous answer and a visible failure
+flag recovered no issues. Do not introduce automatic retries on this
+evidence. Compare bounded visible error diagnostics with the flag alone
+before reconsidering. Withheld results remain grading-only.

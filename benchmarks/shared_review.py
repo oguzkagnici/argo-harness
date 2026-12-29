@@ -48,13 +48,13 @@ async def reviews(client, save):
             await asyncio.sleep(6)
 
 
-async def run(path, experiment):
+async def run(path, experiment, *, protocol="b113ba9"):
     rows = []
     with tempfile.TemporaryDirectory() as root, path.open("x") as out:
         def save(row):
             rows.append(row)
             out.seek(0)
-            json.dump(dict(protocol="b113ba9", model=D, rows=rows), out, indent=2)
+            json.dump(dict(protocol=protocol, model=D, rows=rows), out, indent=2)
             out.write("\n")
             out.truncate()
             out.flush()

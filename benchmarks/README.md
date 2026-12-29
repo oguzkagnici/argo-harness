@@ -3543,3 +3543,58 @@ groups and the coupled ledger passed in every arm, leaving no headroom to
 demonstrate higher resolution. The adaptive replay cost 20.7% more than
 single and missed the cost gate. The small latency difference is inconclusive.
 Keep the policy offline pending harder tasks and scoped context comparisons.
+
+## Scoped Click repairs
+
+[Protocol](click_protocol.md) at c57a8d7 against dba0cbe. The
+[runner](click_repair.py) pins four public Click commits and uses their
+first parents for source. Reproduce with a full repository clone on Linux
+with bubblewrap, user namespaces and the development dependencies. The
+live command spends Evren credits via LLM_API_KEY and requires a new path.
+
+    git clone https://github.com/pallets/click.git /tmp/click-source
+    python -m benchmarks.click_repair --click /tmp/click-source --check
+    python -m benchmarks.click_repair --click /tmp/click-source --live /tmp/click-live.json
+    python -m benchmarks.click_score /tmp/click-live.json
+
+| Pair | Click regression | Upstream change |
+| --- | --- | --- |
+| 1 | Abbreviations and short help | [f67c2bb](https://github.com/pallets/click/commit/f67c2bb6c2f055c1c7a57cd46c3697fc26a7742e) |
+| 1 | Sentinel identity after duplication | [f58ca3e](https://github.com/pallets/click/commit/f58ca3e81424a35626c8a475eb59ab95589008ce) |
+| 2 | Color validation and index zero | [07c909f](https://github.com/pallets/click/commit/07c909f23f0f83b5ca137c167b9a134d66201f67) |
+| 2 | Optional argument brackets | [762c97e](https://github.com/pallets/click/commit/762c97eef7c1b3779678992f26a553a2a8c80793) |
+
+Each issue has a separate source snapshot, visible reproduction and withheld
+upstream test module. All four original versions failed the reproductions
+and upstream modules independently. The upstream source fixes passed both.
+The sandbox reconstructs the Python package, omitting packaging metadata
+and unrelated tests. The prompt supplies the target snippet, omitting a long
+style docstring. Location and task boundaries are known. Full workers see
+both snippets and both requests. Scoped workers see just their own.
+The single call addresses both issues, with a separate scoped retry only
+after a valid proposal fails its visible check. The retry sees the original
+reproduction and previous answer without any withheld output.
+
+[Saved live report](results/click_repair_20261229.json). DeepSeek V4.1 Flash
+returned valid JSON in all 24 calls. Each of four issues appears twice,
+with the strategy order reversed. Each row below counts shared calls
+toward that strategy. Conditional includes the four single calls and
+four retries. Estimated CR uses the existing Evren peak-rate assumptions.
+
+| Strategy | Issues | Complete pairs | Prompt tokens | Completion tokens | Estimated CR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Single joint call | 4/8 | 2/4 | 3,862 | 3,182 | 0.018813 |
+| Conditional retry | 4/8 | 2/4 | 6,870 | 4,422 | 0.027849 |
+| Full workers | 4/8 | 2/4 | 7,696 | 3,165 | 0.023084 |
+| Scoped workers | 4/8 | 2/4 | 4,090 | 3,173 | 0.019031 |
+
+In both orders every strategy solved color and metavar and failed the
+visible checks on help and sentinel. Scoped workers used 46.9% fewer prompt
+tokens and 17.6% less estimated CR than full workers, clearing the 15%
+threshold without a lost resolution. The joint call was still cheapest.
+Conditional retries recovered 0/4 and increased estimated cost by 48.0%.
+The retry only indicated that a visible check failed. Richer diagnostics
+and a different reviewer model remain untested. Only pass flags and call
+metadata were retained, so exact patch failure causes are unknown.
+Repeated orders share four underlying issues and do not establish
+generalization beyond these manually selected contexts.
