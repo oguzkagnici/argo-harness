@@ -34,3 +34,16 @@ titles with no lost baseline hits on original or misleading queries,
 both edge probes, at most 25% more non-target bytes on originals and
 median warm lookup below 50 ms to consider live repairs. Keep defaults
 unchanged. No claims about production latency or dynamic dispatch.
+
+## Fourth-slot diagnostic
+
+The first two graph policies both displaced useful lexical hits on
+misleading names. Freeze the previous report. Reuse the eight snapshots
+and distractors for a separate exploratory comparison. Keep the first
+three BM25 results exactly. In slot four take the first novel exact
+root, then a direct callee or caller, then the lexical fallback. Compare
+to BM25 at four with the same metrics at that cutoff. Require two
+additional complete original hits, no lost BM25 hits at four on either
+set, both probes, at most 25% more original non-target bytes, and
+median warm lookup below 50 ms. A pass only supports independent
+replication on new examples. This is a post-hoc diagnostic.

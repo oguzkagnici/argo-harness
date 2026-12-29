@@ -141,6 +141,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Conditional escalation and independent checks | [Protocol](../benchmarks/escalation_protocol.md) · [Live controls and replay](../benchmarks/escalation.py) |
 | Generated regression tests | [Protocol](../benchmarks/generated_checks_protocol.md) · [Independent verifier](../benchmarks/generated_checks.py) · [Parent feedback results](../benchmarks/README.md#parent-feedback-for-generated-tests) |
 | Issue-only localization | [Agentless](https://arxiv.org/abs/2407.01489) · [Protocol](../benchmarks/localization_protocol.md) · [Localization and repairs](../benchmarks/localization.py) |
+| Cross-project code navigation | [Aider repository map](https://aider.chat/docs/repomap.html) · [Protocol](../benchmarks/navigation_protocol.md) · [Symbol and reference comparison](../benchmarks/navigation.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

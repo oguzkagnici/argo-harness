@@ -1,0 +1,513 @@
+{
+  "protocol": "db99f59",
+  "rows": [
+    {
+      "number": 5258,
+      "build_ms": 49.699,
+      "symbols": 323,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "helpers.url_for",
+            "sansio.app.App.handle_url_build_error",
+            "sansio.app.App.register_blueprint"
+          ],
+          "ms": 0.3563,
+          "extra_bytes": 4421
+        },
+        "graph": {
+          "ranked": [
+            "app.Flask.url_for",
+            "app.Flask.create_url_adapter",
+            "helpers.url_for"
+          ],
+          "ms": 0.3234,
+          "extra_bytes": 3457
+        },
+        "reserved": {
+          "ranked": [
+            "helpers.url_for",
+            "sansio.app.App.handle_url_build_error",
+            "app.Flask.url_for"
+          ],
+          "ms": 0.3419,
+          "extra_bytes": 3138
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "helpers.url_for",
+            "sansio.app.App.handle_url_build_error",
+            "sansio.app.App.register_blueprint"
+          ],
+          "ms": 0.3525,
+          "extra_bytes": 4421
+        },
+        "graph": {
+          "ranked": [
+            "helpers.flash",
+            "app.Flask.url_for",
+            "app.Flask.create_url_adapter"
+          ],
+          "ms": 0.3369,
+          "extra_bytes": 3028
+        },
+        "reserved": {
+          "ranked": [
+            "helpers.url_for",
+            "sansio.app.App.handle_url_build_error",
+            "helpers.flash"
+          ],
+          "ms": 0.3429,
+          "extra_bytes": 4535
+        }
+      }
+    },
+    {
+      "number": 5553,
+      "build_ms": 63.687,
+      "symbols": 328,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "app.Flask.url_for",
+            "helpers.url_for",
+            "app.Flask.create_url_adapter"
+          ],
+          "ms": 0.1204,
+          "extra_bytes": 7013
+        },
+        "graph": {
+          "ranked": [
+            "app.Flask.url_for",
+            "helpers.url_for",
+            "app.Flask.create_url_adapter"
+          ],
+          "ms": 0.1218,
+          "extra_bytes": 7013
+        },
+        "reserved": {
+          "ranked": [
+            "app.Flask.url_for",
+            "helpers.url_for",
+            "app.Flask.create_url_adapter"
+          ],
+          "ms": 0.1237,
+          "extra_bytes": 7013
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "app.Flask.url_for",
+            "helpers.url_for",
+            "app.Flask.create_url_adapter"
+          ],
+          "ms": 0.1289,
+          "extra_bytes": 7013
+        },
+        "graph": {
+          "ranked": [
+            "helpers.flash",
+            "app.Flask.url_for",
+            "helpers.url_for"
+          ],
+          "ms": 0.1343,
+          "extra_bytes": 8410
+        },
+        "reserved": {
+          "ranked": [
+            "app.Flask.url_for",
+            "helpers.url_for",
+            "helpers.flash"
+          ],
+          "ms": 0.1323,
+          "extra_bytes": 8410
+        }
+      }
+    },
+    {
+      "number": 5916,
+      "build_ms": 60.444,
+      "symbols": 330,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "sansio.app.App.add_url_rule",
+            "sansio.blueprints.Blueprint.add_url_rule",
+            "sansio.scaffold.Scaffold.add_url_rule"
+          ],
+          "ms": 0.0482,
+          "extra_bytes": 3471
+        },
+        "graph": {
+          "ranked": [
+            "sansio.app.App.add_url_rule",
+            "sansio.blueprints.Blueprint.add_url_rule",
+            "sansio.scaffold.Scaffold.add_url_rule"
+          ],
+          "ms": 0.0505,
+          "extra_bytes": 3471
+        },
+        "reserved": {
+          "ranked": [
+            "sansio.app.App.add_url_rule",
+            "sansio.blueprints.Blueprint.add_url_rule",
+            "sansio.scaffold.Scaffold.add_url_rule"
+          ],
+          "ms": 0.0493,
+          "extra_bytes": 3471
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "sansio.app.App.add_url_rule",
+            "sansio.blueprints.Blueprint.add_url_rule",
+            "helpers.flash"
+          ],
+          "ms": 0.0588,
+          "extra_bytes": 2457
+        },
+        "graph": {
+          "ranked": [
+            "helpers.flash",
+            "sansio.app.App.add_url_rule",
+            "sansio.blueprints.Blueprint.add_url_rule"
+          ],
+          "ms": 0.0604,
+          "extra_bytes": 2457
+        },
+        "reserved": {
+          "ranked": [
+            "sansio.app.App.add_url_rule",
+            "sansio.blueprints.Blueprint.add_url_rule",
+            "helpers.flash"
+          ],
+          "ms": 0.0597,
+          "extra_bytes": 2457
+        }
+      }
+    },
+    {
+      "number": 3358,
+      "build_ms": 50.414,
+      "symbols": 327,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "helpers._PackageBoundObject.get_send_file_max_age",
+            "helpers.send_from_directory",
+            "debughelpers.attach_enctype_error_multidict"
+          ],
+          "ms": 0.1453,
+          "extra_bytes": 3377
+        },
+        "graph": {
+          "ranked": [
+            "helpers.send_file",
+            "helpers.send_from_directory",
+            "helpers._PackageBoundObject.get_send_file_max_age"
+          ],
+          "ms": 0.1584,
+          "extra_bytes": 2711
+        },
+        "reserved": {
+          "ranked": [
+            "helpers._PackageBoundObject.get_send_file_max_age",
+            "helpers.send_from_directory",
+            "helpers.send_file"
+          ],
+          "ms": 0.1692,
+          "extra_bytes": 2711
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "helpers._PackageBoundObject.get_send_file_max_age",
+            "helpers.send_from_directory",
+            "debughelpers.attach_enctype_error_multidict"
+          ],
+          "ms": 0.1745,
+          "extra_bytes": 3377
+        },
+        "graph": {
+          "ranked": [
+            "helpers.flash",
+            "helpers.send_file",
+            "helpers.send_from_directory"
+          ],
+          "ms": 0.1589,
+          "extra_bytes": 2853
+        },
+        "reserved": {
+          "ranked": [
+            "helpers._PackageBoundObject.get_send_file_max_age",
+            "helpers.send_from_directory",
+            "helpers.flash"
+          ],
+          "ms": 0.156,
+          "extra_bytes": 4001
+        }
+      }
+    },
+    {
+      "number": 7432,
+      "build_ms": 44.643,
+      "symbols": 236,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "sessions.Session.merge_environment_settings",
+            "compat._resolve_char_detection",
+            "models.Response.apparent_encoding"
+          ],
+          "ms": 0.0552,
+          "extra_bytes": 2152
+        },
+        "graph": {
+          "ranked": [
+            "models.PreparedRequest.prepare_body",
+            "utils.super_len",
+            "models.PreparedRequest.prepare_content_length"
+          ],
+          "ms": 0.0572,
+          "extra_bytes": 3417
+        },
+        "reserved": {
+          "ranked": [
+            "sessions.Session.merge_environment_settings",
+            "compat._resolve_char_detection",
+            "models.PreparedRequest.prepare_body"
+          ],
+          "ms": 0.057,
+          "extra_bytes": 1754
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "sessions.Session.merge_environment_settings",
+            "utils.get_environ_proxies",
+            "compat._resolve_char_detection"
+          ],
+          "ms": 0.0649,
+          "extra_bytes": 2022
+        },
+        "graph": {
+          "ranked": [
+            "utils.get_environ_proxies",
+            "models.PreparedRequest.prepare_body",
+            "utils.should_bypass_proxies"
+          ],
+          "ms": 0.0694,
+          "extra_bytes": 2441
+        },
+        "reserved": {
+          "ranked": [
+            "sessions.Session.merge_environment_settings",
+            "utils.get_environ_proxies",
+            "models.PreparedRequest.prepare_body"
+          ],
+          "ms": 0.0682,
+          "extra_bytes": 1673
+        }
+      }
+    },
+    {
+      "number": 6586,
+      "build_ms": 40.252,
+      "symbols": 225,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "_internal_utils.unicode_is_ascii",
+            "models.PreparedRequest.prepare_body",
+            "utils.get_unicode_from_response"
+          ],
+          "ms": 0.2119,
+          "extra_bytes": 4080
+        },
+        "graph": {
+          "ranked": [
+            "_internal_utils.unicode_is_ascii",
+            "models.PreparedRequest.prepare_body",
+            "utils.get_unicode_from_response"
+          ],
+          "ms": 0.2172,
+          "extra_bytes": 4080
+        },
+        "reserved": {
+          "ranked": [
+            "_internal_utils.unicode_is_ascii",
+            "models.PreparedRequest.prepare_body",
+            "utils.get_unicode_from_response"
+          ],
+          "ms": 0.2088,
+          "extra_bytes": 4080
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "_internal_utils.unicode_is_ascii",
+            "models.PreparedRequest.prepare_body",
+            "utils.get_unicode_from_response"
+          ],
+          "ms": 0.2048,
+          "extra_bytes": 4080
+        },
+        "graph": {
+          "ranked": [
+            "utils.get_environ_proxies",
+            "utils.should_bypass_proxies",
+            "sessions.Session.merge_environment_settings"
+          ],
+          "ms": 0.2246,
+          "extra_bytes": 3609
+        },
+        "reserved": {
+          "ranked": [
+            "_internal_utils.unicode_is_ascii",
+            "models.PreparedRequest.prepare_body",
+            "utils.get_environ_proxies"
+          ],
+          "ms": 0.2185,
+          "extra_bytes": 3362
+        }
+      }
+    },
+    {
+      "number": 7309,
+      "build_ms": 36.368,
+      "symbols": 230,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "utils._parse_content_type_header",
+            "utils.get_unicode_from_response",
+            "utils.parse_header_links"
+          ],
+          "ms": 0.1099,
+          "extra_bytes": 1782
+        },
+        "graph": {
+          "ranked": [
+            "utils._parse_content_type_header",
+            "utils.get_unicode_from_response",
+            "utils.parse_header_links"
+          ],
+          "ms": 0.1039,
+          "extra_bytes": 1782
+        },
+        "reserved": {
+          "ranked": [
+            "utils._parse_content_type_header",
+            "utils.get_unicode_from_response",
+            "utils.parse_header_links"
+          ],
+          "ms": 0.1038,
+          "extra_bytes": 1782
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "utils._parse_content_type_header",
+            "utils.get_unicode_from_response",
+            "utils.parse_header_links"
+          ],
+          "ms": 0.103,
+          "extra_bytes": 1782
+        },
+        "graph": {
+          "ranked": [
+            "utils.get_environ_proxies",
+            "utils.should_bypass_proxies",
+            "sessions.Session.merge_environment_settings"
+          ],
+          "ms": 0.1063,
+          "extra_bytes": 3609
+        },
+        "reserved": {
+          "ranked": [
+            "utils._parse_content_type_header",
+            "utils.get_unicode_from_response",
+            "utils.get_environ_proxies"
+          ],
+          "ms": 0.1127,
+          "extra_bytes": 1180
+        }
+      }
+    },
+    {
+      "number": 7671,
+      "build_ms": 63.709,
+      "symbols": 237,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "utils.guess_filename",
+            "status_codes._init",
+            "cookies.RequestsCookieJar.iterkeys"
+          ],
+          "ms": 0.09,
+          "extra_bytes": 790
+        },
+        "graph": {
+          "ranked": [
+            "utils.guess_filename",
+            "models.RequestEncodingMixin._encode_files",
+            "status_codes._init"
+          ],
+          "ms": 0.0925,
+          "extra_bytes": 522
+        },
+        "reserved": {
+          "ranked": [
+            "utils.guess_filename",
+            "status_codes._init",
+            "models.RequestEncodingMixin._encode_files"
+          ],
+          "ms": 0.0936,
+          "extra_bytes": 522
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "utils.guess_filename",
+            "status_codes._init",
+            "utils.get_environ_proxies"
+          ],
+          "ms": 0.1024,
+          "extra_bytes": 790
+        },
+        "graph": {
+          "ranked": [
+            "utils.get_environ_proxies",
+            "utils.guess_filename",
+            "utils.should_bypass_proxies"
+          ],
+          "ms": 0.1062,
+          "extra_bytes": 2441
+        },
+        "reserved": {
+          "ranked": [
+            "utils.guess_filename",
+            "status_codes._init",
+            "utils.get_environ_proxies"
+          ],
+          "ms": 0.0998,
+          "extra_bytes": 790
+        }
+      }
+    }
+  ],
+  "probes": [
+    true,
+    true
+  ]
+}
