@@ -26,3 +26,15 @@ For a larger trial require at least three exact top-three hits, all four
 dependency edges, at least three retrieved repairs passing both suites,
 no fewer successes than known locations and at most twice the estimated
 known cost. Count all calls. No runtime changes from this small pilot.
+
+## Public API hint diagnostic
+
+The initial issue-only search hit one exact function in the top three.
+Keep that result separate. For a no-call diagnostic, append the public
+API name (replace, one, chunked_even, running_min) to each request.
+These are synthetic hints chosen with task knowledge. Compare BM25 on
+the enriched request against exact public function lookup followed by
+same-module calls to top-level functions in source order, then the same
+BM25 results to fill three unique slots. Measure file and exact symbol
+recall only. Never supply the private helper name. No inferences about
+unassisted search, repair success or runtime adoption.
