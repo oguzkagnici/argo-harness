@@ -58,26 +58,31 @@ async def live(repo, path):
     await compare_live(path, fixtures, ARMS, "803932e", "Click")
 
 
+def paced_sender(root, timeout):
+    provider = ProviderConfig(base_url=ENDPOINT, api_key=os.environ["LLM_API_KEY"])
+    base = ArgoConfig(data_dir=Path(root), providers={"evren": provider})
+    base.models.reasoning_effort = "none"
+    count = 0
+
+    async def send(model, prompt, limit):
+        nonlocal count
+        if count:
+            await asyncio.sleep(6)
+        count += 1
+        cfg = managed_turn(base, dict(name="custom:evren", model=model), {})
+        if cfg.provider.model != model:
+            raise ValueError("Unexpected route")
+        async with OneShot(cfg) as client:
+            call, value = await ask(client, prompt, limit, model=model, timeout=timeout)
+        return dict(call, model=model), value
+
+    return send
+
+
 async def compare_live(path, fixtures, arms, protocol, project, *, orders=(False, True), timeout=90):
     with tempfile.TemporaryDirectory() as root, path.open("x") as out:
-        provider = ProviderConfig(base_url=ENDPOINT, api_key=os.environ["LLM_API_KEY"])
-        base = ArgoConfig(data_dir=Path(root), providers={"evren": provider})
-        base.models.reasoning_effort = "none"
         rows = []
-        count = 0
-
-        async def send(model, prompt, limit):
-            nonlocal count
-            if count:
-                await asyncio.sleep(6)
-            count += 1
-            cfg = managed_turn(base, dict(name="custom:evren", model=model), {})
-            if cfg.provider.model != model:
-                raise ValueError("Unexpected route")
-            async with OneShot(cfg) as client:
-                call, value = await ask(client, prompt, limit, model=model, timeout=timeout)
-            return dict(call, model=model), value
-
+        send = paced_sender(root, timeout)
         for reverse in orders:
             for name in fixtures:
                 for arm in reversed(arms) if reverse else arms:

@@ -88,7 +88,7 @@ def check_source(body):
     return "import pytest\nimport more_itertools as mi\n\ndef test_case():\n" + indent(body, "    ") + "\n"
 
 
-def fixture(repo, name, task):
+def fixture(repo, name, task, *, with_controls=False):
     rev = task.revision
     files = {f"more_itertools/{key}.py": git(repo, "show", rev + "^:more_itertools/" + key + ".py")
              for key in ("recipes", "__init__", "more")}
@@ -103,9 +103,12 @@ def fixture(repo, name, task):
     lines = parent.splitlines(keepends=True)
     snippet = ast.get_source_segment(parent, node)
 
-    def evaluate(answer):
+    def evaluate(answer, *, generated=None):
         source = "".join(lines[:node.lineno-1]) + answer + "\n" + "".join(lines[node.end_lineno:])
         candidate = files | {task.module: source}
+        if generated is not None:
+            return [grade(candidate, task.tests, candidate[SOURCE], generated=generated)["generated"]
+                    for _ in range(2)]
         codes = grade(candidate, task.tests, candidate[SOURCE], probe=check_source(task.probe))
         return dict(visible=codes["visible"] == 0, probe=codes["probe"] == 0,
                     combined=codes["visible"] == codes["upstream"] == 0, codes=codes)
@@ -113,14 +116,16 @@ def fixture(repo, name, task):
     fixed = git(repo, "show", rev + ":" + task.module)
     partial = snippet.splitlines(keepends=True)
     partial.insert(node.body[0].lineno - node.lineno, indent(task.partial, "    ") + "\n")
-    controls = [evaluate(s)["codes"] for s in (snippet, "".join(partial), ast.get_source_segment(fixed, function(fixed)))]
+    sources = (snippet, "".join(partial), ast.get_source_segment(fixed, function(fixed)))
+    controls = [evaluate(s)["codes"] for s in sources]
     # Independent checks may expose behavior outside the upstream class.
     original, incomplete, gold = controls
     if (set(original.values()) != {1} or set(gold.values()) != {0} or incomplete["visible"] != 0
             or incomplete["probe"] != 1 or incomplete["upstream"] not in (0, 1)):
         raise ValueError(f"{name}: {controls}")
     print(name, "partial control", incomplete, flush=True)
-    return dict(code=snippet, request=task.request, visible=files["test_visible.py"], file=task.module), evaluate
+    context = dict(code=snippet, request=task.request, visible=files["test_visible.py"], file=task.module)
+    return (context, evaluate, sources) if with_controls else (context, evaluate)
 
 
 ARMS = ("targeted", "paired")

@@ -1,0 +1,321 @@
+{
+  "protocol": "ffeb2d3",
+  "rows": [
+    {
+      "case": "replace",
+      "call": {
+        "ms": 26833,
+        "prompt": 950,
+        "completion": 800,
+        "estimated_cr": 0.0039189,
+        "stop": "length",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": null,
+      "controls": null,
+      "repairs": [
+        {
+          "case": "replace",
+          "arm": "targeted",
+          "calls": [
+            {
+              "ms": 30779,
+              "prompt": 1066,
+              "completion": 738,
+              "estimated_cr": 0.004556412,
+              "stop": "stop",
+              "model": "deepseek-v4.1-flash"
+            }
+          ],
+          "original": "478e201724359337442a73ed29bb8ee46e555a7f17fb8fa69098732c45640a90",
+          "scores": {
+            "visible": false,
+            "probe": false,
+            "combined": false,
+            "codes": {
+              "visible": 1,
+              "probe": 1,
+              "upstream": 1
+            },
+            "generated": null
+          },
+          "digest": "59f984d586bb1a3a7adda272d7a1781df99b88602c87473ac245185c055b1bed",
+          "invalid": null
+        },
+        {
+          "case": "replace",
+          "arm": "paired",
+          "calls": [
+            {
+              "ms": 36329,
+              "prompt": 1023,
+              "completion": 159,
+              "estimated_cr": 0.001881306,
+              "stop": "stop",
+              "model": "deepseek-v4.1-flash"
+            },
+            {
+              "ms": 25137,
+              "prompt": 1207,
+              "completion": 287,
+              "estimated_cr": 0.002388162,
+              "stop": "stop",
+              "model": "qwen3.8-flash-next"
+            }
+          ],
+          "original": "478e201724359337442a73ed29bb8ee46e555a7f17fb8fa69098732c45640a90",
+          "scores": {
+            "visible": true,
+            "probe": true,
+            "combined": true,
+            "codes": {
+              "visible": 0,
+              "probe": 0,
+              "upstream": 0
+            },
+            "generated": null
+          },
+          "digest": "84fcf3b328af6b775f92b57ed4c009ad44e78e9eeeaf03bc0820750d15ab5316",
+          "invalid": null
+        }
+      ]
+    },
+    {
+      "case": "one",
+      "call": {
+        "ms": 28367,
+        "prompt": 651,
+        "completion": 800,
+        "estimated_cr": 0.003579834,
+        "stop": "length",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": null,
+      "controls": null,
+      "repairs": [
+        {
+          "case": "one",
+          "arm": "paired",
+          "calls": [
+            {
+              "ms": 19144,
+              "prompt": 767,
+              "completion": 151,
+              "estimated_cr": 0.001554714,
+              "stop": "stop",
+              "model": "deepseek-v4.1-flash"
+            },
+            {
+              "ms": 30080,
+              "prompt": 904,
+              "completion": 218,
+              "estimated_cr": 0.001799472,
+              "stop": "stop",
+              "model": "qwen3.8-flash-next"
+            }
+          ],
+          "original": "662af95990e8e3af503e3f06159d91d564f0a928ac99ebf6c1396a06ad591ded",
+          "scores": {
+            "visible": true,
+            "probe": true,
+            "combined": true,
+            "codes": {
+              "visible": 0,
+              "probe": 0,
+              "upstream": 0
+            },
+            "generated": null
+          },
+          "digest": "952b856031fe3162490c9bd94ed3f470fc6c4a6b57f7c70062d4794fbeafafd3",
+          "invalid": null
+        },
+        {
+          "case": "one",
+          "arm": "targeted",
+          "calls": [
+            {
+              "ms": 8080,
+              "prompt": 810,
+              "completion": 235,
+              "estimated_cr": 0.0019845,
+              "stop": "stop",
+              "model": "deepseek-v4.1-flash"
+            }
+          ],
+          "original": "662af95990e8e3af503e3f06159d91d564f0a928ac99ebf6c1396a06ad591ded",
+          "scores": {
+            "visible": true,
+            "probe": true,
+            "combined": true,
+            "codes": {
+              "visible": 0,
+              "probe": 0,
+              "upstream": 0
+            },
+            "generated": null
+          },
+          "digest": "bdd8281d47eba0612fec21557625e4631509c2a402ab6c4c30ee9297c274cf45",
+          "invalid": null
+        }
+      ]
+    },
+    {
+      "case": "chunked_even",
+      "call": {
+        "ms": 46185,
+        "prompt": 641,
+        "completion": 800,
+        "estimated_cr": 0.003568494,
+        "stop": "length",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": null,
+      "controls": null,
+      "repairs": [
+        {
+          "case": "chunked_even",
+          "arm": "targeted",
+          "calls": [
+            {
+              "ms": 4830,
+              "prompt": 756,
+              "completion": 96,
+              "estimated_cr": 0.00129276,
+              "stop": "stop",
+              "model": "deepseek-v4.1-flash"
+            }
+          ],
+          "original": "544b19b1326aee60f9039d500920f720c30a23352309a45bb1783b709a5f89ac",
+          "scores": {
+            "visible": true,
+            "probe": true,
+            "combined": true,
+            "codes": {
+              "visible": 0,
+              "probe": 0,
+              "upstream": 0
+            },
+            "generated": null
+          },
+          "digest": "4056de4e1d2ad985ba945e7f3f3792bb370aa5233d2cac77bbaed594cbff3e93",
+          "invalid": null
+        },
+        {
+          "case": "chunked_even",
+          "arm": "paired",
+          "calls": [
+            {
+              "ms": 9252,
+              "prompt": 709,
+              "completion": 140,
+              "estimated_cr": 0.001439046,
+              "stop": "stop",
+              "model": "deepseek-v4.1-flash"
+            },
+            {
+              "ms": 2795,
+              "prompt": 872,
+              "completion": 91,
+              "estimated_cr": 0.00131208,
+              "stop": "stop",
+              "model": "qwen3.8-flash-next"
+            }
+          ],
+          "original": "544b19b1326aee60f9039d500920f720c30a23352309a45bb1783b709a5f89ac",
+          "scores": {
+            "visible": true,
+            "probe": true,
+            "combined": true,
+            "codes": {
+              "visible": 0,
+              "probe": 0,
+              "upstream": 0
+            },
+            "generated": null
+          },
+          "digest": "288674fb4cff7d90da2fe7d17886d45d9ce3f00da1b57956afd9f04644f6f53f",
+          "invalid": null
+        }
+      ]
+    },
+    {
+      "case": "_windowed_running_min",
+      "call": {
+        "ms": 45333,
+        "prompt": 240,
+        "completion": 800,
+        "estimated_cr": 0.00311376,
+        "stop": "length",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": null,
+      "controls": null,
+      "repairs": [
+        {
+          "case": "_windowed_running_min",
+          "arm": "paired",
+          "calls": [
+            {
+              "ms": 7783,
+              "prompt": 286,
+              "completion": 102,
+              "estimated_cr": 0.000786996,
+              "stop": "stop",
+              "model": "deepseek-v4.1-flash"
+            },
+            {
+              "ms": 16934,
+              "prompt": 423,
+              "completion": 84,
+              "estimated_cr": 0.00077805,
+              "stop": "stop",
+              "model": "qwen3.8-flash-next"
+            }
+          ],
+          "original": "4eab9ea587842d47f28035b110760c5bcf2eaa7b34a44ee11dac224581d0b4a7",
+          "scores": {
+            "visible": true,
+            "probe": true,
+            "combined": true,
+            "codes": {
+              "visible": 0,
+              "probe": 0,
+              "upstream": 0
+            },
+            "generated": null
+          },
+          "digest": "a6c75da2434ef871fd933cd0f68b0d6c2897dae5ebb733fffff3b75f2c55ae0e",
+          "invalid": null
+        },
+        {
+          "case": "_windowed_running_min",
+          "arm": "targeted",
+          "calls": [
+            {
+              "ms": 12891,
+              "prompt": 333,
+              "completion": 69,
+              "estimated_cr": 0.000690606,
+              "stop": "stop",
+              "model": "deepseek-v4.1-flash"
+            }
+          ],
+          "original": "4eab9ea587842d47f28035b110760c5bcf2eaa7b34a44ee11dac224581d0b4a7",
+          "scores": {
+            "visible": true,
+            "probe": true,
+            "combined": true,
+            "codes": {
+              "visible": 0,
+              "probe": 0,
+              "upstream": 0
+            },
+            "generated": null
+          },
+          "digest": "a6c75da2434ef871fd933cd0f68b0d6c2897dae5ebb733fffff3b75f2c55ae0e",
+          "invalid": null
+        }
+      ]
+    }
+  ]
+}

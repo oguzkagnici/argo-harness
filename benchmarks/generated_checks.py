@@ -1,0 +1,167 @@
+"""Independent regression test pilot. See generated_checks_protocol.md."""
+import argparse
+import ast
+import asyncio
+import json
+import tempfile
+from pathlib import Path
+
+from benchmarks.diagnostic_repair import digest
+from benchmarks.edit_transfer import attempt, paced_sender
+from benchmarks.escalation import ARMS, TASKS, fixture
+from benchmarks.live_routes import D, Q
+
+PROTOCOL = "ffeb2d3"
+
+
+def prompt(name, context):
+    interface = "running_min(iterable, maxlen=n)" if name == "_windowed_running_min" else name
+    return ('Return only JSON {"tests":"complete Python pytest module as a string"}. Write concise '
+            'regression tests for this more-itertools bug. Include boundary cases that would catch '
+            'incomplete fixes. Use finite inputs, import pytest and import more_itertools as mi. '
+            'Use top-level test_ functions with assertions. No skips, xfail, mocks, I/O or markdown. '
+            f'Public interface: mi.{interface}\nTask: {context["request"]}\nOriginal:\n{context["code"]}')
+
+
+def module(value):
+    if not isinstance(value, dict) or set(value) != {"tests"}:
+        return None
+    source = value["tests"]
+    if not isinstance(source, str) or len(source) > 8192:
+        return None
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
+            if any(isinstance(n, ast.Assert) or isinstance(n, ast.Attribute) and n.attr == "raises"
+                   for n in ast.walk(node)):
+                return source
+    return None
+
+
+async def run(fixtures, send, save):
+    rows = []
+    for i, (name, (context, evaluate, sources)) in enumerate(fixtures.items()):
+        call, value = await send(Q, prompt(name, context), 800)
+        tests = module(value)
+        row = dict(case=name, call=call, digest=digest(value) if tests else None,
+                   controls=[evaluate(src, generated=tests) for src in sources] if tests else None,
+                   repairs=[])
+        rows.append(row)
+        save(rows)
+        print(name, row["controls"], flush=True)
+        if "error" in call:
+            return
+
+        def score(answer):
+            return dict(evaluate(answer), generated=evaluate(answer, generated=tests) if tests else None)
+
+        for arm in reversed(ARMS) if i % 2 else ARMS:
+            repair = await attempt(name, arm, context, score, send, project="more-itertools")
+            row["repairs"].append(repair)
+            save(rows)
+            print(arm, repair["scores"], repair["invalid"], flush=True)
+            if any("error" in c for c in repair["calls"]):
+                return
+
+
+async def live(repo, path):
+    with tempfile.TemporaryDirectory() as root, path.open("x") as out:
+        fixtures = {k: fixture(repo, k, task, with_controls=True) for k, task in TASKS.items()}
+
+        def save(rows):
+            out.seek(0)
+            json.dump(dict(protocol=PROTOCOL, rows=rows), out, indent=2)
+            out.write("\n")
+            out.truncate()
+            out.flush()
+
+        await run(fixtures, paced_sender(root, 240), save)
+
+
+def verdict(pair):
+    if pair in ([0, 0], [1, 1]) and all(type(code) is int for code in pair):
+        return pair[0]
+    return None
+
+
+def summarize(report):
+    rows = report["rows"]
+    if report["protocol"] != PROTOCOL or [r["case"] for r in rows] != list(TASKS):
+        raise ValueError("Incomplete or incompatible run")
+    totals = {key: dict(calls=0, tokens=0, estimated_cr=0) for key in ("generation", *ARMS)}
+    controls = dict(stable=0, parents=0, partials=0, gold_rejected=0)
+    outcomes = dict(invalid=0, inconclusive=0, visible_failed=0, upstream_pass=0, upstream_fail=0,
+                    checked_pass=0, checked_fail=0, detected=0, false_alarms=0,
+                    manual_detected=0, manual_false_alarms=0)
+
+    def charge(key, call, model, limit):
+        if ("error" in call or call["model"] != model or call["prompt"] <= 0
+                or not 0 < call["completion"] <= limit or call["estimated_cr"] <= 0):
+            raise ValueError("Invalid call or missing usage")
+        totals[key]["calls"] += 1
+        totals[key]["tokens"] += call["prompt"] + call["completion"]
+        totals[key]["estimated_cr"] += call["estimated_cr"]
+
+    for i, row in enumerate(rows):
+        charge("generation", row["call"], Q, 800)
+        repairs = row["repairs"]
+        if tuple(r["arm"] for r in repairs) != (ARMS[::-1] if i % 2 else ARMS):
+            raise ValueError("Missing or reordered arm")
+        if len({r["original"] for r in repairs}) != 1:
+            raise ValueError("Different source snippets")
+        parent, partial, gold = map(verdict, row["controls"] or [None]*3)
+        stable = bool(row["digest"]) and None not in (parent, partial, gold)
+        controls["parents"] += parent == 1
+        controls["partials"] += partial == 1
+        controls["gold_rejected"] += gold == 1
+        for r in repairs:
+            arm = r["arm"]
+            plan = [(D, 1200)] if arm == "targeted" else [(D, 300), (Q, 900)]
+            if r["invalid"] == "diagnosis" and arm == "paired":
+                plan.pop()
+            for call, (model, limit) in zip(r["calls"], plan, strict=True):
+                charge(arm, call, model, limit)
+            scores = r["scores"]
+            if r["case"] != row["case"] or bool(r["invalid"]) != (scores is None):
+                raise ValueError("Mismatched repair")
+            if scores is None:
+                outcomes["invalid"] += 1
+                continue
+            result = verdict(scores["generated"])
+            stable &= result is not None
+            codes = scores["codes"]
+            if any(codes[k] not in (0, 1) for k in ("visible", "probe", "upstream")):
+                outcomes["inconclusive"] += 1
+            elif codes["visible"]:
+                outcomes["visible_failed"] += 1
+            else:
+                missed = codes["upstream"]
+                outcomes["upstream_fail" if missed else "upstream_pass"] += 1
+                key = "detected" if missed else "false_alarms"
+                outcomes["checked_fail" if missed else "checked_pass"] += result is not None
+                outcomes[key] += result == 1
+                outcomes["manual_" + key] += codes["probe"]
+        controls["stable"] += stable
+    cost = totals["generation"]["estimated_cr"] / sum(totals[k]["estimated_cr"] for k in ARMS)
+    passed = (controls["stable"] == 4 and controls["parents"] >= 3 and controls["partials"] >= 3
+              and not controls["gold_rejected"] and not outcomes["inconclusive"]
+              and outcomes["detected"] >= 1 and not outcomes["false_alarms"] and cost <= .4)
+    return dict(controls=controls, outcomes=outcomes, totals=totals, cost_ratio=cost, passed=passed)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repo", type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--live", type=Path)
+    mode.add_argument("--score", type=Path)
+    args = parser.parse_args()
+    if args.score:
+        print(json.dumps(summarize(json.loads(args.score.read_text())), indent=2))
+    elif args.repo:
+        asyncio.run(live(args.repo, args.live))
+    else:
+        parser.error("--live requires --repo")

@@ -89,24 +89,37 @@ def replace(source, nodes, patch):
     return "".join(lines)
 
 
-def grade(files, tests, source, *, capture=False, probe=None):
+def grade(files, tests, source, *, capture=False, probe=None, generated=None):
     with tempfile.TemporaryDirectory() as root:
         path = Path(root)
         cfg = ArgoConfig(workspace=path, sandbox="bwrap")
         (path / "more_itertools").mkdir()
         for rel, value in (files | {SOURCE: source}).items():
-            if rel != "test_more.py":
+            if rel != "test_more.py" and (generated is None or rel != "test_visible.py"):
                 (path / rel).write_text(value, encoding="utf8")
         result = {}
         trace = ""
         # Bound the historical infinite-iterator regression inside the sandbox.
-        launch = ("import resource,pytest,sys; resource.setrlimit(resource.RLIMIT_FSIZE,(65536,65536)); "
-                  "resource.setrlimit(resource.RLIMIT_AS,(512<<20,512<<20)); "
-                  "sys.exit(pytest.main(['-q','--tb=short','--color=no','-p','no:cacheprovider',sys.argv[1]]))")
+        limits = ("import resource,pytest,sys; resource.setrlimit(resource.RLIMIT_FSIZE,(65536,65536)); "
+                  "resource.setrlimit(resource.RLIMIT_AS,(512<<20,512<<20)); ")
+        launch = (limits + "sys.exit(pytest.main(['-q','--tb=short','--color=no','-p','no:cacheprovider',sys.argv[1]]))")
         stages = [("visible", "test_visible.py")]
         if probe is not None:
             stages.append(("probe", "test_probe.py"))
         stages.append(("upstream", "test_more.py::" + tests))
+        if generated is not None:
+            (path / "test_generated.py").write_text(generated, encoding="utf8")
+            stages = [("generated", "test_generated.py")]
+            launch = limits + """
+class Monitor:
+    passed = skipped = False
+    def pytest_runtest_logreport(self, report):
+        self.skipped |= report.skipped or hasattr(report, 'wasxfail')
+        self.passed |= report.when == 'call' and report.passed
+monitor = Monitor()
+rc = pytest.main(['-q', '-p', 'no:cacheprovider', sys.argv[1]], plugins=[monitor])
+sys.exit(5 if monitor.skipped or (not rc and not monitor.passed) else rc)
+"""
         for key, target in stages:
             if key == "probe":
                 (path / target).write_text(probe, encoding="utf8")

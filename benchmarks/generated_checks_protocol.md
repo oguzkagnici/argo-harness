@@ -31,3 +31,15 @@ and three partial repairs, at least one caught visible-only model failure,
 no false alarms on visible and upstream passes, and generation cost at
 most 40% of the two repair arms combined at estimated peak rates. Never
 promote skipped or inconclusive tests to passes. Leave defaults unchanged.
+
+## Single-test feasibility follow-up
+
+All four original calls stopped at the length limit. Before any new
+repairs, use the same four control sets and Qwen route in reverse order.
+Supply imports and a test function locally. Ask for one short Python
+body as JSON per case, no more than 300 completion tokens each, no
+retries. Keep isolation, duplicate runs, error stops and scoring rules.
+Require four executable modules, no gold rejections, at least three
+parent and three partial detections, and at most 40% of the original
+two repair arms' combined cost. Passing would only justify fresh paired
+measurements. Do not pool results or infer detection on model patches.
