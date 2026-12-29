@@ -1,0 +1,401 @@
+{
+  "protocol": "59136a4",
+  "rows": [
+    {
+      "number": 1921,
+      "build_ms": 115.36,
+      "symbols": 700,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "lexer.count_newlines",
+            "utils.is_undefined",
+            "filters.do_sort",
+            "sandbox.safe_range"
+          ],
+          "ms": 0.4429,
+          "extra_bytes": 2846
+        },
+        "fourth": {
+          "ranked": [
+            "lexer.count_newlines",
+            "utils.is_undefined",
+            "filters.do_sort",
+            "sandbox.safe_range"
+          ],
+          "ms": 0.4564,
+          "extra_bytes": 2846
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "lexer.count_newlines",
+            "utils.is_undefined",
+            "filters.do_sort",
+            "sandbox.safe_range"
+          ],
+          "ms": 0.4697,
+          "extra_bytes": 2846
+        },
+        "fourth": {
+          "ranked": [
+            "lexer.count_newlines",
+            "utils.is_undefined",
+            "filters.do_sort",
+            "utils.clear_caches"
+          ],
+          "ms": 0.5796,
+          "extra_bytes": 2987
+        }
+      }
+    },
+    {
+      "number": 2021,
+      "build_ms": 115.567,
+      "symbols": 700,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "meta.find_referenced_templates",
+            "filters.do_urlencode",
+            "compiler.CodeGenerator.visit_NSRef",
+            "compiler.generate"
+          ],
+          "ms": 0.3618,
+          "extra_bytes": 4588
+        },
+        "fourth": {
+          "ranked": [
+            "meta.find_referenced_templates",
+            "filters.do_urlencode",
+            "compiler.CodeGenerator.visit_NSRef",
+            "environment.Environment.compile"
+          ],
+          "ms": 0.357,
+          "extra_bytes": 5641
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "meta.find_referenced_templates",
+            "filters.do_urlencode",
+            "compiler.CodeGenerator.visit_NSRef",
+            "compiler.generate"
+          ],
+          "ms": 0.3527,
+          "extra_bytes": 4588
+        },
+        "fourth": {
+          "ranked": [
+            "meta.find_referenced_templates",
+            "filters.do_urlencode",
+            "compiler.CodeGenerator.visit_NSRef",
+            "utils.clear_caches"
+          ],
+          "ms": 0.3561,
+          "extra_bytes": 4420
+        }
+      }
+    },
+    {
+      "number": 1661,
+      "build_ms": 111.577,
+      "symbols": 702,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "loaders.FileSystemLoader.list_templates",
+            "loaders.FileSystemLoader.__init__",
+            "loaders.FileSystemLoader.get_source",
+            "loaders.PrefixLoader.get_source"
+          ],
+          "ms": 0.2207,
+          "extra_bytes": 1683
+        },
+        "fourth": {
+          "ranked": [
+            "loaders.FileSystemLoader.list_templates",
+            "loaders.FileSystemLoader.__init__",
+            "loaders.FileSystemLoader.get_source",
+            "exceptions.TemplateError.message"
+          ],
+          "ms": 0.219,
+          "extra_bytes": 1300
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "loaders.FileSystemLoader.list_templates",
+            "loaders.FileSystemLoader.__init__",
+            "loaders.FileSystemLoader.get_source",
+            "loaders.PrefixLoader.get_source"
+          ],
+          "ms": 0.2268,
+          "extra_bytes": 1683
+        },
+        "fourth": {
+          "ranked": [
+            "loaders.FileSystemLoader.list_templates",
+            "loaders.FileSystemLoader.__init__",
+            "loaders.FileSystemLoader.get_source",
+            "utils.clear_caches"
+          ],
+          "ms": 0.2417,
+          "extra_bytes": 1699
+        }
+      }
+    },
+    {
+      "number": 1624,
+      "build_ms": 114.041,
+      "symbols": 702,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "filters.sync_do_select",
+            "utils.pass_context",
+            "environment.Environment.call_test",
+            "utils.pass_eval_context"
+          ],
+          "ms": 0.1925,
+          "extra_bytes": 2833
+        },
+        "fourth": {
+          "ranked": [
+            "filters.sync_do_select",
+            "utils.pass_context",
+            "environment.Environment.call_test",
+            "lexer.Token.test"
+          ],
+          "ms": 0.1961,
+          "extra_bytes": 2845
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "filters.sync_do_select",
+            "utils.pass_context",
+            "environment.Environment.call_test",
+            "utils.pass_eval_context"
+          ],
+          "ms": 0.2142,
+          "extra_bytes": 2833
+        },
+        "fourth": {
+          "ranked": [
+            "filters.sync_do_select",
+            "utils.pass_context",
+            "environment.Environment.call_test",
+            "utils.clear_caches"
+          ],
+          "ms": 0.2242,
+          "extra_bytes": 2803
+        }
+      }
+    },
+    {
+      "number": 3108,
+      "build_ms": 176.563,
+      "symbols": 948,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "wrappers.response.Response._process_range_request",
+            "wrappers.response.Response.make_conditional",
+            "datastructures.range.Range.to_header",
+            "datastructures.range.Range.__init__"
+          ],
+          "ms": 0.5702,
+          "extra_bytes": 896
+        },
+        "fourth": {
+          "ranked": [
+            "wrappers.response.Response._process_range_request",
+            "wrappers.response.Response.make_conditional",
+            "datastructures.range.Range.to_header",
+            "_internal._get_environ"
+          ],
+          "ms": 0.5634,
+          "extra_bytes": 616
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "wrappers.response.Response._process_range_request",
+            "wrappers.response.Response.make_conditional",
+            "http.parse_accept_header",
+            "datastructures.range.Range.to_header"
+          ],
+          "ms": 0.5852,
+          "extra_bytes": 1926
+        },
+        "fourth": {
+          "ranked": [
+            "wrappers.response.Response._process_range_request",
+            "wrappers.response.Response.make_conditional",
+            "http.parse_accept_header",
+            "http.parse_list_header"
+          ],
+          "ms": 0.6449,
+          "extra_bytes": 3072
+        }
+      }
+    },
+    {
+      "number": 3142,
+      "build_ms": 162.032,
+      "symbols": 948,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "wsgi.get_host",
+            "sansio.request.Request.host",
+            "sansio.utils.get_host",
+            "routing.map.MapAdapter.get_host"
+          ],
+          "ms": 0.2952,
+          "extra_bytes": 2638
+        },
+        "fourth": {
+          "ranked": [
+            "wsgi.get_host",
+            "sansio.request.Request.host",
+            "sansio.utils.get_host",
+            "routing.rules.Rule.empty"
+          ],
+          "ms": 0.294,
+          "extra_bytes": 2359
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "wsgi.get_host",
+            "sansio.request.Request.host",
+            "sansio.utils.get_host",
+            "routing.map.MapAdapter.get_host"
+          ],
+          "ms": 0.3129,
+          "extra_bytes": 2638
+        },
+        "fourth": {
+          "ranked": [
+            "wsgi.get_host",
+            "sansio.request.Request.host",
+            "sansio.utils.get_host",
+            "http.parse_list_header"
+          ],
+          "ms": 0.3381,
+          "extra_bytes": 3525
+        }
+      }
+    },
+    {
+      "number": 3121,
+      "build_ms": 169.576,
+      "symbols": 948,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "debug.repr.DebugReprGenerator.regex_repr",
+            "routing.rules.Rule._parse_rule",
+            "routing.converters.BaseConverter.__init_subclass__",
+            "routing.matcher.StateMachineMatcher.match"
+          ],
+          "ms": 0.3647,
+          "extra_bytes": 4108
+        },
+        "fourth": {
+          "ranked": [
+            "debug.repr.DebugReprGenerator.regex_repr",
+            "routing.rules.Rule._parse_rule",
+            "routing.converters.BaseConverter.__init_subclass__",
+            "routing.rules.Rule.compile"
+          ],
+          "ms": 0.3766,
+          "extra_bytes": 4108
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "debug.repr.DebugReprGenerator.regex_repr",
+            "routing.rules.Rule._parse_rule",
+            "routing.converters.BaseConverter.__init_subclass__",
+            "routing.matcher.StateMachineMatcher.match"
+          ],
+          "ms": 0.4255,
+          "extra_bytes": 4108
+        },
+        "fourth": {
+          "ranked": [
+            "debug.repr.DebugReprGenerator.regex_repr",
+            "routing.rules.Rule._parse_rule",
+            "routing.converters.BaseConverter.__init_subclass__",
+            "http.parse_list_header"
+          ],
+          "ms": 0.4021,
+          "extra_bytes": 5626
+        }
+      }
+    },
+    {
+      "number": 3138,
+      "build_ms": 141.831,
+      "symbols": 923,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "serving.WSGIRequestHandler.run_wsgi",
+            "_reloader.StatReloaderLoop.run_step",
+            "exceptions._find_exceptions",
+            "datastructures.accept.Accept.best_match"
+          ],
+          "ms": 0.4874,
+          "extra_bytes": 2112
+        },
+        "fourth": {
+          "ranked": [
+            "serving.WSGIRequestHandler.run_wsgi",
+            "_reloader.StatReloaderLoop.run_step",
+            "exceptions._find_exceptions",
+            "datastructures.accept.Accept.best_match"
+          ],
+          "ms": 0.4965,
+          "extra_bytes": 2112
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "serving.WSGIRequestHandler.run_wsgi",
+            "http.parse_list_header",
+            "_reloader.StatReloaderLoop.run_step",
+            "exceptions._find_exceptions"
+          ],
+          "ms": 0.5499,
+          "extra_bytes": 2433
+        },
+        "fourth": {
+          "ranked": [
+            "serving.WSGIRequestHandler.run_wsgi",
+            "http.parse_list_header",
+            "_reloader.StatReloaderLoop.run_step",
+            "http.unquote_header_value"
+          ],
+          "ms": 0.5911,
+          "extra_bytes": 2482
+        }
+      }
+    }
+  ],
+  "probes": [
+    true,
+    true
+  ]
+}

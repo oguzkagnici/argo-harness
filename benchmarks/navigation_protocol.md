@@ -74,3 +74,25 @@ misleading-name controls. Probe both directions of the explicit call
 from Response._process_range_request to http.parse_range_header in 3108.
 Retain the fourth-slot thresholds above. Only advance to live repair
 evaluation on a pass. Report case selection and ecosystem limitations.
+
+## Separate location hints
+
+The frozen replication tied on complete matches and displaced a changed
+function on Werkzeug 3121. As a post-hoc diagnostic, leave four lexical
+source results untouched. Compare two additional location-only hints
+against the next two BM25 locations on all sixteen previously seen titles
+and their distractor controls. Use at most 256 UTF-8 bytes per query
+including newlines. Each hint gives file, definition line and symbol.
+No extra function bodies. Use the same index and direct neighbors as
+the fourth slot, restricted to identifiers with an underscore, dotted
+names or explicit call syntax. Keep exact roots ahead of neighbors,
+skip duplicates and lexical results. No lexical fallback for hints.
+
+Track complete location coverage, incremental changed locations,
+non-target hints, mean bytes and displaced baseline targets. Separate
+each cohort and the synthetic controls. Count a location only as a
+lead, never as retrieved source or a successful repair. Require an
+additional complete location match over lexical hints in each cohort
+on originals, no displaced source, and at most one non-target hint per
+query on average in each original cohort to justify a fresh independent
+evaluation. No automatic adoption from these data.

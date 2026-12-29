@@ -32,7 +32,35 @@ CASES = (
      "Fix mishandling of bytes file names in guess_filename",
      ["utils.guess_filename", "models.RequestEncodingMixin._encode_files"]),
 )
-TRIALS = {"db99f59": (3, ("bm25", "graph", "reserved")), "2e8c843": (4, ("bm25", "fourth"))}
+REPLICATION = (
+    ("jinja2", 1921, "2eb4542cbab101910d220229a8f09c94f76c19d1",
+     "The `int` filter throws `OverflowError` when the incoming string looks like scientific notation",
+     ["filters.do_int"]),
+    ("jinja2", 2021, "4936e4d48207c449f7713392e1ae83a1407aec1d",
+     "non-deterministic output from compile templates when using tuple unpacking",
+     ["compiler.CodeGenerator.pop_assign_tracking"]),
+    ("jinja2", 1661, "ed5f76206aa0a1e86ef087a18bc69643b484f029",
+     "Add searchpath to TemplateNotFound exception message", ["loaders.FileSystemLoader.get_source"]),
+    ("jinja2", 1624, "d05bd3858c3f4990e91201dae058147caf317462",
+     "Can't use a test decorated with `@pass_context` in `select`", ["filters.prepare_select_or_reject"]),
+    ("werkzeug", 3108, "b913d68db5898c8f3def3c09a653aaf95abe38e5",
+     "Response.make_conditional(..., accept_ranges=True) does not send Accept-Ranges header early enough",
+     ["wrappers.response.Response._process_range_request", "wrappers.response.Response.make_conditional"]),
+    ("werkzeug", 3142, "deab88f61fa57d37d19f83ea438d4bdebb5a743c",
+     "`get_host` should allow empty host", ["sansio.utils.get_host"]),
+    ("werkzeug", 3121, "23142a3cb5d1b5ba8e9914980934477e0abdc30e",
+     "Rule.compile uses non-greedy regex to merge slashes",
+     ["routing.matcher.StateMachineMatcher.match", "routing.rules.Rule.compile"]),
+    ("werkzeug", 3138, "7d49189baa4f27873ee4698396ad38d85bc6e1a2",
+     "WSGIRequestHandler sends 100 Continue twice when client sends Expect: 100-continue",
+     ["serving.WSGIRequestHandler.run_wsgi"]),
+)
+DISTRACTORS = dict(flask="flash", requests="get_environ_proxies", jinja2="clear_caches", werkzeug="parse_list_header")
+TRIALS = {
+    "db99f59": (3, ("bm25", "graph", "reserved"), CASES),
+    "2e8c843": (4, ("bm25", "fourth"), CASES),
+    "59136a4": (4, ("bm25", "fourth"), REPLICATION),
+}
 SYMBOL = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 FUNCTION = (ast.FunctionDef, ast.AsyncFunctionDef)
 
@@ -123,18 +151,18 @@ def measure(index, query, arm, targets, limit):
 
 
 def run(repos, protocol):
-    limit, arms = TRIALS[protocol]
+    limit, arms, cases = TRIALS[protocol]
     rows = []
-    for package, number, fix, title, targets in CASES:
+    for package, number, fix, title, targets in cases:
         files = snapshot(repos[package], package, fix)
         start = perf_counter()
         index = Index(files)
         build = (perf_counter() - start) * 1000
-        distractor = "flash" if package == "flask" else "get_environ_proxies"
+        distractor = DISTRACTORS[package]
         if not set(targets) <= index.source.keys() or len(index.roots(distractor)) != 1:
             raise ValueError((number, set(targets) - index.source.keys(), index.roots(distractor)))
-        if number == 7671:
-            target, caller = targets
+        if number in (7671, 3108):
+            target, caller = targets if number == 7671 else ("http.parse_range_header", targets[0])
             probes = [target in index.callees[caller], caller in index.callers[target]]
         row = dict(number=number, build_ms=round(build, 3), symbols=len(index.source))
         for kind, query in [("original", title), ("misleading", distractor + " " + title)]:
@@ -145,15 +173,15 @@ def run(repos, protocol):
 
 def summarize(report):
     rows = report["rows"]
-    limit, arms = TRIALS[report["protocol"]]
-    if ([r["number"] for r in rows] != [c[1] for c in CASES]
+    limit, arms, cases = TRIALS[report["protocol"]]
+    if ([r["number"] for r in rows] != [c[1] for c in cases]
             or len(report["probes"]) != 2):
         raise ValueError("Incomplete or incompatible navigation run")
     results = {}
     for arm in arms:
         groups = defaultdict(list)
         lost = []
-        for row, (_, number, _, title, targets) in zip(rows, CASES, strict=True):
+        for row, (_, number, _, title, targets) in zip(rows, cases, strict=True):
             words = re.findall(r"\w+", title)
             named = any(k.split(".")[-1] in words for k in targets)
             for kind in ("original", "misleading"):
@@ -194,18 +222,26 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--flask", type=Path)
     parser.add_argument("--requests", type=Path)
+    parser.add_argument("--jinja", type=Path)
+    parser.add_argument("--werkzeug", type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--run", type=Path)
     mode.add_argument("--fourth", type=Path)
+    mode.add_argument("--replicate", type=Path)
     mode.add_argument("--score", type=Path)
     args = parser.parse_args()
     if args.score:
         report = json.loads(args.score.read_text())
     else:
-        if not args.flask or not args.requests:
-            parser.error("Supply --flask and --requests repository paths")
-        report = run(dict(flask=args.flask, requests=args.requests), "2e8c843" if args.fourth else "db99f59")
-        with (args.run or args.fourth).open("x") as out:
+        if args.replicate:
+            if not args.jinja or not args.werkzeug:
+                parser.error("Supply --jinja and --werkzeug repository paths")
+            report = run(dict(jinja2=args.jinja, werkzeug=args.werkzeug), "59136a4")
+        else:
+            if not args.flask or not args.requests:
+                parser.error("Supply --flask and --requests repository paths")
+            report = run(dict(flask=args.flask, requests=args.requests), "2e8c843" if args.fourth else "db99f59")
+        with (args.run or args.fourth or args.replicate).open("x") as out:
             json.dump(report, out, indent=2)
             out.write("\n")
     print(json.dumps(summarize(report), indent=2))
