@@ -22,3 +22,11 @@ Extend the [archive replay](incremental_archive.py) to 100 replacements
 at fixed corpus size. Require literal parity, no stale matches and final
 SQLite page allocation below twice initial size before considering expansion.
 Record latency and peak process RSS. Do not change limits on a single fixture.
+
+## Follow-up after initial allocation miss
+
+Compare [SQLite full auto-vacuum](https://sqlite.org/pragma.html#pragma_auto_vacuum)
+on a fresh in-memory database with the default. Require both 100 and 400
+replacement runs under 2× final page allocation, median replacement latency
+within 20% of baseline, and unchanged hit checks. Count process RSS separately
+because allocator retention can obscure page reductions. Keep existing caps.
