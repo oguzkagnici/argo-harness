@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-29. The offline suite covers **710 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-29. The offline suite covers **713 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -47,7 +47,8 @@ matched always-paired resolution at higher estimated cost after the initial
 run timed out. Multi-model escalation remains experimental.
 [Generated checks](../benchmarks/README.md#full-modules-and-single-tests)
 ran on all four control sets in the short format and caught one incomplete
-repair. They remain benchmark-only.
+repair. [Parent feedback](../benchmarks/README.md#parent-feedback-for-generated-tests)
+caught no additional defects. These checks remain benchmark-only.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

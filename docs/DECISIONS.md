@@ -2190,3 +2190,13 @@ A stable passing test offers little assurance if it also passes on the
 buggy version. Keep automatic retries and worker defaults unchanged.
 Require a check to reproduce the original bug before using it to judge
 a patch. Test this on controls before funding another repair comparison.
+
+## Pause automatic test revision
+
+The [matched parent feedback comparison](../benchmarks/README.md#parent-feedback-for-generated-tests)
+adapted [Self-Refine](https://arxiv.org/abs/2303.17651) with a binary
+execution signal. Revisions raised the estimated share of repair cost
+from 17.1% to 24.3% without catching another defect. A test that catches
+the original bug can still accept an incomplete fix, as replace did.
+Keep generated tests out of runtime routing. Prioritize measuring how
+workers locate the code to change, since the repair pilots supplied it.

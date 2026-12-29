@@ -3946,3 +3946,34 @@ met the cost criterion but missed both 3/4 detection thresholds. These
 are controls on previously studied issues. No fresh model repairs were
 tested in this follow-up. The changed prompt, format, budget and order
 prevent attribution to any single factor.
+
+### Parent feedback for generated tests
+
+[Protocol](generated_checks_protocol.md#parent-feedback) at 4eb8cf2 ·
+[Recorded grades](results/generated_feedback_20261229.json), 2026-12-29.
+Use the same checkout and Evren setup as above. Only the first command
+makes model calls.
+
+    python -m benchmarks.generated_checks --repo /tmp/more-itertools --feedback /tmp/feedback.json
+    python -m benchmarks.generated_checks --score benchmarks/results/generated_feedback_20261229.json
+
+Each task shares a fresh first test across both policies. The feedback
+policy replaces it once if it passes twice on the original bug. The
+model sees the previous response and the fact that it passed twice.
+Neither policy sees grades on incomplete repairs or upstream fixes.
+
+| Policy | Calls | Tokens | Estimated peak CR | Share of repair cost | Bugs caught | Partial fixes caught | Correct fixes accepted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| One shot | 4 | 2,675 | 0.003500 | 17.1% | 2/4 | 1/4 | 4/4 |
+| Parent feedback | 6 | 3,801 | 0.004963 | 24.3% | 2/4 | 1/4 | 4/4 |
+
+Both revised bodies had new fingerprints. Both still passed on the
+original running_min and one bugs. The replace check caught the original
+but accepted the incomplete repair, so it never triggered revision.
+Only chunked_even caught both. Every pair of executions agreed.
+
+Both costs use the same recorded direct and paired repair total
+(0.020464104 CR). The feedback row includes the initial calls. Neither
+policy reached three original and three partial detections, so we made
+no fresh repair calls. Four reused tasks cannot establish general
+performance or the effect of richer feedback.

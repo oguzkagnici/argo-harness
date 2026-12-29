@@ -62,13 +62,12 @@ targeted edits. Pairing solved a different issue at greater cost. The
 missed cost and repeatability criteria. Keep adaptive repair offline.
 [Generated checks](../benchmarks/README.md#full-modules-and-single-tests)
 stayed offline. Short tests caught only one of four partial repairs.
-Next compare one-shot checks with a bounded revision after a test passes
-on the buggy parent. Supply only parent feedback. Hold partial and gold
-fixes out of the prompt and count revision costs. Require stable parent
-and partial detection on at least three tasks each, all gold fixes accepted
-and the same 40% cost ceiling before spending on new repair comparisons.
-Test unknown edit locations and cross-file dependencies
-before changing worker defaults.
+[Parent feedback](../benchmarks/README.md#parent-feedback-for-generated-tests)
+added two calls without improving detection. Pause generated verification.
+Next measure how reliably a worker can find the edit location from an issue
+and a repository snapshot. Compare against known locations on the same
+tasks. Record file and symbol recall, repair success and cost separately.
+Include cross-file dependencies before changing worker defaults.
 
 Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure

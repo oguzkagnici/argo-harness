@@ -1,0 +1,163 @@
+{
+  "protocol": "4eb8cf2",
+  "rows": [
+    {
+      "case": "_windowed_running_min",
+      "repairs": [],
+      "call": {
+        "ms": 11792,
+        "prompt": 240,
+        "completion": 50,
+        "estimated_cr": 0.00044976,
+        "stop": "stop",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": "2bfbed0a3c1328acba919fdf7029920008ced3fb22a08afa4b82e485f1998fe6",
+      "controls": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "revision": {
+        "call": {
+          "ms": 5687,
+          "prompt": 321,
+          "completion": 51,
+          "estimated_cr": 0.000545166,
+          "stop": "stop",
+          "model": "qwen3.8-flash-next"
+        },
+        "digest": "d71c179a927ea3adfed54d64f2aff19d3a0b9d8c7a5e21029513a4c3290b32b9",
+        "controls": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "case": "chunked_even",
+      "repairs": [],
+      "call": {
+        "ms": 6166,
+        "prompt": 641,
+        "completion": 53,
+        "estimated_cr": 0.00091515,
+        "stop": "stop",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": "39375df9f6bdd97fe18b829622bf68cd924763f07a9df8c2aa53f0cb545cdc7e",
+      "controls": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "one",
+      "repairs": [],
+      "call": {
+        "ms": 5434,
+        "prompt": 651,
+        "completion": 46,
+        "estimated_cr": 0.000901626,
+        "stop": "stop",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": "e00fbf7e92c92aff376205961b2004ac88436792311ed99465b8f819decbb879",
+      "controls": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "revision": {
+        "call": {
+          "ms": 1332,
+          "prompt": 728,
+          "completion": 26,
+          "estimated_cr": 0.000917904,
+          "stop": "stop",
+          "model": "qwen3.8-flash-next"
+        },
+        "digest": "0015df7419a502ffc1a8723d3e6ebd2a0aad463145b2b31210a8fcbf6b36e140",
+        "controls": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "case": "replace",
+      "repairs": [],
+      "call": {
+        "ms": 5991,
+        "prompt": 950,
+        "completion": 44,
+        "estimated_cr": 0.001233588,
+        "stop": "stop",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": "7521444a1ccda40e384496f5a2b17c0c3d50e9e123e31cef208020a3272cb74c",
+      "controls": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  ]
+}

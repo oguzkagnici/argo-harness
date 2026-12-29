@@ -12,6 +12,8 @@ from benchmarks.escalation import ARMS, TASKS, check_source, fixture
 from benchmarks.live_routes import D, Q
 
 PROTOCOL = "ffeb2d3"
+SINGLE = "d785bac"
+FEEDBACK = "4eb8cf2"
 
 
 def prompt(name, context):
@@ -56,25 +58,43 @@ def single_module(value):
     return module({"tests": check_source(value["body"])})
 
 
-async def run(fixtures, send, save, *, single=False):
+def needs_revision(row):
+    return bool(row["digest"] and row["controls"] and verdict(row["controls"][0]) == 0)
+
+
+def grade_check(call, value, tests, evaluate, sources):
+    return dict(call=call, digest=digest(value) if tests else None,
+                controls=[evaluate(src, generated=tests) for src in sources] if tests else None)
+
+
+async def run(fixtures, send, save, *, single=False, feedback=False):
     rows = []
     for i, (name, (context, evaluate, sources)) in enumerate(fixtures.items()):
-        if single:
-            call, value = await send(Q, single_prompt(name, context), 300)
+        if single or feedback:
+            request = single_prompt(name, context)
+            call, value = await send(Q, request, 300)
             tests = single_module(value)
         else:
             call, value = await send(Q, prompt(name, context), 800)
             tests = module(value)
-        row = dict(case=name, call=call, digest=digest(value) if tests else None,
-                   controls=[evaluate(src, generated=tests) for src in sources] if tests else None,
-                   repairs=[])
+        row = dict(case=name, repairs=[], **grade_check(call, value, tests, evaluate, sources))
         rows.append(row)
         save(rows)
         print(name, row["controls"], flush=True)
         if "error" in call:
             return
 
-        if single:
+        if feedback and needs_revision(row):
+            revision = (request + "\nPrevious response: " + json.dumps(value)
+                        + "\nThis check passed twice on the buggy original. Replace it with one "
+                        "check exposing the bug while accepting correct behavior. Same JSON format.")
+            call, value = await send(Q, revision, 300)
+            row["revision"] = grade_check(call, value, single_module(value), evaluate, sources)
+            save(rows)
+            print(name, "revision", row["revision"]["controls"], flush=True)
+            if "error" in call:
+                return
+        if single or feedback:
             continue
 
         def score(answer):
@@ -89,21 +109,22 @@ async def run(fixtures, send, save, *, single=False):
                 return
 
 
-async def live(repo, path, *, single=False):
+async def live(repo, path, *, single=False, feedback=False):
+    protocol = FEEDBACK if feedback else SINGLE if single else PROTOCOL
     with tempfile.TemporaryDirectory() as root, path.open("x") as out:
         fixtures = {k: fixture(repo, k, task, with_controls=True) for k, task in TASKS.items()}
 
-        if single:
+        if single or feedback:
             fixtures = dict(reversed(fixtures.items()))
 
         def save(rows):
             out.seek(0)
-            json.dump(dict(protocol="d785bac" if single else PROTOCOL, rows=rows), out, indent=2)
+            json.dump(dict(protocol=protocol, rows=rows), out, indent=2)
             out.write("\n")
             out.truncate()
             out.flush()
 
-        await run(fixtures, paced_sender(root, 240), save, single=single)
+        await run(fixtures, paced_sender(root, 240), save, single=single, feedback=feedback)
 
 
 def verdict(pair):
@@ -114,9 +135,10 @@ def verdict(pair):
 
 def summarize(report):
     rows = report["rows"]
-    single = report["protocol"] == "d785bac"
+    feedback = report["protocol"] == FEEDBACK
+    single = report["protocol"] in (SINGLE, FEEDBACK)
     expected = list(reversed(TASKS)) if single else list(TASKS)
-    if report["protocol"] not in (PROTOCOL, "d785bac") or [r["case"] for r in rows] != expected:
+    if report["protocol"] not in (PROTOCOL, SINGLE, FEEDBACK) or [r["case"] for r in rows] != expected:
         raise ValueError("Incomplete or incompatible run")
     totals = {key: dict(calls=0, tokens=0, estimated_cr=0) for key in ("generation", *ARMS)}
     controls = dict(stable=0, parents=0, partials=0, gold_rejected=0)
@@ -140,8 +162,15 @@ def summarize(report):
             raise ValueError("Missing or reordered arm")
         if repairs and len({r["original"] for r in repairs}) != 1:
             raise ValueError("Different source snippets")
-        parent, partial, gold = map(verdict, row["controls"] or [None]*3)
-        stable = bool(row["digest"]) and None not in (parent, partial, gold)
+        check = row
+        if feedback:
+            if needs_revision(row) != ("revision" in row):
+                raise ValueError("Missing or untriggered revision")
+            if "revision" in row:
+                check = row["revision"]
+                charge("generation", check["call"], Q, 300)
+        parent, partial, gold = map(verdict, check["controls"] or [None]*3)
+        stable = bool(check["digest"]) and None not in (parent, partial, gold)
         controls["parents"] += parent == 1
         controls["partials"] += partial == 1
         controls["gold_rejected"] += gold == 1
@@ -184,7 +213,10 @@ def summarize(report):
     usable = (controls["stable"] == 4 and controls["parents"] >= 3 and controls["partials"] >= 3
               and not controls["gold_rejected"] and cost <= .4)
     if single:
-        return dict(controls=controls, generation=totals["generation"], cost_ratio=cost, feasible=usable)
+        result = dict(controls=controls, generation=totals["generation"], cost_ratio=cost, feasible=usable)
+        if feedback:
+            result["one_shot"] = summarize(dict(protocol=SINGLE, rows=rows))
+        return result
     passed = (usable and not outcomes["inconclusive"]
               and outcomes["detected"] >= 1 and not outcomes["false_alarms"])
     return dict(controls=controls, outcomes=outcomes, totals=totals, cost_ratio=cost, passed=passed)
@@ -196,11 +228,13 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--live", type=Path)
     mode.add_argument("--single", type=Path)
+    mode.add_argument("--feedback", type=Path)
     mode.add_argument("--score", type=Path)
     args = parser.parse_args()
     if args.score:
         print(json.dumps(summarize(json.loads(args.score.read_text())), indent=2))
     elif args.repo:
-        asyncio.run(live(args.repo, args.live or args.single, single=bool(args.single)))
+        asyncio.run(live(args.repo, args.live or args.single or args.feedback,
+                         single=bool(args.single), feedback=bool(args.feedback)))
     else:
-        parser.error("--live or --single requires --repo")
+        parser.error("live runs require --repo")
