@@ -1,0 +1,266 @@
+{
+  "protocol": "26c4846",
+  "rows": [
+    {
+      "case": "replace",
+      "arm": "targeted",
+      "calls": [
+        {
+          "ms": 33493,
+          "prompt": 1066,
+          "completion": 735,
+          "estimated_cr": 0.004542804,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "478e201724359337442a73ed29bb8ee46e555a7f17fb8fa69098732c45640a90",
+      "scores": {
+        "visible": false,
+        "probe": false,
+        "combined": false,
+        "codes": {
+          "visible": 1,
+          "probe": 1,
+          "upstream": 1
+        }
+      },
+      "digest": "2f8c668a93e0cc0883ef8739b0f7c8e6c31225320441d4062eb0919deecca7a0",
+      "invalid": null,
+      "reverse": false
+    },
+    {
+      "case": "replace",
+      "arm": "paired",
+      "calls": [
+        {
+          "ms": 27639,
+          "prompt": 1023,
+          "completion": 300,
+          "estimated_cr": 0.002520882,
+          "stop": "length",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "478e201724359337442a73ed29bb8ee46e555a7f17fb8fa69098732c45640a90",
+      "scores": null,
+      "invalid": "diagnosis",
+      "reverse": false
+    },
+    {
+      "case": "one",
+      "arm": "targeted",
+      "calls": [
+        {
+          "ms": 15988,
+          "prompt": 810,
+          "completion": 235,
+          "estimated_cr": 0.0019845,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "662af95990e8e3af503e3f06159d91d564f0a928ac99ebf6c1396a06ad591ded",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "bdd8281d47eba0612fec21557625e4631509c2a402ab6c4c30ee9297c274cf45",
+      "invalid": null,
+      "reverse": false
+    },
+    {
+      "case": "one",
+      "arm": "paired",
+      "calls": [
+        {
+          "ms": 7369,
+          "prompt": 767,
+          "completion": 143,
+          "estimated_cr": 0.001518426,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "ms": 4769,
+          "prompt": 897,
+          "completion": 243,
+          "estimated_cr": 0.001880334,
+          "stop": "stop",
+          "model": "qwen3.8-flash-next"
+        }
+      ],
+      "original": "662af95990e8e3af503e3f06159d91d564f0a928ac99ebf6c1396a06ad591ded",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "bdd8281d47eba0612fec21557625e4631509c2a402ab6c4c30ee9297c274cf45",
+      "invalid": null,
+      "reverse": false
+    },
+    {
+      "case": "chunked_even",
+      "arm": "targeted",
+      "calls": [
+        {
+          "ms": 13017,
+          "prompt": 756,
+          "completion": 96,
+          "estimated_cr": 0.00129276,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "544b19b1326aee60f9039d500920f720c30a23352309a45bb1783b709a5f89ac",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "4056de4e1d2ad985ba945e7f3f3792bb370aa5233d2cac77bbaed594cbff3e93",
+      "invalid": null,
+      "reverse": false
+    },
+    {
+      "case": "chunked_even",
+      "arm": "paired",
+      "calls": [
+        {
+          "ms": 6725,
+          "prompt": 709,
+          "completion": 123,
+          "estimated_cr": 0.001361934,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "ms": 4439,
+          "prompt": 854,
+          "completion": 92,
+          "estimated_cr": 0.00129522,
+          "stop": "stop",
+          "model": "qwen3.8-flash-next"
+        }
+      ],
+      "original": "544b19b1326aee60f9039d500920f720c30a23352309a45bb1783b709a5f89ac",
+      "scores": {
+        "visible": true,
+        "probe": true,
+        "combined": true,
+        "codes": {
+          "visible": 0,
+          "probe": 0,
+          "upstream": 0
+        }
+      },
+      "digest": "4056de4e1d2ad985ba945e7f3f3792bb370aa5233d2cac77bbaed594cbff3e93",
+      "invalid": null,
+      "reverse": false
+    },
+    {
+      "case": "_windowed_running_min",
+      "arm": "targeted",
+      "calls": [
+        {
+          "ms": 4269,
+          "prompt": 333,
+          "completion": 73,
+          "estimated_cr": 0.00070875,
+          "stop": "stop",
+          "invalid_json": true,
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "4eab9ea587842d47f28035b110760c5bcf2eaa7b34a44ee11dac224581d0b4a7",
+      "scores": null,
+      "invalid": "format",
+      "reverse": false
+    },
+    {
+      "case": "_windowed_running_min",
+      "arm": "paired",
+      "calls": [
+        {
+          "ms": 16930,
+          "prompt": 286,
+          "completion": 86,
+          "estimated_cr": 0.00071442,
+          "stop": "stop",
+          "model": "deepseek-v4.1-flash"
+        },
+        {
+          "ms": 5439,
+          "prompt": 408,
+          "completion": 75,
+          "estimated_cr": 0.000729072,
+          "stop": "stop",
+          "model": "qwen3.8-flash-next"
+        }
+      ],
+      "original": "4eab9ea587842d47f28035b110760c5bcf2eaa7b34a44ee11dac224581d0b4a7",
+      "scores": {
+        "visible": true,
+        "probe": false,
+        "combined": false,
+        "codes": {
+          "visible": 0,
+          "probe": 1,
+          "upstream": 1
+        }
+      },
+      "digest": "e7155baa519b979681ccf2a523cf91ff516b2fb595b1cb4c5165c71de09ca6be",
+      "invalid": null,
+      "reverse": false
+    },
+    {
+      "case": "replace",
+      "arm": "paired",
+      "calls": [
+        {
+          "ms": 65037,
+          "prompt": 1023,
+          "completion": 300,
+          "estimated_cr": 0.002520882,
+          "stop": "length",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "478e201724359337442a73ed29bb8ee46e555a7f17fb8fa69098732c45640a90",
+      "scores": null,
+      "invalid": "diagnosis",
+      "reverse": true
+    },
+    {
+      "case": "replace",
+      "arm": "targeted",
+      "calls": [
+        {
+          "error": "TimeoutError",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "original": "478e201724359337442a73ed29bb8ee46e555a7f17fb8fa69098732c45640a90",
+      "scores": null,
+      "invalid": "format",
+      "reverse": true
+    }
+  ]
+}
