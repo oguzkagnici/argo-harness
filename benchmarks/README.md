@@ -4100,3 +4100,58 @@ first also displaced Requests 7309. The [fourth-slot diagnostic](navigation_prot
 at 2e8c843 preserved those hits and met the exploratory criteria.
 It was designed after reviewing the three-slot failures and uses the
 same eight selected cases. Replicate independently before live repairs.
+
+### Independent fourth-slot replication
+
+[Protocol and issue links](navigation_protocol.md#independent-fourth-slot-replication)
+at 59136a4 · [recorded rankings](results/navigation_replication_20261229.json).
+Use the original runner with two additional full clones. No API key is
+needed for either comparison.
+
+    git clone https://github.com/pallets/jinja /tmp/nav-jinja
+    git clone https://github.com/pallets/werkzeug /tmp/nav-werkzeug
+    python -m benchmarks.navigation --jinja /tmp/nav-jinja --werkzeug /tmp/nav-werkzeug --replicate /tmp/replication.json
+    python -m benchmarks.navigation --score benchmarks/results/navigation_replication_20261229.json
+
+Eight real issue titles, no PR titles. Parent snapshots had 700–948
+function and method keys. The cases were selected manually, and both
+projects share the Pallets ecosystem with Flask. Only three titles
+name a changed function. This is a small transfer check.
+
+| Four slots | Complete | Named | Unnamed | Complete with distractor | Extra bytes | Warm ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| BM25 | 4/8 | 2/3 | 2/5 | 4/8 | 21,704 | 0.363 |
+| Fourth symbol | 4/8 | 2/3 | 2/5 | 4/8 | 21,827 | 0.367 |
+
+Median build time excluding Git reads was 128.7 ms. Both directions
+of the imported range parser call were present. Both rankings missed
+Jinja 1921, 2021 and 1624. In Werkzeug 3121 the new slot returned
+Rule.compile but displaced StateMachineMatcher.match. This lost a
+baseline target on both the original and misleading query. Counting
+only complete matches would hide that regression. The two additional
+matches and zero losses required for live repair were not achieved.
+
+### Separate location hints
+
+[Protocol](navigation_protocol.md#separate-location-hints) at c8330dc ·
+[runner](location_hints.py) · [locations](results/location_hints_20261229.json).
+Reuse all four checkouts. The scorer verifies the four original source
+keys against the frozen reports. Each option may add at most two
+definition locations in 256 UTF-8 bytes. Symbol hints can abstain.
+
+    python -m benchmarks.location_hints --flask /tmp/nav-flask --requests /tmp/nav-requests --jinja2 /tmp/nav-jinja --werkzeug /tmp/nav-werkzeug --run /tmp/hints.json
+    python -m benchmarks.location_hints --score benchmarks/results/location_hints_20261229.json
+
+| Original titles | Hints | Complete locations | Extra non-target hints | Mean hint bytes |
+| --- | --- | ---: | ---: | ---: |
+| Flask and Requests | Next lexical hits | 4/8 | 14 | 105.1 |
+| Flask and Requests | Symbols | 7/8 | 2 | 38.3 |
+| Jinja and Werkzeug | Next lexical hits | 5/8 | 15 | 122 |
+| Jinja and Werkzeug | Symbols | 5/8 | 3 | 28 |
+
+With distractors, complete location counts were 4 vs 6 on the pilot
+and 5 vs 5 on the replication. Both methods surfaced Rule.compile on
+the original 3121 title while preserving the matcher source. The second
+cohort tied, missing the required improvement in both cohorts. This
+post-hoc comparison measures leads for another read. No extra bodies
+were retrieved and no model token savings or repair gains were measured.

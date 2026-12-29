@@ -2225,3 +2225,13 @@ complete matches on original titles without losing a baseline hit in
 the stress test. All gains depended on explicit names. Keep this
 benchmark-only until it replicates on fresh reports. No repair quality
 or cost improvement has been established.
+
+## Retain lexical search after independent replication
+
+[Fresh Jinja and Werkzeug reports](../benchmarks/README.md#independent-fourth-slot-replication)
+tied at 4/8 complete target sets. Replacing the fourth lexical result
+lost a needed function on a two-file fix. Separate location hints
+preserved that source and were smaller, but tied ordinary lexical
+hints at 5/8 complete locations on the same reports. Keep both variants
+offline and skip the live repair comparison. Test the value of issue
+descriptions and reproduction examples before changing ranking again.

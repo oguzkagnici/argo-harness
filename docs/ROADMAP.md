@@ -70,10 +70,13 @@ two tasks in the short-key follow-up. Retrieved locations solved none.
 [Cross-project navigation](../benchmarks/README.md#cross-project-code-navigation)
 found 7/8 complete target sets with a fourth symbol slot versus 3/8
 with four lexical results. Gains were confined to named targets.
-Next replicate the frozen fourth-slot policy on new issue reports
-without PR titles. Include ambiguous identifiers, missing names and
-cross-file cases. Keep the same cost and lost-hit checks. Require
-replication before comparing live repairs at matched context budgets.
+[Independent replication](../benchmarks/README.md#independent-fourth-slot-replication)
+tied at 4/8. Separate location hints tied at 5/8 on the same reports.
+Keep the existing search behavior. Next compare titles with bounded
+issue descriptions and reproduction excerpts on fresh reports using
+the same lexical index. Exclude maintainer replies and solution patches.
+Measure complete target coverage, lost hits and context size before
+committing to any live repair comparison.
 Include coordinated cross-file edits before changing worker defaults.
 
 Measure human accuracy in tracing

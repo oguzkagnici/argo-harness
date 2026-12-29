@@ -1,0 +1,569 @@
+{
+  "protocol": "c8330dc",
+  "rows": [
+    {
+      "cohort": "pilot",
+      "number": 5258,
+      "kind": "original",
+      "source": [
+        "helpers.url_for",
+        "sansio.app.App.handle_url_build_error",
+        "sansio.app.App.register_blueprint",
+        "sansio.scaffold.Scaffold._method_route"
+      ],
+      "lexical": {
+        "sansio.blueprints.Blueprint.register_blueprint": "src/flask/sansio/blueprints.py:256 sansio.blueprints.Blueprint.register_blueprint\n",
+        "cli.find_best_app": "src/flask/cli.py:33 cli.find_best_app\n"
+      },
+      "symbols": {
+        "app.Flask.url_for": "src/flask/app.py:953 app.Flask.url_for\n",
+        "app.Flask.create_url_adapter": "src/flask/app.py:388 app.Flask.create_url_adapter\n"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "number": 5258,
+      "kind": "misleading",
+      "source": [
+        "helpers.url_for",
+        "sansio.app.App.handle_url_build_error",
+        "sansio.app.App.register_blueprint",
+        "sansio.scaffold.Scaffold._method_route"
+      ],
+      "lexical": {
+        "sansio.blueprints.Blueprint.register_blueprint": "src/flask/sansio/blueprints.py:256 sansio.blueprints.Blueprint.register_blueprint\n",
+        "cli.find_best_app": "src/flask/cli.py:33 cli.find_best_app\n"
+      },
+      "symbols": {
+        "app.Flask.url_for": "src/flask/app.py:953 app.Flask.url_for\n",
+        "app.Flask.create_url_adapter": "src/flask/app.py:388 app.Flask.create_url_adapter\n"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "number": 5553,
+      "kind": "original",
+      "source": [
+        "app.Flask.url_for",
+        "helpers.url_for",
+        "app.Flask.create_url_adapter",
+        "debughelpers.FormDataRoutingRedirect.__init__"
+      ],
+      "lexical": {
+        "testing.EnvironBuilder.__init__": "src/flask/testing.py:48 testing.EnvironBuilder.__init__\n",
+        "sansio.scaffold.Scaffold.add_url_rule": "src/flask/sansio/scaffold.py:368 sansio.scaffold.Scaffold.add_url_rule\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "pilot",
+      "number": 5553,
+      "kind": "misleading",
+      "source": [
+        "app.Flask.url_for",
+        "helpers.url_for",
+        "app.Flask.create_url_adapter",
+        "debughelpers.FormDataRoutingRedirect.__init__"
+      ],
+      "lexical": {
+        "testing.EnvironBuilder.__init__": "src/flask/testing.py:48 testing.EnvironBuilder.__init__\n",
+        "helpers.flash": "src/flask/helpers.py:311 helpers.flash\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "pilot",
+      "number": 5916,
+      "kind": "original",
+      "source": [
+        "sansio.app.App.add_url_rule",
+        "sansio.blueprints.Blueprint.add_url_rule",
+        "sansio.scaffold.Scaffold.add_url_rule",
+        "views.View.as_view"
+      ],
+      "lexical": {
+        "app.Flask.dispatch_request": "src/flask/app.py:965 app.Flask.dispatch_request\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "pilot",
+      "number": 5916,
+      "kind": "misleading",
+      "source": [
+        "sansio.app.App.add_url_rule",
+        "sansio.blueprints.Blueprint.add_url_rule",
+        "helpers.flash",
+        "sansio.scaffold.Scaffold.add_url_rule"
+      ],
+      "lexical": {
+        "views.View.as_view": "src/flask/views.py:86 views.View.as_view\n",
+        "app.Flask.dispatch_request": "src/flask/app.py:965 app.Flask.dispatch_request\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "pilot",
+      "number": 3358,
+      "kind": "original",
+      "source": [
+        "helpers._PackageBoundObject.get_send_file_max_age",
+        "helpers.send_from_directory",
+        "debughelpers.attach_enctype_error_multidict",
+        "wrappers.Request._load_form_data"
+      ],
+      "lexical": {
+        "helpers.get_load_dotenv": "src/flask/helpers.py:78 helpers.get_load_dotenv\n",
+        "helpers._PackageBoundObject.has_static_folder": "src/flask/helpers.py:1027 helpers._PackageBoundObject.has_static_folder\n"
+      },
+      "symbols": {
+        "helpers.send_file": "src/flask/helpers.py:469 helpers.send_file\n"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "number": 3358,
+      "kind": "misleading",
+      "source": [
+        "helpers._PackageBoundObject.get_send_file_max_age",
+        "helpers.send_from_directory",
+        "debughelpers.attach_enctype_error_multidict",
+        "wrappers.Request._load_form_data"
+      ],
+      "lexical": {
+        "helpers.get_load_dotenv": "src/flask/helpers.py:78 helpers.get_load_dotenv\n",
+        "helpers._PackageBoundObject.has_static_folder": "src/flask/helpers.py:1027 helpers._PackageBoundObject.has_static_folder\n"
+      },
+      "symbols": {
+        "helpers.send_file": "src/flask/helpers.py:469 helpers.send_file\n"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "number": 7432,
+      "kind": "original",
+      "source": [
+        "sessions.Session.merge_environment_settings",
+        "compat._resolve_char_detection",
+        "models.Response.apparent_encoding",
+        "models.Response.iter_content"
+      ],
+      "lexical": {
+        "adapters.BaseAdapter.send": "src/requests/adapters.py:128 adapters.BaseAdapter.send\n",
+        "sessions.Session.send": "src/requests/sessions.py:752 sessions.Session.send\n"
+      },
+      "symbols": {
+        "models.PreparedRequest.prepare_body": "src/requests/models.py:574 models.PreparedRequest.prepare_body\n",
+        "utils.super_len": "src/requests/utils.py:160 utils.super_len\n"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "number": 7432,
+      "kind": "misleading",
+      "source": [
+        "sessions.Session.merge_environment_settings",
+        "utils.get_environ_proxies",
+        "compat._resolve_char_detection",
+        "models.Response.apparent_encoding"
+      ],
+      "lexical": {
+        "models.Response.iter_content": "src/requests/models.py:912 models.Response.iter_content\n",
+        "adapters.BaseAdapter.send": "src/requests/adapters.py:128 adapters.BaseAdapter.send\n"
+      },
+      "symbols": {
+        "models.PreparedRequest.prepare_body": "src/requests/models.py:574 models.PreparedRequest.prepare_body\n",
+        "utils.should_bypass_proxies": "src/requests/utils.py:810 utils.should_bypass_proxies\n"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "number": 6586,
+      "kind": "original",
+      "source": [
+        "_internal_utils.unicode_is_ascii",
+        "models.PreparedRequest.prepare_body",
+        "utils.get_unicode_from_response",
+        "models.PreparedRequest.prepare_content_length"
+      ],
+      "lexical": {
+        "utils._parse_content_type_header": "src/requests/utils.py:509 utils._parse_content_type_header\n",
+        "utils.get_encodings_from_content": "src/requests/utils.py:484 utils.get_encodings_from_content\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "pilot",
+      "number": 6586,
+      "kind": "misleading",
+      "source": [
+        "_internal_utils.unicode_is_ascii",
+        "models.PreparedRequest.prepare_body",
+        "utils.get_unicode_from_response",
+        "models.PreparedRequest.prepare_content_length"
+      ],
+      "lexical": {
+        "utils._parse_content_type_header": "src/requests/utils.py:509 utils._parse_content_type_header\n",
+        "utils.get_encodings_from_content": "src/requests/utils.py:484 utils.get_encodings_from_content\n"
+      },
+      "symbols": {
+        "utils.get_environ_proxies": "src/requests/utils.py:821 utils.get_environ_proxies\n",
+        "utils.should_bypass_proxies": "src/requests/utils.py:760 utils.should_bypass_proxies\n"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "number": 7309,
+      "kind": "original",
+      "source": [
+        "utils._parse_content_type_header",
+        "utils.get_unicode_from_response",
+        "utils.parse_header_links",
+        "models.Response.__init__"
+      ],
+      "lexical": {
+        "utils.parse_list_header": "src/requests/utils.py:365 utils.parse_list_header\n",
+        "models.Response.text": "src/requests/models.py:912 models.Response.text\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "pilot",
+      "number": 7309,
+      "kind": "misleading",
+      "source": [
+        "utils._parse_content_type_header",
+        "utils.get_unicode_from_response",
+        "utils.parse_header_links",
+        "models.Response.__init__"
+      ],
+      "lexical": {
+        "utils.parse_list_header": "src/requests/utils.py:365 utils.parse_list_header\n",
+        "models.Response.text": "src/requests/models.py:912 models.Response.text\n"
+      },
+      "symbols": {
+        "utils.get_environ_proxies": "src/requests/utils.py:816 utils.get_environ_proxies\n",
+        "utils.should_bypass_proxies": "src/requests/utils.py:755 utils.should_bypass_proxies\n"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "number": 7671,
+      "kind": "original",
+      "source": [
+        "utils.guess_filename",
+        "status_codes._init",
+        "cookies.RequestsCookieJar.iterkeys",
+        "cookies.RequestsCookieJar.keys"
+      ],
+      "lexical": {
+        "models.RequestEncodingMixin._encode_files": "src/requests/models.py:183 models.RequestEncodingMixin._encode_files\n",
+        "api.request": "src/requests/api.py:24 api.request\n"
+      },
+      "symbols": {
+        "models.RequestEncodingMixin._encode_files": "src/requests/models.py:183 models.RequestEncodingMixin._encode_files\n"
+      }
+    },
+    {
+      "cohort": "pilot",
+      "number": 7671,
+      "kind": "misleading",
+      "source": [
+        "utils.guess_filename",
+        "status_codes._init",
+        "utils.get_environ_proxies",
+        "cookies.RequestsCookieJar.iterkeys"
+      ],
+      "lexical": {
+        "cookies.RequestsCookieJar.keys": "src/requests/cookies.py:259 cookies.RequestsCookieJar.keys\n",
+        "models.RequestEncodingMixin._encode_files": "src/requests/models.py:183 models.RequestEncodingMixin._encode_files\n"
+      },
+      "symbols": {
+        "utils.should_bypass_proxies": "src/requests/utils.py:810 utils.should_bypass_proxies\n",
+        "sessions.Session.merge_environment_settings": "src/requests/sessions.py:831 sessions.Session.merge_environment_settings\n"
+      }
+    },
+    {
+      "cohort": "replication",
+      "number": 1921,
+      "kind": "original",
+      "source": [
+        "lexer.count_newlines",
+        "utils.is_undefined",
+        "filters.do_sort",
+        "sandbox.safe_range"
+      ],
+      "lexical": {
+        "filters.do_urlencode": "src/jinja2/filters.py:146 filters.do_urlencode\n",
+        "filters.sync_do_map": "src/jinja2/filters.py:1462 filters.sync_do_map\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "replication",
+      "number": 1921,
+      "kind": "misleading",
+      "source": [
+        "lexer.count_newlines",
+        "utils.is_undefined",
+        "filters.do_sort",
+        "sandbox.safe_range"
+      ],
+      "lexical": {
+        "filters.do_urlencode": "src/jinja2/filters.py:146 filters.do_urlencode\n",
+        "filters.sync_do_map": "src/jinja2/filters.py:1462 filters.sync_do_map\n"
+      },
+      "symbols": {
+        "utils.clear_caches": "src/jinja2/utils.py:118 utils.clear_caches\n"
+      }
+    },
+    {
+      "cohort": "replication",
+      "number": 2021,
+      "kind": "original",
+      "source": [
+        "meta.find_referenced_templates",
+        "filters.do_urlencode",
+        "compiler.CodeGenerator.visit_NSRef",
+        "compiler.generate"
+      ],
+      "lexical": {
+        "environment.Environment.from_string": "src/jinja2/environment.py:1089 environment.Environment.from_string\n",
+        "ext.extract_from_ast": "src/jinja2/ext.py:655 ext.extract_from_ast\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "replication",
+      "number": 2021,
+      "kind": "misleading",
+      "source": [
+        "meta.find_referenced_templates",
+        "filters.do_urlencode",
+        "compiler.CodeGenerator.visit_NSRef",
+        "compiler.generate"
+      ],
+      "lexical": {
+        "environment.Environment.from_string": "src/jinja2/environment.py:1089 environment.Environment.from_string\n",
+        "ext.extract_from_ast": "src/jinja2/ext.py:655 ext.extract_from_ast\n"
+      },
+      "symbols": {
+        "utils.clear_caches": "src/jinja2/utils.py:118 utils.clear_caches\n"
+      }
+    },
+    {
+      "cohort": "replication",
+      "number": 1661,
+      "kind": "original",
+      "source": [
+        "loaders.FileSystemLoader.list_templates",
+        "loaders.FileSystemLoader.__init__",
+        "loaders.FileSystemLoader.get_source",
+        "loaders.PrefixLoader.get_source"
+      ],
+      "lexical": {
+        "loaders.PrefixLoader.load": "src/jinja2/loaders.py:537 loaders.PrefixLoader.load\n",
+        "exceptions.TemplateSyntaxError.__str__": "src/jinja2/exceptions.py:108 exceptions.TemplateSyntaxError.__str__\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "replication",
+      "number": 1661,
+      "kind": "misleading",
+      "source": [
+        "loaders.FileSystemLoader.list_templates",
+        "loaders.FileSystemLoader.__init__",
+        "loaders.FileSystemLoader.get_source",
+        "loaders.PrefixLoader.get_source"
+      ],
+      "lexical": {
+        "loaders.PrefixLoader.load": "src/jinja2/loaders.py:537 loaders.PrefixLoader.load\n",
+        "exceptions.TemplateSyntaxError.__str__": "src/jinja2/exceptions.py:108 exceptions.TemplateSyntaxError.__str__\n"
+      },
+      "symbols": {
+        "utils.clear_caches": "src/jinja2/utils.py:127 utils.clear_caches\n"
+      }
+    },
+    {
+      "cohort": "replication",
+      "number": 1624,
+      "kind": "original",
+      "source": [
+        "filters.sync_do_select",
+        "utils.pass_context",
+        "environment.Environment.call_test",
+        "utils.pass_eval_context"
+      ],
+      "lexical": {
+        "utils.pass_environment": "src/jinja2/utils.py:72 utils.pass_environment\n",
+        "sandbox.SandboxedEnvironment.is_safe_callable": "src/jinja2/sandbox.py:257 sandbox.SandboxedEnvironment.is_safe_callable\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "replication",
+      "number": 1624,
+      "kind": "misleading",
+      "source": [
+        "filters.sync_do_select",
+        "utils.pass_context",
+        "environment.Environment.call_test",
+        "utils.pass_eval_context"
+      ],
+      "lexical": {
+        "utils.clear_caches": "src/jinja2/utils.py:127 utils.clear_caches\n",
+        "utils.pass_environment": "src/jinja2/utils.py:72 utils.pass_environment\n"
+      },
+      "symbols": {
+        "utils.clear_caches": "src/jinja2/utils.py:127 utils.clear_caches\n"
+      }
+    },
+    {
+      "cohort": "replication",
+      "number": 3108,
+      "kind": "original",
+      "source": [
+        "wrappers.response.Response._process_range_request",
+        "wrappers.response.Response.make_conditional",
+        "datastructures.range.Range.to_header",
+        "datastructures.range.Range.__init__"
+      ],
+      "lexical": {
+        "wrappers.response.Response.iter_encoded": "src/werkzeug/wrappers/response.py:358 wrappers.response.Response.iter_encoded\n",
+        "http.parse_range_header": "src/werkzeug/http.py:828 http.parse_range_header\n"
+      },
+      "symbols": {
+        "_internal._get_environ": "src/werkzeug/_internal.py:37 _internal._get_environ\n",
+        "http.http_date": "src/werkzeug/http.py:1051 http.http_date\n"
+      }
+    },
+    {
+      "cohort": "replication",
+      "number": 3108,
+      "kind": "misleading",
+      "source": [
+        "wrappers.response.Response._process_range_request",
+        "wrappers.response.Response.make_conditional",
+        "http.parse_accept_header",
+        "datastructures.range.Range.to_header"
+      ],
+      "lexical": {
+        "datastructures.range.Range.__init__": "src/werkzeug/datastructures/range.py:56 datastructures.range.Range.__init__\n",
+        "wrappers.response.Response.iter_encoded": "src/werkzeug/wrappers/response.py:358 wrappers.response.Response.iter_encoded\n"
+      },
+      "symbols": {
+        "http.parse_list_header": "src/werkzeug/http.py:303 http.parse_list_header\n",
+        "http.unquote_header_value": "src/werkzeug/http.py:177 http.unquote_header_value\n"
+      }
+    },
+    {
+      "cohort": "replication",
+      "number": 3142,
+      "kind": "original",
+      "source": [
+        "wsgi.get_host",
+        "sansio.request.Request.host",
+        "sansio.utils.get_host",
+        "routing.map.MapAdapter.get_host"
+      ],
+      "lexical": {
+        "serving.make_ssl_devcert": "src/werkzeug/serving.py:554 serving.make_ssl_devcert\n",
+        "routing.map.MapAdapter.make_redirect_url": "src/werkzeug/routing/map.py:747 routing.map.MapAdapter.make_redirect_url\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "replication",
+      "number": 3142,
+      "kind": "misleading",
+      "source": [
+        "wsgi.get_host",
+        "sansio.request.Request.host",
+        "sansio.utils.get_host",
+        "routing.map.MapAdapter.get_host"
+      ],
+      "lexical": {
+        "serving.make_ssl_devcert": "src/werkzeug/serving.py:554 serving.make_ssl_devcert\n",
+        "routing.map.MapAdapter.make_redirect_url": "src/werkzeug/routing/map.py:747 routing.map.MapAdapter.make_redirect_url\n"
+      },
+      "symbols": {
+        "http.parse_list_header": "src/werkzeug/http.py:303 http.parse_list_header\n",
+        "http.unquote_header_value": "src/werkzeug/http.py:177 http.unquote_header_value\n"
+      }
+    },
+    {
+      "cohort": "replication",
+      "number": 3121,
+      "kind": "original",
+      "source": [
+        "debug.repr.DebugReprGenerator.regex_repr",
+        "routing.rules.Rule._parse_rule",
+        "routing.converters.BaseConverter.__init_subclass__",
+        "routing.matcher.StateMachineMatcher.match"
+      ],
+      "lexical": {
+        "routing.rules.Rule.compile": "src/werkzeug/routing/rules.py:699 routing.rules.Rule.compile\n",
+        "routing.rules.Rule.bind": "src/werkzeug/routing/rules.py:566 routing.rules.Rule.bind\n"
+      },
+      "symbols": {
+        "routing.rules.Rule.compile": "src/werkzeug/routing/rules.py:699 routing.rules.Rule.compile\n",
+        "routing.rules.Rule._compile_builder": "src/werkzeug/routing/rules.py:740 routing.rules.Rule._compile_builder\n"
+      }
+    },
+    {
+      "cohort": "replication",
+      "number": 3121,
+      "kind": "misleading",
+      "source": [
+        "debug.repr.DebugReprGenerator.regex_repr",
+        "routing.rules.Rule._parse_rule",
+        "routing.converters.BaseConverter.__init_subclass__",
+        "routing.matcher.StateMachineMatcher.match"
+      ],
+      "lexical": {
+        "routing.rules.Rule.compile": "src/werkzeug/routing/rules.py:699 routing.rules.Rule.compile\n",
+        "routing.rules.Rule.bind": "src/werkzeug/routing/rules.py:566 routing.rules.Rule.bind\n"
+      },
+      "symbols": {
+        "http.parse_list_header": "src/werkzeug/http.py:303 http.parse_list_header\n",
+        "routing.rules.Rule.compile": "src/werkzeug/routing/rules.py:699 routing.rules.Rule.compile\n"
+      }
+    },
+    {
+      "cohort": "replication",
+      "number": 3138,
+      "kind": "original",
+      "source": [
+        "serving.WSGIRequestHandler.run_wsgi",
+        "_reloader.StatReloaderLoop.run_step",
+        "exceptions._find_exceptions",
+        "datastructures.accept.Accept.best_match"
+      ],
+      "lexical": {
+        "middleware.lint.GuardedIterator.close": "src/werkzeug/middleware/lint.py:166 middleware.lint.GuardedIterator.close\n",
+        "middleware.lint.LintMiddleware.check_start_response": "src/werkzeug/middleware/lint.py:297 middleware.lint.LintMiddleware.check_start_response\n"
+      },
+      "symbols": {}
+    },
+    {
+      "cohort": "replication",
+      "number": 3138,
+      "kind": "misleading",
+      "source": [
+        "serving.WSGIRequestHandler.run_wsgi",
+        "http.parse_list_header",
+        "_reloader.StatReloaderLoop.run_step",
+        "exceptions._find_exceptions"
+      ],
+      "lexical": {
+        "http.parse_accept_header": "src/werkzeug/http.py:707 http.parse_accept_header\n",
+        "datastructures.accept.Accept.best_match": "src/werkzeug/datastructures/accept.py:164 datastructures.accept.Accept.best_match\n"
+      },
+      "symbols": {
+        "http.unquote_header_value": "src/werkzeug/http.py:262 http.unquote_header_value\n",
+        "http.parse_dict_header": "src/werkzeug/http.py:449 http.parse_dict_header\n"
+      }
+    }
+  ]
+}

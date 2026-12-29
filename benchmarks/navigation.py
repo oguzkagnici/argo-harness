@@ -97,6 +97,7 @@ def direct_calls(module, owner, node, aliases):
 class Index:
     def __init__(self, files):
         self.source = {}
+        self.locations = {}
         self.names = defaultdict(list)
         self.callers = defaultdict(list)
         self.callees = {}
@@ -111,6 +112,7 @@ class Index:
                         continue
                     key = ".".join(filter(None, (module, owner, node.name)))
                     self.source[key] = "".join(lines[node.lineno-1:node.end_lineno])
+                    self.locations[key] = (module, node.lineno)
                     self.callees[key] = list(dict.fromkeys(direct_calls(module, owner, node, aliases)))
         for key in self.source:
             parts = key.split(".")

@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-29. The offline suite covers **726 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-29. The offline suite covers **730 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -54,7 +54,8 @@ retrieved one of four functions in the top three. The short-key pilot
 solved 2/4 with known locations and 0/4 with retrieval.
 [Cross-project navigation](../benchmarks/README.md#cross-project-code-navigation)
 reached 7/8 complete matches in an exploratory fourth-slot comparison.
-Automatic retrieval remains unchanged.
+[Independent replication](../benchmarks/README.md#independent-fourth-slot-replication)
+tied BM25 at 4/8. Automatic retrieval remains unchanged.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)
