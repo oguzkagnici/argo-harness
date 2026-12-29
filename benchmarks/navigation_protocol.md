@@ -47,3 +47,30 @@ additional complete original hits, no lost BM25 hits at four on either
 set, both probes, at most 25% more original non-target bytes, and
 median warm lookup below 50 ms. A pass only supports independent
 replication on new examples. This is a post-hoc diagnostic.
+
+## Independent fourth-slot replication
+
+Freeze ranking and scoring from 1557f4c. Compare four BM25 hits with the
+same fourth-slot policy. Use these eight original GitHub issue titles
+from two new repositories, selected from changelogs and inspected diffs
+before ranking. No PR titles. Use the parent of each pinned fix and all
+functions and methods in src/jinja2 or src/werkzeug. Count every changed
+existing function including docstring changes (3108). Ignore module-level
+changes. Mark named titles by exact final function name as before.
+
+| Issue | Fix | Changed functions |
+| --- | --- | --- |
+| [Jinja 1921](https://github.com/pallets/jinja/issues/1921) | 2eb4542 | filters.do_int |
+| [Jinja 2021](https://github.com/pallets/jinja/issues/2021) | 4936e4d | compiler.CodeGenerator.pop_assign_tracking |
+| [Jinja 1661](https://github.com/pallets/jinja/issues/1661) | ed5f762 | loaders.FileSystemLoader.get_source |
+| [Jinja 1624](https://github.com/pallets/jinja/issues/1624) | d05bd38 | filters.prepare_select_or_reject |
+| [Werkzeug 3108](https://github.com/pallets/werkzeug/issues/3108) | b913d68d | wrappers.response.Response._process_range_request and wrappers.response.Response.make_conditional |
+| [Werkzeug 3142](https://github.com/pallets/werkzeug/issues/3142) | deab88f6 | sansio.utils.get_host |
+| [Werkzeug 3121](https://github.com/pallets/werkzeug/issues/3121) | 23142a3c | routing.matcher.StateMachineMatcher.match and routing.rules.Rule.compile |
+| [Werkzeug 3138](https://github.com/pallets/werkzeug/issues/3138) | 7d49189b | serving.WSGIRequestHandler.run_wsgi |
+
+Prepend clear_caches or parse_list_header respectively for the separate
+misleading-name controls. Probe both directions of the explicit call
+from Response._process_range_request to http.parse_range_header in 3108.
+Retain the fourth-slot thresholds above. Only advance to live repair
+evaluation on a pass. Report case selection and ecosystem limitations.
