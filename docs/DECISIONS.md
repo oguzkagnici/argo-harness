@@ -2106,3 +2106,15 @@ Repeating a failed request with its previous answer and a visible failure
 flag recovered no issues. Do not introduce automatic retries on this
 evidence. Compare bounded visible error diagnostics with the flag alone
 before reconsidering. Withheld results remain grading-only.
+
+## Dependency selection within a class
+
+Follow the [automatic selection comparison](../benchmarks/README.md#automatic-method-context)
+with a diagnostic feedback test. The [protocol](../benchmarks/iter_context_protocol.md)
+requires successful coupled repairs in both orders. The selector
+reached the internal length property through the length protocol, yet
+the proposals failed the large-range regression under both strategies.
+This leaves the cause unresolved. A subsequent comparison should
+distinguish unchanged code, syntax errors and visible assertion failures
+while keeping upstream evaluation separate. Leave runtime selection
+and retry behavior unchanged.

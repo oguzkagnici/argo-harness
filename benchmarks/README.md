@@ -3598,3 +3598,54 @@ and a different reviewer model remain untested. Only pass flags and call
 metadata were retained, so exact patch failure causes are unknown.
 Repeated orders share four underlying issues and do not establish
 generalization beyond these manually selected contexts.
+
+## Automatic method context
+
+[Protocol](iter_context_protocol.md) at 4766c5d against b8912aa.
+The [runner](iter_context.py) reconstructs the Python package from
+each parent revision of more-itertools. Reproduce with Python 3.12,
+the development dependencies, Linux user namespaces and bubblewrap.
+Only the live command uses Evren credits through LLM_API_KEY.
+
+    git clone https://github.com/more-itertools/more-itertools.git /tmp/more-itertools
+    python -m benchmarks.iter_context --repo /tmp/more-itertools --check
+    python -m benchmarks.iter_context --repo /tmp/more-itertools --live /tmp/new-results.json
+    python -m benchmarks.iter_context --score /tmp/new-results.json
+
+| Regression | Editable methods | Selected / all methods |
+| --- | --- | ---: |
+| [Large numeric ranges](https://github.com/more-itertools/more-itertools/commit/c629214760c78c0a2235e896d335cccfb3a64466) | `__eq__`, `__hash__` | 6 / 17 |
+| [Reverse slices](https://github.com/more-itertools/more-itertools/commit/e6ce1b0f65a57c459fc5004ad84158447b65b0ac) | `_get_slice` | 2 / 8 |
+| [Zero-length seek cache](https://github.com/more-itertools/more-itertools/commit/6b1907de293a655fb77881bf81948f95fd15bd7c) | `peek` | 3 / 9 |
+| [Falsey validators](https://github.com/more-itertools/more-itertools/commit/67fcf640477c78605580f5ee703a54c73c1e7a8a) | `__init__` | 1 / 5 |
+
+The two prompts share the issue, visible reproduction, edit locations
+and method serialization. Selection starts from the editable methods
+and initializer. It follows direct references on self and calls such
+as `len(self)` and `next(self)` through their corresponding special methods.
+This includes the shared length calculation for equality and hashing.
+Dynamic dispatch, cross-module references and locating a bug from an
+issue alone remain open. Full context means all methods of the class.
+
+For each issue, the parent failed both test runs and the upstream method
+replacement passed both. The sandbox runs visible and withheld tests
+independently with a 512 MiB address space limit and a 15-second timeout
+per invocation. Only two zero exit codes count as a resolution. A null
+result means no usable patch. The report retains exit codes without model
+code or failure traces. The four issues repeat with reversed prompt order.
+
+[Live report](results/iter_context_20261229.json) using Evren DeepSeek
+V4.1 Flash. All 16 responses provided patches in the required format.
+Estimated CR uses the same peak rate assumptions as the Click comparison.
+
+| Context | Resolved | Prompt tokens | Completion tokens | Estimated CR |
+| --- | ---: | ---: | ---: | ---: |
+| All methods | 2/8 | 6,272 | 1,334 | 0.013163 |
+| Dependency selection | 2/8 | 3,224 | 1,278 | 0.009453 |
+
+Selection cut prompt usage by 48.6% and estimated cost by 28.2%.
+Both strategies fixed the falsey validator and failed the other three
+issues in both orders. The cost threshold passed with identical issue
+outcomes. Neither strategy succeeded on coupled equality and hashing,
+so the overall gate failed. The small sample and low resolution rate
+limit what equal outcomes tell us about preserving useful context.

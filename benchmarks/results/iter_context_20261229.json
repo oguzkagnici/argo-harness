@@ -1,0 +1,396 @@
+{
+  "protocol": "4766c5d",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "case": "numeric_range",
+      "reverse": false,
+      "arm": "full",
+      "methods": [
+        "__init__",
+        "__bool__",
+        "__contains__",
+        "__eq__",
+        "__getitem__",
+        "__hash__",
+        "__iter__",
+        "__len__",
+        "_len",
+        "_before_stop",
+        "__reduce__",
+        "__repr__",
+        "__reversed__",
+        "count",
+        "index",
+        "_index_near",
+        "_get_by_index"
+      ],
+      "call": {
+        "ms": 19057,
+        "prompt": 1352,
+        "completion": 203,
+        "estimated_cr": 0.002453976,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "numeric_range",
+      "reverse": false,
+      "arm": "selected",
+      "methods": [
+        "__init__",
+        "__eq__",
+        "__hash__",
+        "__len__",
+        "_len",
+        "_before_stop"
+      ],
+      "call": {
+        "ms": 50052,
+        "prompt": 737,
+        "completion": 203,
+        "estimated_cr": 0.001756566,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "peekable",
+      "reverse": false,
+      "arm": "full",
+      "methods": [
+        "__init__",
+        "__iter__",
+        "__bool__",
+        "peek",
+        "prepend",
+        "__next__",
+        "_get_slice",
+        "__getitem__"
+      ],
+      "call": {
+        "ms": 12187,
+        "prompt": 829,
+        "completion": 284,
+        "estimated_cr": 0.00222831,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "peekable",
+      "reverse": false,
+      "arm": "selected",
+      "methods": [
+        "__init__",
+        "_get_slice"
+      ],
+      "call": {
+        "ms": 4124,
+        "prompt": 358,
+        "completion": 279,
+        "estimated_cr": 0.001671516,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "seekable",
+      "reverse": false,
+      "arm": "full",
+      "methods": [
+        "__init__",
+        "__iter__",
+        "__next__",
+        "__bool__",
+        "peek",
+        "elements",
+        "seek",
+        "relative_seek",
+        "__getitem__"
+      ],
+      "call": {
+        "ms": 8252,
+        "prompt": 476,
+        "completion": 109,
+        "estimated_cr": 0.001034208,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "seekable",
+      "reverse": false,
+      "arm": "selected",
+      "methods": [
+        "__init__",
+        "__next__",
+        "peek"
+      ],
+      "call": {
+        "ms": 17975,
+        "prompt": 334,
+        "completion": 86,
+        "estimated_cr": 0.000768852,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "bucket",
+      "reverse": false,
+      "arm": "full",
+      "methods": [
+        "__init__",
+        "__contains__",
+        "_get_values",
+        "__iter__",
+        "__getitem__"
+      ],
+      "call": {
+        "ms": 7310,
+        "prompt": 479,
+        "completion": 71,
+        "estimated_cr": 0.000865242,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "bucket",
+      "reverse": false,
+      "arm": "selected",
+      "methods": [
+        "__init__"
+      ],
+      "call": {
+        "ms": 1541,
+        "prompt": 183,
+        "completion": 71,
+        "estimated_cr": 0.000529578,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "numeric_range",
+      "reverse": true,
+      "arm": "selected",
+      "methods": [
+        "__init__",
+        "__eq__",
+        "__hash__",
+        "__len__",
+        "_len",
+        "_before_stop"
+      ],
+      "call": {
+        "ms": 6280,
+        "prompt": 737,
+        "completion": 203,
+        "estimated_cr": 0.001756566,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "numeric_range",
+      "reverse": true,
+      "arm": "full",
+      "methods": [
+        "__init__",
+        "__bool__",
+        "__contains__",
+        "__eq__",
+        "__getitem__",
+        "__hash__",
+        "__iter__",
+        "__len__",
+        "_len",
+        "_before_stop",
+        "__reduce__",
+        "__repr__",
+        "__reversed__",
+        "count",
+        "index",
+        "_index_near",
+        "_get_by_index"
+      ],
+      "call": {
+        "ms": 6592,
+        "prompt": 1352,
+        "completion": 203,
+        "estimated_cr": 0.002453976,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "peekable",
+      "reverse": true,
+      "arm": "selected",
+      "methods": [
+        "__init__",
+        "_get_slice"
+      ],
+      "call": {
+        "ms": 28171,
+        "prompt": 358,
+        "completion": 279,
+        "estimated_cr": 0.001671516,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "peekable",
+      "reverse": true,
+      "arm": "full",
+      "methods": [
+        "__init__",
+        "__iter__",
+        "__bool__",
+        "peek",
+        "prepend",
+        "__next__",
+        "_get_slice",
+        "__getitem__"
+      ],
+      "call": {
+        "ms": 9425,
+        "prompt": 829,
+        "completion": 284,
+        "estimated_cr": 0.00222831,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "seekable",
+      "reverse": true,
+      "arm": "selected",
+      "methods": [
+        "__init__",
+        "__next__",
+        "peek"
+      ],
+      "call": {
+        "ms": 4298,
+        "prompt": 334,
+        "completion": 86,
+        "estimated_cr": 0.000768852,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "seekable",
+      "reverse": true,
+      "arm": "full",
+      "methods": [
+        "__init__",
+        "__iter__",
+        "__next__",
+        "__bool__",
+        "peek",
+        "elements",
+        "seek",
+        "relative_seek",
+        "__getitem__"
+      ],
+      "call": {
+        "ms": 9031,
+        "prompt": 476,
+        "completion": 109,
+        "estimated_cr": 0.001034208,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 1,
+        "upstream": 1
+      }
+    },
+    {
+      "case": "bucket",
+      "reverse": true,
+      "arm": "selected",
+      "methods": [
+        "__init__"
+      ],
+      "call": {
+        "ms": 1836,
+        "prompt": 183,
+        "completion": 71,
+        "estimated_cr": 0.000529578,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "bucket",
+      "reverse": true,
+      "arm": "full",
+      "methods": [
+        "__init__",
+        "__contains__",
+        "_get_values",
+        "__iter__",
+        "__getitem__"
+      ],
+      "call": {
+        "ms": 3214,
+        "prompt": 479,
+        "completion": 71,
+        "estimated_cr": 0.000865242,
+        "stop": "stop"
+      },
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    }
+  ]
+}

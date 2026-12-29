@@ -50,10 +50,13 @@ found higher costs when routing independent files to parallel workers.
 Keep adaptive selection offline. The [Click pilot](../benchmarks/README.md#scoped-click-repairs)
 cleared the scoped worker cost threshold in aggregate with unchanged
 outcomes across both orders. Conditional retry missed its gate.
-Next replicate with automatic context selection on another repository,
-including coupled changes that require shared context. Compare bounded
-visible diagnostics with failure flags on unsolved tasks. Keep hidden
-tests for scoring only.
+The [automatic method comparison](../benchmarks/README.md#automatic-method-context)
+missed the coupled equality and hashing requirement. Keep automatic
+selection offline. Next compare bounded visible diagnostics against a
+failure flag on identical unsuccessful proposals. Include the failing
+assertion or exception type and an edit summary. Reserve upstream tests
+for scoring. Test unknown edit locations and cross-file dependencies
+before changing worker defaults.
 
 Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure
