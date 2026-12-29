@@ -53,10 +53,12 @@ outcomes across both orders. Conditional retry missed its gate.
 The [automatic method comparison](../benchmarks/README.md#automatic-method-context)
 missed the coupled equality and hashing requirement. Keep automatic
 selection offline. The [diagnostic retry screen](../benchmarks/README.md#diagnostic-self-repair)
-produced one full fix that did not repeat. Next compare targeted edits
-with full method replacement on identical failed proposals and feedback.
-Measure invalid edits, repeated patches and held-out passes under equal
-budgets. Test unknown edit locations and cross-file dependencies
+produced one full fix that did not repeat. The [targeted edit pilot](../benchmarks/README.md#paired-retry-formats)
+recovered one additional issue in both orders at higher cost. Identical
+file substitutions now return a no-change error. Keep automatic escalation
+offline. Next replicate targeted edits on a different project and measure
+invalid matches, complete repairs and cost per fix against full rewrites.
+Test unknown edit locations and cross-file dependencies
 before changing worker defaults.
 
 Measure human accuracy in tracing

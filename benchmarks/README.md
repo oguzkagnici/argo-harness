@@ -3693,3 +3693,64 @@ Exact repeats compare the serialized method strings with sorted keys.
 Diagnostic retries cost an estimated 14.3% more, within the 25% allowance.
 No gain held in both orders. These are three issues observed twice.
 Keep automatic retry behavior unchanged.
+
+## Targeted edits and repeated proposals
+
+[Protocol](targeted_protocol.md) at 6407875 against e95192a.
+Use the [more-itertools setup](#automatic-method-context). Only the second
+command spends Evren credits and it requires a fresh path.
+
+    python -m benchmarks.edit_guard
+    python -m benchmarks.targeted_edit --repo /tmp/more-itertools --live /tmp/targeted.json
+    python -m benchmarks.targeted_edit --score /tmp/targeted.json
+
+### Identical file edits
+
+[Offline replay](results/edit_guard_20261229.json). Replacing text with
+itself on an LF file, a CRLF file and a file with multiple matches using
+replace-all previously reported three writes and changed three modification
+times. The CRLF file also lost its original line endings. Rejecting identical
+substitutions preserved bytes and timestamps and emitted zero write events.
+A real change followed by its reversal still wrote both times. This check
+does not address line ending preservation for actual edits.
+
+### Paired retry formats
+
+Generate fresh selected-context proposals on the three unresolved cases.
+Use the [diagnostic feedback](#diagnostic-self-repair) arm for both retries.
+The rewrite returns full method definitions. The targeted response applies
+up to eight unique replacements in sequence against the failed proposal.
+Each search must match once within the named method. Reject the entire
+edit list on a bad operation. Invalid proposals count as unresolved.
+This compares response formats with fixed edit locations. It does not
+measure an interactive agent reading and editing a working tree.
+
+Run in both orders. Test each valid result, including exact repeats,
+against the visible check and withheld upstream test class. For the
+offline switch replay, select cases where the first rewrite reproduced
+the failed method map. Compare the two reverse-order samples for just
+those cases. Both start from that same map. This reuses recorded calls
+without an extra model turn or any feedback from upstream tests.
+
+[Live report](results/targeted_edit_20261229.json) on DeepSeek V4.1 Flash.
+Three initial proposals cost an estimated 0.004220 peak CR for 2,002 tokens.
+All three digests matched the previous diagnostic pilot. The retry totals
+below exclude those shared calls.
+
+| Retry format | Both checks pass | Exact repeats | Invalid | Tokens | Estimated CR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Method rewrite | 1/6 | 2 | 0 | 6,479 | 0.013216 |
+| Targeted edits | 3/6 | 0 | 1 | 7,687 | 0.017981 |
+
+Targeted edits repaired reverse slicing in both orders. Both rewrites
+repeated the failed proposal there. On large ranges both formats passed
+only the visible check in the first order and both checks in the second.
+Neither fixed zero-length seek caching. One targeted response attempted
+an out-of-scope method and was rejected before execution.
+
+The additional consistent fix met the quality threshold. Targeted editing
+cost 36.1% more in aggregate. Only reverse slicing qualified for the switch
+replay. Switching solved it but cost 0.002426 vs 0.002177 estimated CR,
+missing the cost threshold. These are three issues observed twice.
+Identical results on both repeats do not justify skipping verification
+in a changing workspace.

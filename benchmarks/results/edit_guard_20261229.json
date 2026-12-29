@@ -1,0 +1,44 @@
+{
+  "baseline": {
+    "lf": {
+      "unchanged_bytes": true,
+      "unchanged_time": false,
+      "events": 1,
+      "rejected": false
+    },
+    "crlf": {
+      "unchanged_bytes": false,
+      "unchanged_time": false,
+      "events": 1,
+      "rejected": false
+    },
+    "all": {
+      "unchanged_bytes": true,
+      "unchanged_time": false,
+      "events": 1,
+      "rejected": false
+    },
+    "real_writes": 2
+  },
+  "candidate": {
+    "lf": {
+      "unchanged_bytes": true,
+      "unchanged_time": true,
+      "events": 0,
+      "rejected": true
+    },
+    "crlf": {
+      "unchanged_bytes": true,
+      "unchanged_time": true,
+      "events": 0,
+      "rejected": true
+    },
+    "all": {
+      "unchanged_bytes": true,
+      "unchanged_time": true,
+      "events": 0,
+      "rejected": true
+    },
+    "real_writes": 2
+  }
+}

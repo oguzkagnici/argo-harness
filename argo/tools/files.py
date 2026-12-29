@@ -61,6 +61,9 @@ def _edit_file(ctx: ToolContext, path: str, old_text: str, new_text: str, replac
         return ToolResult("old_text not found. Read the file and match exactly, including whitespace.", is_error=True)
     if count > 1 and not replace_all:
         return ToolResult(f"old_text occurs {count} times; add context to make it unique or set replace_all=true.", is_error=True)
+    if old_text == new_text:
+        return ToolResult("No changes applied. old_text and new_text are identical. "
+                          "Read the file and provide a different replacement if needed.", is_error=True)
     updated = text.replace(old_text, new_text, -1 if replace_all else 1)
     p.write_text(updated, encoding="utf-8")
     ctx.emit("file_written", path=str(p), chars=len(updated))
@@ -215,7 +218,7 @@ def register(reg: ToolRegistry) -> None:
             params({"path": {"type": "string"}, "content": {"type": "string"},
                     "mode": {"type": "string", "enum": ["overwrite", "append"], "default": "overwrite"}}, ["path", "content"]),
             _write_file, read_only=False)
-    reg.add("edit_file", "Exact string replacement in a file. old_text must be unique unless replace_all=true.",
+    reg.add("edit_file", "Exact string replacement in a file. new_text must differ from old_text. old_text must be unique unless replace_all=true.",
             params({"path": {"type": "string"}, "old_text": {"type": "string"},
                     "new_text": {"type": "string"}, "replace_all": {"type": "boolean", "default": False}},
                    ["path", "old_text", "new_text"]),

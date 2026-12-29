@@ -54,7 +54,7 @@ def feedback(base, patch, changes, trace, arm):
     return text
 
 
-async def pilot(client, save, fixtures):
+async def collect_seeds(client, save, fixtures):
     seeds = {}
     for name in NAMES:
         nodes, evaluate = fixtures[name]
@@ -76,6 +76,13 @@ async def pilot(client, save, fixtures):
             return
         await asyncio.sleep(6)
 
+    return seeds
+
+
+async def pilot(client, save, fixtures):
+    seeds = await collect_seeds(client, save, fixtures)
+    if not seeds:
+        return
     for reverse in (False, True):
         for name, seed in seeds.items():
             nodes, evaluate = fixtures[name]

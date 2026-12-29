@@ -136,6 +136,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Scoped context and conditional repair | [Protocol](../benchmarks/click_protocol.md) · [Click regressions](../benchmarks/click_repair.py) · [Offline scoring](../benchmarks/click_score.py) |
 | Automatic method context | [Protocol](../benchmarks/iter_context_protocol.md) · [more-itertools replay](../benchmarks/iter_context.py) |
 | Diagnostic self-repair | [Protocol](../benchmarks/diagnostic_protocol.md) · [Paired retry and scoring](../benchmarks/diagnostic_repair.py) |
+| Targeted edits and repeats | [Protocol](../benchmarks/targeted_protocol.md) · [Matched edits](../benchmarks/targeted_edit.py) · [Identical edits](../benchmarks/edit_guard.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

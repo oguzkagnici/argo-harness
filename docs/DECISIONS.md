@@ -2133,3 +2133,18 @@ Six of twelve retries reproduced the failed proposal exactly. Next compare
 a targeted edit format against full replacement with the same diagnostic
 input. Measure exact repeats, invalid edits and upstream resolution
 together. A different patch can still be wrong.
+
+## Identical edits and retry format
+
+The [file replay](../benchmarks/README.md#identical-file-edits) confirmed
+that an identical substitution could change line endings while reporting
+success. Following the [OpenCode precedent](../benchmarks/targeted_protocol.md),
+reject identical old and new text after validating the match. Emit no
+write event. Existing ambiguity and missing-match messages take precedence.
+Keep valid reversals possible. A history of previous edits cannot by itself
+determine whether a requested change is redundant now.
+
+The [paired comparison](../benchmarks/README.md#paired-retry-formats)
+advanced targeted edits for replication. The one eligible switch improved
+correctness at additional cost. Leave automatic switching and verification
+unchanged pending more cases with independently attributable gains.

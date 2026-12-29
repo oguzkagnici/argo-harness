@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-29. The offline suite covers **682 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-29. The offline suite covers **685 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -36,6 +36,9 @@ retained shared length logic but missed the coupled repair requirement.
 [Diagnostic retries](../benchmarks/README.md#diagnostic-self-repair)
 passed both checks once in six attempts. The result did not repeat
 in the other order. Automatic retries remain unchanged.
+[Identical substitutions](../benchmarks/README.md#identical-file-edits)
+now return an error without modifying the file. Targeted retries passed
+the pilot quality check. Switching on repeats missed its cost threshold.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

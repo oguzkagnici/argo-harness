@@ -144,11 +144,12 @@ def fixture(repo, name, case):
     return nodes, evaluate
 
 
-def request(name, case, nodes, keys):
+def request(name, case, nodes, keys, *, output=None):
     context = "\n\n".join(ast.unparse(nodes[k]) for k in keys)
+    output = output or ("Return only a JSON object mapping each requested method name to a string containing "
+                        "its complete replacement def with top-level indentation.")
     return (f"Repair more_itertools.{name}. {case.task}\n"
-            "Return only a JSON object mapping each requested method name to a string containing "
-            "its complete replacement def with top-level indentation. Preserve signatures and existing "
+            f"{output} Preserve signatures and existing "
             "module imports. Use local imports if needed. No markdown.\n"
             f"Requested: {json.dumps(case.edits)}\nVisible check (mi is more_itertools):\n"
             f"{case.check}\nClass methods:\n{context}")
