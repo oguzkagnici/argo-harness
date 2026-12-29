@@ -43,3 +43,21 @@ Require four executable modules, no gold rejections, at least three
 parent and three partial detections, and at most 40% of the original
 two repair arms' combined cost. Passing would only justify fresh paired
 measurements. Do not pool results or infer detection on model patches.
+
+## Parent feedback
+
+At 7351c5e, follow [Self-Refine](https://arxiv.org/abs/2303.17651)
+with execution feedback and keep the preceding single-test controls.
+Compare within each task using a fresh first generation shared by both
+policies. Use the same reverse order, prompt, model, sandbox, timeout
+and 300-token limit per call. Allow exactly one replacement when both
+runs pass on the buggy parent. Supply only the public prompt, first
+body and fact that both runs passed. Never select by partial or gold
+results. An invalid revision counts as inconclusive. No retries, at
+most eight calls. Stop on transport error or missing usage.
+
+Charge every initial call and revision against the same historical
+repair total. Require four stable checks, all correct fixes accepted,
+at least three parent and three partial detections, and cost at most
+40% before testing on fresh model repairs. Report one-shot scores
+separately. No runtime change from control results alone.
