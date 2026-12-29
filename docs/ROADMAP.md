@@ -67,10 +67,13 @@ added two calls without improving detection. Pause generated verification.
 [Issue-only localization](../benchmarks/README.md#issue-only-localization)
 found one exact function in four top-three lists. Known locations solved
 two tasks in the short-key follow-up. Retrieved locations solved none.
-Next compare BM25 with exact symbol lookup and one-hop call expansion
-on new reports across projects. Separate natural API mentions, ambiguous
-or misleading names and reports without identifiers. Measure symbol
-recall, irrelevant context and search latency before new repair calls.
+[Cross-project navigation](../benchmarks/README.md#cross-project-code-navigation)
+found 7/8 complete target sets with a fourth symbol slot versus 3/8
+with four lexical results. Gains were confined to named targets.
+Next replicate the frozen fourth-slot policy on new issue reports
+without PR titles. Include ambiguous identifiers, missing names and
+cross-file cases. Keep the same cost and lost-hit checks. Require
+replication before comparing live repairs at matched context budgets.
 Include coordinated cross-file edits before changing worker defaults.
 
 Measure human accuracy in tracing

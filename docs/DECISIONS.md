@@ -2212,3 +2212,16 @@ Exact API lookup plus direct calls found all four targets with supplied
 names, three of which directly identified the function. Test on unseen
 reports with naturally occurring identifiers and absent or misleading
 names before treating that diagnostic as evidence for a new search tool.
+
+## Preserve lexical context when adding symbol references
+
+The [Flask and Requests comparison](../benchmarks/README.md#cross-project-code-navigation)
+tested exact symbols and one-hop references, drawing on
+[Aider's repository map](https://aider.chat/docs/repomap.html).
+Following a plausible but unrelated name displaced correct BM25 results
+in both three-slot variants. Keeping three lexical hits and using a
+fourth slot for a new symbol or neighbor recovered four additional
+complete matches on original titles without losing a baseline hit in
+the stress test. All gains depended on explicit names. Keep this
+benchmark-only until it replicates on fresh reports. No repair quality
+or cost improvement has been established.

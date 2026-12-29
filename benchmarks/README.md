@@ -4049,3 +4049,54 @@ run qualifies for expansion. The changed prompt and order, limited task
 count and lack of a visible example in both prompts restrict conclusions.
 Stored fingerprints and grades support rescoring. A new live run is
 needed to generate executable patches.
+
+## Cross-project code navigation
+
+[Protocol and source titles](navigation_protocol.md) at db99f59 ·
+[runner](navigation.py) · [three slots](results/navigation_20261229.json) ·
+[four slots](results/navigation_fourth_20261229.json). Offline, 2026-12-29.
+The runner uses Git objects from the parent of each pinned fix, without
+importing project code. Use full clones containing those parents.
+
+    git clone https://github.com/pallets/flask /tmp/nav-flask
+    git clone https://github.com/psf/requests /tmp/nav-requests
+    python -m benchmarks.navigation --flask /tmp/nav-flask --requests /tmp/nav-requests --run /tmp/nav3.json
+    python -m benchmarks.navigation --flask /tmp/nav-flask --requests /tmp/nav-requests --fourth /tmp/nav4.json
+    python -m benchmarks.navigation --score benchmarks/results/navigation_20261229.json
+    python -m benchmarks.navigation --score benchmarks/results/navigation_fourth_20261229.json
+
+Each snapshot had 225–330 distinct function and method keys. Complete
+means every labeled function is present, including both files for
+Requests 7671. First counts a changed function at rank one. Distractor
+counts complete matches after prepending an unrelated valid identifier.
+Lost counts reports where at least one baseline hit disappeared in that
+stress test. Bytes sum UTF-8 source outside labeled functions on original
+titles. Some of that context may still help a repair.
+
+| Slots | Ranking | First | Complete | Distractor | Lost | Extra bytes | Warm ms |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | BM25 | 3/8 | 3/8 | 3/8 | 0 | 27,086 | 0.115 |
+| 3 | Exact name, neighbors, BM25 | 6/8 | 7/8 | 4/8 | 2 | 26,453 | 0.113 |
+| 3 | Keep first two lexical hits | 3/8 | 7/8 | 3/8 | 1 | 24,471 | 0.114 |
+| 4 | BM25 | 3/8 | 3/8 | 3/8 | 0 | 36,543 | 0.103 |
+| 4 | Keep first three lexical hits | 3/8 | 7/8 | 4/8 | 0 | 32,799 | 0.098 |
+
+On original titles both lexical baselines found all targets for 2/6
+issues and 1/2 PRs. All graph variants reached 5/6 and 2/2 respectively.
+All four gains were on titles naming at least one changed function
+(0/4 to 4/4). The other four remained at 3/4. Every variant missed
+super_len for Requests 6586. The index linked _encode_files to the
+imported guess_filename and found the reverse caller. These are two
+directions of one static edge. The scan follows direct names, explicit
+relative imports and self or cls calls. It cannot reliably resolve
+shadowing, re-exports or dynamic dispatch.
+
+Median build times excluding Git reads were 50.1 and 50.6 ms. Warm
+times are medians of per-query medians over 21 searches. Small timing
+differences on one machine are not evidence of speedups.
+
+The three-slot policies displaced Flask 5553 under distraction. Graph
+first also displaced Requests 7309. The [fourth-slot diagnostic](navigation_protocol.md#fourth-slot-diagnostic)
+at 2e8c843 preserved those hits and met the exploratory criteria.
+It was designed after reviewing the three-slot failures and uses the
+same eight selected cases. Replicate independently before live repairs.

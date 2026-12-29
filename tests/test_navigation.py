@@ -37,11 +37,29 @@ def test_replay_counts_all_targets_and_rejects_regressions():
     path = Path(nav.__file__).with_name("results") / "navigation_20261229.json"
     report = json.loads(path.read_text())
     arms = nav.summarize(report)["arms"]
-    assert arms["bm25"]["original"]["any3"] == 4
-    assert arms["bm25"]["original"]["all3"] == 3
+    assert arms["bm25"]["original"]["any_hit"] == 4
+    assert arms["bm25"]["original"]["complete"] == 3
     for key in ("reserved", "graph"):
-        assert arms[key]["original"]["all3"] == 7
+        assert arms[key]["original"]["complete"] == 7
         assert arms[key]["lost"] and not arms[key]["advance"]
     report["rows"].pop()
     with pytest.raises(ValueError):
         nav.summarize(report)
+
+
+def test_fourth_preserves_prefix_and_scores_against_four():
+    path = Path(nav.__file__).with_name("results") / "navigation_fourth_20261229.json"
+    report = json.loads(path.read_text())
+    result = nav.summarize(report)
+    assert result["limit"] == 4 and result["arms"]["fourth"]["advance"]
+    assert result["arms"]["bm25"]["original"]["complete"] == 3
+    assert result["arms"]["fourth"]["original"]["complete"] == 7
+    report["rows"][0]["misleading"]["fourth"]["ranked"][0] = "unknown"
+    with pytest.raises(ValueError, match="prefix"):
+        nav.summarize(report)
+
+
+def test_fourth_falls_back_to_lexical_without_identifier():
+    index = nav.Index({str(i): f"def helper{i}(): return 'text'" for i in range(6)})
+    baseline = index.search("text", "bm25", 4)
+    assert len(baseline) == 4 and index.search("text", "fourth", 4) == baseline

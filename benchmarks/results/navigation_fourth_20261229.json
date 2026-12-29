@@ -1,0 +1,401 @@
+{
+  "protocol": "2e8c843",
+  "rows": [
+    {
+      "number": 5258,
+      "build_ms": 51.248,
+      "symbols": 323,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "helpers.url_for",
+            "sansio.app.App.handle_url_build_error",
+            "sansio.app.App.register_blueprint",
+            "sansio.scaffold.Scaffold._method_route"
+          ],
+          "ms": 0.3079,
+          "extra_bytes": 4745
+        },
+        "fourth": {
+          "ranked": [
+            "helpers.url_for",
+            "sansio.app.App.handle_url_build_error",
+            "sansio.app.App.register_blueprint",
+            "app.Flask.url_for"
+          ],
+          "ms": 0.3036,
+          "extra_bytes": 4421
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "helpers.url_for",
+            "sansio.app.App.handle_url_build_error",
+            "sansio.app.App.register_blueprint",
+            "sansio.scaffold.Scaffold._method_route"
+          ],
+          "ms": 0.3023,
+          "extra_bytes": 4745
+        },
+        "fourth": {
+          "ranked": [
+            "helpers.url_for",
+            "sansio.app.App.handle_url_build_error",
+            "sansio.app.App.register_blueprint",
+            "helpers.flash"
+          ],
+          "ms": 0.3195,
+          "extra_bytes": 5818
+        }
+      }
+    },
+    {
+      "number": 5553,
+      "build_ms": 58.317,
+      "symbols": 328,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "app.Flask.url_for",
+            "helpers.url_for",
+            "app.Flask.create_url_adapter",
+            "debughelpers.FormDataRoutingRedirect.__init__"
+          ],
+          "ms": 0.1097,
+          "extra_bytes": 7903
+        },
+        "fourth": {
+          "ranked": [
+            "app.Flask.url_for",
+            "helpers.url_for",
+            "app.Flask.create_url_adapter",
+            "debughelpers.FormDataRoutingRedirect.__init__"
+          ],
+          "ms": 0.1058,
+          "extra_bytes": 7903
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "app.Flask.url_for",
+            "helpers.url_for",
+            "app.Flask.create_url_adapter",
+            "debughelpers.FormDataRoutingRedirect.__init__"
+          ],
+          "ms": 0.1168,
+          "extra_bytes": 7903
+        },
+        "fourth": {
+          "ranked": [
+            "app.Flask.url_for",
+            "helpers.url_for",
+            "app.Flask.create_url_adapter",
+            "helpers.flash"
+          ],
+          "ms": 0.1154,
+          "extra_bytes": 8410
+        }
+      }
+    },
+    {
+      "number": 5916,
+      "build_ms": 56.107,
+      "symbols": 330,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "sansio.app.App.add_url_rule",
+            "sansio.blueprints.Blueprint.add_url_rule",
+            "sansio.scaffold.Scaffold.add_url_rule",
+            "views.View.as_view"
+          ],
+          "ms": 0.0431,
+          "extra_bytes": 5669
+        },
+        "fourth": {
+          "ranked": [
+            "sansio.app.App.add_url_rule",
+            "sansio.blueprints.Blueprint.add_url_rule",
+            "sansio.scaffold.Scaffold.add_url_rule",
+            "views.View.as_view"
+          ],
+          "ms": 0.0422,
+          "extra_bytes": 5669
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "sansio.app.App.add_url_rule",
+            "sansio.blueprints.Blueprint.add_url_rule",
+            "helpers.flash",
+            "sansio.scaffold.Scaffold.add_url_rule"
+          ],
+          "ms": 0.0491,
+          "extra_bytes": 4852
+        },
+        "fourth": {
+          "ranked": [
+            "sansio.app.App.add_url_rule",
+            "sansio.blueprints.Blueprint.add_url_rule",
+            "helpers.flash",
+            "sansio.scaffold.Scaffold.add_url_rule"
+          ],
+          "ms": 0.0538,
+          "extra_bytes": 4852
+        }
+      }
+    },
+    {
+      "number": 3358,
+      "build_ms": 50.0,
+      "symbols": 327,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "helpers._PackageBoundObject.get_send_file_max_age",
+            "helpers.send_from_directory",
+            "debughelpers.attach_enctype_error_multidict",
+            "wrappers.Request._load_form_data"
+          ],
+          "ms": 0.1479,
+          "extra_bytes": 3878
+        },
+        "fourth": {
+          "ranked": [
+            "helpers._PackageBoundObject.get_send_file_max_age",
+            "helpers.send_from_directory",
+            "debughelpers.attach_enctype_error_multidict",
+            "helpers.send_file"
+          ],
+          "ms": 0.1361,
+          "extra_bytes": 3377
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "helpers._PackageBoundObject.get_send_file_max_age",
+            "helpers.send_from_directory",
+            "debughelpers.attach_enctype_error_multidict",
+            "wrappers.Request._load_form_data"
+          ],
+          "ms": 0.1534,
+          "extra_bytes": 3878
+        },
+        "fourth": {
+          "ranked": [
+            "helpers._PackageBoundObject.get_send_file_max_age",
+            "helpers.send_from_directory",
+            "debughelpers.attach_enctype_error_multidict",
+            "helpers.flash"
+          ],
+          "ms": 0.1536,
+          "extra_bytes": 4667
+        }
+      }
+    },
+    {
+      "number": 7432,
+      "build_ms": 44.284,
+      "symbols": 236,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "sessions.Session.merge_environment_settings",
+            "compat._resolve_char_detection",
+            "models.Response.apparent_encoding",
+            "models.Response.iter_content"
+          ],
+          "ms": 0.0484,
+          "extra_bytes": 4829
+        },
+        "fourth": {
+          "ranked": [
+            "sessions.Session.merge_environment_settings",
+            "compat._resolve_char_detection",
+            "models.Response.apparent_encoding",
+            "models.PreparedRequest.prepare_body"
+          ],
+          "ms": 0.0554,
+          "extra_bytes": 2152
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "sessions.Session.merge_environment_settings",
+            "utils.get_environ_proxies",
+            "compat._resolve_char_detection",
+            "models.Response.apparent_encoding"
+          ],
+          "ms": 0.0536,
+          "extra_bytes": 2420
+        },
+        "fourth": {
+          "ranked": [
+            "sessions.Session.merge_environment_settings",
+            "utils.get_environ_proxies",
+            "compat._resolve_char_detection",
+            "models.PreparedRequest.prepare_body"
+          ],
+          "ms": 0.0573,
+          "extra_bytes": 2022
+        }
+      }
+    },
+    {
+      "number": 6586,
+      "build_ms": 34.019,
+      "symbols": 225,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "_internal_utils.unicode_is_ascii",
+            "models.PreparedRequest.prepare_body",
+            "utils.get_unicode_from_response",
+            "models.PreparedRequest.prepare_content_length"
+          ],
+          "ms": 0.1972,
+          "extra_bytes": 4787
+        },
+        "fourth": {
+          "ranked": [
+            "_internal_utils.unicode_is_ascii",
+            "models.PreparedRequest.prepare_body",
+            "utils.get_unicode_from_response",
+            "models.PreparedRequest.prepare_content_length"
+          ],
+          "ms": 0.2035,
+          "extra_bytes": 4787
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "_internal_utils.unicode_is_ascii",
+            "models.PreparedRequest.prepare_body",
+            "utils.get_unicode_from_response",
+            "models.PreparedRequest.prepare_content_length"
+          ],
+          "ms": 0.2341,
+          "extra_bytes": 4787
+        },
+        "fourth": {
+          "ranked": [
+            "_internal_utils.unicode_is_ascii",
+            "models.PreparedRequest.prepare_body",
+            "utils.get_unicode_from_response",
+            "utils.get_environ_proxies"
+          ],
+          "ms": 0.209,
+          "extra_bytes": 4311
+        }
+      }
+    },
+    {
+      "number": 7309,
+      "build_ms": 36.082,
+      "symbols": 230,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "utils._parse_content_type_header",
+            "utils.get_unicode_from_response",
+            "utils.parse_header_links",
+            "models.Response.__init__"
+          ],
+          "ms": 0.0965,
+          "extra_bytes": 3700
+        },
+        "fourth": {
+          "ranked": [
+            "utils._parse_content_type_header",
+            "utils.get_unicode_from_response",
+            "utils.parse_header_links",
+            "models.Response.__init__"
+          ],
+          "ms": 0.0904,
+          "extra_bytes": 3700
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "utils._parse_content_type_header",
+            "utils.get_unicode_from_response",
+            "utils.parse_header_links",
+            "models.Response.__init__"
+          ],
+          "ms": 0.1237,
+          "extra_bytes": 3700
+        },
+        "fourth": {
+          "ranked": [
+            "utils._parse_content_type_header",
+            "utils.get_unicode_from_response",
+            "utils.parse_header_links",
+            "utils.get_environ_proxies"
+          ],
+          "ms": 0.1014,
+          "extra_bytes": 2013
+        }
+      }
+    },
+    {
+      "number": 7671,
+      "build_ms": 73.899,
+      "symbols": 237,
+      "original": {
+        "bm25": {
+          "ranked": [
+            "utils.guess_filename",
+            "status_codes._init",
+            "cookies.RequestsCookieJar.iterkeys",
+            "cookies.RequestsCookieJar.keys"
+          ],
+          "ms": 0.0898,
+          "extra_bytes": 1032
+        },
+        "fourth": {
+          "ranked": [
+            "utils.guess_filename",
+            "status_codes._init",
+            "cookies.RequestsCookieJar.iterkeys",
+            "models.RequestEncodingMixin._encode_files"
+          ],
+          "ms": 0.0846,
+          "extra_bytes": 790
+        }
+      },
+      "misleading": {
+        "bm25": {
+          "ranked": [
+            "utils.guess_filename",
+            "status_codes._init",
+            "utils.get_environ_proxies",
+            "cookies.RequestsCookieJar.iterkeys"
+          ],
+          "ms": 0.0914,
+          "extra_bytes": 1058
+        },
+        "fourth": {
+          "ranked": [
+            "utils.guess_filename",
+            "status_codes._init",
+            "utils.get_environ_proxies",
+            "utils.should_bypass_proxies"
+          ],
+          "ms": 0.0947,
+          "extra_bytes": 2963
+        }
+      }
+    }
+  ],
+  "probes": [
+    true,
+    true
+  ]
+}

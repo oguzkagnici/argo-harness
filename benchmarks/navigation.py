@@ -32,7 +32,7 @@ CASES = (
      "Fix mishandling of bytes file names in guess_filename",
      ["utils.guess_filename", "models.RequestEncodingMixin._encode_files"]),
 )
-ARMS = ("bm25", "graph", "reserved")
+TRIALS = {"db99f59": (3, ("bm25", "graph", "reserved")), "2e8c843": (4, ("bm25", "fourth"))}
 SYMBOL = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 FUNCTION = (ast.FunctionDef, ast.AsyncFunctionDef)
 
@@ -102,27 +102,28 @@ class Index:
                 roots.append(matches[0])
         return roots
 
-    def search(self, query, arm):
-        ranked = [self.keys[i] for i, _ in self.lexical.search(query, k=3)]
+    def search(self, query, arm, limit=3):
+        ranked = [self.keys[i] for i, _ in self.lexical.search(query, k=limit)]
         if arm == "bm25":
             return ranked
         roots = self.roots(query)
         neighbors = [k for edges in (self.callees, self.callers) for r in roots for k in edges.get(r, [])]
-        prefix = ranked[:2] if arm == "reserved" else []
-        return list(dict.fromkeys(prefix + roots + neighbors + ranked))[:3]
+        prefix = ranked[:limit-1] if arm in ("reserved", "fourth") else []
+        return list(dict.fromkeys(prefix + roots + neighbors + ranked))[:limit]
 
 
-def measure(index, query, arm, targets):
+def measure(index, query, arm, targets, limit):
     timings = []
     for _ in range(21):
         start = perf_counter()
-        ranked = index.search(query, arm)
+        ranked = index.search(query, arm, limit)
         timings.append((perf_counter() - start) * 1000)
     return dict(ranked=ranked, ms=round(median(timings), 4),
                 extra_bytes=sum(len(index.source[k].encode()) for k in ranked if k not in targets))
 
 
-def run(repos):
+def run(repos, protocol):
+    limit, arms = TRIALS[protocol]
     rows = []
     for package, number, fix, title, targets in CASES:
         files = snapshot(repos[package], package, fix)
@@ -137,18 +138,19 @@ def run(repos):
             probes = [target in index.callees[caller], caller in index.callers[target]]
         row = dict(number=number, build_ms=round(build, 3), symbols=len(index.source))
         for kind, query in [("original", title), ("misleading", distractor + " " + title)]:
-            row[kind] = {arm: measure(index, query, arm, targets) for arm in ARMS}
+            row[kind] = {arm: measure(index, query, arm, targets, limit) for arm in arms}
         rows.append(row)
-    return dict(protocol="db99f59", rows=rows, probes=probes)
+    return dict(protocol=protocol, rows=rows, probes=probes)
 
 
 def summarize(report):
     rows = report["rows"]
-    if (report["protocol"] != "db99f59" or [r["number"] for r in rows] != [c[1] for c in CASES]
+    limit, arms = TRIALS[report["protocol"]]
+    if ([r["number"] for r in rows] != [c[1] for c in CASES]
             or len(report["probes"]) != 2):
         raise ValueError("Incomplete or incompatible navigation run")
     results = {}
-    for arm in ARMS:
+    for arm in arms:
         groups = defaultdict(list)
         lost = []
         for row, (_, number, _, title, targets) in zip(rows, CASES, strict=True):
@@ -157,14 +159,16 @@ def summarize(report):
             for kind in ("original", "misleading"):
                 record = row[kind][arm]
                 ranked = record["ranked"]
-                if len(set(ranked)) != len(ranked) or len(ranked) > 3:
+                if len(set(ranked)) != len(ranked) or len(ranked) > limit:
                     raise ValueError("Invalid ranking")
                 base = row[kind]["bm25"]["ranked"]
+                if arm == "fourth" and ranked[:len(base[:3])] != base[:3]:
+                    raise ValueError("Displaced lexical prefix")
                 if set(targets).intersection(base).difference(ranked):
                     lost.append([number, kind])
                 hit = set(targets).intersection(ranked)
-                metrics = dict(top1=bool(hit.intersection(ranked[:1])), any3=bool(hit),
-                               all3=len(hit) == len(targets), extra_bytes=record["extra_bytes"],
+                metrics = dict(top1=bool(hit.intersection(ranked[:1])), any_hit=bool(hit),
+                               complete=len(hit) == len(targets), extra_bytes=record["extra_bytes"],
                                ms=record["ms"])
                 groups[kind].append(metrics)
                 if kind == "original":
@@ -172,18 +176,18 @@ def summarize(report):
                     groups["named" if named else "unnamed"].append(metrics)
         summary = {}
         for group, values in groups.items():
-            summary[group] = {k: sum(v[k] for v in values) for k in ("top1", "any3", "all3", "extra_bytes")}
+            summary[group] = {k: sum(v[k] for v in values) for k in ("top1", "any_hit", "complete", "extra_bytes")}
             summary[group].update(count=len(values), ms=median(v["ms"] for v in values))
         summary["lost"] = lost
         if arm != "bm25":
             original = summary["original"]
             baseline = results["bm25"]["original"]
-            summary["advance"] = (original["all3"] >= baseline["all3"] + 2 and not lost
+            summary["advance"] = (original["complete"] >= baseline["complete"] + 2 and not lost
                                   and report["probes"] == [True, True]
                                   and original["extra_bytes"] <= 1.25 * baseline["extra_bytes"]
                                   and max(original["ms"], summary["misleading"]["ms"]) < 50)
         results[arm] = summary
-    return dict(arms=results, probes=report["probes"], build_ms=median(r["build_ms"] for r in rows))
+    return dict(limit=limit, arms=results, probes=report["probes"], build_ms=median(r["build_ms"] for r in rows))
 
 
 if __name__ == "__main__":
@@ -192,6 +196,7 @@ if __name__ == "__main__":
     parser.add_argument("--requests", type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--run", type=Path)
+    mode.add_argument("--fourth", type=Path)
     mode.add_argument("--score", type=Path)
     args = parser.parse_args()
     if args.score:
@@ -199,8 +204,8 @@ if __name__ == "__main__":
     else:
         if not args.flask or not args.requests:
             parser.error("Supply --flask and --requests repository paths")
-        report = run(dict(flask=args.flask, requests=args.requests))
-        with args.run.open("x") as out:
+        report = run(dict(flask=args.flask, requests=args.requests), "2e8c843" if args.fourth else "db99f59")
+        with (args.run or args.fourth).open("x") as out:
             json.dump(report, out, indent=2)
             out.write("\n")
     print(json.dumps(summarize(report), indent=2))
