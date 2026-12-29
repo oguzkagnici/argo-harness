@@ -2075,3 +2075,19 @@ archive. Reclaiming unused pages passed the allocation and latency checks
 at both durations. No claim of lower process RSS. The three live audits
 support a larger synthesis comparison with shared worker answers before
 changing any routing default.
+
+## Shared proposals and adaptive routing
+
+The [fixed proposal and repair comparison](../benchmarks/README.md#shared-proposals-and-two-file-repair)
+separates reviewer decisions from differences in worker samples. A reviewer
+overwrote correct inputs on all three audit logs. Preserve deterministic
+aggregation where applicable. This result is specific to one prompt and model.
+
+[Offline selection](../benchmarks/strategy_replay.py) uses declared
+dependencies, worker slots and the full pilot budget. It respects Captain's
+single-worker constraint under daily accounting. Each independent pair
+passed with a single call. Sending both files to each worker increased
+cost on every independent pair. Under the [prespecified gate](../benchmarks/shared_review_protocol.md)
+this rules out promoting dependency-only selection. Leave runtime routing
+and explicit review controls unchanged. Test scoped worker context and
+escalation after executable failures separately.

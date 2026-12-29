@@ -1,0 +1,282 @@
+{
+  "protocol": "b113ba9",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "case": "pagination+cache",
+      "coupled": false,
+      "calls": {
+        "single": [
+          {
+            "ms": 4260,
+            "prompt": 412,
+            "completion": 207,
+            "estimated_cr": 0.00140616,
+            "stop": "stop"
+          }
+        ],
+        "parallel": [
+          {
+            "ms": 2403,
+            "prompt": 404,
+            "completion": 76,
+            "estimated_cr": 0.000802872,
+            "stop": "stop"
+          },
+          {
+            "ms": 2821,
+            "prompt": 404,
+            "completion": 132,
+            "estimated_cr": 0.001056888,
+            "stop": "stop"
+          }
+        ],
+        "supervised": [
+          {
+            "ms": 7840,
+            "prompt": 625,
+            "completion": 207,
+            "estimated_cr": 0.001647702,
+            "stop": "stop"
+          }
+        ]
+      },
+      "arms": {
+        "single": {
+          "valid": true,
+          "tokens": 619,
+          "estimated_cr": 0.00140616,
+          "ms": 4260,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        },
+        "parallel": {
+          "valid": true,
+          "tokens": 1016,
+          "estimated_cr": 0.00185976,
+          "ms": 2821,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        },
+        "supervised": {
+          "valid": true,
+          "tokens": 1848,
+          "estimated_cr": 0.0035074620000000003,
+          "ms": 10661,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        }
+      }
+    },
+    {
+      "case": "duration+retry",
+      "coupled": false,
+      "calls": {
+        "parallel": [
+          {
+            "ms": 10807,
+            "prompt": 532,
+            "completion": 314,
+            "estimated_cr": 0.002027592,
+            "stop": "stop"
+          },
+          {
+            "ms": 15927,
+            "prompt": 533,
+            "completion": 160,
+            "estimated_cr": 0.001330182,
+            "stop": "stop"
+          }
+        ],
+        "single": [
+          {
+            "ms": 7377,
+            "prompt": 541,
+            "completion": 415,
+            "estimated_cr": 0.002495934,
+            "stop": "stop"
+          }
+        ],
+        "supervised": [
+          {
+            "ms": 14247,
+            "prompt": 1020,
+            "completion": 509,
+            "estimated_cr": 0.003465504,
+            "stop": "stop"
+          }
+        ]
+      },
+      "arms": {
+        "parallel": {
+          "valid": true,
+          "tokens": 1539,
+          "estimated_cr": 0.003357774,
+          "ms": 15927,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        },
+        "single": {
+          "valid": true,
+          "tokens": 956,
+          "estimated_cr": 0.002495934,
+          "ms": 7377,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        },
+        "supervised": {
+          "valid": true,
+          "tokens": 3068,
+          "estimated_cr": 0.006823278,
+          "ms": 30174,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        }
+      }
+    },
+    {
+      "case": "dedupe+slugify",
+      "coupled": false,
+      "calls": {
+        "single": [
+          {
+            "ms": 19461,
+            "prompt": 321,
+            "completion": 322,
+            "estimated_cr": 0.001824606,
+            "stop": "stop"
+          }
+        ],
+        "parallel": [
+          {
+            "ms": 5851,
+            "prompt": 313,
+            "completion": 134,
+            "estimated_cr": 0.000962766,
+            "stop": "stop"
+          },
+          {
+            "ms": 7255,
+            "prompt": 313,
+            "completion": 194,
+            "estimated_cr": 0.001234926,
+            "stop": "stop"
+          }
+        ],
+        "supervised": [
+          {
+            "ms": 8939,
+            "prompt": 654,
+            "completion": 327,
+            "estimated_cr": 0.002224908,
+            "stop": "stop"
+          }
+        ]
+      },
+      "arms": {
+        "single": {
+          "valid": true,
+          "tokens": 643,
+          "estimated_cr": 0.001824606,
+          "ms": 19461,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        },
+        "parallel": {
+          "valid": true,
+          "tokens": 954,
+          "estimated_cr": 0.002197692,
+          "ms": 7255,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        },
+        "supervised": {
+          "valid": true,
+          "tokens": 1935,
+          "estimated_cr": 0.0044226,
+          "ms": 16194,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        }
+      }
+    },
+    {
+      "case": "ledger",
+      "coupled": true,
+      "calls": {
+        "parallel": [
+          {
+            "ms": 5410,
+            "prompt": 620,
+            "completion": 143,
+            "estimated_cr": 0.001351728,
+            "stop": "stop"
+          },
+          {
+            "ms": 18669,
+            "prompt": 619,
+            "completion": 191,
+            "estimated_cr": 0.001568322,
+            "stop": "stop"
+          }
+        ],
+        "single": [
+          {
+            "ms": 14598,
+            "prompt": 627,
+            "completion": 381,
+            "estimated_cr": 0.002439234,
+            "stop": "stop"
+          }
+        ],
+        "supervised": [
+          {
+            "ms": 5024,
+            "prompt": 966,
+            "completion": 333,
+            "estimated_cr": 0.002605932,
+            "stop": "stop"
+          }
+        ]
+      },
+      "arms": {
+        "parallel": {
+          "valid": true,
+          "tokens": 1573,
+          "estimated_cr": 0.00292005,
+          "ms": 18669,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        },
+        "single": {
+          "valid": true,
+          "tokens": 1008,
+          "estimated_cr": 0.002439234,
+          "ms": 14598,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        },
+        "supervised": {
+          "valid": true,
+          "tokens": 2872,
+          "estimated_cr": 0.0055259820000000005,
+          "ms": 23693,
+          "resolved": true,
+          "visible": true,
+          "combined": true
+        }
+      }
+    }
+  ]
+}

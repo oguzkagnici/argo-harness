@@ -44,10 +44,14 @@ passed the crash, concurrent poll and approval checks. The
 supports workspace heartbeats, start delays, in-app failure alerts and
 incremental session replacement. The [live strategy pilot and reliability checks](../benchmarks/README.md#strategy-calendar-and-archive-churn)
 support deterministic daily times and reclaiming unused index pages.
-Keep archive limits and orchestration defaults unchanged. Next isolate
-review quality by replaying identical worker outputs through code and
-model synthesis, including zero counts and invalidated revisions. Then
-compare on repository tasks with executable checks. Measure human accuracy in tracing
+Keep archive limits and orchestration defaults unchanged. The
+[shared review and repair pilot](../benchmarks/README.md#shared-proposals-and-two-file-repair)
+found higher costs when routing independent files to parallel workers.
+Keep adaptive selection offline. Next test narrower worker context against
+full prompts on unseen tasks. Measure escalation only after a visible test
+failure, reserving hidden tests for scoring. Include multi-file tasks from
+real repositories and repeat in both orders before enabling a policy.
+Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure
 how quickly people locate errors and resume work in compact and wide desktop windows.
 

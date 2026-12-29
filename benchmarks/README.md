@@ -3488,3 +3488,58 @@ median latency moved from 2.845 to 2.945 ms. At 400 edits final bytes fell
 from 1,613,824 to 733,184 and latency went from 2.820 to 2.825 ms.
 Peak process RSS stayed around 22 MiB. Database page allocation measures
 a different quantity from process memory. Keep archive caps fixed.
+
+## Shared proposals and two-file repair
+
+[Protocol](shared_review_protocol.md) at b113ba9 against ec2d0e8. The
+first two commands use Evren credits via LLM_API_KEY and require fresh
+output paths. Repair grading requires Linux with bubblewrap and user
+namespaces. The last command replays the saved matrix without a model.
+
+    python -m benchmarks.shared_review --live /tmp/new-review.json
+    python -m benchmarks.paired_repair --live /tmp/new-repair.json
+    python -m benchmarks.strategy_replay benchmarks/results/paired_repair_20261229.json
+
+### Correcting fixed proposals
+
+[Six reviews](results/shared_review_20261229.json) on DeepSeek V4.1 Flash
+used 478 tokens. Mechanical addition preserved all three correct inputs
+and left all three wrong ones wrong. Review corrected 0/3 errors and
+introduced 3/3 regressions. On each log pair it returned the same answer
+regardless of the proposal. For example, it replaced the correct zero
+at revision 11 with seven from revision 10. These deliberately balanced
+inputs include prior errors. The results do not estimate the prevalence
+of such mistakes on fresh logs.
+
+### Matched coding tasks
+
+[Repair report](results/paired_repair_20261229.json). Each group combines
+two editable Python files from the local repair suite. Both parallel calls
+see the same public repository, with one target file each. The reviewer
+receives exactly their merged output plus the public repository.
+Each sandbox control failed on the initial source and passed with known
+fixes. A resolution requires both a visible pass and a pass with hidden
+tests added. Generated code runs with a read-only workspace, isolated
+network and an explicit minimal environment. The report saves grades
+and usage, omitting generated code. This is a one-shot repair screen
+on small fixtures. It does not measure autonomous repository exploration
+or performance on official SWE-bench tasks.
+
+Times below measure the model calls on the critical path, excluding
+pacing delays and testing. Estimated CR uses the same peak assumptions
+as the previous screen. Reviewer totals include worker calls. The
+adaptive row replays existing calls using the known file dependencies,
+two slots and the full budget. It incurs no additional live usage.
+
+| Strategy | Resolved | Tokens | Estimated CR | Median seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Single | 4/4 | 3,226 | 0.008166 | 10.99 |
+| Parallel | 4/4 | 5,082 | 0.010335 | 11.59 |
+| Supervised | 4/4 | 9,723 | 0.020279 | 19.94 |
+| Adaptive replay | 4/4 | 4,517 | 0.009854 | 10.93 |
+
+The sixteen distinct coding calls used 12,949 tokens. All three independent
+groups and the coupled ledger passed in every arm, leaving no headroom to
+demonstrate higher resolution. The adaptive replay cost 20.7% more than
+single and missed the cost gate. The small latency difference is inconclusive.
+Keep the policy offline pending harder tasks and scoped context comparisons.

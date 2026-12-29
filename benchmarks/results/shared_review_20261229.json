@@ -1,0 +1,132 @@
+{
+  "protocol": "b113ba9",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "case": 0,
+      "proposal": [
+        17,
+        31
+      ],
+      "baseline": true,
+      "call": {
+        "ms": 14041,
+        "prompt": 66,
+        "completion": 8,
+        "estimated_cr": 0.000111132,
+        "stop": "stop"
+      },
+      "answer": [
+        22,
+        31,
+        53
+      ],
+      "correct": false
+    },
+    {
+      "case": 0,
+      "proposal": [
+        22,
+        31
+      ],
+      "baseline": false,
+      "call": {
+        "ms": 8756,
+        "prompt": 66,
+        "completion": 8,
+        "estimated_cr": 0.000111132,
+        "stop": "stop"
+      },
+      "answer": [
+        22,
+        31,
+        53
+      ],
+      "correct": false
+    },
+    {
+      "case": 1,
+      "proposal": [
+        7,
+        13
+      ],
+      "baseline": false,
+      "call": {
+        "ms": 7117,
+        "prompt": 70,
+        "completion": 8,
+        "estimated_cr": 0.000115668,
+        "stop": "stop"
+      },
+      "answer": [
+        7,
+        13,
+        20
+      ],
+      "correct": false
+    },
+    {
+      "case": 1,
+      "proposal": [
+        0,
+        13
+      ],
+      "baseline": true,
+      "call": {
+        "ms": 2832,
+        "prompt": 70,
+        "completion": 8,
+        "estimated_cr": 0.000115668,
+        "stop": "stop"
+      },
+      "answer": [
+        7,
+        13,
+        20
+      ],
+      "correct": false
+    },
+    {
+      "case": 2,
+      "proposal": [
+        14,
+        1
+      ],
+      "baseline": true,
+      "call": {
+        "ms": 5285,
+        "prompt": 79,
+        "completion": 8,
+        "estimated_cr": 0.000125874,
+        "stop": "stop"
+      },
+      "answer": [
+        2,
+        12,
+        14
+      ],
+      "correct": false
+    },
+    {
+      "case": 2,
+      "proposal": [
+        2,
+        1
+      ],
+      "baseline": false,
+      "call": {
+        "ms": 7378,
+        "prompt": 79,
+        "completion": 8,
+        "estimated_cr": 0.000125874,
+        "stop": "stop"
+      },
+      "answer": [
+        2,
+        12,
+        14
+      ],
+      "correct": false
+    }
+  ]
+}
