@@ -80,3 +80,11 @@ Chaos Monkey for Coding Agents results.
 remain useful references for shared sessions, reconnection and remote control.
 Argo has [limited guest collaboration](OPERATIONS.md#collaborate-on-a-single-session).
 Shared execution authority and hosted multi-user workspaces remain separate proposals.
+
+## Repository follow-ups under study
+
+The [DeepSeek Superagent review](DSH_SUPERAGENT.md) separates incoming
+events, conversations, goals and attempts. Existing Argo hooks deduplicate
+active work. A future connector could preserve distinct follow-ups and
+route them to the responsible worker without treating related comments
+as authorization. The local webhook probe documents the current baseline.

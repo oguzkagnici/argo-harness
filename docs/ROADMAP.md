@@ -54,6 +54,11 @@ Next replicate with automatic context selection on another repository,
 including coupled changes that require shared context. Compare bounded
 visible diagnostics with failure flags on unsolved tasks. Keep hidden
 tests for scoring only.
+
+Before connecting continuous repository events,
+[replay delivery identity and thread ownership](DSH_SUPERAGENT.md#local-probe-and-next-experiment)
+against generic hooks, including restarts and revoked access.
+
 Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure
 how quickly people locate errors and resume work in compact and wide desktop windows.
