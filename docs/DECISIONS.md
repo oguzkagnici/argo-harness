@@ -2118,3 +2118,18 @@ This leaves the cause unresolved. A subsequent comparison should
 distinguish unchanged code, syntax errors and visible assertion failures
 while keeping upstream evaluation separate. Leave runtime selection
 and retry behavior unchanged.
+
+## Diagnostic retry feedback
+
+The [paired replay](../benchmarks/README.md#diagnostic-self-repair)
+compared a failure flag against a visible traceback with a method change
+summary on identical inputs. Diagnostics produced one complete fix and
+one visible-only fix on the same issue. This misses the repeated success
+criterion in the [protocol](../benchmarks/diagnostic_protocol.md).
+Keep the feedback experiment outside production. Preserve separate
+visible and upstream grades to avoid counting a partial repair as complete.
+
+Six of twelve retries reproduced the failed proposal exactly. Next compare
+a targeted edit format against full replacement with the same diagnostic
+input. Measure exact repeats, invalid edits and upstream resolution
+together. A different patch can still be wrong.

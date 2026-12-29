@@ -52,10 +52,11 @@ cleared the scoped worker cost threshold in aggregate with unchanged
 outcomes across both orders. Conditional retry missed its gate.
 The [automatic method comparison](../benchmarks/README.md#automatic-method-context)
 missed the coupled equality and hashing requirement. Keep automatic
-selection offline. Next compare bounded visible diagnostics against a
-failure flag on identical unsuccessful proposals. Include the failing
-assertion or exception type and an edit summary. Reserve upstream tests
-for scoring. Test unknown edit locations and cross-file dependencies
+selection offline. The [diagnostic retry screen](../benchmarks/README.md#diagnostic-self-repair)
+produced one full fix that did not repeat. Next compare targeted edits
+with full method replacement on identical failed proposals and feedback.
+Measure invalid edits, repeated patches and held-out passes under equal
+budgets. Test unknown edit locations and cross-file dependencies
 before changing worker defaults.
 
 Measure human accuracy in tracing

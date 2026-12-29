@@ -3649,3 +3649,47 @@ issues in both orders. The cost threshold passed with identical issue
 outcomes. Neither strategy succeeded on coupled equality and hashing,
 so the overall gate failed. The small sample and low resolution rate
 limit what equal outcomes tell us about preserving useful context.
+
+## Diagnostic self-repair
+
+[Protocol](diagnostic_protocol.md) at 4470829 against 12c0cd9.
+Use the repository clone and Linux sandbox setup from
+[automatic method context](#automatic-method-context). The first command
+uses Evren credits via LLM_API_KEY. Choose a fresh file. Scoring is offline.
+
+    python -m benchmarks.diagnostic_repair --repo /tmp/more-itertools --live /tmp/diagnostics.json
+    python -m benchmarks.diagnostic_repair --score /tmp/diagnostics.json
+
+The earlier comparison retained no generated code. Start with one fresh
+proposal for each unresolved issue. Give both retry arms the same serialized
+proposal and request. A digest links retries to their initial proposal.
+Only an ordinary pytest failure on the visible test triggers retries.
+Collection errors, timeouts and hidden-only failures do not qualify.
+
+The diagnostic arm adds a method-by-method syntax tree comparison and at
+most 900 characters of visible traceback, assertion or exception details.
+The flag arm receives only the failure notice alongside the same proposal.
+The upstream test module enters the read-only sandbox after the visible
+process exits. Upstream output never reaches the model. The grade requires
+both processes to exit successfully. An unchanged syntax tree ignores
+comments and formatting. A changed tree alone says nothing about correctness.
+The comparison measures both feedback additions together.
+
+[Live report](results/diagnostic_repair_20261229.json) on Evren DeepSeek
+V4.1 Flash. Three initial calls used 2,002 tokens and an estimated 0.004220
+peak CR. All three failed the visible check. The initial range and seek
+methods were unchanged from the parent by syntax tree comparison.
+
+| Retry feedback | Both pass | Visible only | Exact repeats of failed patch | Tokens | Estimated CR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Failure flag | 0/6 | 0/6 | 4/6 | 5,308 | 0.010197 |
+| Trace and change summary | 1/6 | 1/6 | 2/6 | 6,136 | 0.011660 |
+
+Only the numeric range task improved. When diagnostics ran second, both
+checks passed. When diagnostics ran first, the visible check passed but
+the upstream suite failed. Both arms repeated the reverse-slice proposal
+in both orders. All four seek retries changed the proposal but failed.
+Exact repeats compare the serialized method strings with sorted keys.
+Diagnostic retries cost an estimated 14.3% more, within the 25% allowance.
+No gain held in both orders. These are three issues observed twice.
+Keep automatic retry behavior unchanged.

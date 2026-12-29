@@ -89,28 +89,38 @@ def replace(source, nodes, patch):
     return "".join(lines)
 
 
-def grade(files, tests, source):
+def grade(files, tests, source, *, capture=False):
     with tempfile.TemporaryDirectory() as root:
         path = Path(root)
         cfg = ArgoConfig(workspace=path, sandbox="bwrap")
         (path / "more_itertools").mkdir()
         for rel, value in (files | {SOURCE: source}).items():
-            (path / rel).write_text(value, encoding="utf8")
+            if rel != "test_more.py":
+                (path / rel).write_text(value, encoding="utf8")
         result = {}
+        trace = ""
         # Bound the historical infinite-iterator regression inside the sandbox.
-        launch = ("import resource,pytest,sys; resource.setrlimit(resource.RLIMIT_AS,(512<<20,512<<20)); "
-                  "sys.exit(pytest.main(['-q','-p','no:cacheprovider',sys.argv[1]]))")
+        launch = ("import resource,pytest,sys; resource.setrlimit(resource.RLIMIT_FSIZE,(65536,65536)); "
+                  "resource.setrlimit(resource.RLIMIT_AS,(512<<20,512<<20)); "
+                  "sys.exit(pytest.main(['-q','--tb=short','--color=no','-p','no:cacheprovider',sys.argv[1]]))")
         for key, target in [("visible", "test_visible.py"), ("upstream", "test_more.py::" + tests)]:
+            if key == "upstream":
+                (path / "test_more.py").write_text(files["test_more.py"], encoding="utf8")
             cmd = _wrap_command(cfg, [sys.executable, "-B", "-c", launch, target], path, readonly_bwrap=True)
-            try:
-                rc = subprocess.run(cmd, env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
-                                             "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
-                                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                    stderr=subprocess.DEVNULL, timeout=15).returncode
-            except subprocess.TimeoutExpired:
-                rc = -1
-            result[key] = rc
-        return result
+            with tempfile.TemporaryFile() as log:
+                record = capture and key == "visible"
+                try:
+                    rc = subprocess.run(cmd, env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
+                                                 "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
+                                        stdin=subprocess.DEVNULL, stdout=log if record else subprocess.DEVNULL,
+                                        stderr=subprocess.DEVNULL, timeout=15).returncode
+                except subprocess.TimeoutExpired:
+                    rc = -1
+                if record:
+                    log.seek(0)
+                    trace = log.read(65536).decode("utf8", "replace")
+                result[key] = rc
+        return (result, trace) if capture else result
 
 
 def fixture(repo, name, case):
@@ -124,8 +134,8 @@ def fixture(repo, name, case):
     fixed = git(repo, "show", rev + ":" + SOURCE)
     gold = methods(fixed, name)
 
-    def evaluate(patch):
-        return grade(files, case.tests, replace(source, nodes, patch))
+    def evaluate(patch, *, capture=False):
+        return grade(files, case.tests, replace(source, nodes, patch), capture=capture)
 
     before = evaluate({})
     after = evaluate({key: ast.get_source_segment(fixed, gold[key]) for key in case.edits})
