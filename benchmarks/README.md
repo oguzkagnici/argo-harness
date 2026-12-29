@@ -3977,3 +3977,75 @@ Both costs use the same recorded direct and paired repair total
 policy reached three original and three partial detections, so we made
 no fresh repair calls. Four reused tasks cannot establish general
 performance or the effect of richer feedback.
+
+## Issue-only localization
+
+[Protocol](localization_protocol.md) at 145cec2, using the same
+[more-itertools checkout](#automatic-method-context) and four
+[regressions](#conditional-escalation-and-independent-checks). The
+[runner](localization.py) uses Argo's BM25 over 181–184 top-level
+functions in two implementation files per parent. No tests or file
+hints enter the issue-only search or repair prompts. Known locations
+get one function. Retrieved locations get three, ordered by qualified
+key. The two repair commands use Evren credits via LLM_API_KEY and
+require fresh paths. Checking, API diagnostics and scoring are offline.
+
+    python -m benchmarks.localization --repo /tmp/more-itertools --check
+    python -m benchmarks.localization --repo /tmp/more-itertools --diagnostic /tmp/api.json
+    python -m benchmarks.localization --repo /tmp/more-itertools --live /tmp/qualified.json
+    python -m benchmarks.localization --repo /tmp/more-itertools --short /tmp/short.json
+    python -m benchmarks.localization --score benchmarks/results/localization_20261229.json
+    python -m benchmarks.localization --score benchmarks/results/localization_short_20261229.json
+
+### Search and dependencies
+
+[Rankings](results/api_hint_20261229.json) and [hint protocol](localization_protocol.md#public-api-hint-diagnostic)
+at 82631b9. Each count is out of four.
+
+| Input and method | File at 1 | File in top 3 | Function at 1 | Function in top 3 |
+| --- | ---: | ---: | ---: | ---: |
+| Issue, BM25 | 3 | 4 | 1 | 1 |
+| Issue plus public API name, BM25 | 4 | 4 | 1 | 1 |
+| Exact API lookup, direct callees, BM25 fallback | 4 | 4 | 3 | 4 |
+
+Only replace was in the original top three. The API hints were supplied
+with knowledge of the tasks. Three directly name the target. Following
+the call from running_min found the private helper. These enriched
+rankings never enter the live comparison. With just two files, file
+recall is a weak indicator of useful context.
+
+Separately, the AST scan found all four expected calls from more.py
+into recipes.py given the callers (replace to consume, spy to take,
+intersperse to flatten and partitions to powerset). This measures
+explicit relative imports and direct calls only. It does not test
+caller discovery, dynamic dispatch or coordinated multi-file changes.
+
+### Repair outcomes
+
+[Qualified keys](results/localization_20261229.json) and
+[short keys](results/localization_short_20261229.json), 2026-12-29.
+Each row includes four DeepSeek V4.1 Flash calls, including invalid
+responses. Resolution requires both the visible and upstream tests.
+Time is summed model latency, excluding spacing, indexing and grading.
+
+| Keys | Location | Valid edits | Solved | Tokens | Estimated peak CR | Seconds |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Qualified | Known | 0 | 0 | 3,821 | 0.008133 | 80.0 |
+| Qualified | Retrieved | 0 | 0 | 8,227 | 0.015310 | 129.6 |
+| Short | Known | 2 | 2 | 3,841 | 0.008105 | 71.2 |
+| Short | Retrieved | 1 | 0 | 8,605 | 0.016634 | 132.7 |
+
+Seven qualified responses had an out-of-scope key and one failed format
+validation. No patch reached grading. The [follow-up](localization_protocol.md#short-key-follow-up)
+at b4b8175 listed allowed short names, retained paths separately and
+reversed arm order. Known locations solved one and chunked_even.
+The replace edit left the source unchanged and the running_min response
+failed format validation. The retrieved replace edit failed both tests.
+The other three targets were absent. Two proposals edited multiple
+functions and one left the source unchanged.
+
+Retrieved cost reached 2.05 times known cost in the follow-up. Neither
+run qualifies for expansion. The changed prompt and order, limited task
+count and lack of a visible example in both prompts restrict conclusions.
+Stored fingerprints and grades support rescoring. A new live run is
+needed to generate executable patches.

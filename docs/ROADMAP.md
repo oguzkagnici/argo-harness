@@ -64,10 +64,14 @@ missed cost and repeatability criteria. Keep adaptive repair offline.
 stayed offline. Short tests caught only one of four partial repairs.
 [Parent feedback](../benchmarks/README.md#parent-feedback-for-generated-tests)
 added two calls without improving detection. Pause generated verification.
-Next measure how reliably a worker can find the edit location from an issue
-and a repository snapshot. Compare against known locations on the same
-tasks. Record file and symbol recall, repair success and cost separately.
-Include cross-file dependencies before changing worker defaults.
+[Issue-only localization](../benchmarks/README.md#issue-only-localization)
+found one exact function in four top-three lists. Known locations solved
+two tasks in the short-key follow-up. Retrieved locations solved none.
+Next compare BM25 with exact symbol lookup and one-hop call expansion
+on new reports across projects. Separate natural API mentions, ambiguous
+or misleading names and reports without identifiers. Measure symbol
+recall, irrelevant context and search latency before new repair calls.
+Include coordinated cross-file edits before changing worker defaults.
 
 Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure

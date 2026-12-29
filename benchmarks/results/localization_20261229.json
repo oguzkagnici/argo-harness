@@ -1,0 +1,171 @@
+{
+  "protocol": "145cec2",
+  "edges": {
+    "replace": [
+      "more_itertools/recipes.py:consume"
+    ],
+    "spy": [
+      "more_itertools/recipes.py:take"
+    ],
+    "intersperse": [
+      "more_itertools/recipes.py:flatten"
+    ],
+    "partitions": [
+      "more_itertools/recipes.py:powerset"
+    ]
+  },
+  "rows": [
+    {
+      "case": "replace",
+      "arm": "known",
+      "ranked": [
+        "more_itertools/more.py:replace",
+        "more_itertools/more.py:windowed",
+        "more_itertools/more.py:strictly_n"
+      ],
+      "original": "aaaea6e8de03b7e71c7171b5b4a5bdbfac5798f7ee3eff6330ce1fd9ad0c336e",
+      "call": {
+        "ms": 37828,
+        "prompt": 1005,
+        "completion": 707,
+        "estimated_cr": 0.004346622,
+        "stop": "stop",
+        "model": "deepseek-v4.1-flash"
+      },
+      "invalid": "scope"
+    },
+    {
+      "case": "replace",
+      "arm": "retrieved",
+      "ranked": [
+        "more_itertools/more.py:replace",
+        "more_itertools/more.py:windowed",
+        "more_itertools/more.py:strictly_n"
+      ],
+      "original": "51fff306f1775f5972b220cecbb5211e719ed2c2448519dfa09562ff316004a1",
+      "call": {
+        "ms": 22497,
+        "prompt": 2352,
+        "completion": 705,
+        "estimated_cr": 0.005865048,
+        "stop": "stop",
+        "model": "deepseek-v4.1-flash"
+      },
+      "invalid": "scope"
+    },
+    {
+      "case": "one",
+      "arm": "retrieved",
+      "ranked": [
+        "more_itertools/more.py:filter_except",
+        "more_itertools/more.py:iter_suppress",
+        "more_itertools/more.py:constrained_batches"
+      ],
+      "original": "72ea6ee7234c48b7ecf1fb4537eb116c93b59d9cf6495ea56053fb6c3150b983",
+      "call": {
+        "ms": 58532,
+        "prompt": 1157,
+        "completion": 719,
+        "estimated_cr": 0.004573422,
+        "stop": "stop",
+        "model": "deepseek-v4.1-flash"
+      },
+      "invalid": "scope"
+    },
+    {
+      "case": "one",
+      "arm": "known",
+      "ranked": [
+        "more_itertools/more.py:filter_except",
+        "more_itertools/more.py:iter_suppress",
+        "more_itertools/more.py:constrained_batches"
+      ],
+      "original": "7ba20d7ecf699c403eb939a05d78bfe6f502c24d0aa9340105a874ea85274f03",
+      "call": {
+        "ms": 12223,
+        "prompt": 732,
+        "completion": 235,
+        "estimated_cr": 0.001896048,
+        "stop": "stop",
+        "model": "deepseek-v4.1-flash"
+      },
+      "invalid": "scope"
+    },
+    {
+      "case": "chunked_even",
+      "arm": "known",
+      "ranked": [
+        "more_itertools/more.py:windowed_complete",
+        "more_itertools/more.py:constrained_batches",
+        "more_itertools/more.py:extract"
+      ],
+      "original": "105d7635c59267736f317627929559ce4b18b6aa72dbdf2d9843e1bf9ddcefb4",
+      "call": {
+        "ms": 22592,
+        "prompt": 694,
+        "completion": 108,
+        "estimated_cr": 0.001276884,
+        "stop": "stop",
+        "model": "deepseek-v4.1-flash"
+      },
+      "invalid": "scope"
+    },
+    {
+      "case": "chunked_even",
+      "arm": "retrieved",
+      "ranked": [
+        "more_itertools/more.py:windowed_complete",
+        "more_itertools/more.py:constrained_batches",
+        "more_itertools/more.py:extract"
+      ],
+      "original": "c07e51b78554a83ffb3b0c6cfb6c298e863e66964781affd0ec661ec6e78a61e",
+      "call": {
+        "ms": 25597,
+        "prompt": 1484,
+        "completion": 90,
+        "estimated_cr": 0.002091096,
+        "stop": "stop",
+        "model": "deepseek-v4.1-flash"
+      },
+      "invalid": "scope"
+    },
+    {
+      "case": "_windowed_running_min",
+      "arm": "retrieved",
+      "ranked": [
+        "more_itertools/more.py:unique_in_window",
+        "more_itertools/more.py:windowed",
+        "more_itertools/recipes.py:running_statistics"
+      ],
+      "original": "bed2c038d2efcccec0a7b54c8b2f9bec0622a340d4653e9f70ac48dd2f3bc840",
+      "call": {
+        "ms": 22931,
+        "prompt": 1476,
+        "completion": 244,
+        "estimated_cr": 0.002780568,
+        "stop": "stop",
+        "model": "deepseek-v4.1-flash"
+      },
+      "invalid": "scope"
+    },
+    {
+      "case": "_windowed_running_min",
+      "arm": "known",
+      "ranked": [
+        "more_itertools/more.py:unique_in_window",
+        "more_itertools/more.py:windowed",
+        "more_itertools/recipes.py:running_statistics"
+      ],
+      "original": "3bf4222a71205517bdb9b824c5fe9452a783ac016ab24327e8cadb248609eff3",
+      "call": {
+        "ms": 7331,
+        "prompt": 273,
+        "completion": 67,
+        "estimated_cr": 0.000613494,
+        "stop": "stop",
+        "model": "deepseek-v4.1-flash"
+      },
+      "invalid": "format"
+    }
+  ]
+}

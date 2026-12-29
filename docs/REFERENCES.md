@@ -140,6 +140,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Edit transfer and byte fidelity | [Protocol](../benchmarks/edit_transfer_protocol.md) · [Click model comparison](../benchmarks/edit_transfer.py) · [File replay](../benchmarks/edit_fidelity.py) |
 | Conditional escalation and independent checks | [Protocol](../benchmarks/escalation_protocol.md) · [Live controls and replay](../benchmarks/escalation.py) |
 | Generated regression tests | [Protocol](../benchmarks/generated_checks_protocol.md) · [Independent verifier](../benchmarks/generated_checks.py) · [Parent feedback results](../benchmarks/README.md#parent-feedback-for-generated-tests) |
+| Issue-only localization | [Agentless](https://arxiv.org/abs/2407.01489) · [Protocol](../benchmarks/localization_protocol.md) · [Localization and repairs](../benchmarks/localization.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

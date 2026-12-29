@@ -2200,3 +2200,15 @@ from 17.1% to 24.3% without catching another defect. A test that catches
 the original bug can still accept an incomplete fix, as replace did.
 Keep generated tests out of runtime routing. Prioritize measuring how
 workers locate the code to change, since the repair pilots supplied it.
+
+## Keep issue-only localization offline
+
+The [localization pilot](../benchmarks/README.md#issue-only-localization)
+separated retrieval and repair following [Agentless](https://arxiv.org/abs/2407.01489).
+BM25 retrieved one exact target in four top-three lists. The short-key
+follow-up solved two known-location tasks and no retrieved tasks at
+2.05 times known cost. Keep the worker's existing search options.
+Exact API lookup plus direct calls found all four targets with supplied
+names, three of which directly identified the function. Test on unseen
+reports with naturally occurring identifiers and absent or misleading
+names before treating that diagnostic as evidence for a new search tool.

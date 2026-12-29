@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-29. The offline suite covers **713 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-29. The offline suite covers **720 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -49,6 +49,9 @@ run timed out. Multi-model escalation remains experimental.
 ran on all four control sets in the short format and caught one incomplete
 repair. [Parent feedback](../benchmarks/README.md#parent-feedback-for-generated-tests)
 caught no additional defects. These checks remain benchmark-only.
+[Issue-only localization](../benchmarks/README.md#issue-only-localization)
+retrieved one of four functions in the top three. The short-key pilot
+solved 2/4 with known locations and 0/4 with retrieval.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

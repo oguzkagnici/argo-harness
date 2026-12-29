@@ -1,0 +1,108 @@
+{
+  "protocol": "82631b9",
+  "rankings": {
+    "issue": {
+      "replace": [
+        "more_itertools/more.py:replace",
+        "more_itertools/more.py:windowed",
+        "more_itertools/more.py:strictly_n"
+      ],
+      "one": [
+        "more_itertools/more.py:filter_except",
+        "more_itertools/more.py:iter_suppress",
+        "more_itertools/more.py:constrained_batches"
+      ],
+      "chunked_even": [
+        "more_itertools/more.py:windowed_complete",
+        "more_itertools/more.py:constrained_batches",
+        "more_itertools/more.py:extract"
+      ],
+      "_windowed_running_min": [
+        "more_itertools/more.py:unique_in_window",
+        "more_itertools/more.py:windowed",
+        "more_itertools/recipes.py:running_statistics"
+      ]
+    },
+    "hint": {
+      "replace": [
+        "more_itertools/more.py:replace",
+        "more_itertools/more.py:windowed",
+        "more_itertools/more.py:strictly_n"
+      ],
+      "one": [
+        "more_itertools/more.py:filter_except",
+        "more_itertools/more.py:iter_suppress",
+        "more_itertools/more.py:map_except"
+      ],
+      "chunked_even": [
+        "more_itertools/more.py:windowed_complete",
+        "more_itertools/more.py:constrained_batches",
+        "more_itertools/more.py:extract"
+      ],
+      "_windowed_running_min": [
+        "more_itertools/recipes.py:running_min",
+        "more_itertools/more.py:unique_in_window",
+        "more_itertools/recipes.py:running_statistics"
+      ]
+    },
+    "expanded": {
+      "replace": [
+        "more_itertools/more.py:replace",
+        "more_itertools/more.py:windowed",
+        "more_itertools/more.py:strictly_n"
+      ],
+      "one": [
+        "more_itertools/more.py:one",
+        "more_itertools/more.py:filter_except",
+        "more_itertools/more.py:iter_suppress"
+      ],
+      "chunked_even": [
+        "more_itertools/more.py:chunked_even",
+        "more_itertools/more.py:windowed_complete",
+        "more_itertools/more.py:constrained_batches"
+      ],
+      "_windowed_running_min": [
+        "more_itertools/recipes.py:running_min",
+        "more_itertools/recipes.py:_windowed_running_min",
+        "more_itertools/more.py:unique_in_window"
+      ]
+    }
+  },
+  "edges": {
+    "replace": [
+      "more_itertools/recipes.py:consume"
+    ],
+    "spy": [
+      "more_itertools/recipes.py:take"
+    ],
+    "intersperse": [
+      "more_itertools/recipes.py:flatten"
+    ],
+    "partitions": [
+      "more_itertools/recipes.py:powerset"
+    ]
+  },
+  "recall": {
+    "issue": {
+      "file1": 3,
+      "file3": 4,
+      "symbol1": 1,
+      "symbol3": 1,
+      "edges": 4
+    },
+    "hint": {
+      "file1": 4,
+      "file3": 4,
+      "symbol1": 1,
+      "symbol3": 1,
+      "edges": 4
+    },
+    "expanded": {
+      "file1": 4,
+      "file3": 4,
+      "symbol1": 3,
+      "symbol3": 4,
+      "edges": 4
+    }
+  }
+}
