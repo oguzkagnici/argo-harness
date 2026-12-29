@@ -2178,3 +2178,15 @@ route. The check was authored with knowledge of the defect. Next measure
 whether an independent verifier can produce useful tests from the public
 task and parent source alone. Check accepted patches on both routes before
 testing more retries. Keep hidden tests for grading only.
+
+## Generated regression checks stay offline
+
+The [two generation runs](../benchmarks/README.md#full-modules-and-single-tests)
+follow [SWT-Bench](https://swtbench.com/) on fail-to-pass evaluation
+and [EvalPlus](https://arxiv.org/abs/2305.01210) on boundary coverage.
+Full modules exhausted the budget in every case. Supplying boilerplate
+made four short tests executable, but three accepted incomplete repairs.
+A stable passing test offers little assurance if it also passes on the
+buggy version. Keep automatic retries and worker defaults unchanged.
+Require a check to reproduce the original bug before using it to judge
+a patch. Test this on controls before funding another repair comparison.

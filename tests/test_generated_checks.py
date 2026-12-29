@@ -130,3 +130,37 @@ def test_same_tests_frozen_before_either_repair(monkeypatch):
     inputs = (dict(code="parent", request="bug"), evaluate, ["parent", "partial", "gold"])
     asyncio.run(g.run({"one": inputs}, send, lambda rows: None))
     assert events == ["generate", "parent", "partial", "gold", "targeted", "paired"]
+
+
+def test_single_check_cost_uses_recorded_repairs():
+    report = matrix()
+    report.update(protocol="d785bac")
+    report["rows"].reverse()
+    for row in report["rows"]:
+        row["call"]["estimated_cr"] = .001
+        row["repairs"] = []
+    result = g.summarize(report)
+    assert result["feasible"] and "passed" not in result
+    report["rows"][0]["controls"][2] = [1, 1]
+    assert not g.summarize(report)["feasible"]
+    report["rows"][0]["call"]["completion"] = 301
+    with pytest.raises(ValueError):
+        g.summarize(report)
+
+
+def test_single_body_is_wrapped_and_repairs_are_disabled():
+    assert g.single_module({"body": "assert True"}) == g.check_source("assert True")
+    assert g.single_module({"body": "pass"}) is None
+    seen = []
+
+    async def send(model, prompt, limit):
+        assert limit == 300 and "PRIVATE" not in prompt
+        return {}, {"body": "assert True"}
+
+    def evaluate(answer, *, generated):
+        seen.append(answer)
+        return [1, 1]
+
+    inputs = (dict(code="parent", request="bug", visible="PRIVATE"), evaluate, ["a", "b", "c"])
+    asyncio.run(g.run({"one": inputs}, send, lambda rows: None, single=True))
+    assert seen == ["a", "b", "c"]

@@ -60,9 +60,13 @@ offline. The [Click transfer](../benchmarks/README.md#click-transfer) favored
 targeted edits. Pairing solved a different issue at greater cost. The
 [conditional follow-up](../benchmarks/README.md#interrupted-pilot-and-reversed-follow-up)
 missed cost and repeatability criteria. Keep adaptive repair offline.
-Next compare automatically generated edge-case tests with visible-only
-checks on both direct and paired outputs. Generate from public task details
-and parent source alone. Measure upstream misses, false alarms and cost.
+[Generated checks](../benchmarks/README.md#full-modules-and-single-tests)
+stayed offline. Short tests caught only one of four partial repairs.
+Next compare one-shot checks with a bounded revision after a test passes
+on the buggy parent. Supply only parent feedback. Hold partial and gold
+fixes out of the prompt and count revision costs. Require stable parent
+and partial detection on at least three tasks each, all gold fixes accepted
+and the same 40% cost ceiling before spending on new repair comparisons.
 Test unknown edit locations and cross-file dependencies
 before changing worker defaults.
 

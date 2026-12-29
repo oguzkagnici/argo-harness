@@ -3885,3 +3885,64 @@ patch failed upstream. The independent check caught it and flagged none
 of the 11 upstream passes. This met the small verification screen, but
 the miss was on the paired route. No direct visible pass needed additional
 routing. Four repeated tasks and one detected miss provide limited evidence.
+
+## Independent generated regression checks
+
+[Protocol](generated_checks_protocol.md) at ffeb2d3. Reuse the
+[four regressions and incomplete repairs](#conditional-escalation-and-independent-checks)
+and the [more-itertools setup](#automatic-method-context). The live run
+uses Evren credits and requires LLM_API_KEY and a fresh output path.
+Scoring reads recorded grades offline. Only fingerprints and metadata
+are retained, so reproducing execution requires fresh generations.
+
+    python -m benchmarks.generated_checks --repo /tmp/more-itertools --live /tmp/generated.json
+    python -m benchmarks.generated_checks --score benchmarks/results/generated_checks_20261229.json
+
+Qwen receives the task, original function and public interface before
+either repair. It receives no tests. Each usable module runs twice per
+candidate in separate read-only bwrap workspaces without other test files.
+A skip, expected failure, timeout or inconsistent pair is inconclusive.
+The comparison counts false alarms relative to the upstream suite, which
+itself accepts two deliberately incomplete fixes. Passing upstream does
+not establish correctness on all inputs.
+
+### Full modules and single tests
+
+[Original run](results/generated_checks_20261229.json), 2026-12-29.
+All four generation calls stopped at 800 completion tokens. No module
+could be evaluated. The direct route solved 3/4 and the paired route
+4/4. The direct replace repair failed visibly. All seven visible passes
+passed upstream, leaving no visible-only miss to detect even with a
+working generator. Neither sensitivity nor false-alarm rate is established.
+
+| Work | Calls | Total tokens | Estimated peak CR |
+| --- | ---: | ---: | ---: |
+| Direct repairs | 4 | 4,103 | 0.008524 |
+| Paired repairs | 8 | 7,423 | 0.011940 |
+| Full test modules | 4 | 5,682 | 0.014181 |
+
+Generation added 69.3% of combined repair cost against a 40% ceiling.
+The [separate follow-up](generated_checks_protocol.md#single-test-feasibility-follow-up)
+at d785bac supplies imports and the function wrapper, then asks only for
+one short body. It reverses task order and spends no calls on repairs.
+Scoring uses the original recorded repair costs as its denominator.
+
+    python -m benchmarks.generated_checks --repo /tmp/more-itertools --single /tmp/single.json
+    python -m benchmarks.generated_checks --score benchmarks/results/generated_single_20261229.json
+
+[Single-test run](results/generated_single_20261229.json) used 2,799
+tokens in four calls at 0.003941 estimated peak CR, 19.3% of baseline.
+Every execution pair agreed.
+
+| Check | Detected original | Detected partial | Accepted upstream fix |
+| --- | --- | --- | --- |
+| running_min | No | No | Yes |
+| chunked_even | Yes | Yes | Yes |
+| one | No | No | Yes |
+| replace | Yes | No | Yes |
+
+Only chunked_even distinguished all three versions. The shorter format
+met the cost criterion but missed both 3/4 detection thresholds. These
+are controls on previously studied issues. No fresh model repairs were
+tested in this follow-up. The changed prompt, format, budget and order
+prevent attribution to any single factor.

@@ -1,0 +1,113 @@
+{
+  "protocol": "d785bac",
+  "rows": [
+    {
+      "case": "_windowed_running_min",
+      "call": {
+        "ms": 14503,
+        "prompt": 240,
+        "completion": 192,
+        "estimated_cr": 0.000954144,
+        "stop": "stop",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": "1aa5aa815f01cce0bed673b3a9ec0ad80ff3f3694321176de6ba2b7010b7b4a4",
+      "controls": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "repairs": []
+    },
+    {
+      "case": "chunked_even",
+      "call": {
+        "ms": 7193,
+        "prompt": 641,
+        "completion": 57,
+        "estimated_cr": 0.000929358,
+        "stop": "stop",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": "e1bc9f7da66d3e5d538f737ec5ca315e21f5b7baf38e87db90e5b196624ef56f",
+      "controls": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "repairs": []
+    },
+    {
+      "case": "one",
+      "call": {
+        "ms": 4913,
+        "prompt": 651,
+        "completion": 20,
+        "estimated_cr": 0.000809274,
+        "stop": "stop",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": "626e85f5bee9f25170a79b358bcba6ac42aaaa69d3f9ddbadd2f6177545daaab",
+      "controls": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "repairs": []
+    },
+    {
+      "case": "replace",
+      "call": {
+        "ms": 24482,
+        "prompt": 950,
+        "completion": 48,
+        "estimated_cr": 0.001247796,
+        "stop": "stop",
+        "model": "qwen3.8-flash-next"
+      },
+      "digest": "cbfabf7e998655ad94c42189b86bef5f354597ef5b41db59dd6d994ce72e2a22",
+      "controls": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "repairs": []
+    }
+  ]
+}
