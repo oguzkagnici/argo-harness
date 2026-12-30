@@ -2287,3 +2287,17 @@ distinguish passing the public example from satisfying both interfaces.
 Two interrupted provider blocks yielded no complete trial. Treat missing
 grades as unknown and close the pilot per protocol. Do not spend the
 remaining allowance on selected retries or infer a policy effect.
+
+## 2026-12-30 · Reuse unchanged session summaries and preview progress
+
+[Moonship](MOONSHIP.md) keeps conversation identity stable and gives
+pending decisions priority. [Desktop replay](../benchmarks/README.md#sidebar-refresh-and-desktop-progress)
+can verify which action is displayed, but cannot measure human navigation.
+Keep the presentation opt-in. Enable bounded per-app summary reuse for
+monitor reads given the long-history refresh improvement and matched
+existing fields. Rebuild changed sessions to avoid assuming an append-only
+prefix after a replacement. Defer a Rust port and profile cold starts.
+
+The [independent repair baseline](../benchmarks/README.md#independent-rerun)
+has a task-family split despite correct edit scope. Measure contract
+failures separately before attributing misses to step allocation.

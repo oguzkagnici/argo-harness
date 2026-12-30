@@ -1,0 +1,34 @@
+[
+  {
+    "size": 10,
+    "rounds": 21,
+    "digest": "8521a242c754010f81113989dec1b0eedb9ce08b6a76804d5ed8ab1451f6f747",
+    "cold_ms": 17.31,
+    "ms": {
+      "unchanged": {
+        "median": 7.98,
+        "p95": 9.51
+      },
+      "append_one": {
+        "median": 7.95,
+        "p95": 10.34
+      }
+    }
+  },
+  {
+    "size": 1000,
+    "rounds": 21,
+    "digest": "a5e68f939d33722e84e08802004c5c0aff1e6230bc56c979d05207ae2590ba27",
+    "cold_ms": 133.39,
+    "ms": {
+      "unchanged": {
+        "median": 8.44,
+        "p95": 10.56
+      },
+      "append_one": {
+        "median": 12.6,
+        "p95": 30.72
+      }
+    }
+  }
+]

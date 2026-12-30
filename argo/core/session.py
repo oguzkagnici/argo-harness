@@ -158,12 +158,21 @@ class Session:
         return out
 
 
+def session_paths(cfg: Any, limit: int = 30) -> list[Path]:
+    recent = []
+    for path in Path(cfg.session_dir).glob("*.jsonl"):
+        try:
+            if not path.is_symlink() and path.is_file():
+                recent.append((path.stat().st_mtime, path))
+        except OSError:
+            continue  # Removed during enumeration.
+    recent.sort(key=lambda item: -item[0])
+    return [path for _, path in recent[:limit]]
+
+
 def list_sessions(cfg: Any, limit: int = 30) -> list[dict[str, Any]]:
-    d = Path(cfg.session_dir)
-    if not d.exists():
-        return []
     rows = []
-    for p in sorted((f for f in d.glob("*.jsonl") if not f.is_symlink() and f.is_file()), key=lambda x: -x.stat().st_mtime)[:limit]:
+    for p in session_paths(cfg, limit):
         try:
             first = json.loads(p.read_text(encoding="utf-8").splitlines()[0])
         except (OSError, IndexError, json.JSONDecodeError):

@@ -132,6 +132,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Archive search and dependency paths | [Protocol](../benchmarks/archive_paths_protocol.md) · [FTS5 replay](../benchmarks/archive_search.py) · [Dependency replay](../benchmarks/dependency_paths.py) |
 | Usage and memory controls | [Protocol](../benchmarks/usage_memory_protocol.md) · [Accounting and note replay](../benchmarks/usage_memory.py) |
 | Scheduled occurrences and desktop controls | [Protocol](../benchmarks/schedule_protocol.md) · [Crash and restart replay](../benchmarks/schedule_replay.py) |
+| Sidebar refresh and desktop progress | [Replay](../benchmarks/sidebar_replay.py) · [Desktop comparison](../tests/test_live_workspace.py) |
 | Sidebar history cost | [Endpoint diagnostic](../benchmarks/sidebar_cost.py) · [Interpretation](MOONSHIP.md) |
 | Worker health, inbox and incremental search | [Protocol](../benchmarks/monitor_protocol.md) · [Worker replay](../benchmarks/worker_monitor.py) · [Archive replay](../benchmarks/incremental_archive.py) |
 | Strategy, calendar and archive churn | [Protocol](../benchmarks/strategy_protocol.md) · [Live strategies](../benchmarks/strategy.py) · [Calendar](../benchmarks/calendar_replay.py) · [Churn](../benchmarks/archive_churn.py) |

@@ -15,6 +15,8 @@ from argo.config import ArgoConfig
 
 
 def run(root, size, rounds=21):
+    if hasattr(server, "session_paths"):
+        raise RuntimeError("Historical substitutions require Argo 0112181. Use benchmarks.sidebar_replay here.")
     sessions = root / "sessions"
     sessions.mkdir(parents=True)
     cfg = ArgoConfig(workspace=root, data_dir=root / "data", session_dir=sessions)

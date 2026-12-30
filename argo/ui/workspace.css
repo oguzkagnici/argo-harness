@@ -506,3 +506,10 @@ header { box-shadow:0 1px var(--hair) }
 #decisions .run-alert button:first-child { display:block; flex:1; min-width:0; text-align:left; overflow-wrap:anywhere; font-weight:600 }
 .run-alert small { display:block; font-weight:400; color:var(--bad); margin-top:4px }
 #decisions button:hover { background:var(--wash) }
+
+/* Preview keeps the pointer target stationary when a request gains focus. */
+#items.progress-rows button:is(:hover,:focus):has(.peek) small { display:none }
+#items.progress-rows button:is(:hover,:focus) .peek {
+  margin-top:2px; white-space:nowrap; line-height:inherit;
+}
+#items.progress-rows .needs-input .peek { color:var(--warn) }

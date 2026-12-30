@@ -14,6 +14,14 @@ The static shell contains no records.
 
 [Dark desktop](live-dark.png) · [Dark chat study](workspace-dark.png) · [Design sources and NanoCode comparison](REFERENCES.md)
 
+In **Settings → Appearance**, enable **Show latest session activity · Preview**
+to see the last recorded tool category under each session title. A pending
+question or approval takes priority. Hover or focus for the request preview,
+then open the row to review it. “Last seen” means the run has no recorded
+end. It does not confirm a live worker. “Running” refers to a turn in this
+window. Turn this option off to restore the original status labels.
+Only the preference is stored in the browser.
+
 Open **Settings** beside the sail. Appearance saves system, light or dark
 mode and reduced transparency in this browser. Connections shows the server's
 default model, wire protocol and configured MCP server names. The default

@@ -4432,9 +4432,24 @@ Only a qualifying complete baseline permits `--baseline /tmp/helpers.json`
 with `--live /tmp/reminders.json` or `--score /tmp/reminders.json`.
 This pilot is closed under its interruption rule.
 
+### Independent rerun
+
+[Fresh baseline](results/paired_helpers_rerun_20261230.json) after
+[6b0e070](https://github.com/oguzkagnici/argo-harness/commit/6b0e070).
+Both port tasks passed both suites. Both label tasks passed the visible
+example, hit the step limit and failed hidden checks. All four workers
+read both files in earlier steps before editing. None changed a correct
+helper. Three ran the visible example after their last edit. The hidden
+exit codes do not identify which assertions failed.
+
+18 calls, 27,833 tokens, 0.038656 estimated CR. Only 19 of 37 calls
+remained, short of the 20 reserved for the reversed block. The scorer's
+`headroom` describes unsolved cases only. The separate budget gate
+blocked the reminder comparison. No prior attempts were pooled.
+
 ## Sidebar history cost
 
-Run `python -m benchmarks.sidebar_cost` for the [diagnostic](sidebar_cost.py).
+At revision 0112181 run `python -m benchmarks.sidebar_cost` for the [diagnostic](sidebar_cost.py).
 [Recorded run](results/sidebar_cost_20261230.json) on Python 3.12.14 x86_64.
 For 30 synthetic sessions, rotate three warm in-process requests to
 `/v1/sessions?monitor=true` over 21 rounds. Require byte-identical responses.
@@ -4452,3 +4467,35 @@ scrubbing and serialization. This excludes preparation time, invalidation,
 memory overhead, network and rendering. It estimates avoidable work on
 static fixtures. No production cache or Rust implementation was tested.
 See [runtime decision](../docs/MOONSHIP.md#runtime-decision).
+
+## Sidebar refresh and desktop progress
+
+[Replay](sidebar_replay.py) · [Before](results/sidebar_before_20261230.json) ·
+[After](results/sidebar_after_20261230.json) · [Desktop checks](../tests/test_live_workspace.py)
+
+Run `python -m benchmarks.sidebar_replay`. For the baseline, copy just the
+replay script into a clean checkout of 0112181 and run the same command.
+Each size uses 30 real JSONL session logs with synthetic tools. Measure
+the first request separately, then alternate one append and one unchanged
+read for 21 appends and 20 warm reads. Compare the digests of all existing
+response fields, excluding the new progress object. Both sizes matched.
+
+| Tools per session | First request before → after (ms) | Unchanged median / p95 (ms) | One append median / p95 (ms) |
+|---|---:|---:|---:|
+| 10 | 9.82 → 17.31 | 7.76 / 9.14 → 7.98 / 9.51 | 8.04 / 8.65 → 7.95 / 10.34 |
+| 1,000 | 106.72 → 133.39 | 160.60 / 199.26 → 8.44 / 10.56 | 154.26 / 200.73 → 12.60 / 30.72 |
+
+Results favor reuse on long warm histories. First requests were slower
+in both single observations. Short warm histories showed little benefit.
+These are separate local in-process runs, with no claims about first-load
+regressions, rendering, filesystem diversity or peak RSS. The monitor
+caches at most 96 file versions per app. It rebuilds each changed file,
+including after truncation or replacement. No incremental parsing within
+a file. Pricing joins the cache key. Reviews and approvals remain live.
+A file changing across both read attempts is omitted until refresh.
+
+The browser replay compares identical titles and recovered tool errors
+at 1024 and 1440 pixels. Check completed-action visibility, height, focus
+and private result exclusion. A scripted question and approval exercise
+checks navigation. Keep the layout opt-in pending human task timing,
+wrong-selection rates and simultaneous cross-project request trials.

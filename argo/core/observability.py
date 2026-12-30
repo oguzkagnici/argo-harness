@@ -19,11 +19,13 @@ def usage_fields(ev: dict[str, Any]) -> tuple[int, int, int]:
             int(ev.get("total_tokens") or ev.get("total") or 0))
 
 
-def load_events(path: str | Path) -> list[dict[str, Any]]:
+def load_events(path: str | Path, *, strict_io: bool = False) -> list[dict[str, Any]]:
     events: list[dict[str, Any]] = []
     try:
         lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError:
+        if strict_io:
+            raise
         return events
     for line in lines:
         try:

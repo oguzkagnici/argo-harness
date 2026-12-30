@@ -85,7 +85,32 @@ async function api(path, signal, body) {
 async function get(path, signal) {
   return (await api(path, signal)).json();
 }
+const progressRows = $("progress-rows");
+try { progressRows.checked = localStorage.getItem("argo.progressRows") === "on"; } catch {}
+progressRows.onchange = () => {
+  try {
+    if (progressRows.checked) localStorage.setItem("argo.progressRows", "on");
+    else localStorage.removeItem("argo.progressRows");
+  } catch {}
+  drawList();
+};
+
+function latestActivity(progress) {
+  const actions = {
+    read_file:"File read", write_file:"File write", edit_file:"File edit",
+    grep_files:"Text search", glob_files:"File search", bash:"Command",
+    run_code:"Code run", web_search:"Web search", fetch_url:"Page fetch", tool:"Tool call"
+  };
+  const action = actions[progress.action];
+  const outcome = {final:"Done", error:"Failed", interrupted:"Interrupted",
+    max_iterations:"Step limit", no_progress:"Stalled"}[progress.stop] || label(progress.stop);
+  const last = action && (progress.error ? action + " failed" : action);
+  return [outcome || "Last seen", last].filter(Boolean).join(" · ");
+}
+
 function drawList() {
+  const preview = tab === "sessions" && progressRows.checked;
+  $("items").classList.toggle("progress-rows", preview);
   $("list-label").textContent = tab === "approvals" ? "Pending requests" : "Recent " + tab;
   for (const button of tabs) {
     button.hidden = !!project && button.dataset.tab === "goals";
@@ -116,7 +141,8 @@ function drawList() {
     const decision = tab === "sessions" && lists.approvals.find(a => a.session_id === row.id);
     if (decision) {
       item.classList.add("needs-input");
-      add(item, "small", decision.question ? "Needs answer" : "Needs input · " + decision.tool);
+      const prompt = decision.question ? "Needs answer" : "Needs input · " + decision.tool;
+      add(item, "small", preview ? (decision.question ? "Answer · " + decision.question : "Review · " + label(decision.tool)) : prompt);
       add(item, "span", decision.question || "Review " + decision.tool + (decision.reason ? " · " + decision.reason.slice(0, 140) : ""), "peek");
       item.title = decision.question || "Open approval request";
       item.onclick = () => select("approvals", decision.id);
@@ -126,7 +152,13 @@ function drawList() {
     const status = running ? "Running" : row.review ? row.review.state + " · " + date(row.review.checked_at) :
       label(row.displayStatus || row.status || row.stop_reason || row.source || row.id);
     item.dataset.state = running ? "running" : row.status || row.stop_reason || "";
-    add(item, "small", status);
+    // A running local turn may still have the previous turn's server snapshot.
+    if (preview && row.progress && !running) {
+      item.dataset.state = row.progress.stop;
+      const activity = latestActivity(row.progress);
+      item.title = [title(row), activity, row.review && status].filter(Boolean).join("\n");
+      add(item, "small", row.review ? row.review.state + " · " + activity : activity);
+    } else add(item, "small", status);
     if (row.latest_task && row.latest_task !== row.goal) add(item, "span", row.latest_task, "peek");
     item.onclick = () => select(tab, row.id);
   }

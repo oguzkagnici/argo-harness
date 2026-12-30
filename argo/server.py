@@ -36,7 +36,7 @@ from .usage_view import usage_view
 from .questions import Questions
 from .core.agent import Agent
 from .core.observability import load_events, render_trace, usage_by_model
-from .core.session import Session, list_sessions, _scrub
+from .core.session import Session, list_sessions, session_paths, _scrub
 from .daemon import GoalQueue
 from .llm.client import LLMClient
 from .memory.dream import DreamEngine
@@ -804,22 +804,61 @@ def create_app(cfg: ArgoConfig, require_key: str | None = None, approvals: str =
                 "iterations": final.get("iterations", 0), "events": len(events),
                 "tools": {k: {**v, "seconds": round(v["seconds"], 2)} for k, v in sorted(tools.items())}}
 
+    # Cache summaries per application, never transcripts, reviews or approvals.
+    # A changed session is rebuilt from its log, including partial-line recovery.
+    @lru_cache(maxsize=96)
+    def monitored(path: Path, version: tuple, prices: str) -> dict[str, Any]:
+        events = load_events(path, strict_io=True)
+        summary = _summarize(path.stem, events)
+        latest = next((e for e in reversed(events) if e.get("type") == "run_start"), {})
+        summary["latest_task"] = str(latest.get("task", ""))[:240]
+        progress = {"stop": "", "action": "", "error": False}
+        for event in reversed(events):
+            kind = event.get("type")
+            if kind == "run_start":
+                break
+            if kind == "run_end" and not progress["stop"]:
+                progress["stop"] = event.get("stop_reason", "")
+            if kind == "tool":
+                name = str(event.get("name"))
+                progress["action"] = name if name in {
+                    "read_file", "write_file", "edit_file", "grep_files", "glob_files",
+                    "bash", "run_code", "web_search", "fetch_url"
+                } else "tool"
+                progress["error"] = bool(event.get("is_error"))
+                break
+        summary["progress"] = progress
+        return summary
+
+    def file_version(path: Path) -> tuple:
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode):
+            raise FileNotFoundError(path)
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
     @app.get("/v1/sessions")
     async def sessions(request: Request, limit: int = 30, monitor: bool = False, project_id: str = "") -> dict[str, Any]:
         authorize(request)
         scoped = projects.scope(project_id)
         rows = []
-        for meta in list_sessions(scoped, limit=limit):
+        prices = json.dumps(cfg.model_prices) if monitor else ""
+        for entry in session_paths(scoped, limit):
             try:
-                events = load_events(_session_path(meta["id"], scoped))
-            except HTTPException:
+                path = _session_path(entry.stem, scoped)
+                if monitor:
+                    for _ in range(2):
+                        version = file_version(path)
+                        summary = monitored(path, version, prices).copy()
+                        if file_version(path) == version:
+                            break
+                    else:
+                        continue  # A continuously changing file can wait for the next refresh.
+                else:
+                    summary = _summarize(entry.stem, load_events(path))
+            except (HTTPException, OSError):
                 continue
-            summary = _summarize(meta["id"], events)
-            if monitor:
-                latest = next((e for e in reversed(events) if e.get("type") == "run_start"), {})
-                summary["latest_task"] = str(latest.get("task", ""))[:240]
             if operator(request):
-                summary["review"] = setting(scoped, "review:" + meta["id"])
+                summary["review"] = setting(scoped, "review:" + entry.stem)
             rows.append(summary)
         return {"object": "list", "data": _scrub(rows) if monitor else rows}
 

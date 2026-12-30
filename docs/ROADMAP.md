@@ -82,13 +82,15 @@ improved from 2/3 to 3/3 on traced tasks, but the gain did not repeat.
 Keep automatic injection disabled. [Remaining-step reminders](../benchmarks/README.md#step-budget-results)
 tied baseline at 4/4 fresh fixes and recovered one selected prior failure.
 [Matched helper repairs](../benchmarks/README.md#matched-helper-repairs)
-passed offline controls. Two interrupted blocks closed the pilot without
-a score. Before another live block, test provider interruption handling
-with scripted rate limits and publish a new budget and stop rule.
+passed offline controls and a scripted rate-limit stop. After two
+interruptions, a separate baseline solved both port and neither label
+task. Next distinguish failure categories offline before spending on
+another comparison. Reserve a full paired budget before the first arm.
 
-Next compare [desktop progress rows](MOONSHIP.md#desktop-attention)
-with today's pending-request previews. Profile incremental scoped summaries
-before evaluating a native component. Separately compare bounded peer
+[Desktop progress rows](MOONSHIP.md#desktop-attention) are opt-in.
+[Session summary reuse](../benchmarks/README.md#sidebar-refresh-and-desktop-progress)
+reduced warm refresh cost on long histories. Next measure human selection
+time, simultaneous requests and cold-start cost before wider rollout. Separately compare bounded peer
 evidence with coordinator-only workers on dependent repairs and memory
 synthesis. Keep Claude CLI usage discovery behind compatibility tests.
 See [Moonship, Letta and runtime decisions](MOONSHIP.md).

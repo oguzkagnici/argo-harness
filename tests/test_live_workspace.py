@@ -180,6 +180,7 @@ async def test_live_workspace(tmp_path, monkeypatch):
                     assert "Inspect files" not in await page.content()
                     await page.close()
                 await exercise_controls(browser, address, q, effects, server)
+                await exercise_progress(browser, address, cfg)
                 await browser.close()
         finally:
             server.should_exit = True
@@ -194,6 +195,8 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.fill("#key", "fixture-key")
     await page.click("#login button")
     await page.click("#settings")
+    assert not await page.is_checked("#progress-rows")
+    await page.check("#progress-rows")
     await page.click("[data-pane=chat-options]")
     assert not await page.is_checked("#interactive")
     await page.check("#interactive")
@@ -218,7 +221,10 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.get_by_text("Checking…", exact=True).wait_for()
     waiting = page.locator("#items .needs-input", has_text="Write notes")
     await waiting.wait_for()
+    assert await waiting.locator("small").text_content() == "Answer · Which branch?"
+    height = (await waiting.bounding_box())["height"]
     await waiting.focus()
+    assert (await waiting.bounding_box())["height"] == height
     assert "Which branch?" in await waiting.inner_text()
     await waiting.click()
     await page.fill("#answer", "main")
@@ -241,6 +247,10 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.click("[data-tab=sessions]")
     await page.get_by_text("Saved notes.").wait_for()
     assert effects == ["Write notes"]
+    await page.locator("#items button", has_text="Write notes").locator("small", has_text="Done").wait_for()
+    await page.click("#settings")
+    await page.uncheck("#progress-rows")
+    await page.click("#close-settings")
     await page.fill("textarea", "private draft")
     await page.fill("#search", "private query")
     await page.click("#add-project")
@@ -339,3 +349,39 @@ def test_prototype_and_live_mark_match():
     svg = (root / "argo/ui/argo.svg").read_text()
     assert svg == (root / "docs/gui/argo.svg").read_text()
     assert svg.replace("\n", "") in (root / "docs/gui/index.html").read_text()
+
+
+async def exercise_progress(browser, address, cfg):
+    """Compare latest completed action visibility with identical desktop histories."""
+    import os
+    import time
+
+    now = time.time() + 100
+    for i in range(30):
+        events = [dict(type="run_start", task="Review changes"),
+                  dict(type="tool", name="read_file", is_error=True),
+                  dict(type="tool", name="edit_file" if i % 2 else "grep_files", result="private-result"),
+                  dict(type="run_end", stop_reason="final")]
+        path = cfg.session_dir / f"review{i}.jsonl"
+        path.write_text("\n".join(map(json.dumps, events)))
+        os.utime(path, (now + i, now + i))
+    for width in (1024, 1440):
+        page = await browser.new_page(viewport={"width": width, "height": 850})
+        page.set_default_timeout(5000)
+        await page.goto(address + "/ui")
+        await page.fill("#key", "fixture-key")
+        await page.click("#login button")
+        rows = page.locator("#items button")
+        await rows.nth(29).wait_for()
+        assert await rows.locator("small").all_text_contents() == ["Completed"] * 30
+        heights = await rows.evaluate_all("els => els.map(e => e.offsetHeight)")
+        await page.click("#settings")
+        await page.check("#progress-rows")
+        await page.click("#close-settings")
+        assert await rows.locator("small").all_text_contents() == ["Done · File edit", "Done · Text search"] * 15
+        assert await rows.evaluate_all("els => els.map(e => e.offsetHeight)") == heights
+        assert "private-result" not in await page.locator("#items").inner_text()
+        await rows.nth(4).focus()
+        await page.evaluate("drawList()")
+        assert await rows.nth(4).evaluate("el => el === document.activeElement")
+        await page.close()
