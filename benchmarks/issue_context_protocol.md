@@ -29,3 +29,14 @@ Require two additional complete cases on primary versus title, no
 displaced target on any case and at most 25% more total non-target
 source bytes before considering a live repair comparison. Secondary
 outcomes cannot qualify the primary. No automatic runtime change.
+
+## Rank-depth diagnostic
+
+After the primary comparison, inspect ranks without changing the
+four-function budget or eligibility decision. For title, title plus
+first block and title plus both, record the first positive BM25 rank
+of every target, using null if no terms match. Report cumulative
+complete cases at 4, 10 and 20 and the number with an unmatched
+target. Verify that the first four results are identical to the frozen
+run. Deeper coverage cannot establish that presenting more context
+would improve repairs.

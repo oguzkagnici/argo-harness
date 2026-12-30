@@ -1,0 +1,617 @@
+{
+  "protocol": "3c9bf84",
+  "rows": [
+    {
+      "project": "flask",
+      "issue": 5391,
+      "arms": {
+        "title": {
+          "query_bytes": 56,
+          "sources": {
+            "helpers.send_from_directory": 1491,
+            "testing.FlaskCliRunner.invoke": 951,
+            "app.Flask.test_request_context": 2310,
+            "cli.AppGroup.command": 704
+          }
+        },
+        "prose": {
+          "query_bytes": 617,
+          "sources": {
+            "cli.FlaskGroup.make_context": 924,
+            "testing.FlaskCliRunner.invoke": 951,
+            "app.Flask.run": 4980,
+            "app.Flask.async_to_sync": 747
+          }
+        },
+        "block": {
+          "query_bytes": 657,
+          "sources": {
+            "sansio.scaffold.find_package": 1471,
+            "testing.FlaskCliRunner.invoke": 951,
+            "cli.main": 35,
+            "cli.with_appcontext": 908
+          }
+        },
+        "both": {
+          "query_bytes": 1218,
+          "sources": {
+            "testing.FlaskCliRunner.invoke": 951,
+            "cli.FlaskGroup.make_context": 924,
+            "sansio.scaffold.find_package": 1471,
+            "app.Flask.run": 4980
+          }
+        },
+        "fusion": {
+          "query_bytes": 1218,
+          "sources": {
+            "testing.FlaskCliRunner.invoke": 951,
+            "app.Flask.run": 4980,
+            "app.Flask.app_context": 670,
+            "helpers.send_from_directory": 1491
+          }
+        }
+      }
+    },
+    {
+      "project": "flask",
+      "issue": 5504,
+      "arms": {
+        "title": {
+          "query_bytes": 41,
+          "sources": {
+            "app.Flask.make_default_options_response": 490,
+            "app.Flask.open_resource": 947,
+            "blueprints.Blueprint.open_resource": 947,
+            "sessions.SessionInterface.get_cookie_secure": 292
+          }
+        },
+        "prose": {
+          "query_bytes": 284,
+          "sources": {
+            "app.Flask.open_resource": 947,
+            "blueprints.Blueprint.open_resource": 947,
+            "app.Flask.open_instance_resource": 600,
+            "sessions.SessionInterface.get_cookie_secure": 292
+          }
+        },
+        "block": {
+          "query_bytes": 117,
+          "sources": {
+            "app.Flask.open_resource": 947,
+            "blueprints.Blueprint.open_resource": 947,
+            "app.Flask.open_instance_resource": 600,
+            "json.__init__.load": 969
+          }
+        },
+        "both": {
+          "query_bytes": 360,
+          "sources": {
+            "app.Flask.open_resource": 947,
+            "blueprints.Blueprint.open_resource": 947,
+            "app.Flask.open_instance_resource": 600,
+            "sessions.SessionInterface.get_cookie_secure": 292
+          }
+        },
+        "fusion": {
+          "query_bytes": 360,
+          "sources": {
+            "app.Flask.open_resource": 947,
+            "blueprints.Blueprint.open_resource": 947,
+            "app.Flask.open_instance_resource": 600,
+            "sessions.SessionInterface.get_cookie_secure": 292
+          }
+        }
+      }
+    },
+    {
+      "project": "flask",
+      "issue": 5774,
+      "arms": {
+        "title": {
+          "query_bytes": 53,
+          "sources": {
+            "app.Flask.async_to_sync": 747,
+            "app.Flask.ensure_sync": 498,
+            "helpers.stream_with_context": 2993,
+            "sansio.app.App.register_blueprint": 1283
+          }
+        },
+        "prose": {
+          "query_bytes": 101,
+          "sources": {
+            "app.Flask.async_to_sync": 747,
+            "helpers.stream_with_context": 2993,
+            "app.Flask.ensure_sync": 498,
+            "cli.ScriptInfo.load_app": 1526
+          }
+        },
+        "block": {
+          "query_bytes": 366,
+          "sources": {
+            "helpers.stream_with_context": 2993,
+            "app.Flask.test_client": 2528,
+            "app.Flask.async_to_sync": 747,
+            "ctx.copy_current_request_context": 1338
+          }
+        },
+        "both": {
+          "query_bytes": 414,
+          "sources": {
+            "helpers.stream_with_context": 2993,
+            "app.Flask.test_client": 2528,
+            "app.Flask.async_to_sync": 747,
+            "ctx.copy_current_request_context": 1338
+          }
+        },
+        "fusion": {
+          "query_bytes": 414,
+          "sources": {
+            "helpers.stream_with_context": 2993,
+            "app.Flask.test_client": 2528,
+            "app.Flask.async_to_sync": 747,
+            "ctx.copy_current_request_context": 1338
+          }
+        }
+      }
+    },
+    {
+      "project": "flask",
+      "issue": 5786,
+      "arms": {
+        "title": {
+          "query_bytes": 59,
+          "sources": {
+            "helpers.redirect": 843,
+            "sansio.app.App.redirect": 581,
+            "app.Flask.update_template_context": 1226,
+            "sansio.app.App.add_template_test": 430
+          }
+        },
+        "prose": {
+          "query_bytes": 366,
+          "sources": {
+            "sansio.app.App.add_template_test": 430,
+            "helpers.redirect": 843,
+            "sansio.app.App.redirect": 581,
+            "testing.FlaskClient.session_transaction": 1669
+          }
+        },
+        "block": {
+          "query_bytes": 662,
+          "sources": {
+            "helpers.redirect": 843,
+            "sansio.app.App.redirect": 581,
+            "sessions.SessionInterface.should_set_cookie": 641,
+            "sessions.SessionInterface.get_cookie_httponly": 319
+          }
+        },
+        "both": {
+          "query_bytes": 969,
+          "sources": {
+            "helpers.redirect": 843,
+            "sansio.app.App.redirect": 581,
+            "sessions.SessionInterface.should_set_cookie": 641,
+            "testing.FlaskClient.session_transaction": 1669
+          }
+        },
+        "fusion": {
+          "query_bytes": 969,
+          "sources": {
+            "helpers.redirect": 843,
+            "sansio.app.App.redirect": 581,
+            "sessions.SessionInterface.should_set_cookie": 641,
+            "testing.FlaskClient.session_transaction": 1669
+          }
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1253,
+      "arms": {
+        "title": {
+          "query_bytes": 59,
+          "sources": {
+            "environment.Environment.from_string": 914,
+            "filters.do_sort": 1729,
+            "environment.TemplateModule.__init__": 674,
+            "utils.pass_environment": 399
+          }
+        },
+        "prose": {
+          "query_bytes": 100,
+          "sources": {
+            "environment.Environment.from_string": 914,
+            "parser.Parser._fail_ut_eof": 1370,
+            "filters.do_sort": 1729,
+            "environment.TemplateModule.__init__": 674
+          }
+        },
+        "block": {
+          "query_bytes": 660,
+          "sources": {
+            "tests.test_defined": 410,
+            "bccache.MemcachedBytecodeCache.dump_bytecode": 407,
+            "loaders.ModuleLoader.__init__": 891,
+            "environment.Template.new_context": 686
+          }
+        },
+        "both": {
+          "query_bytes": 701,
+          "sources": {
+            "tests.test_defined": 410,
+            "bccache.MemcachedBytecodeCache.dump_bytecode": 407,
+            "loaders.ModuleLoader.__init__": 891,
+            "environment.Template.new_context": 686
+          }
+        },
+        "fusion": {
+          "query_bytes": 701,
+          "sources": {
+            "environment.Environment.from_string": 914,
+            "environment.TemplateModule.__init__": 674,
+            "environment.Environment.parse": 733,
+            "environment.Environment.get_template": 1507
+          }
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1573,
+      "arms": {
+        "title": {
+          "query_bytes": 91,
+          "sources": {
+            "utils.is_undefined": 559,
+            "environment.Template.render_async": 854,
+            "nodes._failing_new": 120,
+            "runtime.Context.resolve": 557
+          }
+        },
+        "prose": {
+          "query_bytes": 488,
+          "sources": {
+            "utils.is_undefined": 559,
+            "runtime.LoopContext.nextitem": 472,
+            "filters.sync_do_reject": 651,
+            "filters.sync_do_map": 1496
+          }
+        },
+        "block": {
+          "query_bytes": 210,
+          "sources": {
+            "utils.is_undefined": 559,
+            "utils.pass_environment": 399,
+            "ext.DebugExtension._render": 376,
+            "filters.sync_do_reject": 651
+          }
+        },
+        "both": {
+          "query_bytes": 607,
+          "sources": {
+            "utils.is_undefined": 559,
+            "runtime.LoopContext.nextitem": 472,
+            "filters.sync_do_reject": 651,
+            "filters.sync_do_select": 883
+          }
+        },
+        "fusion": {
+          "query_bytes": 607,
+          "sources": {
+            "filters.sync_do_reject": 651,
+            "utils.is_undefined": 559,
+            "ext.DebugExtension._render": 376,
+            "filters.sync_do_rejectattr": 798
+          }
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1645,
+      "arms": {
+        "title": {
+          "query_bytes": 72,
+          "sources": {
+            "ext.babel_extract": 3860,
+            "environment.Environment.overlay": 2410,
+            "lexer.get_lexer": 730,
+            "idtracking.FrameSymbolVisitor.visit_OverlayScope": 133
+          }
+        },
+        "prose": {
+          "query_bytes": 542,
+          "sources": {
+            "ext.babel_extract": 3860,
+            "environment.Environment.make_globals": 812,
+            "environment.Environment.overlay": 2410,
+            "idtracking.FrameSymbolVisitor.visit_OverlayScope": 133
+          }
+        },
+        "block": {
+          "query_bytes": 343,
+          "sources": {
+            "idtracking.FrameSymbolVisitor.visit_OverlayScope": 133,
+            "environment.Environment.overlay": 2410,
+            "ext.babel_extract": 3860,
+            "lexer.get_lexer": 730
+          }
+        },
+        "both": {
+          "query_bytes": 813,
+          "sources": {
+            "ext.babel_extract": 3860,
+            "environment.Environment.make_globals": 812,
+            "idtracking.FrameSymbolVisitor.visit_OverlayScope": 133,
+            "environment.Environment.overlay": 2410
+          }
+        },
+        "fusion": {
+          "query_bytes": 813,
+          "sources": {
+            "idtracking.FrameSymbolVisitor.visit_OverlayScope": 133,
+            "ext.babel_extract": 3860,
+            "environment.Environment.make_globals": 812,
+            "environment.Environment.overlay": 2410
+          }
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1701,
+      "arms": {
+        "title": {
+          "query_bytes": 60,
+          "sources": {
+            "runtime.Context.__getitem__": 299,
+            "filters.do_random": 284,
+            "filters.sync_do_first": 290,
+            "ext._CommentFinder.__init__": 244
+          }
+        },
+        "prose": {
+          "query_bytes": 60,
+          "sources": {
+            "runtime.Context.__getitem__": 299,
+            "filters.do_random": 284,
+            "filters.sync_do_first": 290,
+            "ext._CommentFinder.__init__": 244
+          }
+        },
+        "block": {
+          "query_bytes": 266,
+          "sources": {
+            "lexer.TokenStream.expect": 812,
+            "parser.Parser.parse_for": 825,
+            "runtime.Context.super": 521,
+            "filters.sync_do_slice": 1239
+          }
+        },
+        "both": {
+          "query_bytes": 266,
+          "sources": {
+            "lexer.TokenStream.expect": 812,
+            "parser.Parser.parse_for": 825,
+            "runtime.Context.super": 521,
+            "filters.sync_do_slice": 1239
+          }
+        },
+        "fusion": {
+          "query_bytes": 266,
+          "sources": {
+            "runtime.Context.__getitem__": 299,
+            "parser.Parser.parse_for": 825,
+            "filters.do_random": 284,
+            "runtime.Context.super": 521
+          }
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 2952,
+      "arms": {
+        "title": {
+          "query_bytes": 72,
+          "sources": {
+            "_internal._log": 700,
+            "_internal._has_level_handler": 474,
+            "exceptions.MethodNotAllowed.get_headers": 339,
+            "exceptions.Unauthorized.get_headers": 361
+          }
+        },
+        "prose": {
+          "query_bytes": 314,
+          "sources": {
+            "_internal._log": 700,
+            "_internal._has_level_handler": 474,
+            "routing.exceptions.RequestRedirect.get_response": 209,
+            "local.LocalStack.__init__": 493
+          }
+        },
+        "block": {
+          "query_bytes": 673,
+          "sources": {
+            "_internal._log": 700,
+            "_internal._has_level_handler": 474,
+            "utils.ImportStringError.__init__": 1358,
+            "sansio.multipart.MultipartDecoder._parse_headers": 503
+          }
+        },
+        "both": {
+          "query_bytes": 915,
+          "sources": {
+            "_internal._log": 700,
+            "_internal._has_level_handler": 474,
+            "utils.ImportStringError.__init__": 1358,
+            "sansio.multipart.MultipartDecoder._parse_headers": 503
+          }
+        },
+        "fusion": {
+          "query_bytes": 915,
+          "sources": {
+            "_internal._log": 700,
+            "_internal._has_level_handler": 474,
+            "routing.exceptions.RequestRedirect.get_response": 209,
+            "local.LocalStack.__init__": 493
+          }
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 2985,
+      "arms": {
+        "title": {
+          "query_bytes": 31,
+          "sources": {
+            "wrappers.response.Response.get_wsgi_response": 882,
+            "test.TestResponse.__init__": 420,
+            "wrappers.response.Response.get_app_iter": 1042,
+            "utils.header_property.lookup": 85
+          }
+        },
+        "prose": {
+          "query_bytes": 263,
+          "sources": {
+            "wrappers.response.Response.get_wsgi_response": 882,
+            "test.TestResponse.__init__": 420,
+            "wrappers.response.Response._process_range_request": 1899,
+            "wrappers.request.Request.from_values": 1052
+          }
+        },
+        "block": {
+          "query_bytes": 217,
+          "sources": {
+            "test.Client.post": 196,
+            "test.TestResponse.__init__": 420,
+            "wrappers.response.Response.get_wsgi_response": 882,
+            "sansio.request.Request.__init__": 1345
+          }
+        },
+        "both": {
+          "query_bytes": 449,
+          "sources": {
+            "test.TestResponse.__init__": 420,
+            "wrappers.response.Response.get_wsgi_response": 882,
+            "sansio.request.Request.content_length": 482,
+            "wrappers.response.Response._process_range_request": 1899
+          }
+        },
+        "fusion": {
+          "query_bytes": 449,
+          "sources": {
+            "sansio.request.Request.content_length": 482,
+            "test.TestResponse.__init__": 420,
+            "wrappers.response.Response.make_conditional": 3604,
+            "utils.header_property.lookup": 85
+          }
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 3065,
+      "arms": {
+        "title": {
+          "query_bytes": 89,
+          "sources": {
+            "serving.DechunkedInput.read_chunk_len": 343,
+            "serving.DechunkedInput.readinto": 1797,
+            "wsgi._RangeWrapper._next": 531,
+            "wsgi._RangeWrapper.__next__": 167
+          }
+        },
+        "prose": {
+          "query_bytes": 534,
+          "sources": {
+            "wrappers.request.Request._get_file_stream": 1442,
+            "exceptions.abort": 507,
+            "_reloader._iter_module_paths": 666,
+            "wrappers.response.Response.from_app": 898
+          }
+        },
+        "block": {
+          "query_bytes": 360,
+          "sources": {
+            "serving.DechunkedInput.read_chunk_len": 343,
+            "serving.DechunkedInput.readinto": 1797,
+            "wsgi._RangeWrapper._next": 531,
+            "wsgi._RangeWrapper.__next__": 167
+          }
+        },
+        "both": {
+          "query_bytes": 805,
+          "sources": {
+            "wrappers.request.Request._get_file_stream": 1442,
+            "exceptions.abort": 507,
+            "_reloader._iter_module_paths": 666,
+            "wrappers.response.Response.from_app": 898
+          }
+        },
+        "fusion": {
+          "query_bytes": 805,
+          "sources": {
+            "wrappers.request.Request.from_values": 1052,
+            "serving.DechunkedInput.read_chunk_len": 343,
+            "wrappers.request.Request._get_file_stream": 1442,
+            "serving.DechunkedInput.readinto": 1797
+          }
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 3127,
+      "arms": {
+        "title": {
+          "query_bytes": 59,
+          "sources": {
+            "datastructures.auth.WWWAuthenticate.from_header": 679,
+            "sansio.response.Response.www_authenticate": 136,
+            "datastructures.auth.WWWAuthenticate.to_header": 707,
+            "exceptions.Unauthorized.get_headers": 361
+          }
+        },
+        "prose": {
+          "query_bytes": 663,
+          "sources": {
+            "datastructures.auth.WWWAuthenticate.from_header": 679,
+            "wrappers.response.Response.make_conditional": 3604,
+            "datastructures.auth.Authorization.from_header": 969,
+            "testapp.test_app": 2120
+          }
+        },
+        "block": {
+          "query_bytes": 149,
+          "sources": {
+            "datastructures.auth.Authorization.__init__": 686,
+            "datastructures.auth.WWWAuthenticate.from_header": 679,
+            "sansio.response.Response.www_authenticate": 136,
+            "datastructures.auth.WWWAuthenticate.to_header": 707
+          }
+        },
+        "both": {
+          "query_bytes": 753,
+          "sources": {
+            "datastructures.auth.WWWAuthenticate.from_header": 679,
+            "datastructures.auth.Authorization.__init__": 686,
+            "wrappers.response.Response.make_conditional": 3604,
+            "datastructures.auth.Authorization.from_header": 969
+          }
+        },
+        "fusion": {
+          "query_bytes": 753,
+          "sources": {
+            "datastructures.auth.WWWAuthenticate.from_header": 679,
+            "datastructures.auth.WWWAuthenticate.__eq__": 288,
+            "datastructures.auth.Authorization.__init__": 686,
+            "wrappers.response.Response.make_conditional": 3604
+          }
+        }
+      }
+    }
+  ]
+}

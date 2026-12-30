@@ -143,6 +143,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Issue-only localization | [Agentless](https://arxiv.org/abs/2407.01489) · [Protocol](../benchmarks/localization_protocol.md) · [Localization and repairs](../benchmarks/localization.py) |
 | Cross-project code navigation | [Aider repository map](https://aider.chat/docs/repomap.html) · [Protocol](../benchmarks/navigation_protocol.md) · [Symbol and reference comparison](../benchmarks/navigation.py) |
 | Separate location hints | [Protocol](../benchmarks/navigation_protocol.md#separate-location-hints) · [Matched location comparison](../benchmarks/location_hints.py) |
+| Issue descriptions and reproduction excerpts | [Protocol](../benchmarks/issue_context_protocol.md) · [Runner](../benchmarks/issue_context.py) · [Pinned reports](../benchmarks/issue_context_cases.json) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |
