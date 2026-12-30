@@ -362,4 +362,10 @@ Select a run to inspect it. Finish a draft first. **Dismiss** hides that run
 revision across restarts. The run history and pending approvals stay intact.
 These notifications stay inside Argo.
 
+**Alt+Shift+J** opens the next pending question or approval across projects
+in fresh inbox order. Press again to cycle. The shortcut skips automation
+failures and never approves, denies or submits an answer. Leave text fields,
+finish drafts and close dialogs first. A request resolved during navigation
+shows “Request no longer pending”.
+
 ![Requests and automation runs](inbox-light.png)

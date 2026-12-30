@@ -4568,3 +4568,77 @@ by a parser edit at step four and a passing final grade. No regression
 or unnecessary final helper change occurred. The 15.01% estimated cost
 increase exceeds the 10% gate. Keep this benchmark-only. Two selected
 pairs cannot separate timing effects from task differences or variability.
+
+## Earlier repair feedback
+
+[Protocol](checkpoint_protocol.md) · [Runner](early_feedback.py) ·
+[Results](results/early_feedback_20261230.json)
+
+Use `python -m benchmarks.early_feedback --check` for the four sandboxed
+controls. Score with `python -m benchmarks.early_feedback --score benchmarks/results/early_feedback_20261230.json`.
+A fresh live block takes `--live NEW_PATH` and LLM_API_KEY.
+
+Change to three-digit rack labels and a 777 boundary. Budget one public
+test bundle per attempt, with four tool rounds and a possible final
+summary. Automatic checks run when the caller edit succeeds, even if a
+helper edit is still pending. A failure describes the state at that instant.
+
+| DeepSeek V4.1 Flash | Feedback steps | Later edits | Both suites | Sandbox ms for public checks | Estimated CR |
+|---|---|---:|---:|---:|---:|
+| On demand | 3, 3 | 2/2 | 1/2 | 2,456 | 0.024460 |
+| Automatic | 2, 2 | 2/2 | 1/2 | 2,155 | 0.023982 |
+
+Both arms used ten calls and solved only the coupled case. Earlier
+delivery did not improve solves, despite about 2% lower estimated model
+cost. These two pairs do not establish savings or a general timing effect.
+Both single-file attempts changed a correct helper in their final patch.
+The grades do not establish which change caused the failure. Keep the
+behavior experimental.
+
+## Request navigation and CLI allowance
+
+[Protocol](checkpoint_protocol.md) · [Desktop replay](../tests/test_live_workspace.py) ·
+[CLI fixtures](../tests/test_claude_usage.py)
+
+Compare opening Needs you and selecting a row with Alt+Shift+J. The
+desktop replay cycles two simultaneous approvals in different projects,
+injects a stale ID and checks a draft. Count navigation gestures separately
+from confirmation. No measured human speedup is claimed.
+
+Compare plain claude-status (no allowance lookup) with explicit --usage
+on a scripted executable. Only a supported sign-in with valid matching
+control responses should expose utilization. Simulate absent executables,
+timeouts, oversized and malformed replies, rejected commands, wrong IDs,
+API keys, scoped windows and stale resets. No live account results.
+
+## Live worker scheduling
+
+[Protocol](checkpoint_protocol.md) · [Runner](live_checkpoint.py) ·
+[Recorded results](results/live_checkpoint_20261230.json)
+
+Score with `python -m benchmarks.live_checkpoint --score benchmarks/results/live_checkpoint_20261230.json`.
+A new `--live NEW_PATH` uses LLM_API_KEY. Two isolated DeepSeek V4.1
+Flash calls per arm select distinct high-risk modules from the same log.
+The coordinator only merges answers. Static assigns A/B and C/D. In
+peer mode worker two gets the first selected letter, without the risk
+value or model text. All calls run sequentially. No parallel speed claim.
+
+| Strategy | Exact pairs respecting assignment | Duplicate pairs | Invalid reports | Tokens | Estimated CR |
+|---|---:|---:|---:|---:|---:|
+| Coordinator only | 0/3 | 3 | 0 | 750 | 0.000973 |
+| Static split | 1/3 | 0 | 1 | 714 | 0.000932 |
+| Peer checkpoint | 2/3 | 0 | 0 | 744 | 0.000966 |
+
+The peer arm cleared the prespecified expansion gate. Interpretation
+depends on role compliance. Two of three cases intentionally put both
+correct answers on one side of the static split. Static workers returned
+the correct pair in case 1 (zero-based) by violating that partition.
+Ignoring the assignment, static and peer both returned 2/3 correct pairs.
+On the final case all arms used A's obsolete risk 83 from r9 instead of
+17 from r11. Coordination cannot guarantee valid evidence.
+
+Keep this a scheduling pilot. Next compare an unrestricted ranked split
+(first and second highest) and a single caller under the same total
+budget. Report coverage separately from role compliance and verify
+revision provenance before sharing. These three synthetic selections do
+not establish a benefit for general coding tasks.

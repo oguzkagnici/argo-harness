@@ -252,6 +252,9 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.uncheck("#progress-rows")
     await page.click("#close-settings")
     await page.fill("textarea", "private draft")
+    await page.locator("#inbox").focus()
+    await page.keyboard.press("Alt+Shift+j")
+    assert await page.input_value("textarea") == "private draft"
     await page.fill("#search", "private query")
     await page.click("#add-project")
     await page.fill("#project-name", "Argo release")
@@ -307,6 +310,23 @@ async def exercise_controls(browser, address, q, effects, server):
     await page.click("[data-tab=approvals]")
     await page.get_by_text("Confirm report output").wait_for()
     assert "Confirm write" not in await page.content()
+    # Two simultaneous decisions, one in a different project. Navigate both ways without acting.
+    await page.keyboard.press("Alt+Shift+j")
+    await page.get_by_text("Confirm write").wait_for()
+    assert await page.input_value("#project") == project
+    await page.keyboard.press("Alt+Shift+j")
+    await page.get_by_text("Confirm report output").wait_for()
+    assert await page.input_value("#project") == ""
+    assert effects == ["Write notes"]
+    # A request can disappear after the inbox snapshot. Do not substitute the live one.
+    async def stale_inbox(route):
+        await route.fulfill(json={"count": 1, "items": [{"id": "expired", "project": ""}]})
+
+    await page.route("**/v1/inbox", stale_inbox)
+    await page.keyboard.press("Alt+Shift+j")
+    await page.get_by_text("Request no longer pending").wait_for()
+    assert not await page.get_by_role("button", name="Review request").count()
+    await page.unroute("**/v1/inbox", stale_inbox)
     await page.click("#inbox")
     await page.locator("#decisions button", has_text="Argo release").click()
     assert "model-one" in await page.inner_text("#billing")

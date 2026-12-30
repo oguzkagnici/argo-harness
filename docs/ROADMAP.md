@@ -86,18 +86,23 @@ passed offline controls and a scripted rate-limit stop. After two
 interruptions, a separate baseline solved both port and neither label
 task. [Contract diagnostics](../benchmarks/README.md#label-contract-verification)
 isolated non-ASCII letters. Extra checks recovered one repair but missed
-the cost gate. Next test earlier feedback at fixed model and sandbox
-budgets on fresh cases, with one edit still available.
+the cost gate. [Earlier feedback](../benchmarks/README.md#earlier-repair-feedback)
+moved verification from step three to two but tied at 1/2. Both failed
+attempts touched a correct helper. Next isolate scope errors on fresh cases.
 
 [Desktop progress rows](MOONSHIP.md#desktop-attention) are opt-in.
 [Session summary reuse](../benchmarks/README.md#sidebar-refresh-and-desktop-progress)
-reduced warm refresh cost on long histories. Next measure human selection
-time, simultaneous requests and cold-start cost before wider rollout.
+reduced warm refresh cost on long histories. [Next-request navigation](gui/README.md#worker-health-and-notifications)
+cycles pending decisions across projects. Next measure human selection
+time and cold-start cost before wider rollout.
 
 [Checkpoint replay](../benchmarks/README.md#worker-evidence-replay)
 reduced duplicate checks. A complete sequential checklist covered more.
-Next compare static assignments against mid-run discoveries on dependent
-repairs, then test memory synthesis with held-out readers. Keep Claude CLI usage discovery behind compatibility tests.
+[Live scheduling](../benchmarks/README.md#live-worker-scheduling)
+removed duplicates with one peer ID. Static tied on raw answers when
+an assignment violation was ignored. Compare ranked assignments and a
+single worker before testing dependent repairs and memory synthesis. The [Claude CLI usage preview](SUBSCRIPTIONS.md#read-only-usage-preview)
+needs signed-in compatibility checks before any routing use.
 See [Moonship, Letta and runtime decisions](MOONSHIP.md).
 
 Measure human accuracy in tracing

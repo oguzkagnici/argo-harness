@@ -2319,3 +2319,18 @@ An additional public check detected both failures, but only one worker
 still had an edit available and estimated cost rose 15.01%. The trial
 missed its 10% gate. Next compare feedback returned alongside a completed
 edit with on-demand checks, charging all sandbox work and model usage.
+
+## 2026-12-30 · Feedback timing, module selection and operator controls
+
+[Automatic feedback](../benchmarks/README.md#earlier-repair-feedback)
+arrived one step sooner and tied on repairs. Keep it experimental.
+[Live peer selection](../benchmarks/README.md#live-worker-scheduling)
+avoided all duplicate selections but tied static splitting on raw correct
+pairs. Static split violations explain the difference under role-aware
+grading. Require a ranked assignment comparator before enabling messaging.
+
+Following [Moonship](MOONSHIP.md), expose a read-only opt-in Claude Code
+usage preview with no routing changes. [Scripted controls and desktop
+replay](../benchmarks/README.md#request-navigation-and-cli-allowance)
+cover a conservative subset of windows and a shortcut that navigates
+without acting. Keep the normal inbox available for explicit selection.

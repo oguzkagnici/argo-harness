@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-30. The offline suite covers **762 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-30. The offline suite covers **779 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -73,6 +73,9 @@ solved 2/4. The budget gate ruled out a reminder arm.
 improved two selected label repairs from 0/2 to 1/2 at 15.01% higher
 estimated cost. [Peer replay](../benchmarks/README.md#worker-evidence-replay)
 cut duplicate probes but trailed a fixed checklist. Both remain experiments.
+[Earlier feedback](../benchmarks/README.md#earlier-repair-feedback) tied
+on fresh repairs. [Live worker selection](../benchmarks/README.md#live-worker-scheduling)
+improved assignment-compliant coverage with no duplicates on three cases.
 
 [Desktop progress rows](gui/README.md) are available in Appearance as a preview.
 The [session monitor](../benchmarks/README.md#sidebar-refresh-and-desktop-progress)
@@ -125,7 +128,9 @@ The [local ACP editor agent](ACP.md) passed a live text turn through Evren.
 Real IDE support still needs verification. The sidebar links tool approvals
 to sessions. [Handoff lookup](OPERATIONS.md#supervisor-continuity) searches
 recorded evidence in the same session. The [Claude Code login preflight](SUBSCRIPTIONS.md#oh-my-pi-claude-source-review)
-uses the installed CLI and has fixture coverage only.
+uses the installed CLI. The optional [usage preview](SUBSCRIPTIONS.md#read-only-usage-preview)
+has scripted coverage only. Alt+Shift+J cycles pending questions and
+approvals across projects without answering them.
 
 ## Core harness
 

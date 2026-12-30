@@ -1331,11 +1331,15 @@ def acp_stdio(workspace: Path = typer.Option(..., "--workspace", exists=True, fi
 
 
 @app.command("claude-status")
-def claude_status(workspace: Path = typer.Option(Path("."), "--workspace", exists=True, file_okay=False)):
+def claude_status(workspace: Path = typer.Option(Path("."), "--workspace", exists=True, file_okay=False),
+                  usage: bool = typer.Option(False, "--usage", help="Probe Claude Code plan windows (preview).")):
     """Check the Claude CLI authentication method without sending a prompt."""
     from .external import ExternalError, claude_auth_method
     try:
-        typer.echo(json.dumps({"auth_method": claude_auth_method(workspace), "allowance": None}))
+        from .claude_usage import probe
+        method = claude_auth_method(workspace)
+        allowance = asyncio.run(probe()) if usage and method == "claude.ai" else None
+        typer.echo(json.dumps({"auth_method": method, "allowance": allowance}))
     except ExternalError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None

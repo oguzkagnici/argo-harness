@@ -178,6 +178,27 @@ the guarded external command exited 1 before sending the synthetic prompt.
 The positive `claude.ai` path remains fixture-only. No signed-in subscription
 or real balance was tested.
 
+### Read-only usage preview
+
+Run `argo claude-status --usage` to request current overall usage windows.
+The default command still performs only the authentication preflight.
+For `claude.ai` only, the preview starts a separate nonpersistent Claude
+Code process in an empty directory, restricts settings and MCP configuration,
+and sends initialize and get_usage control requests. The installed CLI
+owns authentication and may contact its service. Argo sends no user prompt
+and does not store the control responses.
+
+A supported window contains `used_percent` and `resets_at` under
+`allowance.five_hour` or `allowance.weekly`. A missing window or null
+allowance means unknown. An unavailable authentication preflight still
+exits with an error. No model-specific windows, plan identity or extra
+spending are exposed. Do not infer guaranteed capacity or billing from
+these observations. They do not affect routing.
+
+The control protocol is version-sensitive. See the [Moonship source
+review](MOONSHIP.md#claude-connection) and [scripted checks](../tests/test_claude_usage.py).
+Signed-in usage has not been tested.
+
 ## Oh My Pi account integration inventory
 
 Audit of `can1357/oh-my-pi` `packages/catalog/src/compat/rules/auth/` (119 rule

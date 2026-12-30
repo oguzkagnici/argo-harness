@@ -690,23 +690,49 @@ function displayInbox(items, failures) {
   }
   $("inbox-message").textContent = items.length || failures.length ? "" : "All caught up";
 }
-async function refreshInbox(countOnly = false, dismiss = null) {
+function jumpBlocked() {
+  return $("inbox").hidden || document.hidden || input.value || $("answer")?.value ||
+    document.querySelector("dialog[open]") || document.activeElement?.isContentEditable ||
+    document.activeElement?.closest("input,textarea,select");
+}
+document.addEventListener("keydown", event => {
+  if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || event.code !== "KeyJ" ||
+      event.repeat || event.isComposing || jumpBlocked()) return;
+  event.preventDefault();
+  refreshInbox(false, null, true);
+});
+async function refreshInbox(countOnly = false, dismiss = null, jump = false) {
+  const origin = request;
   if (countOnly && (!countEnabled || inboxRequest || document.hidden || $("attention").open)) return;
   inboxRequest?.abort();
   const current = inboxRequest = new AbortController();
   const timer = setTimeout(() => current.abort(), 10000);
   try {
-    if (!countOnly) $("inbox-message").textContent = dismiss ? "Dismissing…" : "Loading…";
+    if (!countOnly && !jump) $("inbox-message").textContent = dismiss ? "Dismissing…" : "Loading…";
     if (dismiss) await api("inbox/" + encodeURIComponent(dismiss.id) + "/dismiss", current.signal,
       {updated_at:dismiss.updated_at});
     const data = await get(countOnly ? "inbox?count_only=true" : "inbox", current.signal);
     if (current !== inboxRequest) return;
     inboxCount(data.count);
+    if (jump) {
+      if (origin !== request || jumpBlocked()) return;
+      const items = data.items;
+      if (!items.length) return notice("No pending requests.");
+      const index = items.findIndex(r => tab === "approvals" && r.project === project && r.id === id);
+      const next = items[(index + 1) % items.length];
+      if (next.id && typeof next.project === "string") {
+        switchProject(next.project, "approvals", next.id);
+        $("summary").tabIndex = -1;
+        $("summary").focus();
+      }
+      return;
+    }
     if (!countOnly && $("attention").open) displayInbox(data.items, data.failures || []);
   } catch (error) {
     if (current !== inboxRequest) return;
     if (error.message === "401") return lock();
     inboxCount(0);
+    if (jump) return notice("Could not check pending requests.");
     if (!countOnly) $("inbox-message").textContent = "Refresh to check the latest inbox state.";
   } finally {
     clearTimeout(timer);
