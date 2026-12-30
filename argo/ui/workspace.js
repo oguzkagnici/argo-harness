@@ -335,13 +335,12 @@ function workerMap(graph, nodes, team, current) {
       }
       lanes.push(ready);
     }
-    const width = 164, height = 72, step = width + 34, pitch = height + 12;
+    const height = 72, pitch = height + 12;
     const longLinks = [...byId.values()].some(r => r.parents.some(k => r.column - byId.get(k).column > 1));
     const top = longLinks ? 30 : 10;
     const rows = Math.max(...lanes.map(lane => lane.length));
     const viewport = add(panel, "div", "", "map-scroll");
     const scene = add(viewport, "div", "", "map-scene");
-    scene.style.width = (lanes.length-1)*step + width + 20 + "px";
     scene.style.height = rows*pitch + top - 2 + "px";
     const ns = "http://www.w3.org/2000/svg";
     const links = document.createElementNS(ns, "svg");
@@ -351,16 +350,15 @@ function workerMap(graph, nodes, team, current) {
     for (const lane of lanes) {
       for (const [i, r] of lane.entries()) {
         const {node, parents} = r;
-        r.x = 10 + r.column*step;
         r.y = top + (i + (rows-lane.length)/2)*pitch;
         const blocked = !team && node.status === "pending" && parents.some(k => byId.get(k).node.status !== "done");
         const state = blocked ? "Blocked" : label(node.status);
         const button = add(scene, "button", "", "map-node");
         button.dataset.node = node.id;
         button.dataset.state = blocked ? "blocked" : node.status;
-        button.style.left = r.x + "px";
+        r.button = button;
         button.style.top = r.y + "px";
-        button.style.width = width + "px";
+        button.style.width = "max-content";
         button.style.height = height + "px";
         button.setAttribute("aria-current", String(node.id === current));
         const title = node.title || node.id;
@@ -379,20 +377,32 @@ function workerMap(graph, nodes, team, current) {
         button.title = [title, state, relation, cost].filter(Boolean).join("\n");
         button.setAttribute("aria-label", button.title);
         button.onclick = () => select("goals", node.id);
-        for (const key of parents) {
-          const from = byId.get(key);
-          const edge = document.createElementNS(ns, "path");
-          const x = from.x + width, y = from.y + height/2, end = r.y + height/2;
-          // Route skipped stages above their cards instead of drawing through a task.
-          const route = r.column - from.column > 1 ?
-            `C${x+17} ${y} ${x+17} ${y} ${x+17} ${y-14} V24 Q${x+17} 10 ${x+31} 10 H${r.x-31} Q${r.x-17} 10 ${r.x-17} 24 V${end-14} Q${r.x-17} ${end} ${r.x} ${end}` :
-            `C${x+25} ${y} ${r.x-25} ${end} ${r.x} ${end}`;
-          edge.setAttribute("d", `M${x} ${y} ${route}`);
-          edge.dataset.from = key;
-          edge.dataset.to = node.id;
-          links.append(edge);
-          edges.push(edge);
-        }
+      }
+    }
+    // Measure all intrinsic widths in one layout pass. Long titles remain available on focus.
+    const cards = [...byId.values()];
+    const width = Math.min(240, Math.max(164, ...cards.map(r => r.button.offsetWidth + 2)));
+    const step = width + 34;
+    scene.style.width = (lanes.length-1)*step + width + 20 + "px";
+    for (const r of cards) {
+      r.x = 10 + r.column*step;
+      r.button.style.width = width + "px";
+      r.button.style.left = r.x + "px";
+    }
+    for (const r of cards) {
+      for (const key of r.parents) {
+        const from = byId.get(key);
+        const edge = document.createElementNS(ns, "path");
+        const x = from.x + width, y = from.y + height/2, end = r.y + height/2;
+        // Route skipped stages above their cards instead of drawing through a task.
+        const route = r.column - from.column > 1 ?
+          `C${x+17} ${y} ${x+17} ${y} ${x+17} ${y-14} V24 Q${x+17} 10 ${x+31} 10 H${r.x-31} Q${r.x-17} 10 ${r.x-17} 24 V${end-14} Q${r.x-17} ${end} ${r.x} ${end}` :
+          `C${x+25} ${y} ${r.x-25} ${end} ${r.x} ${end}`;
+        edge.setAttribute("d", `M${x} ${y} ${route}`);
+        edge.dataset.from = key;
+        edge.dataset.to = r.node.id;
+        links.append(edge);
+        edges.push(edge);
       }
     }
     function highlight() {

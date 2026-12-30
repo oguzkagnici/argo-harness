@@ -54,11 +54,15 @@ async def exercise(page, mission, result, theme, capture):
         assert "$0.02000" in await target.inner_text()
         assert "Pending" in await panel.locator('[data-node=d]').inner_text()
         result["updated"] = True
+        # Exercise wider glyph metrics even on systems whose default font fits.
+        await page.add_style_tag(content=".map-node { letter-spacing: 2px }")
         tasks[-1]["needs"].append("a")
         await page.evaluate("""mission => {
           const row = {...mission.nodes.at(-1), mission};
           renderGoal({goal:row},row)
         }""", mission)
+        assert await panel.locator(".map-node span").evaluate_all(
+            "els => els.every(e => e.scrollWidth <= e.clientWidth + 1)")
         assert "V24" in await panel.locator('path[data-from="a"][data-to="f"]').get_attribute("d")
         await target.press("Enter")
     else:
