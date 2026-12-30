@@ -49,3 +49,12 @@ criteria and order. Record numeric HTTP status when available.
 Do not retry individual calls. Keep total attempts including the
 interruption within 40. Start the reminder block only if eligible
 and at least 20 calls remain. A second interruption ends this pilot.
+
+## Independent rerun after 0112181
+
+Use a fresh baseline file and the unchanged ad47a4d scoring protocol.
+Exclude both earlier interruptions. One block only, no retries, stop
+on the first interruption. Cap this run at 37 calls, including at most
+20 for a reversed reminder block only if the original qualification
+criteria hold and the baseline used at most 17. Check scripted rate
+limiting and the sandbox controls before spending. No default changes.

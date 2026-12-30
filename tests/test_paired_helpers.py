@@ -76,3 +76,23 @@ def test_check_excludes_hidden_suite_from_visible(monkeypatch):
 
     monkeypatch.setattr(b.tr, "grade", fake)
     assert b.check(b.PORT.files(True), b.PORT) == 1
+
+
+def test_rate_limit_preserves_partial_block_and_stops(monkeypatch, tmp_path):
+    import asyncio
+    import json
+
+    seen = []
+
+    async def limited(root, case, arm):
+        seen.append(case.symbol)
+        return dict(case=case.symbol, arm=arm, error="LLMError", http_status=429, calls=[])
+
+    monkeypatch.setattr(b, "attempt", limited)
+    path = tmp_path / "limited.json"
+    asyncio.run(b.live(path))
+    assert seen == ["port_single"]
+    data = json.loads(path.read_text())
+    assert data["rows"][0]["http_status"] == 429
+    with pytest.raises(ValueError, match="Incomplete"):
+        b.summarize(data)
