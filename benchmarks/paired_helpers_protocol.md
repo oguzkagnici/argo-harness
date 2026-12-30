@@ -39,3 +39,13 @@ with earlier trials. For a larger study require an additional solution,
 no regressions, no extra unnecessary helper changes or premature edits
 and at most 10% more estimated cost. Fixed block order and one attempt
 per case cannot justify changing defaults.
+
+## Interrupted first block
+
+After two completed calls and one provider failure, the original
+block ended without a grade. Preserve the incomplete record, exclude
+it from scoring and start one new whole baseline under the same
+criteria and order. Record numeric HTTP status when available.
+Do not retry individual calls. Keep total attempts including the
+interruption within 40. Start the reminder block only if eligible
+and at least 20 calls remain. A second interruption ends this pilot.
