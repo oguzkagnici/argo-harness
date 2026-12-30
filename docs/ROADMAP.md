@@ -100,8 +100,16 @@ time and cold-start cost before wider rollout.
 reduced duplicate checks. A complete sequential checklist covered more.
 [Live scheduling](../benchmarks/README.md#live-worker-scheduling)
 removed duplicates with one peer ID. Static tied on raw answers when
-an assignment violation was ignored. Compare ranked assignments and a
-single worker before testing dependent repairs and memory synthesis. The [Claude CLI usage preview](SUBSCRIPTIONS.md#read-only-usage-preview)
+an assignment violation was ignored. [Ranked assignments, single and peer](../benchmarks/README.md#ranked-selection)
+all missed the correct pair on three fresh logs. Next compare raw logs,
+latest-valid projections and deterministic ranking with balanced stale
+and unchanged leaders before dependent repairs and memory synthesis.
+
+The [worker map](gui/README.md#mission-view) shows live prerequisites,
+delegation and known worker estimates. Measure blocker selection time and
+wide-graph readability. Reserve message edges for recorded exchanges.
+
+The [Claude CLI usage preview](SUBSCRIPTIONS.md#read-only-usage-preview)
 needs signed-in compatibility checks before any routing use.
 See [Moonship, Letta and runtime decisions](MOONSHIP.md).
 

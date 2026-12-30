@@ -99,6 +99,23 @@ card to inspect the blocker. Hover or focus highlights all direct inputs. A dele
 its children together. Choose a card to inspect that goal. **Needs attention**
 links to failed, interrupted and approval-blocked workers.
 
+Expand **Dependency map** above the cards to follow prerequisites from
+left to right. The **Delegation map** shows a parent and its assigned
+children. Lines show declared relationships. Peer messages are experimental
+and do not appear here. Focus a task with Tab to highlight its links, then
+press Enter to open the goal. Use the internal scroll area for larger teams.
+The map follows incoming goal snapshots and keeps the focused worker by ID.
+
+Each task shows the sum of its known model estimates. **Partial** excludes
+unpriced models. **Price unknown** means no recorded model has a price.
+**No usage data** means no usage was available to this view. Inspect the
+cards for per-model detail. A shared session can appear under multiple
+tasks, so adding the displayed estimates may double-count usage.
+
+![Desktop dependency map using synthetic release tasks](worker-map-light.png)
+
+[Dark appearance](worker-map-dark.png) · [Map replay](../../benchmarks/README.md#desktop-worker-map)
+
 **Session** opens an available conversation. **Review** opens a single
 pending approval without deciding it. A removed request cannot redirect to
 a different one. Specialist conversations stay private. A worker without

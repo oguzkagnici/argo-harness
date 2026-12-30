@@ -1,0 +1,234 @@
+{
+  "protocol": "a4300bd",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "case": 0,
+      "arm": "single",
+      "calls": [
+        {
+          "prompt": 108,
+          "completion": 16,
+          "reports": [
+            [
+              "C",
+              12,
+              34
+            ],
+            [
+              "A",
+              13,
+              81
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": 0,
+      "arm": "ranked",
+      "calls": [
+        {
+          "prompt": 103,
+          "completion": 9,
+          "reports": [
+            [
+              "C",
+              9,
+              92
+            ]
+          ]
+        },
+        {
+          "prompt": 104,
+          "completion": 9,
+          "reports": [
+            [
+              "A",
+              13,
+              81
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": 0,
+      "arm": "peer",
+      "calls": [
+        {
+          "prompt": 105,
+          "completion": 9,
+          "reports": [
+            [
+              "C",
+              12,
+              34
+            ]
+          ]
+        },
+        {
+          "prompt": 110,
+          "completion": 9,
+          "reports": [
+            [
+              "A",
+              13,
+              81
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "arm": "ranked",
+      "calls": [
+        {
+          "prompt": 103,
+          "completion": 30,
+          "reports": null
+        },
+        {
+          "prompt": 104,
+          "completion": 9,
+          "reports": [
+            [
+              "B",
+              11,
+              15
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "arm": "peer",
+      "calls": [
+        {
+          "prompt": 105,
+          "completion": 9,
+          "reports": [
+            [
+              "B",
+              11,
+              15
+            ]
+          ]
+        },
+        {
+          "prompt": 110,
+          "completion": 9,
+          "reports": [
+            [
+              "C",
+              6,
+              77
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "arm": "single",
+      "calls": [
+        {
+          "prompt": 108,
+          "completion": 16,
+          "reports": [
+            [
+              "D",
+              14,
+              71
+            ],
+            [
+              "B",
+              11,
+              15
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "arm": "peer",
+      "calls": [
+        {
+          "prompt": 112,
+          "completion": 9,
+          "reports": [
+            [
+              "A",
+              14,
+              23
+            ]
+          ]
+        },
+        {
+          "prompt": 117,
+          "completion": 9,
+          "reports": [
+            [
+              "B",
+              10,
+              60
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "arm": "single",
+      "calls": [
+        {
+          "prompt": 115,
+          "completion": 16,
+          "reports": [
+            [
+              "A",
+              14,
+              23
+            ],
+            [
+              "D",
+              17,
+              84
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "arm": "ranked",
+      "calls": [
+        {
+          "prompt": 110,
+          "completion": 9,
+          "reports": [
+            [
+              "A",
+              14,
+              23
+            ]
+          ]
+        },
+        {
+          "prompt": 111,
+          "completion": 9,
+          "reports": [
+            [
+              "D",
+              17,
+              84
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

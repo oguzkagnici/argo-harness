@@ -1,0 +1,106 @@
+[
+  {
+    "version": "ec348f9",
+    "width": 960,
+    "posts": [],
+    "theme": "light",
+    "cards": 6
+  },
+  {
+    "version": "ec348f9",
+    "width": 960,
+    "posts": [],
+    "theme": "dark",
+    "cards": 6
+  },
+  {
+    "version": "ec348f9",
+    "width": 1360,
+    "posts": [],
+    "theme": "light",
+    "cards": 6
+  },
+  {
+    "version": "ec348f9",
+    "width": 1360,
+    "posts": [],
+    "theme": "dark",
+    "cards": 6
+  },
+  {
+    "version": "working",
+    "width": 960,
+    "posts": [],
+    "theme": "light",
+    "cards": 6,
+    "links": 6,
+    "updated": true,
+    "delegated": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "a",
+        "c"
+      ]
+    ]
+  },
+  {
+    "version": "working",
+    "width": 960,
+    "posts": [],
+    "theme": "dark",
+    "cards": 6,
+    "links": 6,
+    "updated": true,
+    "delegated": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "a",
+        "c"
+      ]
+    ]
+  },
+  {
+    "version": "working",
+    "width": 1360,
+    "posts": [],
+    "theme": "light",
+    "cards": 6,
+    "links": 6,
+    "updated": true,
+    "delegated": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "a",
+        "c"
+      ]
+    ]
+  },
+  {
+    "version": "working",
+    "width": 1360,
+    "posts": [],
+    "theme": "dark",
+    "cards": 6,
+    "links": 6,
+    "updated": true,
+    "delegated": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "a",
+        "c"
+      ]
+    ]
+  }
+]

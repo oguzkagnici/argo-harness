@@ -4642,3 +4642,63 @@ Keep this a scheduling pilot. Next compare an unrestricted ranked split
 budget. Report coverage separately from role compliance and verify
 revision provenance before sharing. These three synthetic selections do
 not establish a benefit for general coding tasks.
+
+## Desktop worker map
+
+[Protocol](ranked_protocol.md) · [Browser replay](worker_map.py) ·
+[Results](results/worker_map_20261230.json) · [Screenshots](../docs/gui/README.md#mission-view)
+
+Run `python -m benchmarks.worker_map` with Chromium and git revision
+ec348f9 available. Use `--capture DIR` with an existing directory for
+desktop screenshots. The offline tests exercise the current assets only.
+
+The original cards and the collapsible map both opened the intended goal
+on the same six-task release fixture at 960 and 1360 pixels in both
+appearances. All four map replays matched six declared dependencies,
+two separate parent-child links and an added cross-stage link. During a
+snapshot refresh the selected worker kept keyboard focus while its cost
+and downstream status changed. Checks cover missing and partial prices,
+row layout and page overflow. No mutating requests occurred.
+
+This measures rendering and target identity. It does not establish that
+people find blockers faster or that large graphs are easier to follow.
+Keep the overview collapsed by default.
+
+## Ranked selection
+
+[Protocol](ranked_protocol.md) · [Runner](ranked_selection.py) ·
+[Results](results/ranked_selection_20261230.json)
+
+Use `python -m benchmarks.ranked_selection --score benchmarks/results/ranked_selection_20261230.json`.
+A new `--live NEW_PATH` uses LLM_API_KEY. Three synthetic release logs
+compare one worker returning the two highest risks with a pair assigned
+ranks or a pair sharing one verified selection. Each arm has 320 total
+completion tokens per case. All workers get the full log. The peer relay
+checks the reported module, active revision and risk, sharing only a
+module letter. It cannot establish that the chosen risk ranks highest.
+
+Exact coverage requires both latest active triples regardless of order.
+Ordered coverage additionally requires descending risk. Invalid evidence
+includes missing or malformed reports, stale revisions and incorrect
+values. The two-worker runs are sequential and pay for two prompts.
+
+| DeepSeek V4.1 Flash | Exact pairs | Invalid reports | Duplicates | Tokens | Estimated CR |
+|---|---:|---:|---:|---:|---:|
+| Single | 0/3 | 0 | 0 | 379 | 0.000593 |
+| Ranked | 0/3 | 2 | 0 | 710 | 0.001060 |
+| Peer | 0/3 | 0 | 0 | 713 | 0.000992 |
+
+No arm met the expansion criterion. Ranked returned one superseded record
+and one unusable response. There were no duplicates, so avoiding overlap
+alone could not solve these cases.
+
+**Post hoc diagnostic.** The highest non-void historical risk belonged
+to C, B and A respectively. None belonged in the corresponding current
+top two. All nine arm/case results nevertheless included that module,
+eight with its current triple. The task checks whether a worker ranks
+current evidence, as well as whether the evidence itself is valid.
+The pattern is consistent with outdated values influencing selection.
+It does not reveal the workers' reasoning. All three fixtures include
+the same type of distractor. A follow-up should balance stale leaders
+against unchanged leaders and compare raw logs with a deterministic
+latest-valid projection, keeping a direct software ranking baseline.

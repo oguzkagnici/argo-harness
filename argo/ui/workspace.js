@@ -310,6 +310,103 @@ function renderBlockers(graph, nodes, current) {
   }
 }
 
+// Only declared prerequisites or parent-child assignments belong on this map.
+function workerMap(graph, nodes, team, current) {
+  if (nodes.length < 2) return;
+  const byId = new Map(nodes.map((node, i) => [node.id, {
+    node, number:i+1, parents:team ? (i ? [nodes[0].id] : []) : node.needs
+  }]));
+  if (byId.size !== nodes.length) return;
+  const panel = add(graph, "details", "", "worker-map");
+  const toggle = add(panel, "summary", team ? "Delegation map" : "Dependency map");
+  toggle.title = "Open a task from the map";
+  function build() {
+    if (panel.childElementCount > 1) return;
+    const lanes = [], pending = new Set(byId.values());
+    while (pending.size) {
+      const ready = [...pending].filter(r => r.parents.every(k => byId.get(k)?.column != null));
+      if (!ready.length) {
+        add(panel, "small", "Map unavailable · incomplete or circular dependencies");
+        return;
+      }
+      for (const r of ready) {
+        r.column = lanes.length;
+        pending.delete(r);
+      }
+      lanes.push(ready);
+    }
+    const width = 164, height = 72, step = width + 34, pitch = height + 12;
+    const longLinks = [...byId.values()].some(r => r.parents.some(k => r.column - byId.get(k).column > 1));
+    const top = longLinks ? 30 : 10;
+    const rows = Math.max(...lanes.map(lane => lane.length));
+    const viewport = add(panel, "div", "", "map-scroll");
+    const scene = add(viewport, "div", "", "map-scene");
+    scene.style.width = (lanes.length-1)*step + width + 20 + "px";
+    scene.style.height = rows*pitch + top - 2 + "px";
+    const ns = "http://www.w3.org/2000/svg";
+    const links = document.createElementNS(ns, "svg");
+    links.setAttribute("aria-hidden", "true");
+    scene.append(links);
+    const edges = [];
+    for (const lane of lanes) {
+      for (const [i, r] of lane.entries()) {
+        const {node, parents} = r;
+        r.x = 10 + r.column*step;
+        r.y = top + (i + (rows-lane.length)/2)*pitch;
+        const blocked = !team && node.status === "pending" && parents.some(k => byId.get(k).node.status !== "done");
+        const state = blocked ? "Blocked" : label(node.status);
+        const button = add(scene, "button", "", "map-node");
+        button.dataset.node = node.id;
+        button.dataset.state = blocked ? "blocked" : node.status;
+        button.style.left = r.x + "px";
+        button.style.top = r.y + "px";
+        button.style.width = width + "px";
+        button.style.height = height + "px";
+        button.setAttribute("aria-current", String(node.id === current));
+        const title = node.title || node.id;
+        const role = team ? (parents.length ? "Child" : "Parent") : "#" + r.number;
+        add(button, "small", role + " · " + state, "map-phase");
+        add(button, "span", title);
+        const costs = (node.usage || []).map(item => item.estimated_usd);
+        const priced = costs.filter(n => Number.isFinite(n) && n >= 0);
+        const total = priced.reduce((a,b) => a+b, 0);
+        const amount = total > 0 && total < 0.00001 ? "< $0.00001" : "$" + total.toFixed(5);
+        const cost = !costs.length ? "No usage data" : !priced.length ? "Price unknown" :
+          (priced.length === costs.length ? "Est. " : "Partial ") + amount;
+        add(button, "small", cost);
+        const relation = parents.length ? (team ? "Delegated by " : "After ") +
+          parents.map(k => byId.get(k).node.title || k).join(", ") : "";
+        button.title = [title, state, relation, cost].filter(Boolean).join("\n");
+        button.setAttribute("aria-label", button.title);
+        button.onclick = () => select("goals", node.id);
+        for (const key of parents) {
+          const from = byId.get(key);
+          const edge = document.createElementNS(ns, "path");
+          const x = from.x + width, y = from.y + height/2, end = r.y + height/2;
+          // Route skipped stages above their cards instead of drawing through a task.
+          const route = r.column - from.column > 1 ?
+            `C${x+17} ${y} ${x+17} ${y} ${x+17} ${y-14} V24 Q${x+17} 10 ${x+31} 10 H${r.x-31} Q${r.x-17} 10 ${r.x-17} 24 V${end-14} Q${r.x-17} ${end} ${r.x} ${end}` :
+            `C${x+25} ${y} ${r.x-25} ${end} ${r.x} ${end}`;
+          edge.setAttribute("d", `M${x} ${y} ${route}`);
+          edge.dataset.from = key;
+          edge.dataset.to = node.id;
+          links.append(edge);
+          edges.push(edge);
+        }
+      }
+    }
+    function highlight() {
+      const selected = scene.querySelector("button:focus-visible") || scene.querySelector("button:hover");
+      for (const edge of edges) edge.classList.toggle("lit", !!selected &&
+        [edge.dataset.from, edge.dataset.to].includes(selected.dataset.node));
+    }
+    for (const event of ["pointerover","pointerleave","focusin","focusout"]) scene.addEventListener(event, highlight);
+    add(panel, "small", team ? "Parent → delegated work" : "Prerequisite → dependent task");
+  }
+  panel.ontoggle = () => { if (panel.open) build(); };
+  return {panel, build, toggle};
+}
+
 function renderMission(mission, current) {
   const graph = add($("summary"), "section", "");
   graph.id = "mission";
@@ -324,6 +421,7 @@ function renderMission(mission, current) {
   progress.max = nodes.length;
   progress.value = complete;
   progress.setAttribute("aria-label", "Completed tasks");
+  const map = workerMap(graph, nodes, team, current);
   if (!team) renderBlockers(graph, nodes, current);
   const index = new Map(), lanes = [];
   for (const [i, node] of nodes.entries()) {
@@ -398,6 +496,7 @@ function renderMission(mission, current) {
   }
   renderTiming(graph, nodes);
   $("summary").querySelector("h3").before(graph);
+  return map;
 }
 setInterval(() => {
   if ($("timeline")?.open) updateTiming($("timeline"));
@@ -429,6 +528,9 @@ function renderGoal(page, row) {
   const state = g.status === "pending" && reason ? "blocked" : g.status;
   const focus = document.activeElement;
   const timeline = $("timeline");
+  const oldMap = document.querySelector("#mission .worker-map");
+  const viewport = oldMap?.querySelector(".map-scroll");
+  const offset = viewport && [viewport.scrollLeft, viewport.scrollTop];
   const activeGoal = focus.closest("#mission [data-goal]")?.dataset.goal;
   show(row || g, state, {Specialist: g.specialist, Retries: g.attempts,
     "Pause waiting for": label(g.pause_waiting_for), Checkpoint: date(g.checkpoint_at),
@@ -448,7 +550,17 @@ function renderGoal(page, row) {
         ? "blocked" : node.status;
     }
     drawList();
-    renderMission(mission, g.id);
+    const map = renderMission(mission, g.id);
+    if (map && oldMap?.open) {
+      map.panel.open = true;
+      map.build();
+      const scroll = map.panel.querySelector(".map-scroll");
+      if (scroll && offset) scroll.scrollTo(...offset);
+    }
+    if (map && oldMap?.contains(focus)) {
+      const same = [...map.panel.querySelectorAll(".map-node")].find(b => b.dataset.node === focus.dataset.node);
+      (same || map.toggle).focus({preventScroll:true});
+    }
     if (focus.dataset.cause) {
       const same = [...document.querySelectorAll("#mission .cause")].find(b => b.dataset.cause === focus.dataset.cause);
       (same || document.querySelector('#mission .task[aria-current="true"]'))?.focus({preventScroll:true});

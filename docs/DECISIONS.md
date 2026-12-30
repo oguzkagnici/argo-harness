@@ -2334,3 +2334,16 @@ usage preview with no routing changes. [Scripted controls and desktop
 replay](../benchmarks/README.md#request-navigation-and-cli-allowance)
 cover a conservative subset of windows and a shortcut that navigates
 without acting. Keep the normal inbox available for explicit selection.
+
+## 2026-12-30 · Show recorded task links and keep scheduling experimental
+
+The [worker map](../benchmarks/README.md#desktop-worker-map) gives a
+compact alternative to tracing numbered dependencies. Leave it collapsed
+and retain the detailed cards. Label parent-child delegation separately,
+keep unknown pricing visible and omit peer messages until recorded
+exchanges exist.
+
+[Ranked selection](../benchmarks/README.md#ranked-selection) tied at
+zero exact pairs across all three arms. Verifying a module's revision
+and value did not guarantee correct prioritization. No scheduling or
+routing change. Test evidence preparation before adding more workers.
