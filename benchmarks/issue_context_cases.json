@@ -1,0 +1,128 @@
+[
+  {
+    "project": "flask",
+    "issue": 5391,
+    "url": "https://github.com/pallets/flask/issues/5391",
+    "fix": "1af8f95785b85d0937153ee63d504c0b51934d80",
+    "targets": [
+      "cli.SeparatedPathType.convert"
+    ],
+    "sha256": "3aca497b4cb6cf61ba7d21987e33146ecbb33f2f2c5493fd1a8935bd0d6baf74"
+  },
+  {
+    "project": "flask",
+    "issue": 5504,
+    "url": "https://github.com/pallets/flask/issues/5504",
+    "fix": "28d5a4d71824ff5823ae310e3fd014b48b33d583",
+    "targets": [
+      "app.Flask.open_resource",
+      "app.Flask.open_instance_resource",
+      "blueprints.Blueprint.open_resource"
+    ],
+    "sha256": "8b0c613936cc5636cb5a2cd659a60450dc9b3cb88ed08f424477130866a79f99"
+  },
+  {
+    "project": "flask",
+    "issue": 5774,
+    "url": "https://github.com/pallets/flask/issues/5774",
+    "fix": "9822a0351574790cb66c652fcc396ad7aa2b09d8",
+    "targets": [
+      "helpers.stream_with_context"
+    ],
+    "sha256": "1c67d45b8ed7b356814da50912e895d2c660feee9c69fae6d615a232ed227662"
+  },
+  {
+    "project": "flask",
+    "issue": 5786,
+    "url": "https://github.com/pallets/flask/issues/5786",
+    "fix": "53b8f08218796d95764c5252bccd8a50a173a6fb",
+    "targets": [
+      "testing.FlaskClient.open"
+    ],
+    "sha256": "c5ff4322aed1da0b7dd9accffc44ea75915fbe2db9dc0c7103c44c0ef1521e08"
+  },
+  {
+    "project": "jinja",
+    "issue": 1253,
+    "url": "https://github.com/pallets/jinja/issues/1253",
+    "fix": "66587ce989e5a478e0bb165371fa2b9d42b7040f",
+    "targets": [
+      "idtracking.Symbols.branch_update"
+    ],
+    "sha256": "b8773e6d87755270c57b95526e57c5eb17be0f1218ab3277c4202f8634e983cd"
+  },
+  {
+    "project": "jinja",
+    "issue": 1573,
+    "url": "https://github.com/pallets/jinja/issues/1573",
+    "fix": "a150ff749a0347c41e8e353c2ce2063e8f84ab42",
+    "targets": [
+      "compiler.CodeGenerator._filter_test_common",
+      "compiler.CodeGenerator.visit_Call"
+    ],
+    "sha256": "decf47ab5b0b3db770aef265468ee20ff0691cd1f0778091c68ca4ecffc60384"
+  },
+  {
+    "project": "jinja",
+    "issue": 1645,
+    "url": "https://github.com/pallets/jinja/issues/1645",
+    "fix": "21da8f529888a2144bafd183439d26564c6dc134",
+    "targets": [
+      "environment.Environment.overlay"
+    ],
+    "sha256": "490c0cd017f3541a0af04f81e880e13d8405f7454dc2489b3ecb126eeb3edef8"
+  },
+  {
+    "project": "jinja",
+    "issue": 1701,
+    "url": "https://github.com/pallets/jinja/issues/1701",
+    "fix": "d3a0b1a4abac05a071f542aa83edea4551c88fa3",
+    "targets": [
+      "runtime.BlockReference._async_call",
+      "runtime.BlockReference.__call__"
+    ],
+    "sha256": "5b48d31f0bc386ea9d0503a87c5ae7a48b5d1182e51e336dce5eed1dcca14907"
+  },
+  {
+    "project": "werkzeug",
+    "issue": 2952,
+    "url": "https://github.com/pallets/werkzeug/issues/2952",
+    "fix": "7326de64ea7d1ba783bb372144d59e7433113b68",
+    "targets": [
+      "serving.WSGIRequestHandler.log"
+    ],
+    "sha256": "b6d28dddd622f2cb9b7b4f90b5b7f74458491dc2509b20aaa1bcb78197a81133"
+  },
+  {
+    "project": "werkzeug",
+    "issue": 2985,
+    "url": "https://github.com/pallets/werkzeug/issues/2985",
+    "fix": "afc4ea7b5e969d501194d8acdc88025f877a5510",
+    "targets": [
+      "datastructures.headers.Headers.__str__",
+      "datastructures.headers.Headers.__repr__"
+    ],
+    "sha256": "02beb3bf1a4ef49968b0ddb2f80b286aa92566af0d65aaf041f5c64a8fc06b1c"
+  },
+  {
+    "project": "werkzeug",
+    "issue": 3065,
+    "url": "https://github.com/pallets/werkzeug/issues/3065",
+    "fix": "1049dd6b2a363e1ef302b4161c340fb8582f627a",
+    "targets": [
+      "sansio.multipart.MultipartDecoder.last_newline",
+      "sansio.multipart.MultipartDecoder._parse_data"
+    ],
+    "sha256": "2fe1b014e0ae7a09fe0eba1b236260d3990611e88191c273b27bfeb8681b53b7"
+  },
+  {
+    "project": "werkzeug",
+    "issue": 3127,
+    "url": "https://github.com/pallets/werkzeug/issues/3127",
+    "fix": "051fd66352cf8b3f0797249858068dedaead6d39",
+    "targets": [
+      "datastructures.auth.WWWAuthenticate.to_header"
+    ],
+    "sha256": "5512180a9a28145bacab4a165650529fbceb5dfd4481d178ce0e82d2af32c568"
+  }
+]
