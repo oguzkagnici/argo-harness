@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-30. The offline suite covers **758 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-30. The offline suite covers **762 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -69,6 +69,10 @@ Reminders remain benchmark-only.
 [Matched helper controls](../benchmarks/README.md#matched-helper-repairs) passed.
 After two interruptions, the [independent baseline](../benchmarks/README.md#independent-rerun)
 solved 2/4. The budget gate ruled out a reminder arm.
+[Extra public checks](../benchmarks/README.md#label-contract-verification)
+improved two selected label repairs from 0/2 to 1/2 at 15.01% higher
+estimated cost. [Peer replay](../benchmarks/README.md#worker-evidence-replay)
+cut duplicate probes but trailed a fixed checklist. Both remain experiments.
 
 [Desktop progress rows](gui/README.md) are available in Appearance as a preview.
 The [session monitor](../benchmarks/README.md#sidebar-refresh-and-desktop-progress)

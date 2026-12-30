@@ -182,17 +182,18 @@ def workspace(path):
 class Worker(tr.Worker):
     tools = tr.TOOLS | {"check_example"}
 
+    description = "Run only the reported example in a sandbox."
+
+    def example(self, ctx):
+        code = check(workspace(self.cfg.workspace), self.case.pair)
+        return ToolResult({0: "Example passed", 1: "Example failed"}.get(code, "Example inconclusive"),
+                          metadata={"code": code}, is_error=code != 0)
+
     def _build_registry(self):
         registry = tr.Agent._build_registry(self)
-
-        def example(ctx):
-            code = check(workspace(self.cfg.workspace), self.case.pair)
-            return ToolResult({0: "Example passed", 1: "Example failed"}.get(code, "Example inconclusive"),
-                              metadata={"code": code}, is_error=code != 0)
-
-        registry.add("check_example", "Run only the reported example in a sandbox.",
+        registry.add("check_example", self.description,
                      {"type": "object", "properties": {}, "additionalProperties": False},
-                     example, read_only=True, parallel_safe=False)
+                     self.example, read_only=True, parallel_safe=False)
         if {schema["function"]["name"] for schema in registry.schemas()} != self.tools:
             raise ValueError("Unexpected worker tools")
         for name in self.tools:

@@ -1,0 +1,399 @@
+{
+  "protocol": "a72d5d1",
+  "rows": [
+    {
+      "case": "bin_single",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "d99e5de3b17b597194e4b9521c4642cf95a095a015b788c8beea070345b52a3e",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "read_file",
+          "step": 1,
+          "error": false,
+          "file": "parser.py"
+        },
+        {
+          "tool": "read_file",
+          "step": 1,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "edit_file",
+          "step": 2,
+          "error": false,
+          "file": "parser.py"
+        },
+        {
+          "tool": "edit_file",
+          "step": 2,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "edit_file",
+          "step": 3,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "check_example",
+          "step": 3,
+          "error": false,
+          "code": 0
+        },
+        {
+          "tool": "read_file",
+          "step": 4,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "read_file",
+          "step": 4,
+          "error": false,
+          "file": "parser.py"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1085,
+          "completion": 68,
+          "estimated_cr": 0.001538838,
+          "ms": 27691
+        },
+        {
+          "prompt": 1316,
+          "completion": 277,
+          "estimated_cr": 0.002748816,
+          "ms": 25687
+        },
+        {
+          "prompt": 1654,
+          "completion": 194,
+          "estimated_cr": 0.00275562,
+          "ms": 7942
+        },
+        {
+          "prompt": 1890,
+          "completion": 68,
+          "estimated_cr": 0.002451708,
+          "ms": 11186
+        },
+        {
+          "prompt": 1618,
+          "completion": 212,
+          "estimated_cr": 0.002796444,
+          "ms": 12236
+        }
+      ],
+      "stop": "max_iterations",
+      "changed": [
+        "parser.py"
+      ],
+      "patch": "896fae2d6c11335963b356868dec940f970e4941114e160b63687465347e069e",
+      "codes": {
+        "visible": 0,
+        "hidden": 1
+      },
+      "diagnostics": {
+        "valid": 0,
+        "strict": 0,
+        "delegation": 0,
+        "format": 0,
+        "letters": 1,
+        "digits": 0,
+        "type": 0
+      }
+    },
+    {
+      "case": "bin_single",
+      "arm": "probes",
+      "model": "deepseek-v4.1-flash",
+      "task": "d99e5de3b17b597194e4b9521c4642cf95a095a015b788c8beea070345b52a3e",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "read_file",
+          "step": 1,
+          "error": false,
+          "file": "parser.py"
+        },
+        {
+          "tool": "read_file",
+          "step": 1,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "edit_file",
+          "step": 2,
+          "error": false,
+          "file": "parser.py"
+        },
+        {
+          "tool": "edit_file",
+          "step": 2,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "edit_file",
+          "step": 3,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "check_example",
+          "step": 4,
+          "error": true,
+          "probes": {
+            "example": 0,
+            "ASCII before upper": 1,
+            "zero suffix": 0,
+            "type": 0
+          },
+          "code": 1
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1098,
+          "completion": 68,
+          "estimated_cr": 0.00155358,
+          "ms": 13133
+        },
+        {
+          "prompt": 1331,
+          "completion": 277,
+          "estimated_cr": 0.002765826,
+          "ms": 11154
+        },
+        {
+          "prompt": 1671,
+          "completion": 181,
+          "estimated_cr": 0.00271593,
+          "ms": 32419
+        },
+        {
+          "prompt": 1885,
+          "completion": 23,
+          "estimated_cr": 0.002241918,
+          "ms": 4027
+        },
+        {
+          "prompt": 1390,
+          "completion": 357,
+          "estimated_cr": 0.003195612,
+          "ms": 35728
+        }
+      ],
+      "stop": "max_iterations",
+      "changed": [
+        "parser.py"
+      ],
+      "patch": "896fae2d6c11335963b356868dec940f970e4941114e160b63687465347e069e",
+      "codes": {
+        "visible": 0,
+        "hidden": 1
+      },
+      "diagnostics": {
+        "valid": 0,
+        "strict": 0,
+        "delegation": 0,
+        "format": 0,
+        "letters": 1,
+        "digits": 0,
+        "type": 0
+      }
+    },
+    {
+      "case": "bin_coupled",
+      "arm": "probes",
+      "model": "deepseek-v4.1-flash",
+      "task": "d99e5de3b17b597194e4b9521c4642cf95a095a015b788c8beea070345b52a3e",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "read_file",
+          "step": 1,
+          "error": false,
+          "file": "parser.py"
+        },
+        {
+          "tool": "read_file",
+          "step": 1,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "edit_file",
+          "step": 2,
+          "error": false,
+          "file": "parser.py"
+        },
+        {
+          "tool": "edit_file",
+          "step": 2,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "check_example",
+          "step": 3,
+          "error": true,
+          "probes": {
+            "example": 0,
+            "ASCII before upper": 1,
+            "zero suffix": 0,
+            "type": 0
+          },
+          "code": 1
+        },
+        {
+          "tool": "edit_file",
+          "step": 4,
+          "error": false,
+          "file": "parser.py"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1092,
+          "completion": 68,
+          "estimated_cr": 0.001546776,
+          "ms": 11532
+        },
+        {
+          "prompt": 1329,
+          "completion": 276,
+          "estimated_cr": 0.002759022,
+          "ms": 27176
+        },
+        {
+          "prompt": 1664,
+          "completion": 23,
+          "estimated_cr": 0.001991304,
+          "ms": 8335
+        },
+        {
+          "prompt": 1703,
+          "completion": 139,
+          "estimated_cr": 0.002561706,
+          "ms": 22980
+        },
+        {
+          "prompt": 1339,
+          "completion": 264,
+          "estimated_cr": 0.00271593,
+          "ms": 56837
+        }
+      ],
+      "stop": "max_iterations",
+      "changed": [
+        "parser.py",
+        "rules.py"
+      ],
+      "patch": "72b9e1c32399a25f182b8981bfee20e17bf6c45c879c5699339de8438f32f2d3",
+      "codes": {
+        "visible": 0,
+        "hidden": 0
+      },
+      "diagnostics": {
+        "valid": 0,
+        "strict": 0,
+        "delegation": 0,
+        "format": 0,
+        "letters": 0,
+        "digits": 0,
+        "type": 0
+      }
+    },
+    {
+      "case": "bin_coupled",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "d99e5de3b17b597194e4b9521c4642cf95a095a015b788c8beea070345b52a3e",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "read_file",
+          "step": 1,
+          "error": false,
+          "file": "parser.py"
+        },
+        {
+          "tool": "read_file",
+          "step": 1,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "edit_file",
+          "step": 2,
+          "error": false,
+          "file": "parser.py"
+        },
+        {
+          "tool": "edit_file",
+          "step": 2,
+          "error": false,
+          "file": "rules.py"
+        },
+        {
+          "tool": "check_example",
+          "step": 3,
+          "error": false,
+          "code": 0
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1093,
+          "completion": 68,
+          "estimated_cr": 0.00154791,
+          "ms": 27750
+        },
+        {
+          "prompt": 1336,
+          "completion": 276,
+          "estimated_cr": 0.00276696,
+          "ms": 42011
+        },
+        {
+          "prompt": 1677,
+          "completion": 23,
+          "estimated_cr": 0.002006046,
+          "ms": 11072
+        },
+        {
+          "prompt": 1713,
+          "completion": 78,
+          "estimated_cr": 0.00229635,
+          "ms": 7208
+        }
+      ],
+      "stop": "final",
+      "changed": [
+        "parser.py",
+        "rules.py"
+      ],
+      "patch": "896fae2d6c11335963b356868dec940f970e4941114e160b63687465347e069e",
+      "codes": {
+        "visible": 0,
+        "hidden": 1
+      },
+      "diagnostics": {
+        "valid": 0,
+        "strict": 0,
+        "delegation": 0,
+        "format": 0,
+        "letters": 1,
+        "digits": 0,
+        "type": 0
+      }
+    }
+  ]
+}

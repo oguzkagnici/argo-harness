@@ -151,6 +151,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Traceback locations | [Protocol](../benchmarks/traceback_protocol.md) · [Reports](../benchmarks/traceback_cases.json) · [Runner](../benchmarks/traceback_navigation.py) |
 | Traceback-assisted repair | [Protocol](../benchmarks/trace_repair_protocol.md) · [Matched Argo worker runs](../benchmarks/trace_repair.py) |
 | Remaining-step reminders | [Protocol](../benchmarks/step_budget_protocol.md) · [Replay and worker comparison](../benchmarks/step_budget.py) |
+| Contract verification and peer evidence | [Protocol](../benchmarks/contract_protocol.md) · [Label probes](../benchmarks/contract_repair.py) · [Checkpoint replay](../benchmarks/peer_evidence.py) |
 | Matched helper repairs | [Protocol](../benchmarks/paired_helpers_protocol.md) · [Two-file control and worker benchmark](../benchmarks/paired_helpers.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |

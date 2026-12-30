@@ -1,0 +1,172 @@
+{
+  "clean": {
+    "outcomes": {
+      "validator": 0,
+      "parser": 0,
+      "ascii": 0,
+      "strict": 0
+    },
+    "arms": {
+      "single": {
+        "schedules": 36,
+        "duplicates": 0,
+        "distinct": 144,
+        "detections": 0,
+        "flagged": 0,
+        "losses": 0
+      },
+      "coordinator": {
+        "schedules": 36,
+        "duplicates": 32,
+        "distinct": 112,
+        "detections": 0,
+        "flagged": 0,
+        "losses": 0
+      },
+      "peer": {
+        "schedules": 36,
+        "duplicates": 18,
+        "distinct": 126,
+        "detections": 0,
+        "flagged": 0,
+        "losses": 0
+      }
+    }
+  },
+  "caller": {
+    "outcomes": {
+      "validator": 0,
+      "parser": 0,
+      "ascii": 1,
+      "strict": 0
+    },
+    "arms": {
+      "single": {
+        "schedules": 36,
+        "duplicates": 0,
+        "distinct": 144,
+        "detections": 36,
+        "flagged": 36,
+        "losses": 0
+      },
+      "coordinator": {
+        "schedules": 36,
+        "duplicates": 32,
+        "distinct": 112,
+        "detections": 20,
+        "flagged": 20,
+        "losses": 0
+      },
+      "peer": {
+        "schedules": 36,
+        "duplicates": 18,
+        "distinct": 126,
+        "detections": 27,
+        "flagged": 27,
+        "losses": 0
+      }
+    }
+  },
+  "helper": {
+    "outcomes": {
+      "validator": 0,
+      "parser": 0,
+      "ascii": 0,
+      "strict": 1
+    },
+    "arms": {
+      "single": {
+        "schedules": 36,
+        "duplicates": 0,
+        "distinct": 144,
+        "detections": 36,
+        "flagged": 36,
+        "losses": 0
+      },
+      "coordinator": {
+        "schedules": 36,
+        "duplicates": 32,
+        "distinct": 112,
+        "detections": 20,
+        "flagged": 20,
+        "losses": 0
+      },
+      "peer": {
+        "schedules": 36,
+        "duplicates": 18,
+        "distinct": 126,
+        "detections": 27,
+        "flagged": 27,
+        "losses": 0
+      }
+    }
+  },
+  "independent": {
+    "outcomes": {
+      "validator": 0,
+      "parser": 0,
+      "ascii": 1,
+      "strict": 1
+    },
+    "arms": {
+      "single": {
+        "schedules": 36,
+        "duplicates": 0,
+        "distinct": 144,
+        "detections": 72,
+        "flagged": 36,
+        "losses": 0
+      },
+      "coordinator": {
+        "schedules": 36,
+        "duplicates": 32,
+        "distinct": 112,
+        "detections": 40,
+        "flagged": 32,
+        "losses": 0
+      },
+      "peer": {
+        "schedules": 36,
+        "duplicates": 18,
+        "distinct": 126,
+        "detections": 54,
+        "flagged": 36,
+        "losses": 0
+      }
+    }
+  },
+  "shared": {
+    "outcomes": {
+      "validator": 1,
+      "parser": 1,
+      "ascii": 0,
+      "strict": 0
+    },
+    "arms": {
+      "single": {
+        "schedules": 36,
+        "duplicates": 0,
+        "distinct": 144,
+        "detections": 72,
+        "flagged": 36,
+        "losses": 0
+      },
+      "coordinator": {
+        "schedules": 36,
+        "duplicates": 32,
+        "distinct": 112,
+        "detections": 72,
+        "flagged": 36,
+        "losses": 0
+      },
+      "peer": {
+        "schedules": 36,
+        "duplicates": 18,
+        "distinct": 126,
+        "detections": 72,
+        "flagged": 36,
+        "losses": 0
+      }
+    }
+  }
+}

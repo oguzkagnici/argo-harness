@@ -2301,3 +2301,21 @@ prefix after a replacement. Defer a Rust port and profile cold starts.
 The [independent repair baseline](../benchmarks/README.md#independent-rerun)
 has a task-family split despite correct edit scope. Measure contract
 failures separately before attributing misses to step allocation.
+
+## 2026-12-30 · Fixed probe coverage and worker communication
+
+[Letta](MOONSHIP.md#worker-collaboration) reports peer communication on
+long-horizon tasks. Our [checkpoint replay](../benchmarks/README.md#worker-evidence-replay)
+reduced duplication and increased fault detection when workers chose their
+own checks. A single fixed schedule still covered every check. Compare
+preassigned disjoint probes against discoveries exchanged mid-run before
+considering a persistent channel. Keep the exchange benchmark-only.
+
+## 2026-12-30 · Keep expanded repair checks experimental
+
+[Label verification](../benchmarks/README.md#label-contract-verification)
+identified non-ASCII letters on the exact prior file fingerprints.
+An additional public check detected both failures, but only one worker
+still had an edit available and estimated cost rose 15.01%. The trial
+missed its 10% gate. Next compare feedback returned alongside a completed
+edit with on-demand checks, charging all sandbox work and model usage.

@@ -84,15 +84,20 @@ tied baseline at 4/4 fresh fixes and recovered one selected prior failure.
 [Matched helper repairs](../benchmarks/README.md#matched-helper-repairs)
 passed offline controls and a scripted rate-limit stop. After two
 interruptions, a separate baseline solved both port and neither label
-task. Next distinguish failure categories offline before spending on
-another comparison. Reserve a full paired budget before the first arm.
+task. [Contract diagnostics](../benchmarks/README.md#label-contract-verification)
+isolated non-ASCII letters. Extra checks recovered one repair but missed
+the cost gate. Next test earlier feedback at fixed model and sandbox
+budgets on fresh cases, with one edit still available.
 
 [Desktop progress rows](MOONSHIP.md#desktop-attention) are opt-in.
 [Session summary reuse](../benchmarks/README.md#sidebar-refresh-and-desktop-progress)
 reduced warm refresh cost on long histories. Next measure human selection
-time, simultaneous requests and cold-start cost before wider rollout. Separately compare bounded peer
-evidence with coordinator-only workers on dependent repairs and memory
-synthesis. Keep Claude CLI usage discovery behind compatibility tests.
+time, simultaneous requests and cold-start cost before wider rollout.
+
+[Checkpoint replay](../benchmarks/README.md#worker-evidence-replay)
+reduced duplicate checks. A complete sequential checklist covered more.
+Next compare static assignments against mid-run discoveries on dependent
+repairs, then test memory synthesis with held-out readers. Keep Claude CLI usage discovery behind compatibility tests.
 See [Moonship, Letta and runtime decisions](MOONSHIP.md).
 
 Measure human accuracy in tracing

@@ -4499,3 +4499,72 @@ at 1024 and 1440 pixels. Check completed-action visibility, height, focus
 and private result exclusion. A scripted question and approval exercise
 checks navigation. Keep the layout opt-in pending human task timing,
 wrong-selection rates and simultaneous cross-project request trials.
+
+## Worker evidence replay
+
+[Protocol](contract_protocol.md) · [Runner](peer_evidence.py) ·
+[Recorded schedules](results/peer_evidence_20261230.json)
+
+Run `python -m benchmarks.peer_evidence` with bwrap. Execute four contract
+checks on each fixture once in isolation, then replay those results.
+The first probes cover the validator and parser on suffix 00. Each worker
+ranks its three remaining options, including the peer's initial probe.
+Enumerate all 6 × 6 preference pairs with equal weight, four checks per
+schedule. The coordinator collects results at the end. The peer condition
+also exchanges one typed observation per worker at the midpoint, skipping
+the known check whether it succeeded or failed. The sequential reference
+walks the four distinct checks. No worker sees a future result.
+
+| Fixture | Coordinator flagged / 36 | Peer flagged / 36 | Sequential flagged / 36 |
+|---|---:|---:|---:|
+| Clean | 0 | 0 | 0 |
+| Caller accepts non-ASCII | 20 | 27 | 36 |
+| Helper accepts lowercase | 20 | 27 | 36 |
+| Both independent faults | 32 | 36 | 36 |
+| Shared boundary fault | 36 | 36 | 36 |
+
+Flagged means at least one failing check. For both independent faults,
+the peer schedule detected 54 of 72 possible failing checks versus 40
+with the coordinator and 72 sequentially. Each fixture had 32 duplicate
+probes under coordination alone, 18 with the exchange and zero sequentially.
+No previously detected failure was lost. Two peers can still independently
+pick the same second check. A control run caught a mislabeled shared fixture
+before measurement. It now has one faulty validator and a correct caller
+that depends on it.
+
+These are exhaustive schedules on five constructed inputs, not independent
+model trials. Only completion metadata affects scheduling. No claim about
+LLM quality, latency or token cost follows. For known checks use explicit
+assignments as the next comparator. Assess findings discovered during work
+before adding messaging to the runtime.
+
+## Label contract verification
+
+[Protocol](contract_protocol.md) · [Runner](contract_repair.py) ·
+[Recorded block](results/contract_repair_20261230.json)
+
+Run `python -m benchmarks.contract_repair` for sandbox controls and
+`python -m benchmarks.contract_repair --score benchmarks/results/contract_repair_20261230.json`
+for the recorded comparison. A separate `--live NEW_PATH` runs all four
+trials with LLM_API_KEY. The two selected failures share a task family.
+
+Both fresh baseline file fingerprints matched both [earlier misses](#independent-rerun).
+The failing category was non-ASCII letters. The unchanged correct helper
+on the single-file case localizes the problem to parsing. The diagnostic
+groups ß1 and ſ10 and cannot identify which assertion failed. A control
+that uppercases before enforcing ASCII reproduces the category. For
+example, dotless ı becomes ASCII I, so a strict validator receiving the
+uppercased text may never see the invalid input.
+
+| DeepSeek V4.1 Flash | Original example | Both suites | Calls | Tokens | Estimated CR |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 2/2 | 0/2 | 9 | 14,646 | 0.020909 |
+| Extra public probes | 2/2 | 1/2 | 10 | 16,178 | 0.024048 |
+
+The added public check used ı42, distinct from the hidden examples.
+On the single-file task it reported failure at step four when no edit
+remained. On the coupled task it reported failure at step three, followed
+by a parser edit at step four and a passing final grade. No regression
+or unnecessary final helper change occurred. The 15.01% estimated cost
+increase exceeds the 10% gate. Keep this benchmark-only. Two selected
+pairs cannot separate timing effects from task differences or variability.
