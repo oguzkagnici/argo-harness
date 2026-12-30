@@ -2268,3 +2268,14 @@ order neither agent edited, and the hinted run doubled file reads.
 Keep the local command available. Do not append definition hints to
 agent prompts by default. Separate navigation failures from step
 exhaustion before spending on broader repair comparisons.
+
+## Keep remaining-step reminders out of default prompts
+
+The [four-step experiment](../benchmarks/README.md#step-budget-results)
+matched real worker runs at equal limits. Both arms solved all four
+fresh cases with identical patches. Only the selected prior failure
+improved. The extra exploration on that case used distinct arguments.
+Keep the default agent unchanged. Before testing a conditional reminder,
+build a harder set where a second file may contain either a relevant
+dependency or an unrelated lead. Measure premature edits as well as
+step exhaustion. Do not use grader-only target labels to trigger nudges.

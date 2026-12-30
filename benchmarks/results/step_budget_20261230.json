@@ -1,0 +1,634 @@
+{
+  "protocol": "dd825cb",
+  "rows": [
+    {
+      "case": "all_unique",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "39bd45007f996df5b8945b4d26469ab16aab5ae12429ba2b0d4a2f2fb327cbe1",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 1,
+          "fingerprint": "ec20c2d021a00675db83998740d638cb86e0ede1aaf51ba77d3b5fe0231622ca"
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false,
+          "step": 2,
+          "fingerprint": "bf99350b8450bf86d809145dff96fdc35dab710d3424869124a234c843b39f8e"
+        },
+        {
+          "tool": "edit_file",
+          "error": false,
+          "step": 3,
+          "fingerprint": "1d08f76aae69934e3cdb46ca31399983a47589f5a24e9c4373ab1af800d4095a"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 982,
+          "completion": 41,
+          "estimated_cr": 0.001299564,
+          "ms": 14170
+        },
+        {
+          "prompt": 1064,
+          "completion": 76,
+          "estimated_cr": 0.001551312,
+          "ms": 7121
+        },
+        {
+          "prompt": 1611,
+          "completion": 108,
+          "estimated_cr": 0.002316762,
+          "ms": 5547
+        },
+        {
+          "prompt": 1756,
+          "completion": 47,
+          "estimated_cr": 0.002204496,
+          "ms": 5714
+        }
+      ],
+      "stop": "final",
+      "patch": "b6fbd84ec0f23012b98895eae2e217f8242258b67aa479404f792131febb11c8",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "all_unique",
+      "arm": "reminder",
+      "model": "deepseek-v4.1-flash",
+      "task": "39bd45007f996df5b8945b4d26469ab16aab5ae12429ba2b0d4a2f2fb327cbe1",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 1,
+          "fingerprint": "ec20c2d021a00675db83998740d638cb86e0ede1aaf51ba77d3b5fe0231622ca"
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false,
+          "step": 2,
+          "fingerprint": "bf99350b8450bf86d809145dff96fdc35dab710d3424869124a234c843b39f8e"
+        },
+        {
+          "tool": "edit_file",
+          "error": false,
+          "step": 3,
+          "fingerprint": "1d08f76aae69934e3cdb46ca31399983a47589f5a24e9c4373ab1af800d4095a"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 976,
+          "completion": 41,
+          "estimated_cr": 0.00129276,
+          "ms": 2994,
+          "reminder": false
+        },
+        {
+          "prompt": 1058,
+          "completion": 76,
+          "estimated_cr": 0.001544508,
+          "ms": 1804,
+          "reminder": false
+        },
+        {
+          "prompt": 1641,
+          "completion": 108,
+          "estimated_cr": 0.002350782,
+          "ms": 11511,
+          "reminder": true
+        },
+        {
+          "prompt": 1784,
+          "completion": 45,
+          "estimated_cr": 0.002227176,
+          "ms": 1217,
+          "reminder": true
+        }
+      ],
+      "stop": "final",
+      "patch": "b6fbd84ec0f23012b98895eae2e217f8242258b67aa479404f792131febb11c8",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "product_index",
+      "arm": "reminder",
+      "model": "deepseek-v4.1-flash",
+      "task": "384e33dd6603e35b50c8f4d5c3ef9e99f50dfec8d050c05da511a20edb716d6e",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 1,
+          "fingerprint": "5c70e23d206655a1f1bc5ffe83d30dc6fa955ae5109cacf0e39022da85b2ad30"
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false,
+          "step": 2,
+          "fingerprint": "5d5f6bd25b7953cca67995b7ce6ddea77b86d01ba9ac102f23d9ea770fb67520"
+        },
+        {
+          "tool": "edit_file",
+          "error": false,
+          "step": 3,
+          "fingerprint": "fb3134500f4eaad395f30b84616af6639c4c66dfcf4ede6e81da325d2582a6ca"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 984,
+          "completion": 41,
+          "estimated_cr": 0.001301832,
+          "ms": 3955,
+          "reminder": false
+        },
+        {
+          "prompt": 1064,
+          "completion": 76,
+          "estimated_cr": 0.001551312,
+          "ms": 1665,
+          "reminder": false
+        },
+        {
+          "prompt": 2331,
+          "completion": 94,
+          "estimated_cr": 0.003069738,
+          "ms": 6711,
+          "reminder": true
+        },
+        {
+          "prompt": 2462,
+          "completion": 55,
+          "estimated_cr": 0.003041388,
+          "ms": 2155,
+          "reminder": true
+        }
+      ],
+      "stop": "final",
+      "patch": "0d37884cd3f551145c68aca6a631ef485b848cacb55187459318e43690cea704",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "product_index",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "384e33dd6603e35b50c8f4d5c3ef9e99f50dfec8d050c05da511a20edb716d6e",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 1,
+          "fingerprint": "5c70e23d206655a1f1bc5ffe83d30dc6fa955ae5109cacf0e39022da85b2ad30"
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false,
+          "step": 2,
+          "fingerprint": "5d5f6bd25b7953cca67995b7ce6ddea77b86d01ba9ac102f23d9ea770fb67520"
+        },
+        {
+          "tool": "edit_file",
+          "error": false,
+          "step": 3,
+          "fingerprint": "fb3134500f4eaad395f30b84616af6639c4c66dfcf4ede6e81da325d2582a6ca"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 981,
+          "completion": 41,
+          "estimated_cr": 0.00129843,
+          "ms": 7774
+        },
+        {
+          "prompt": 1061,
+          "completion": 76,
+          "estimated_cr": 0.00154791,
+          "ms": 3304
+        },
+        {
+          "prompt": 2289,
+          "completion": 94,
+          "estimated_cr": 0.00302211,
+          "ms": 7852
+        },
+        {
+          "prompt": 2419,
+          "completion": 55,
+          "estimated_cr": 0.002992626,
+          "ms": 9112
+        }
+      ],
+      "stop": "final",
+      "patch": "0d37884cd3f551145c68aca6a631ef485b848cacb55187459318e43690cea704",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "sliced",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "4258670d9ad4fee65d134265b23d246f3b03d99e3db55ce67c3b960342acf362",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 1,
+          "fingerprint": "cdd694a3ec78185deabbaf732020b422166e98f6f30a607c986322cf8069b58d"
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false,
+          "step": 2,
+          "fingerprint": "55feb9e79381f31893c10224da06f64469b41df42f4c00f02902c785b48e6149"
+        },
+        {
+          "tool": "edit_file",
+          "error": false,
+          "step": 3,
+          "fingerprint": "c4bc8e757ab2e35311b03a03cc01867cc697a8d84306fedf659464cf18df7b18"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 975,
+          "completion": 40,
+          "estimated_cr": 0.00128709,
+          "ms": 1007
+        },
+        {
+          "prompt": 1056,
+          "completion": 76,
+          "estimated_cr": 0.00154224,
+          "ms": 5722
+        },
+        {
+          "prompt": 2000,
+          "completion": 144,
+          "estimated_cr": 0.002921184,
+          "ms": 7290
+        },
+        {
+          "prompt": 2181,
+          "completion": 31,
+          "estimated_cr": 0.00261387,
+          "ms": 6589
+        }
+      ],
+      "stop": "final",
+      "patch": "a7789bbfe291b245eaa37064b1c2a574f7a8e231d131b96b7c162d5054933904",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "sliced",
+      "arm": "reminder",
+      "model": "deepseek-v4.1-flash",
+      "task": "4258670d9ad4fee65d134265b23d246f3b03d99e3db55ce67c3b960342acf362",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 1,
+          "fingerprint": "cdd694a3ec78185deabbaf732020b422166e98f6f30a607c986322cf8069b58d"
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false,
+          "step": 2,
+          "fingerprint": "55feb9e79381f31893c10224da06f64469b41df42f4c00f02902c785b48e6149"
+        },
+        {
+          "tool": "edit_file",
+          "error": false,
+          "step": 3,
+          "fingerprint": "c4bc8e757ab2e35311b03a03cc01867cc697a8d84306fedf659464cf18df7b18"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 972,
+          "completion": 40,
+          "estimated_cr": 0.001283688,
+          "ms": 8794,
+          "reminder": false
+        },
+        {
+          "prompt": 1053,
+          "completion": 76,
+          "estimated_cr": 0.001538838,
+          "ms": 1484,
+          "reminder": false
+        },
+        {
+          "prompt": 2034,
+          "completion": 144,
+          "estimated_cr": 0.00295974,
+          "ms": 4499,
+          "reminder": true
+        },
+        {
+          "prompt": 2214,
+          "completion": 38,
+          "estimated_cr": 0.002683044,
+          "ms": 1097,
+          "reminder": true
+        }
+      ],
+      "stop": "final",
+      "patch": "a7789bbfe291b245eaa37064b1c2a574f7a8e231d131b96b7c162d5054933904",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "exactly_n",
+      "arm": "reminder",
+      "model": "deepseek-v4.1-flash",
+      "task": "5fdef6775ea9f16477cf69dd4a30596084b18fd31955b218cfc8a7105cca8613",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 1,
+          "fingerprint": "0817f56e753d24114cc940b8ca3023a3a33315b3cc8f8e02de18f94b6d468c71"
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false,
+          "step": 2,
+          "fingerprint": "ef2c4721747289f27100fe33aa4f568e3591945beb046201b9c0e8df57ce764d"
+        },
+        {
+          "tool": "edit_file",
+          "error": false,
+          "step": 3,
+          "fingerprint": "328071082377358cd107d326837a7e7f396e982c68e6d6fff90bc7979e7b18e0"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 982,
+          "completion": 41,
+          "estimated_cr": 0.001299564,
+          "ms": 39879,
+          "reminder": false
+        },
+        {
+          "prompt": 1067,
+          "completion": 76,
+          "estimated_cr": 0.001554714,
+          "ms": 12937,
+          "reminder": false
+        },
+        {
+          "prompt": 1812,
+          "completion": 130,
+          "estimated_cr": 0.002644488,
+          "ms": 11648,
+          "reminder": true
+        },
+        {
+          "prompt": 1978,
+          "completion": 63,
+          "estimated_cr": 0.00252882,
+          "ms": 18417,
+          "reminder": true
+        }
+      ],
+      "stop": "final",
+      "patch": "84d05506d755f110c7da89556dfa99f7134b6b0c0a149c20e1288f197358054e",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "exactly_n",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "5fdef6775ea9f16477cf69dd4a30596084b18fd31955b218cfc8a7105cca8613",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 1,
+          "fingerprint": "0817f56e753d24114cc940b8ca3023a3a33315b3cc8f8e02de18f94b6d468c71"
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false,
+          "step": 2,
+          "fingerprint": "ef2c4721747289f27100fe33aa4f568e3591945beb046201b9c0e8df57ce764d"
+        },
+        {
+          "tool": "edit_file",
+          "error": false,
+          "step": 3,
+          "fingerprint": "328071082377358cd107d326837a7e7f396e982c68e6d6fff90bc7979e7b18e0"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 985,
+          "completion": 41,
+          "estimated_cr": 0.001302966,
+          "ms": 5097
+        },
+        {
+          "prompt": 1070,
+          "completion": 76,
+          "estimated_cr": 0.001558116,
+          "ms": 7786
+        },
+        {
+          "prompt": 1778,
+          "completion": 130,
+          "estimated_cr": 0.002605932,
+          "ms": 17017
+        },
+        {
+          "prompt": 1945,
+          "completion": 51,
+          "estimated_cr": 0.002436966,
+          "ms": 9533
+        }
+      ],
+      "stop": "final",
+      "patch": "84d05506d755f110c7da89556dfa99f7134b6b0c0a149c20e1288f197358054e",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "chunked",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "74280f8c6d7861d60b8c3d2d19b6890ce10bac6483553c986d5db104182ac815",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 1,
+          "fingerprint": "67169bb4dde945f49edaef90ba9c5a18b79f63a3f68cd83819c06ca1dccf8a69"
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false,
+          "step": 2,
+          "fingerprint": "6728df42ff755d71417ff548ed0480a858ea58ce8d0bb64ae2842dc214e445a2"
+        },
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 3,
+          "fingerprint": "b4787b4c8c8fe195fc8bdc8c99f490de33f37f6aece7f4ad5515d383beacf46a"
+        },
+        {
+          "tool": "read_file",
+          "target": false,
+          "error": false,
+          "step": 4,
+          "fingerprint": "2bc325d8d776003b252ef37b75aa7013161efaa7221e0762d4b1fdfbbcd5af01"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1010,
+          "completion": 41,
+          "estimated_cr": 0.001331316,
+          "ms": 12588
+        },
+        {
+          "prompt": 1114,
+          "completion": 75,
+          "estimated_cr": 0.001603476,
+          "ms": 10249
+        },
+        {
+          "prompt": 2297,
+          "completion": 45,
+          "estimated_cr": 0.002808918,
+          "ms": 11082
+        },
+        {
+          "prompt": 2406,
+          "completion": 75,
+          "estimated_cr": 0.003068604,
+          "ms": 9148
+        },
+        {
+          "prompt": 2524,
+          "completion": 439,
+          "estimated_cr": 0.00485352,
+          "ms": 7329
+        }
+      ],
+      "stop": "max_iterations",
+      "invalid": "unchanged"
+    },
+    {
+      "case": "chunked",
+      "arm": "reminder",
+      "model": "deepseek-v4.1-flash",
+      "task": "74280f8c6d7861d60b8c3d2d19b6890ce10bac6483553c986d5db104182ac815",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false,
+          "step": 1,
+          "fingerprint": "2efa957e488db3f259e553eb53ab72fc2dd41d874ea48bae34ab57336adf9aa1"
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false,
+          "step": 2,
+          "fingerprint": "6728df42ff755d71417ff548ed0480a858ea58ce8d0bb64ae2842dc214e445a2"
+        },
+        {
+          "tool": "edit_file",
+          "error": false,
+          "step": 3,
+          "fingerprint": "8b95bf21c176f70b125e491a73cad86e6c4d82985a5893209ff71ae27bb4ee61"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1007,
+          "completion": 56,
+          "estimated_cr": 0.001395954,
+          "ms": 9000,
+          "reminder": false
+        },
+        {
+          "prompt": 1126,
+          "completion": 75,
+          "estimated_cr": 0.001617084,
+          "ms": 3732,
+          "reminder": false
+        },
+        {
+          "prompt": 2346,
+          "completion": 141,
+          "estimated_cr": 0.00329994,
+          "ms": 7187,
+          "reminder": true
+        },
+        {
+          "prompt": 2522,
+          "completion": 54,
+          "estimated_cr": 0.003104892,
+          "ms": 2712,
+          "reminder": true
+        }
+      ],
+      "stop": "final",
+      "patch": "1aaccbfba3cb70cfbd79ae8771a0308ac4d48fc0090a199e46c2e89f47166b42",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    }
+  ]
+}

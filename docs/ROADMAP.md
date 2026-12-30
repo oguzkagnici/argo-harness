@@ -79,11 +79,12 @@ reached 5/12 complete location sets versus 3/12 with lexical hints.
 The local [trace-locations command](OPERATIONS.md#locate-python-traceback-frames)
 is available. [Live repairs](../benchmarks/README.md#matched-repair-results)
 improved from 2/3 to 3/3 on traced tasks, but the gain did not repeat.
-Keep automatic injection disabled. Next replay tool sequences to measure
-how often workers locate relevant code and then exhaust their step
-budget before editing. Compare a budget reminder with unchanged behavior
-on fresh tasks before adjusting worker defaults.
-Include coordinated cross-file edits before changing worker defaults.
+Keep automatic injection disabled. [Remaining-step reminders](../benchmarks/README.md#step-budget-results)
+tied baseline at 4/4 fresh fixes and recovered one selected prior failure.
+Next build a matched set of multi-file repairs and single-file repairs
+with misleading helper frames. Validate incomplete fixes and measure
+baseline headroom before more live reminder trials. Track premature
+edits, verification steps, timeouts and cost at equal limits.
 
 Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure

@@ -146,6 +146,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Issue descriptions and reproduction excerpts | [Protocol](../benchmarks/issue_context_protocol.md) · [Runner](../benchmarks/issue_context.py) · [Pinned reports](../benchmarks/issue_context_cases.json) |
 | Traceback locations | [Protocol](../benchmarks/traceback_protocol.md) · [Reports](../benchmarks/traceback_cases.json) · [Runner](../benchmarks/traceback_navigation.py) |
 | Traceback-assisted repair | [Protocol](../benchmarks/trace_repair_protocol.md) · [Matched Argo worker runs](../benchmarks/trace_repair.py) |
+| Remaining-step reminders | [Protocol](../benchmarks/step_budget_protocol.md) · [Replay and worker comparison](../benchmarks/step_budget.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

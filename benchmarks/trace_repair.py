@@ -143,7 +143,7 @@ class Worker(Agent):
         return measured
 
 
-async def attempt(root, case, arm, prepared):
+async def attempt(root, case, arm, prepared, *, meter_cls=Meter, worker_cls=Worker):
     files, suite, span, trace = prepared
     work = root / "work"
     (work / "more_itertools").mkdir(parents=True)
@@ -159,9 +159,9 @@ async def attempt(root, case, arm, prepared):
     cfg.models.reasoning_effort = "none"
     cfg.models.temperature = 0
     row = dict(case=case.symbol, arm=arm, model=D, task=digest(task), hints=locations, actions=[], calls=[])
-    async with Meter(cfg) as client:
+    async with meter_cls(cfg) as client:
         client.calls, client.failed = row["calls"], None
-        worker = Worker(cfg, llm=client, allow_tools=TOOLS, mcp_servers=[])
+        worker = worker_cls(cfg, llm=client, allow_tools=TOOLS, mcp_servers=[])
         worker.actions, worker.span = row["actions"], span
         try:
             result = await worker.run(task, stream=False)

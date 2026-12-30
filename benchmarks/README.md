@@ -4332,3 +4332,68 @@ With hints the agent made four searches and four reads (three off
 target), used 13,225 tokens and cost 0.018420 peak CR, 32.1% more.
 Both made five calls including the summary. The improvement did not
 repeat. This pair cannot isolate an order effect from model variability.
+
+## Remaining-step reminders
+
+[Protocol](step_budget_protocol.md) at dd825cb · [runner](step_budget.py).
+Use the [more-itertools setup](#automatic-method-context). Replay and
+scoring use only archived metadata. Checking exercises the sandbox
+without a model. Live runs need a new path and spend Evren credits
+through LLM_API_KEY.
+
+    python -m benchmarks.step_budget --replay
+    python -m benchmarks.step_budget --repo /tmp/more-itertools --check
+    python -m benchmarks.step_budget --repo /tmp/more-itertools --live /tmp/step-budget.json
+    python -m benchmarks.step_budget --score benchmarks/results/step_budget_20261230.json
+
+All ten [traceback repair attempts](#matched-repair-results) read the
+labeled function. Three reached their step limit without attempting
+an edit, all on chunked. This retrospective count includes the selected
+reverse-order pair. It cannot estimate the general rate of step exhaustion.
+
+The new comparison uses the same isolated worker, model and grader.
+Both arms start with a four-step limit and the same prompt. On steps
+three and four the treatment adds a temporary message to that request
+only. It names the remaining tool-enabled steps and asks for a minimal
+edit when justified or a blocker report when uncertain. A final summary
+without tools receives no reminder. Every call contributes to cost.
+
+| Historical fix | Behavior | First arm |
+| --- | --- | --- |
+| [all_unique](https://github.com/more-itertools/more-itertools/commit/71e070b35d8c136484e91189719c2a4eccd36fc3) | Honor falsey key functions | Baseline |
+| [product_index](https://github.com/more-itertools/more-itertools/commit/cf186b5de4797602fef76c3391da2d110b88a954) | Accept one-shot inputs | Reminder |
+| [sliced](https://github.com/more-itertools/more-itertools/commit/958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c) | Reject negative sizes | Baseline |
+| [exactly_n](https://github.com/more-itertools/more-itertools/commit/adeda34bd11ff636f5f19238cf422a73e1455483) | Return false for negative counts | Reminder |
+
+The separate chunked diagnostic retains its raw helper frame without
+definition hints. Repeated searches and reads require identical
+argument fingerprints for the same tool since the last successful
+edit. Different queries or overlapping reads can still be redundant.
+An off-target read can contain useful context.
+
+### Step budget results
+
+[Live run](results/step_budget_20261230.json), 2026-12-30. All parent
+controls failed both checks and all reference fixes passed. All ten
+attempts used DeepSeek V4.1 Flash. Estimated peak prices include final
+summaries. Latency sums model calls only.
+
+| Set | Arm | Solved | Calls | Tokens | Peak CR | Seconds |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Fresh | Baseline | 4/4 | 16 | 25,280 | 0.032502 | 120.6 |
+| Fresh | Reminder | 4/4 | 16 | 25,556 | 0.032872 | 130.8 |
+| Selected chunked | Baseline | 0/1 | 5 | 10,026 | 0.013666 | 50.4 |
+| Selected chunked | Reminder | 1/1 | 4 | 7,327 | 0.009418 | 22.6 |
+
+Both arms searched on step one, read the target on step two and
+edited on step three for every fresh task. All four patch fingerprints
+matched across arms. Eight reminders added 276 net tokens and estimated
+cost rose 1.14%. There was no room for a resolution gain. The primary
+criterion was not met.
+
+On chunked, baseline spent steps three and four searching and reading
+outside the affected function. The reminder run edited on step three
+and passed both checks. None of the ten runs repeated identical search
+or read arguments. Exact duplicate suppression would not have caught
+this failure. The selected case and one trial per arm cannot establish
+a general effect. No runtime prompt or budget changes.
