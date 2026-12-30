@@ -33,3 +33,12 @@ control. Require at least one additional solved traced case without
 regressions, no more off-target reads or total reads and no more than
 10% extra estimated cost on the three traced pairs to justify independent
 replication. Never enable automatic context changes from this pilot alone.
+
+## Order sensitivity
+
+The sole traced gain in the first block was chunked. Before rerunning,
+freeze one additional baseline-first pair on that case, using identical
+settings, fresh workspaces and the same checks. Count a repeated gain
+only if the hinted run again solves and baseline fails without extra
+reads or over 10% higher cost. Score separately. This selected-case
+check cannot substitute for independent replication.
