@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-30. The offline suite covers **735 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-30. The offline suite covers **739 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -57,6 +57,9 @@ reached 7/8 complete matches in an exploratory fourth-slot comparison.
 [Independent replication](../benchmarks/README.md#independent-fourth-slot-replication)
 tied BM25 at 4/8. [Bounded report context](../benchmarks/README.md#issue-context-and-code-localization)
 tied title-only search at 3/12. Automatic retrieval remains unchanged.
+[Local traceback navigation](OPERATIONS.md#locate-python-traceback-frames)
+is available via `argo trace-locations`. Frame hints improved complete
+location coverage from 3/12 to 5/12 in the [benchmark](../benchmarks/README.md#traceback-navigation).
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

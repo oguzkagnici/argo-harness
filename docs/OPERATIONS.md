@@ -4,6 +4,37 @@ These local controls extend the [original roadmap](ROADMAP.md#multi-provider-orc
 The [connection guide](CONNECTIONS.md) covers credentials and billing.
 All examples assume a trusted operator. Use a disposable workspace for evaluation.
 
+## Locate Python traceback frames
+
+Pass the directory of the Python package containing the code, such as
+`src/flask` or `argo`. Pipe a standard Python traceback to stdin.
+
+    argo trace-locations src/flask < failure.log
+    argo trace-locations src/flask --exact --limit 5 --json < failure.log
+
+The first command prints up to two distinct definitions, starting at
+the end of the trace. Output paths start with the package directory.
+The line number is the start of the definition in your checkout.
+A `line` match means the reported name matches and the frame line falls
+inside the definition. A `name-only` match means the line missed but
+the name was unique in that module. Use `--exact` to omit these weaker
+matches. Even a line match can be wrong across revisions with multiple
+same-named methods. Verify before editing.
+
+Use `--limit` for 1–20 results. JSON output is an array of objects with
+`path`, `line`, `symbol` and `match`. No matches returns an empty array.
+The command accepts up to 262,144 characters. It scans local Python files
+under the selected package, skipping symlinks, unparseable files and
+files larger than 2 MiB. It recognizes named file frames for top-level
+functions and direct methods, including async definitions. It does not
+resolve nested functions, dynamically generated code or frames without
+a matching package path.
+
+The command treats traceback paths as labels, never as files to open.
+It reads local definitions without importing the package or sending
+the traceback to a model. It runs outside agent sessions and does not
+alter their search behavior.
+
 ## Supervise work
 
 Open **Needs you** for pending questions and tool approvals across projects

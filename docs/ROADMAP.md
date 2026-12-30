@@ -74,10 +74,13 @@ with four lexical results. Gains were confined to named targets.
 tied at 4/8. Separate location hints tied at 5/8 on the same reports.
 [Issue context](../benchmarks/README.md#issue-context-and-code-localization)
 tied titles at 3/12 complete cases. Examples alone reached 4/12 even
-at 20 slots. Keep existing retrieval. Next evaluate explicit traceback
-locations on new reports against lexical search. Check stale line
-numbers, external frames and absent traces. Require improved complete
-coverage without displaced targets before live repair comparisons.
+at 20 slots. Keep existing retrieval. [Traceback navigation](../benchmarks/README.md#traceback-navigation)
+reached 5/12 complete location sets versus 3/12 with lexical hints.
+The local [trace-locations command](OPERATIONS.md#locate-python-traceback-frames)
+is available. Next compare matched repair attempts with and without
+frame hints on fresh issues. Count false leads, extra reads, solved
+tasks and cost, with absent and stale traces as controls. Require
+repair gains before adding frame hints to agent context.
 Include coordinated cross-file edits before changing worker defaults.
 
 Measure human accuracy in tracing

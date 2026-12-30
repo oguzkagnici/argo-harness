@@ -4217,3 +4217,46 @@ The block made more targets searchable. Many still ranked far below
 20, including Flask 5391 at 57 and Werkzeug 2952 at 91. Increasing
 the shortlist alone to 20 would have added no complete cases for
 the block input. No model cost or repair performance was measured.
+
+## Traceback navigation
+
+[Protocol](traceback_protocol.md) at 559ed3d · [issue links and labels](traceback_cases.json)
+· [runner](traceback_navigation.py) · [recorded locations](results/traceback_20261230.json).
+Use the full Flask, Jinja and Werkzeug clones above and the same optional
+issue cache format as the issue context comparison. Scoring is offline.
+
+    python -m benchmarks.traceback_navigation --flask /tmp/nav-flask --jinja /tmp/nav-jinja --werkzeug /tmp/nav-werkzeug --run /tmp/frames.json
+    python -m benchmarks.traceback_navigation --score benchmarks/results/traceback_20261230.json
+
+Twelve previously unused issues, 99 named frames, one report with only
+unresolved frames and two without named frames. Four title BM25 source
+results stay fixed. The control adds the next two lexical locations.
+Frame arms prioritize local matches in reverse order and fill unused
+slots with those same lexical candidates. Each arm allows two additional
+locations and 256 UTF-8 bytes per report. Complete means all labeled
+functions are present in the source or the additional locations.
+Resolved counts include repeated frames. Extra hints point to functions
+outside the changed set, which may still be relevant to debugging.
+
+| Locations | Resolved frames | Complete / 12 | Added targets | Extra hints | Total hint bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lexical | 0 | 3 | 0 | 24 | 1,387 |
+| Name and line | 44 | 5 | 3 | 21 | 1,459 |
+| Allow unique name on stale line | 49 | 5 | 3 | 21 | 1,442 |
+| Shift all lines by 100,000 | 41 | 4 | 1 | 23 | 1,440 |
+| External frames only | 0 | 3 | 0 | 24 | 1,387 |
+| No frames | 0 | 3 | 0 | 24 | 1,387 |
+
+Jinja 1705 and Werkzeug 3044 gained complete coverage. Jinja 1654 gained
+one additional target. The lexical hints contained no additional targets,
+so there was little opportunity to measure displacement. The synthetic
+shift caused abstentions but no wrong reassignment. The external and
+absent controls returned the lexical lists unchanged. A stale line inside
+a different same-named method can still mislead the resolver.
+
+The [local command](../docs/OPERATIONS.md#locate-python-traceback-frames)
+uses only the frame resolver. It does not run the benchmark's BM25
+comparison. With a limit of 20, its ordered matches on the 12 parent
+trees agreed with the deduplicated frame results. The sample deliberately
+favors trace-bearing reports. No LLM calls, repair scores or runtime
+context savings were measured.

@@ -44,6 +44,29 @@ console = Console()
 err_console = Console(stderr=True)
 
 
+@app.command("trace-locations")
+def trace_locations(
+    package: Path = typer.Argument(..., help="Python package directory, e.g. src/flask."),
+    exact: bool = typer.Option(False, "--exact", help="Require the frame line to fall inside the definition."),
+    limit: int = typer.Option(2, min=1, max=20),
+    as_json: bool = typer.Option(False, "--json", help="Print a JSON array of matches."),
+):
+    """Read a Python traceback from stdin and locate local definitions, deepest frame first."""
+    from .trace_locations import MAX_TRACE, locate
+
+    try:
+        locations = locate(package, sys.stdin.read(MAX_TRACE + 1), exact=exact, limit=limit)
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    if as_json:
+        typer.echo(json.dumps(locations))
+    elif not locations:
+        typer.echo("No matching Python definitions.")
+    else:
+        for item in locations:
+            typer.echo(f"{item['path']}:{item['line']}  {item['symbol']}  ({item['match']})")
+
+
 @subscription_app.command("chat")
 def subscription_chat(profile: str = typer.Option("default", help="Local label for one ChatGPT registration.")):
     """Chat using an eligible ChatGPT plan in a local browser session (preview)."""

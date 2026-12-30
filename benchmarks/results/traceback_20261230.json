@@ -1,0 +1,1101 @@
+{
+  "protocol": "559ed3d",
+  "rows": [
+    {
+      "project": "flask",
+      "issue": 5160,
+      "source": [
+        "cli.FlaskGroup._load_plugin_commands",
+        "cli._env_file_callback",
+        "scaffold._find_package_path",
+        "cli.FlaskGroup.make_context"
+      ],
+      "frames": 4,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "cli.show_server_banner": "src/flask/cli.py:715 cli.show_server_banner\n",
+            "app.Flask.ensure_sync": "src/flask/app.py:1543 app.Flask.ensure_sync\n"
+          }
+        },
+        "exact": {
+          "resolved": [
+            "app.Flask.__init__",
+            "app.Flask.auto_find_instance_path",
+            "scaffold.find_package",
+            "scaffold._find_package_path"
+          ],
+          "hints": {
+            "scaffold.find_package": "src/flask/scaffold.py:885 scaffold.find_package\n",
+            "app.Flask.auto_find_instance_path": "src/flask/app.py:622 app.Flask.auto_find_instance_path\n"
+          }
+        },
+        "trace": {
+          "resolved": [
+            "app.Flask.__init__",
+            "app.Flask.auto_find_instance_path",
+            "scaffold.find_package",
+            "scaffold._find_package_path"
+          ],
+          "hints": {
+            "scaffold.find_package": "src/flask/scaffold.py:885 scaffold.find_package\n",
+            "app.Flask.auto_find_instance_path": "src/flask/app.py:622 app.Flask.auto_find_instance_path\n"
+          }
+        },
+        "shifted": {
+          "resolved": [
+            "app.Flask.__init__",
+            "app.Flask.auto_find_instance_path",
+            "scaffold.find_package",
+            "scaffold._find_package_path"
+          ],
+          "hints": {
+            "scaffold.find_package": "src/flask/scaffold.py:885 scaffold.find_package\n",
+            "app.Flask.auto_find_instance_path": "src/flask/app.py:622 app.Flask.auto_find_instance_path\n"
+          }
+        },
+        "external": {
+          "resolved": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "cli.show_server_banner": "src/flask/cli.py:715 cli.show_server_banner\n",
+            "app.Flask.ensure_sync": "src/flask/app.py:1543 app.Flask.ensure_sync\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "cli.show_server_banner": "src/flask/cli.py:715 cli.show_server_banner\n",
+            "app.Flask.ensure_sync": "src/flask/app.py:1543 app.Flask.ensure_sync\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "flask",
+      "issue": 5084,
+      "source": [
+        "__init__.__getattr__",
+        "json.tag.TagMarkup.to_python",
+        "testing.FlaskClient.__enter__",
+        "globals.__getattr__"
+      ],
+      "frames": 1,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "blueprints.Blueprint.register_blueprint": "src/flask/blueprints.py:256 blueprints.Blueprint.register_blueprint\n",
+            "cli.get_version": "src/flask/cli.py:240 cli.get_version\n"
+          }
+        },
+        "exact": {
+          "resolved": [
+            "__init__.__getattr__"
+          ],
+          "hints": {
+            "blueprints.Blueprint.register_blueprint": "src/flask/blueprints.py:256 blueprints.Blueprint.register_blueprint\n",
+            "cli.get_version": "src/flask/cli.py:240 cli.get_version\n"
+          }
+        },
+        "trace": {
+          "resolved": [
+            "__init__.__getattr__"
+          ],
+          "hints": {
+            "blueprints.Blueprint.register_blueprint": "src/flask/blueprints.py:256 blueprints.Blueprint.register_blueprint\n",
+            "cli.get_version": "src/flask/cli.py:240 cli.get_version\n"
+          }
+        },
+        "shifted": {
+          "resolved": [
+            "__init__.__getattr__"
+          ],
+          "hints": {
+            "blueprints.Blueprint.register_blueprint": "src/flask/blueprints.py:256 blueprints.Blueprint.register_blueprint\n",
+            "cli.get_version": "src/flask/cli.py:240 cli.get_version\n"
+          }
+        },
+        "external": {
+          "resolved": [
+            null
+          ],
+          "hints": {
+            "blueprints.Blueprint.register_blueprint": "src/flask/blueprints.py:256 blueprints.Blueprint.register_blueprint\n",
+            "cli.get_version": "src/flask/cli.py:240 cli.get_version\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "blueprints.Blueprint.register_blueprint": "src/flask/blueprints.py:256 blueprints.Blueprint.register_blueprint\n",
+            "cli.get_version": "src/flask/cli.py:240 cli.get_version\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "flask",
+      "issue": 4732,
+      "source": [
+        "logging.create_logger",
+        "json.__init__.loads",
+        "json.__init__.load",
+        "cli.find_best_app"
+      ],
+      "frames": 4,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "json.__init__.dumps": "src/flask/json/__init__.py:84 json.__init__.dumps\n",
+            "json.__init__.JSONEncoder.__init__": "src/flask/json/__init__.py:37 json.__init__.JSONEncoder.__init__\n"
+          }
+        },
+        "exact": {
+          "resolved": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "json.__init__.dumps": "src/flask/json/__init__.py:84 json.__init__.dumps\n",
+            "json.__init__.JSONEncoder.__init__": "src/flask/json/__init__.py:37 json.__init__.JSONEncoder.__init__\n"
+          }
+        },
+        "trace": {
+          "resolved": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "json.__init__.dumps": "src/flask/json/__init__.py:84 json.__init__.dumps\n",
+            "json.__init__.JSONEncoder.__init__": "src/flask/json/__init__.py:37 json.__init__.JSONEncoder.__init__\n"
+          }
+        },
+        "shifted": {
+          "resolved": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "json.__init__.dumps": "src/flask/json/__init__.py:84 json.__init__.dumps\n",
+            "json.__init__.JSONEncoder.__init__": "src/flask/json/__init__.py:37 json.__init__.JSONEncoder.__init__\n"
+          }
+        },
+        "external": {
+          "resolved": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "json.__init__.dumps": "src/flask/json/__init__.py:84 json.__init__.dumps\n",
+            "json.__init__.JSONEncoder.__init__": "src/flask/json/__init__.py:37 json.__init__.JSONEncoder.__init__\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "json.__init__.dumps": "src/flask/json/__init__.py:84 json.__init__.dumps\n",
+            "json.__init__.JSONEncoder.__init__": "src/flask/json/__init__.py:37 json.__init__.JSONEncoder.__init__\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1781,
+      "source": [
+        "filters.do_unique",
+        "environment.Environment.call_filter",
+        "filters.sync_do_map",
+        "environment.Template.render_async"
+      ],
+      "frames": 8,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "filters.do_default": "src/jinja2/filters.py:533 filters.do_default\n",
+            "tests.test_filter": "src/jinja2/tests.py:53 tests.test_filter\n"
+          }
+        },
+        "exact": {
+          "resolved": [
+            null,
+            null,
+            "environment.Environment.handle_exception",
+            "async_utils.auto_await",
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "async_utils.auto_await": "src/jinja2/async_utils.py:62 async_utils.auto_await\n",
+            "environment.Environment.handle_exception": "src/jinja2/environment.py:933 environment.Environment.handle_exception\n"
+          }
+        },
+        "trace": {
+          "resolved": [
+            null,
+            "environment.Template.render_async",
+            "environment.Environment.handle_exception",
+            "async_utils.auto_await",
+            "filters.do_list",
+            "async_utils.auto_to_list",
+            "async_utils.auto_aiter",
+            "filters.do_unique"
+          ],
+          "hints": {
+            "async_utils.auto_aiter": "src/jinja2/async_utils.py:87 async_utils.auto_aiter\n",
+            "async_utils.auto_to_list": "src/jinja2/async_utils.py:96 async_utils.auto_to_list\n"
+          }
+        },
+        "shifted": {
+          "resolved": [
+            null,
+            "environment.Template.render_async",
+            "environment.Environment.handle_exception",
+            "async_utils.auto_await",
+            "filters.do_list",
+            "async_utils.auto_to_list",
+            "async_utils.auto_aiter",
+            "filters.do_unique"
+          ],
+          "hints": {
+            "async_utils.auto_aiter": "src/jinja2/async_utils.py:87 async_utils.auto_aiter\n",
+            "async_utils.auto_to_list": "src/jinja2/async_utils.py:96 async_utils.auto_to_list\n"
+          }
+        },
+        "external": {
+          "resolved": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "filters.do_default": "src/jinja2/filters.py:533 filters.do_default\n",
+            "tests.test_filter": "src/jinja2/tests.py:53 tests.test_filter\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "filters.do_default": "src/jinja2/filters.py:533 filters.do_default\n",
+            "tests.test_filter": "src/jinja2/tests.py:53 tests.test_filter\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1654,
+      "source": [
+        "ext.Extension.filter_stream",
+        "filters.do_default",
+        "compiler.Frame.__init__",
+        "bccache.MemcachedBytecodeCache.__init__"
+      ],
+      "frames": 15,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "utils.pass_environment": "src/jinja2/utils.py:63 utils.pass_environment\n",
+            "parser.Parser.free_identifier": "src/jinja2/parser.py:158 parser.Parser.free_identifier\n"
+          }
+        },
+        "exact": {
+          "resolved": [
+            null,
+            null,
+            "environment.Environment.get_template",
+            "environment.Environment._load_template",
+            "loaders.BaseLoader.load",
+            "bccache.BytecodeCache.get_bucket",
+            "bccache.FileSystemBytecodeCache.load_bytecode",
+            "bccache.Bucket.load_bytecode",
+            null,
+            null,
+            "environment.Environment.get_template",
+            "environment.Environment._load_template",
+            "loaders.BaseLoader.load",
+            "bccache.BytecodeCache.get_bucket",
+            "bccache.FileSystemBytecodeCache.load_bytecode"
+          ],
+          "hints": {
+            "bccache.FileSystemBytecodeCache.load_bytecode": "src/jinja2/bccache.py:262 bccache.FileSystemBytecodeCache.load_bytecode\n",
+            "bccache.BytecodeCache.get_bucket": "src/jinja2/bccache.py:165 bccache.BytecodeCache.get_bucket\n"
+          }
+        },
+        "trace": {
+          "resolved": [
+            null,
+            null,
+            "environment.Environment.get_template",
+            "environment.Environment._load_template",
+            "loaders.BaseLoader.load",
+            "bccache.BytecodeCache.get_bucket",
+            "bccache.FileSystemBytecodeCache.load_bytecode",
+            "bccache.Bucket.load_bytecode",
+            null,
+            null,
+            "environment.Environment.get_template",
+            "environment.Environment._load_template",
+            "loaders.BaseLoader.load",
+            "bccache.BytecodeCache.get_bucket",
+            "bccache.FileSystemBytecodeCache.load_bytecode"
+          ],
+          "hints": {
+            "bccache.FileSystemBytecodeCache.load_bytecode": "src/jinja2/bccache.py:262 bccache.FileSystemBytecodeCache.load_bytecode\n",
+            "bccache.BytecodeCache.get_bucket": "src/jinja2/bccache.py:165 bccache.BytecodeCache.get_bucket\n"
+          }
+        },
+        "shifted": {
+          "resolved": [
+            null,
+            null,
+            "environment.Environment.get_template",
+            "environment.Environment._load_template",
+            null,
+            "bccache.BytecodeCache.get_bucket",
+            null,
+            null,
+            null,
+            null,
+            "environment.Environment.get_template",
+            "environment.Environment._load_template",
+            null,
+            "bccache.BytecodeCache.get_bucket",
+            null
+          ],
+          "hints": {
+            "bccache.BytecodeCache.get_bucket": "src/jinja2/bccache.py:165 bccache.BytecodeCache.get_bucket\n",
+            "environment.Environment._load_template": "src/jinja2/environment.py:951 environment.Environment._load_template\n"
+          }
+        },
+        "external": {
+          "resolved": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "utils.pass_environment": "src/jinja2/utils.py:63 utils.pass_environment\n",
+            "parser.Parser.free_identifier": "src/jinja2/parser.py:158 parser.Parser.free_identifier\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "utils.pass_environment": "src/jinja2/utils.py:63 utils.pass_environment\n",
+            "parser.Parser.free_identifier": "src/jinja2/parser.py:158 parser.Parser.free_identifier\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1705,
+      "source": [
+        "parser.Parser.fail_unknown_tag",
+        "exceptions.TemplateSyntaxError.__init__",
+        "environment.Environment.select_template",
+        "lexer.Failure.__init__"
+      ],
+      "frames": 3,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "exceptions.TemplateNotFound.__init__": "src/jinja2/exceptions.py:30 exceptions.TemplateNotFound.__init__\n",
+            "runtime.DebugUndefined.__str__": "src/jinja2/runtime.py:1023 runtime.DebugUndefined.__str__\n"
+          }
+        },
+        "exact": {
+          "resolved": [
+            null,
+            null,
+            "loaders.PackageLoader.__init__"
+          ],
+          "hints": {
+            "loaders.PackageLoader.__init__": "src/jinja2/loaders.py:303 loaders.PackageLoader.__init__\n",
+            "exceptions.TemplateNotFound.__init__": "src/jinja2/exceptions.py:30 exceptions.TemplateNotFound.__init__\n"
+          }
+        },
+        "trace": {
+          "resolved": [
+            null,
+            null,
+            "loaders.PackageLoader.__init__"
+          ],
+          "hints": {
+            "loaders.PackageLoader.__init__": "src/jinja2/loaders.py:303 loaders.PackageLoader.__init__\n",
+            "exceptions.TemplateNotFound.__init__": "src/jinja2/exceptions.py:30 exceptions.TemplateNotFound.__init__\n"
+          }
+        },
+        "shifted": {
+          "resolved": [
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "exceptions.TemplateNotFound.__init__": "src/jinja2/exceptions.py:30 exceptions.TemplateNotFound.__init__\n",
+            "runtime.DebugUndefined.__str__": "src/jinja2/runtime.py:1023 runtime.DebugUndefined.__str__\n"
+          }
+        },
+        "external": {
+          "resolved": [
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "exceptions.TemplateNotFound.__init__": "src/jinja2/exceptions.py:30 exceptions.TemplateNotFound.__init__\n",
+            "runtime.DebugUndefined.__str__": "src/jinja2/runtime.py:1023 runtime.DebugUndefined.__str__\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "exceptions.TemplateNotFound.__init__": "src/jinja2/exceptions.py:30 exceptions.TemplateNotFound.__init__\n",
+            "runtime.DebugUndefined.__str__": "src/jinja2/runtime.py:1023 runtime.DebugUndefined.__str__\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1427,
+      "source": [
+        "idtracking.Symbols.ref",
+        "meta.TrackingCodeGenerator.enter_frame",
+        "compiler.CodeGenerator.push_parameter_definitions",
+        "compiler.CodeGenerator.get_resolve_func"
+      ],
+      "frames": 16,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "compiler.CodeGenerator.enter_frame": "src/jinja2/compiler.py:581 compiler.CodeGenerator.enter_frame\n",
+            "parser.Parser.fail_unknown_tag": "src/jinja2/parser.py:128 parser.Parser.fail_unknown_tag\n"
+          }
+        },
+        "exact": {
+          "resolved": [
+            null,
+            null,
+            null,
+            "environment.Environment.get_template",
+            "environment.Environment._load_template",
+            "loaders.BaseLoader.load",
+            "environment.Environment.compile",
+            "environment.Environment._generate",
+            "compiler.generate",
+            "visitor.NodeVisitor.visit",
+            "compiler.CodeGenerator.visit_Template",
+            "compiler.CodeGenerator.blockvisit",
+            "visitor.NodeVisitor.visit",
+            "compiler.CodeGenerator.visit_AssignBlock",
+            "compiler.CodeGenerator.pop_assign_tracking",
+            "idtracking.Symbols.ref"
+          ],
+          "hints": {
+            "compiler.CodeGenerator.pop_assign_tracking": "src/jinja2/compiler.py:780 compiler.CodeGenerator.pop_assign_tracking\n",
+            "compiler.CodeGenerator.visit_AssignBlock": "src/jinja2/compiler.py:1563 compiler.CodeGenerator.visit_AssignBlock\n"
+          }
+        },
+        "trace": {
+          "resolved": [
+            null,
+            null,
+            null,
+            "environment.Environment.get_template",
+            "environment.Environment._load_template",
+            "loaders.BaseLoader.load",
+            "environment.Environment.compile",
+            "environment.Environment._generate",
+            "compiler.generate",
+            "visitor.NodeVisitor.visit",
+            "compiler.CodeGenerator.visit_Template",
+            "compiler.CodeGenerator.blockvisit",
+            "visitor.NodeVisitor.visit",
+            "compiler.CodeGenerator.visit_AssignBlock",
+            "compiler.CodeGenerator.pop_assign_tracking",
+            "idtracking.Symbols.ref"
+          ],
+          "hints": {
+            "compiler.CodeGenerator.pop_assign_tracking": "src/jinja2/compiler.py:780 compiler.CodeGenerator.pop_assign_tracking\n",
+            "compiler.CodeGenerator.visit_AssignBlock": "src/jinja2/compiler.py:1563 compiler.CodeGenerator.visit_AssignBlock\n"
+          }
+        },
+        "shifted": {
+          "resolved": [
+            null,
+            null,
+            null,
+            "environment.Environment.get_template",
+            "environment.Environment._load_template",
+            null,
+            "environment.Environment.compile",
+            "environment.Environment._generate",
+            "compiler.generate",
+            "visitor.NodeVisitor.visit",
+            "compiler.CodeGenerator.visit_Template",
+            "compiler.CodeGenerator.blockvisit",
+            "visitor.NodeVisitor.visit",
+            "compiler.CodeGenerator.visit_AssignBlock",
+            "compiler.CodeGenerator.pop_assign_tracking",
+            "idtracking.Symbols.ref"
+          ],
+          "hints": {
+            "compiler.CodeGenerator.pop_assign_tracking": "src/jinja2/compiler.py:780 compiler.CodeGenerator.pop_assign_tracking\n",
+            "compiler.CodeGenerator.visit_AssignBlock": "src/jinja2/compiler.py:1563 compiler.CodeGenerator.visit_AssignBlock\n"
+          }
+        },
+        "external": {
+          "resolved": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "compiler.CodeGenerator.enter_frame": "src/jinja2/compiler.py:581 compiler.CodeGenerator.enter_frame\n",
+            "parser.Parser.fail_unknown_tag": "src/jinja2/parser.py:128 parser.Parser.fail_unknown_tag\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "compiler.CodeGenerator.enter_frame": "src/jinja2/compiler.py:581 compiler.CodeGenerator.enter_frame\n",
+            "parser.Parser.fail_unknown_tag": "src/jinja2/parser.py:128 parser.Parser.fail_unknown_tag\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1467,
+      "source": [
+        "loaders.PackageLoader.__init__",
+        "environment.Environment.compile_templates",
+        "loaders.PackageLoader.get_source",
+        "bccache.Bucket.load_bytecode"
+      ],
+      "frames": 1,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "compiler.CodeGenerator.visit_With": "src/jinja2/compiler.py:1346 compiler.CodeGenerator.visit_With\n",
+            "loaders.PackageLoader.list_templates": "src/jinja2/loaders.py:349 loaders.PackageLoader.list_templates\n"
+          }
+        },
+        "exact": {
+          "resolved": [
+            "loaders.PackageLoader.get_source"
+          ],
+          "hints": {
+            "compiler.CodeGenerator.visit_With": "src/jinja2/compiler.py:1346 compiler.CodeGenerator.visit_With\n",
+            "loaders.PackageLoader.list_templates": "src/jinja2/loaders.py:349 loaders.PackageLoader.list_templates\n"
+          }
+        },
+        "trace": {
+          "resolved": [
+            "loaders.PackageLoader.get_source"
+          ],
+          "hints": {
+            "compiler.CodeGenerator.visit_With": "src/jinja2/compiler.py:1346 compiler.CodeGenerator.visit_With\n",
+            "loaders.PackageLoader.list_templates": "src/jinja2/loaders.py:349 loaders.PackageLoader.list_templates\n"
+          }
+        },
+        "shifted": {
+          "resolved": [
+            null
+          ],
+          "hints": {
+            "compiler.CodeGenerator.visit_With": "src/jinja2/compiler.py:1346 compiler.CodeGenerator.visit_With\n",
+            "loaders.PackageLoader.list_templates": "src/jinja2/loaders.py:349 loaders.PackageLoader.list_templates\n"
+          }
+        },
+        "external": {
+          "resolved": [
+            null
+          ],
+          "hints": {
+            "compiler.CodeGenerator.visit_With": "src/jinja2/compiler.py:1346 compiler.CodeGenerator.visit_With\n",
+            "loaders.PackageLoader.list_templates": "src/jinja2/loaders.py:349 loaders.PackageLoader.list_templates\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "compiler.CodeGenerator.visit_With": "src/jinja2/compiler.py:1346 compiler.CodeGenerator.visit_With\n",
+            "loaders.PackageLoader.list_templates": "src/jinja2/loaders.py:349 loaders.PackageLoader.list_templates\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 3044,
+      "source": [
+        "debug.console._ConsoleLoader.register",
+        "debug.console._InteractiveConsole.runsource",
+        "debug.console._InteractiveConsole.__init__",
+        "debug.__init__.DebuggedApplication.log_pin_request"
+      ],
+      "frames": 3,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "debug.__init__.DebuggedApplication.__init__": "src/werkzeug/debug/__init__.py:269 debug.__init__.DebuggedApplication.__init__\n",
+            "exceptions.Aborter.__call__": "src/werkzeug/exceptions.py:861 exceptions.Aborter.__call__\n"
+          }
+        },
+        "exact": {
+          "resolved": [
+            "serving.WSGIRequestHandler.run_wsgi",
+            "debug.tbtools.DebugFrameSummary.render_html",
+            "debug.tbtools.DebugFrameSummary.render_html"
+          ],
+          "hints": {
+            "debug.tbtools.DebugFrameSummary.render_html": "src/werkzeug/debug/tbtools.py:394 debug.tbtools.DebugFrameSummary.render_html\n",
+            "serving.WSGIRequestHandler.run_wsgi": "src/werkzeug/serving.py:248 serving.WSGIRequestHandler.run_wsgi\n"
+          }
+        },
+        "trace": {
+          "resolved": [
+            "serving.WSGIRequestHandler.run_wsgi",
+            "debug.tbtools.DebugFrameSummary.render_html",
+            "debug.tbtools.DebugFrameSummary.render_html"
+          ],
+          "hints": {
+            "debug.tbtools.DebugFrameSummary.render_html": "src/werkzeug/debug/tbtools.py:394 debug.tbtools.DebugFrameSummary.render_html\n",
+            "serving.WSGIRequestHandler.run_wsgi": "src/werkzeug/serving.py:248 serving.WSGIRequestHandler.run_wsgi\n"
+          }
+        },
+        "shifted": {
+          "resolved": [
+            "serving.WSGIRequestHandler.run_wsgi",
+            "debug.tbtools.DebugFrameSummary.render_html",
+            "debug.tbtools.DebugFrameSummary.render_html"
+          ],
+          "hints": {
+            "debug.tbtools.DebugFrameSummary.render_html": "src/werkzeug/debug/tbtools.py:394 debug.tbtools.DebugFrameSummary.render_html\n",
+            "serving.WSGIRequestHandler.run_wsgi": "src/werkzeug/serving.py:248 serving.WSGIRequestHandler.run_wsgi\n"
+          }
+        },
+        "external": {
+          "resolved": [
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "debug.__init__.DebuggedApplication.__init__": "src/werkzeug/debug/__init__.py:269 debug.__init__.DebuggedApplication.__init__\n",
+            "exceptions.Aborter.__call__": "src/werkzeug/exceptions.py:861 exceptions.Aborter.__call__\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "debug.__init__.DebuggedApplication.__init__": "src/werkzeug/debug/__init__.py:269 debug.__init__.DebuggedApplication.__init__\n",
+            "exceptions.Aborter.__call__": "src/werkzeug/exceptions.py:861 exceptions.Aborter.__call__\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 2993,
+      "source": [
+        "http.parse_date",
+        "serving.WSGIRequestHandler.log",
+        "serving.get_interface_ip",
+        "http.http_date"
+      ],
+      "frames": 44,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "middleware.proxy_fix.ProxyFix.__call__": "src/werkzeug/middleware/proxy_fix.py:126 middleware.proxy_fix.ProxyFix.__call__\n",
+            "sansio.request.Request.access_route": "src/werkzeug/sansio/request.py:180 sansio.request.Request.access_route\n"
+          }
+        },
+        "exact": {
+          "resolved": [
+            null,
+            "urls.uri_to_iri",
+            "sansio.utils.get_current_url",
+            "sansio.request.Request.url",
+            "utils.cached_property.__get__",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "urls.uri_to_iri",
+            "sansio.utils.get_current_url",
+            "sansio.request.Request.url",
+            "utils.cached_property.__get__",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "utils.cached_property.__get__": "src/werkzeug/utils.py:95 utils.cached_property.__get__\n",
+            "sansio.request.Request.url": "src/werkzeug/sansio/request.py:205 sansio.request.Request.url\n"
+          }
+        },
+        "trace": {
+          "resolved": [
+            null,
+            "urls.uri_to_iri",
+            "sansio.utils.get_current_url",
+            "sansio.request.Request.url",
+            "utils.cached_property.__get__",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "urls.uri_to_iri",
+            "sansio.utils.get_current_url",
+            "sansio.request.Request.url",
+            "utils.cached_property.__get__",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "utils.cached_property.__get__": "src/werkzeug/utils.py:95 utils.cached_property.__get__\n",
+            "sansio.request.Request.url": "src/werkzeug/sansio/request.py:205 sansio.request.Request.url\n"
+          }
+        },
+        "shifted": {
+          "resolved": [
+            null,
+            "urls.uri_to_iri",
+            "sansio.utils.get_current_url",
+            "sansio.request.Request.url",
+            "utils.cached_property.__get__",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "urls.uri_to_iri",
+            "sansio.utils.get_current_url",
+            "sansio.request.Request.url",
+            "utils.cached_property.__get__",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "utils.cached_property.__get__": "src/werkzeug/utils.py:95 utils.cached_property.__get__\n",
+            "sansio.request.Request.url": "src/werkzeug/sansio/request.py:205 sansio.request.Request.url\n"
+          }
+        },
+        "external": {
+          "resolved": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hints": {
+            "middleware.proxy_fix.ProxyFix.__call__": "src/werkzeug/middleware/proxy_fix.py:126 middleware.proxy_fix.ProxyFix.__call__\n",
+            "sansio.request.Request.access_route": "src/werkzeug/sansio/request.py:180 sansio.request.Request.access_route\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "middleware.proxy_fix.ProxyFix.__call__": "src/werkzeug/middleware/proxy_fix.py:126 middleware.proxy_fix.ProxyFix.__call__\n",
+            "sansio.request.Request.access_route": "src/werkzeug/sansio/request.py:180 sansio.request.Request.access_route\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1637,
+      "source": [
+        "loaders.FileSystemLoader.get_source",
+        "loaders.split_template_path",
+        "bccache.BytecodeCache.get_bucket",
+        "environment.Environment.compile"
+      ],
+      "frames": 0,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "loaders.FileSystemLoader.list_templates": "src/jinja2/loaders.py:219 loaders.FileSystemLoader.list_templates\n",
+            "loaders.BaseLoader.get_source": "src/jinja2/loaders.py:75 loaders.BaseLoader.get_source\n"
+          }
+        },
+        "exact": {
+          "resolved": [],
+          "hints": {
+            "loaders.FileSystemLoader.list_templates": "src/jinja2/loaders.py:219 loaders.FileSystemLoader.list_templates\n",
+            "loaders.BaseLoader.get_source": "src/jinja2/loaders.py:75 loaders.BaseLoader.get_source\n"
+          }
+        },
+        "trace": {
+          "resolved": [],
+          "hints": {
+            "loaders.FileSystemLoader.list_templates": "src/jinja2/loaders.py:219 loaders.FileSystemLoader.list_templates\n",
+            "loaders.BaseLoader.get_source": "src/jinja2/loaders.py:75 loaders.BaseLoader.get_source\n"
+          }
+        },
+        "shifted": {
+          "resolved": [],
+          "hints": {
+            "loaders.FileSystemLoader.list_templates": "src/jinja2/loaders.py:219 loaders.FileSystemLoader.list_templates\n",
+            "loaders.BaseLoader.get_source": "src/jinja2/loaders.py:75 loaders.BaseLoader.get_source\n"
+          }
+        },
+        "external": {
+          "resolved": [],
+          "hints": {
+            "loaders.FileSystemLoader.list_templates": "src/jinja2/loaders.py:219 loaders.FileSystemLoader.list_templates\n",
+            "loaders.BaseLoader.get_source": "src/jinja2/loaders.py:75 loaders.BaseLoader.get_source\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "loaders.FileSystemLoader.list_templates": "src/jinja2/loaders.py:219 loaders.FileSystemLoader.list_templates\n",
+            "loaders.BaseLoader.get_source": "src/jinja2/loaders.py:75 loaders.BaseLoader.get_source\n"
+          }
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 2976,
+      "source": [
+        "datastructures.structures.TypeConversionDict.get",
+        "wrappers.response.Response.is_streamed",
+        "datastructures.headers.EnvironHeaders.copy",
+        "datastructures.mixins._immutable_error"
+      ],
+      "frames": 0,
+      "arms": {
+        "lexical": {
+          "resolved": [],
+          "hints": {
+            "formparser.MultiPartParser.get_part_charset": "src/werkzeug/formparser.py:318 formparser.MultiPartParser.get_part_charset\n",
+            "wsgi._get_server": "src/werkzeug/wsgi.py:69 wsgi._get_server\n"
+          }
+        },
+        "exact": {
+          "resolved": [],
+          "hints": {
+            "formparser.MultiPartParser.get_part_charset": "src/werkzeug/formparser.py:318 formparser.MultiPartParser.get_part_charset\n",
+            "wsgi._get_server": "src/werkzeug/wsgi.py:69 wsgi._get_server\n"
+          }
+        },
+        "trace": {
+          "resolved": [],
+          "hints": {
+            "formparser.MultiPartParser.get_part_charset": "src/werkzeug/formparser.py:318 formparser.MultiPartParser.get_part_charset\n",
+            "wsgi._get_server": "src/werkzeug/wsgi.py:69 wsgi._get_server\n"
+          }
+        },
+        "shifted": {
+          "resolved": [],
+          "hints": {
+            "formparser.MultiPartParser.get_part_charset": "src/werkzeug/formparser.py:318 formparser.MultiPartParser.get_part_charset\n",
+            "wsgi._get_server": "src/werkzeug/wsgi.py:69 wsgi._get_server\n"
+          }
+        },
+        "external": {
+          "resolved": [],
+          "hints": {
+            "formparser.MultiPartParser.get_part_charset": "src/werkzeug/formparser.py:318 formparser.MultiPartParser.get_part_charset\n",
+            "wsgi._get_server": "src/werkzeug/wsgi.py:69 wsgi._get_server\n"
+          }
+        },
+        "absent": {
+          "resolved": [],
+          "hints": {
+            "formparser.MultiPartParser.get_part_charset": "src/werkzeug/formparser.py:318 formparser.MultiPartParser.get_part_charset\n",
+            "wsgi._get_server": "src/werkzeug/wsgi.py:69 wsgi._get_server\n"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -2246,3 +2246,14 @@ alone completed one extra case. Their gain did not grow at 20 slots.
 Keep four slots for comparisons. Next test whether a stack trace can
 provide an accurate file and line anchor without changing retrieval for
 reports lacking usable frames. Measure stale and unrelated frames too.
+
+## Offer local Python traceback navigation
+
+The [traceback comparison](../benchmarks/README.md#traceback-navigation)
+used Python frame metadata to identify local definitions. Complete
+location coverage rose from 3/12 to 5/12 at a fixed hint budget.
+Allowing unique names when line numbers drift resolved five more
+frames without further coverage gains. Expose that fallback visibly
+and support strict line matching. Keep the command local and explicit.
+The control hints added no changed functions, and the selected reports
+overrepresent tracebacks. Test actual repairs before automatic injection.
