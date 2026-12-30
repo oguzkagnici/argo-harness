@@ -2257,3 +2257,14 @@ frames without further coverage gains. Expose that fallback visibly
 and support strict line matching. Keep the command local and explicit.
 The control hints added no changed functions, and the selected reports
 overrepresent tracebacks. Test actual repairs before automatic injection.
+
+## Keep traceback hints explicit after live repairs
+
+The [matched Argo runs](../benchmarks/README.md#matched-repair-results)
+used a bounded tool loop and external grading following the interface
+focus of [SWE-agent](https://arxiv.org/abs/2405.15793). The only gain
+came from a failure in a helper outside the file to edit. In reversed
+order neither agent edited, and the hinted run doubled file reads.
+Keep the local command available. Do not append definition hints to
+agent prompts by default. Separate navigation failures from step
+exhaustion before spending on broader repair comparisons.

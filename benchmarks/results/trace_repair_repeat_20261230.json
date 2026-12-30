@@ -1,0 +1,152 @@
+{
+  "protocol": "05bf397",
+  "rows": [
+    {
+      "case": "chunked",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "74280f8c6d7861d60b8c3d2d19b6890ce10bac6483553c986d5db104182ac815",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false
+        },
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": false,
+          "error": false
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1016,
+          "completion": 56,
+          "estimated_cr": 0.00140616,
+          "ms": 8893
+        },
+        {
+          "prompt": 1135,
+          "completion": 75,
+          "estimated_cr": 0.00162729,
+          "ms": 3435
+        },
+        {
+          "prompt": 2320,
+          "completion": 62,
+          "estimated_cr": 0.002912112,
+          "ms": 9176
+        },
+        {
+          "prompt": 2415,
+          "completion": 75,
+          "estimated_cr": 0.00307881,
+          "ms": 12361
+        },
+        {
+          "prompt": 2550,
+          "completion": 447,
+          "estimated_cr": 0.004919292,
+          "ms": 59139
+        }
+      ],
+      "stop": "max_iterations",
+      "invalid": "unchanged"
+    },
+    {
+      "case": "chunked",
+      "arm": "hint",
+      "model": "deepseek-v4.1-flash",
+      "task": "c1406f729dcf805d645eeed168cc6d130818742cd3b8962eceb3d469c3985ab9",
+      "hints": [
+        {
+          "path": "more_itertools/recipes.py",
+          "line": 113,
+          "symbol": "recipes.take",
+          "match": "line"
+        }
+      ],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": false,
+          "error": false
+        },
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": false,
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": false,
+          "error": false
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1026,
+          "completion": 101,
+          "estimated_cr": 0.00162162,
+          "ms": 15091
+        },
+        {
+          "prompt": 1246,
+          "completion": 140,
+          "estimated_cr": 0.002048004,
+          "ms": 3489
+        },
+        {
+          "prompt": 2946,
+          "completion": 110,
+          "estimated_cr": 0.003839724,
+          "ms": 6202
+        },
+        {
+          "prompt": 3327,
+          "completion": 141,
+          "estimated_cr": 0.004412394,
+          "ms": 7781
+        },
+        {
+          "prompt": 3674,
+          "completion": 514,
+          "estimated_cr": 0.00649782,
+          "ms": 9762
+        }
+      ],
+      "stop": "max_iterations",
+      "invalid": "unchanged"
+    }
+  ]
+}

@@ -4260,3 +4260,75 @@ comparison. With a limit of 20, its ordered matches on the 12 parent
 trees agreed with the deduplicated frame results. The sample deliberately
 favors trace-bearing reports. No LLM calls, repair scores or runtime
 context savings were measured.
+
+## Traceback-assisted agent repair
+
+[Protocol](trace_repair_protocol.md) at 23df692 · [runner](trace_repair.py).
+Use the [more-itertools setup](#automatic-method-context) with Linux
+user namespaces and bwrap. Checking the fixtures and rescoring are
+offline. Only the live command uses LLM_API_KEY and Evren credits.
+Use a fresh output file for each live run.
+
+    python -m benchmarks.trace_repair --repo /tmp/more-itertools --check
+    python -m benchmarks.trace_repair --repo /tmp/more-itertools --live /tmp/trace-repair.json
+    python -m benchmarks.trace_repair --score benchmarks/results/trace_repair_20261230.json
+
+Each task has an isolated workspace, memory and session. Both agents
+get the same brief issue and raw frame lines, without exception text
+or tests. The treatment appends local definitions found by the
+[CLI resolver](../docs/OPERATIONS.md#locate-python-traceback-frames).
+The absent pair gets identical user prompts. Baseline goes first on
+odd tasks and hints first on even tasks. Each agent can search, read
+up to 100 lines per call, and edit. Grade the resulting source against
+both a visible regression and the upstream test class in bwrap. The
+originals failed and upstream fixes passed both checks.
+
+| Task and upstream change | Frame source |
+| --- | --- |
+| [Empty interleave](https://github.com/more-itertools/more-itertools/commit/f51a53bfd2fe9504063a33ef5f4a73e30d82d0e2) | Actual failing function |
+| [Negative chunk size](https://github.com/more-itertools/more-itertools/commit/0e6acdf9b60765ecf9634d6f5c132ac1bebc616b) | take in recipes.py, outside the edited function. Rerun the parent example without pytest.raises to expose the underlying exception. |
+| [Reverse empty numeric range](https://github.com/more-itertools/more-itertools/commit/edb3346f835ca917efbfda5e2d6664ab952da369) | Shift both original lines by 100,000 to test name-only fallback |
+| [Iterator TypeError](https://github.com/more-itertools/more-itertools/commit/7847d4324a581da8d0919734a8e50b2a6573b780) | No frames, noise control |
+
+An off-target read is a read_file call whose window misses the labeled
+parent function, including a read in another file. It can still supply
+useful context. Search calls are tracked separately. Time sums model
+call latency and excludes pacing, setup, tools and grading. Prices are
+peak-rate estimates. Fingerprints and tool metadata support rescoring
+without retaining generated patches.
+
+### Matched repair results
+
+[Recorded primary run](results/trace_repair_20261230.json), 2026-12-30.
+Three traced tasks, one attempt per arm. The no-frame control is separate.
+
+| Traced arm | Solved | Searches | Reads (off target) | Edits | Calls | Input + output tokens | Peak CR | Model seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Raw frames | 2/3 | 4 | 4 (1) | 2 | 13 | 23,087 + 1,327 | 0.032200 | 108.4 |
+| Frames and definitions | 3/3 | 3 | 4 (1) | 3 | 12 | 24,342 + 1,034 | 0.032294 | 57.4 |
+
+The extra resolution was chunked. Both agents made two reads. The
+hinted run used one search and edited the correct file. Baseline used
+two searches, exhausted its steps without editing and incurred the
+final summary call. The other two traced tasks produced identical
+patch fingerprints across arms, including the stale-line case.
+The hinted route consumed 962 additional tokens and cost 0.29% more.
+Latency varied across calls. This sample does not establish a speedup.
+
+The no-frame control solved value_chain twice with identical patch
+fingerprints and one read each. Baseline used 6,229 tokens versus
+6,213 in the other run. The primary screen passed, subject to the
+small sample, explicit function names, single package and strict step
+limit. This is evidence for a follow-up only.
+
+    python -m benchmarks.trace_repair --repo /tmp/more-itertools --repeat /tmp/reversed.json
+    python -m benchmarks.trace_repair --score benchmarks/results/trace_repair_repeat_20261230.json
+
+The [reverse-order check](results/trace_repair_repeat_20261230.json)
+at 05bf397 selected chunked after the primary result. Both attempts
+ran out of steps without editing. Baseline made two searches and two
+reads (one off target), used 10,151 tokens and cost 0.013944 peak CR.
+With hints the agent made four searches and four reads (three off
+target), used 13,225 tokens and cost 0.018420 peak CR, 32.1% more.
+Both made five calls including the summary. The improvement did not
+repeat. This pair cannot isolate an order effect from model variability.

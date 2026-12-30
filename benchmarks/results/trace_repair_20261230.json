@@ -1,0 +1,476 @@
+{
+  "protocol": "23df692",
+  "rows": [
+    {
+      "case": "interleave_evenly",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "06b0f449eb067334a4e0d6bd0014a9ff6d01dd1e42cd604e94f78523cea45db3",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false
+        },
+        {
+          "tool": "edit_file",
+          "error": false
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1008,
+          "completion": 44,
+          "estimated_cr": 0.001342656,
+          "ms": 9881
+        },
+        {
+          "prompt": 1096,
+          "completion": 76,
+          "estimated_cr": 0.0015876,
+          "ms": 9407
+        },
+        {
+          "prompt": 2583,
+          "completion": 118,
+          "estimated_cr": 0.00346437,
+          "ms": 7212
+        },
+        {
+          "prompt": 2737,
+          "completion": 43,
+          "estimated_cr": 0.003298806,
+          "ms": 5069
+        }
+      ],
+      "stop": "final",
+      "patch": "c4d6f9ae7d3f06346e71a0edd31ac4b35cdba4bd47c0c927eddb046670603ca4",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "interleave_evenly",
+      "arm": "hint",
+      "model": "deepseek-v4.1-flash",
+      "task": "916e15a3b8739b000282da881b09a553f438b8cbe48506fd75e5d5ad8c627312",
+      "hints": [
+        {
+          "path": "more_itertools/more.py",
+          "line": 1304,
+          "symbol": "more.interleave_evenly",
+          "match": "line"
+        }
+      ],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false
+        },
+        {
+          "tool": "edit_file",
+          "error": false
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1034,
+          "completion": 59,
+          "estimated_cr": 0.00144018,
+          "ms": 1820
+        },
+        {
+          "prompt": 1137,
+          "completion": 76,
+          "estimated_cr": 0.001634094,
+          "ms": 6507
+        },
+        {
+          "prompt": 2625,
+          "completion": 118,
+          "estimated_cr": 0.003511998,
+          "ms": 6671
+        },
+        {
+          "prompt": 2780,
+          "completion": 44,
+          "estimated_cr": 0.003352104,
+          "ms": 1230
+        }
+      ],
+      "stop": "final",
+      "patch": "c4d6f9ae7d3f06346e71a0edd31ac4b35cdba4bd47c0c927eddb046670603ca4",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "chunked",
+      "arm": "hint",
+      "model": "deepseek-v4.1-flash",
+      "task": "c1406f729dcf805d645eeed168cc6d130818742cd3b8962eceb3d469c3985ab9",
+      "hints": [
+        {
+          "path": "more_itertools/recipes.py",
+          "line": 113,
+          "symbol": "recipes.take",
+          "match": "line"
+        }
+      ],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": false,
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false
+        },
+        {
+          "tool": "edit_file",
+          "error": false
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1029,
+          "completion": 106,
+          "estimated_cr": 0.001647702,
+          "ms": 17448
+        },
+        {
+          "prompt": 2200,
+          "completion": 75,
+          "estimated_cr": 0.002835,
+          "ms": 1865
+        },
+        {
+          "prompt": 3383,
+          "completion": 141,
+          "estimated_cr": 0.004475898,
+          "ms": 9151
+        },
+        {
+          "prompt": 3560,
+          "completion": 49,
+          "estimated_cr": 0.004259304,
+          "ms": 1634
+        }
+      ],
+      "stop": "final",
+      "patch": "1aaccbfba3cb70cfbd79ae8771a0308ac4d48fc0090a199e46c2e89f47166b42",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "chunked",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "74280f8c6d7861d60b8c3d2d19b6890ce10bac6483553c986d5db104182ac815",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false
+        },
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": false,
+          "error": false
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1013,
+          "completion": 56,
+          "estimated_cr": 0.001402758,
+          "ms": 6589
+        },
+        {
+          "prompt": 1132,
+          "completion": 75,
+          "estimated_cr": 0.001623888,
+          "ms": 8483
+        },
+        {
+          "prompt": 2316,
+          "completion": 61,
+          "estimated_cr": 0.00290304,
+          "ms": 7666
+        },
+        {
+          "prompt": 2410,
+          "completion": 75,
+          "estimated_cr": 0.00307314,
+          "ms": 7621
+        },
+        {
+          "prompt": 2353,
+          "completion": 410,
+          "estimated_cr": 0.004528062,
+          "ms": 16134
+        }
+      ],
+      "stop": "max_iterations",
+      "invalid": "unchanged"
+    },
+    {
+      "case": "numeric_range.__reversed__",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "cd0592e041dc125415ba051305ebf6a45d0530368147c9a90a2c5e94caf76874",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false
+        },
+        {
+          "tool": "edit_file",
+          "error": false
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1031,
+          "completion": 68,
+          "estimated_cr": 0.001477602,
+          "ms": 2241
+        },
+        {
+          "prompt": 1174,
+          "completion": 76,
+          "estimated_cr": 0.001676052,
+          "ms": 8836
+        },
+        {
+          "prompt": 2013,
+          "completion": 171,
+          "estimated_cr": 0.003058398,
+          "ms": 14911
+        },
+        {
+          "prompt": 2221,
+          "completion": 54,
+          "estimated_cr": 0.002763558,
+          "ms": 4324
+        }
+      ],
+      "stop": "final",
+      "patch": "3a2d1746c21a8389711155d71e1611142e7aa1378cd4813d93eb6becd0c7f045",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "numeric_range.__reversed__",
+      "arm": "hint",
+      "model": "deepseek-v4.1-flash",
+      "task": "5fae1e397f3b8e3195390f3aae719c1a1c742d275f8670e343de25ccde14eecd",
+      "hints": [
+        {
+          "path": "more_itertools/more.py",
+          "line": 2428,
+          "symbol": "more.numeric_range._get_by_index",
+          "match": "name-only"
+        },
+        {
+          "path": "more_itertools/more.py",
+          "line": 2404,
+          "symbol": "more.numeric_range.__reversed__",
+          "match": "name-only"
+        }
+      ],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false
+        },
+        {
+          "tool": "edit_file",
+          "error": false
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 1075,
+          "completion": 74,
+          "estimated_cr": 0.001554714,
+          "ms": 2785
+        },
+        {
+          "prompt": 1212,
+          "completion": 76,
+          "estimated_cr": 0.001719144,
+          "ms": 3678
+        },
+        {
+          "prompt": 2050,
+          "completion": 171,
+          "estimated_cr": 0.003100356,
+          "ms": 3362
+        },
+        {
+          "prompt": 2257,
+          "completion": 45,
+          "estimated_cr": 0.002763558,
+          "ms": 1237
+        }
+      ],
+      "stop": "final",
+      "patch": "3a2d1746c21a8389711155d71e1611142e7aa1378cd4813d93eb6becd0c7f045",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "value_chain",
+      "arm": "hint",
+      "model": "deepseek-v4.1-flash",
+      "task": "0661a0a4b78694ffdee0104a936e6e07ca263284923659ddcc379f14b51fcb16",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false
+        },
+        {
+          "tool": "edit_file",
+          "error": false
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 975,
+          "completion": 42,
+          "estimated_cr": 0.001296162,
+          "ms": 1024
+        },
+        {
+          "prompt": 1055,
+          "completion": 76,
+          "estimated_cr": 0.001541106,
+          "ms": 3315
+        },
+        {
+          "prompt": 1871,
+          "completion": 114,
+          "estimated_cr": 0.002638818,
+          "ms": 1659
+        },
+        {
+          "prompt": 2021,
+          "completion": 59,
+          "estimated_cr": 0.002559438,
+          "ms": 2533
+        }
+      ],
+      "stop": "final",
+      "patch": "4ed103409d9dacb8350bc12475917229c7dbce14db67456c2aa519db64b09527",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    },
+    {
+      "case": "value_chain",
+      "arm": "baseline",
+      "model": "deepseek-v4.1-flash",
+      "task": "0661a0a4b78694ffdee0104a936e6e07ca263284923659ddcc379f14b51fcb16",
+      "hints": [],
+      "actions": [
+        {
+          "tool": "grep_files",
+          "error": false
+        },
+        {
+          "tool": "read_file",
+          "target": true,
+          "error": false
+        },
+        {
+          "tool": "edit_file",
+          "error": false
+        }
+      ],
+      "calls": [
+        {
+          "prompt": 978,
+          "completion": 42,
+          "estimated_cr": 0.001299564,
+          "ms": 1239
+        },
+        {
+          "prompt": 1058,
+          "completion": 76,
+          "estimated_cr": 0.001544508,
+          "ms": 1373
+        },
+        {
+          "prompt": 1875,
+          "completion": 114,
+          "estimated_cr": 0.002643354,
+          "ms": 3606
+        },
+        {
+          "prompt": 2026,
+          "completion": 60,
+          "estimated_cr": 0.002569644,
+          "ms": 1478
+        }
+      ],
+      "stop": "final",
+      "patch": "4ed103409d9dacb8350bc12475917229c7dbce14db67456c2aa519db64b09527",
+      "codes": {
+        "visible": 0,
+        "upstream": 0
+      }
+    }
+  ]
+}

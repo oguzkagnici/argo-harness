@@ -80,3 +80,16 @@ def test_prompt_only_adds_local_locations():
                                        match="name-only")])
     assert hint.startswith(base) and trace in base and case.visible not in hint
     assert case.tests not in hint and "name-only" in hint
+
+
+def test_repeat_requires_reversed_pair_and_scores_separately():
+    data = report()
+    data.update(protocol=tr.REPEAT, rows=data["rows"][2:4])
+    with pytest.raises(ValueError, match="Invalid trial"):
+        tr.summarize(data)
+    data["rows"].reverse()
+    result = tr.summarize(data)
+    assert not result["repeated"] and "advance" not in result
+    assert set(result["groups"]) == {"traced"}
+    data["rows"][0]["codes"]["visible"] = 1
+    assert tr.summarize(data)["repeated"]

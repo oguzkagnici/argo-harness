@@ -21,6 +21,7 @@ from benchmarks.live_routes import D, ENDPOINT, price
 from benchmarks.strategy import OneShot
 
 PROTOCOL = "23df692"
+REPEAT = "05bf397"
 TOOLS = {"read_file", "grep_files", "edit_file"}
 ARMS = ("baseline", "hint")
 
@@ -181,10 +182,18 @@ async def attempt(root, case, arm, prepared):
     return row
 
 
-async def live(prepared, path):
+def cases_for(protocol):
+    if protocol == REPEAT:
+        return (CASES[1],)
+    if protocol != PROTOCOL:
+        raise ValueError("Unknown protocol")
+    return CASES
+
+
+async def live(prepared, path, protocol):
     rows = []
     with path.open("x") as out:
-        for i, case in enumerate(CASES):
+        for i, case in enumerate(cases_for(protocol)):
             for arm in ARMS[::-1] if i % 2 else ARMS:
                 if rows:
                     await asyncio.sleep(6)
@@ -192,7 +201,7 @@ async def live(prepared, path):
                     row = await attempt(Path(root), case, arm, prepared[i])
                 rows.append(row)
                 out.seek(0)
-                json.dump(dict(protocol=PROTOCOL, rows=rows), out, indent=2)
+                json.dump(dict(protocol=protocol, rows=rows), out, indent=2)
                 out.write("\n")
                 out.truncate()
                 out.flush()
@@ -203,9 +212,10 @@ async def live(prepared, path):
 
 
 def summarize(report):
+    protocol = report["protocol"]
     rows = report["rows"]
-    expected = [(case, arm) for i, case in enumerate(CASES) for arm in (ARMS[::-1] if i % 2 else ARMS)]
-    if report["protocol"] != PROTOCOL or len(rows) != len(expected):
+    expected = [(case, arm) for i, case in enumerate(cases_for(protocol)) for arm in (ARMS[::-1] if i % 2 else ARMS)]
+    if len(rows) != len(expected):
         raise ValueError("Incomplete or incompatible run")
 
     def totals():
@@ -263,7 +273,11 @@ def summarize(report):
     advance = (bool(gain) and not lost and ratio <= 1.1 and hint["reads"] <= base["reads"]
                and hint["off_target"] <= base["off_target"] and not base["inconclusive"]
                and not hint["inconclusive"])
-    return dict(groups=groups, gained=gain, lost=lost, cost_ratio=ratio, advance=advance)
+    result = dict(groups=groups, gained=gain, lost=lost, cost_ratio=ratio)
+    if protocol == REPEAT:
+        del groups["absent"]
+        return dict(result, repeated=advance)
+    return dict(result, advance=advance)
 
 
 if __name__ == "__main__":
@@ -271,6 +285,7 @@ if __name__ == "__main__":
     parser.add_argument("--repo", type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--live", type=Path)
+    mode.add_argument("--repeat", type=Path)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--score", type=Path)
     args = parser.parse_args()
@@ -279,6 +294,7 @@ if __name__ == "__main__":
     elif not args.repo:
         parser.error("Supply --repo for controls or live runs")
     else:
-        prepared = [fixture(args.repo, case) for case in CASES]
-        if args.live:
-            asyncio.run(live(prepared, args.live))
+        protocol = REPEAT if args.repeat else PROTOCOL
+        prepared = [fixture(args.repo, case) for case in cases_for(protocol)]
+        if args.live or args.repeat:
+            asyncio.run(live(prepared, args.live or args.repeat, protocol))

@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-30. The offline suite covers **739 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-30. The offline suite covers **745 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -60,6 +60,9 @@ tied title-only search at 3/12. Automatic retrieval remains unchanged.
 [Local traceback navigation](OPERATIONS.md#locate-python-traceback-frames)
 is available via `argo trace-locations`. Frame hints improved complete
 location coverage from 3/12 to 5/12 in the [benchmark](../benchmarks/README.md#traceback-navigation).
+The [live agent comparison](../benchmarks/README.md#matched-repair-results)
+solved one more traced task with hints. The gain did not repeat in
+reversed order, so agent prompts remain unchanged.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)
