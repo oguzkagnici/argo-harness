@@ -4397,3 +4397,58 @@ and passed both checks. None of the ten runs repeated identical search
 or read arguments. Exact duplicate suppression would not have caught
 this failure. The selected case and one trial per arm cannot establish
 a general effect. No runtime prompt or budget changes.
+
+## Matched helper repairs
+
+[Protocol](paired_helpers_protocol.md) · [Runner](paired_helpers.py) ·
+[First attempt](results/paired_helpers_interrupted_20261230.json) ·
+[Independent restart](results/paired_helpers_20261230.json)
+
+For each of two parser contracts the same traceback points at a strict
+helper. Sometimes only the caller needs fixing, sometimes the helper
+also rejects a legal boundary. Run the sandboxed controls without an API key.
+
+```sh
+python -m benchmarks.paired_helpers --check
+```
+
+Both pairs passed the controls. A caller-only fix on the coupled case,
+a constant answer and a permissive validator all pass the public example
+but fail hidden checks. Hidden checks include direct calls and delegation.
+The permissive validator control was added after the interruptions.
+Read order counts successful read_file calls in prior turns, even partial
+reads. It cannot establish comprehension.
+
+**2026-12-30 · inconclusive.** Both DeepSeek V4.1 Flash blocks stopped
+on the first case. The first returned a provider error after two calls.
+The restart passed the visible example after editing the caller, then
+received HTTP 429. Neither reached final grading. Five completed calls
+used 6,699 tokens and an estimated 0.009164988 CR, excluding the two
+failed requests. No repair rate or reminder comparison is available.
+
+For a separately approved future protocol use `--live /tmp/helpers.json`
+with LLM_API_KEY and a fresh path, then `--score /tmp/helpers.json`.
+Only a qualifying complete baseline permits `--baseline /tmp/helpers.json`
+with `--live /tmp/reminders.json` or `--score /tmp/reminders.json`.
+This pilot is closed under its interruption rule.
+
+## Sidebar history cost
+
+Run `python -m benchmarks.sidebar_cost` for the [diagnostic](sidebar_cost.py).
+[Recorded run](results/sidebar_cost_20261230.json) on Python 3.12.14 x86_64.
+For 30 synthetic sessions, rotate three warm in-process requests to
+`/v1/sessions?monitor=true` over 21 rounds. Require byte-identical responses.
+Values are median / p95 milliseconds.
+
+| Tool events per session | Current | Precomputed file listing | Precomputed listing and decoded events |
+|---|---:|---:|---:|
+| 10 | 9.32 / 12.99 | 8.28 / 10.43 | 7.35 / 8.43 |
+| 1,000 | 140.11 / 175.69 | 115.35 / 147.18 | 19.66 / 28.36 |
+
+The listing reads whole files for the first line. The endpoint then
+loads and parses the histories again. Substituting precomputed inputs
+removes much of the long-history cost while still running summarization,
+scrubbing and serialization. This excludes preparation time, invalidation,
+memory overhead, network and rendering. It estimates avoidable work on
+static fixtures. No production cache or Rust implementation was tested.
+See [runtime decision](../docs/MOONSHIP.md#runtime-decision).

@@ -7,6 +7,8 @@ a task through Argo and distinguishes implemented behavior, optional experiments
 and ideas still under study. A design influence does not imply shared code or a
 performance advantage over the source project.
 
+See also the [Moonship and Letta review](MOONSHIP.md) for desktop attention, Claude CLI integration, worker collaboration and runtime tradeoffs under consideration.
+
 ## How a task moves through Argo
 
 | What the user needs | Research or project influence | What Argo does |

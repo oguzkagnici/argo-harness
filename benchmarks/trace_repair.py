@@ -110,6 +110,7 @@ class Meter(OneShot):
                 raise ValueError("Missing usage")
         except Exception as exc:
             self.failed = type(exc).__name__
+            self.http_status = getattr(exc, "status", None)
             raise
         self.calls.append(dict(prompt=p, completion=c, estimated_cr=price(D, p, c),
                                ms=round((time.monotonic()-started)*1000)))
@@ -117,6 +118,8 @@ class Meter(OneShot):
 
 
 class Worker(Agent):
+    tools = TOOLS
+
     def _build_registry(self):
         registry = super()._build_registry()
         if {s["function"]["name"] for s in registry.schemas()} != TOOLS:
@@ -143,14 +146,8 @@ class Worker(Agent):
         return measured
 
 
-async def attempt(root, case, arm, prepared, *, meter_cls=Meter, worker_cls=Worker):
-    files, suite, span, trace = prepared
+async def execute(root, case, arm, task, locations, span, meter_cls, worker_cls):
     work = root / "work"
-    (work / "more_itertools").mkdir(parents=True)
-    for key, source in files.items():
-        (work / key).write_text(source)
-    locations = locate(work / "more_itertools", trace) if arm == "hint" else []
-    task = prompt(case, trace, locations)
     cfg = ArgoConfig(workspace=work, data_dir=root / "state", max_iterations=4, compaction_enabled=False,
                      provider=ProviderConfig(base_url=ENDPOINT, model=D, api_key=os.environ["LLM_API_KEY"]),
                      policy=PolicyConfig(network="deny", shell="deny", read_outside_workspace="deny",
@@ -161,7 +158,8 @@ async def attempt(root, case, arm, prepared, *, meter_cls=Meter, worker_cls=Work
     row = dict(case=case.symbol, arm=arm, model=D, task=digest(task), hints=locations, actions=[], calls=[])
     async with meter_cls(cfg) as client:
         client.calls, client.failed = row["calls"], None
-        worker = worker_cls(cfg, llm=client, allow_tools=TOOLS, mcp_servers=[])
+        worker = worker_cls(cfg, llm=client, allow_tools=worker_cls.tools, mcp_servers=[])
+        worker.case = case
         worker.actions, worker.span = row["actions"], span
         try:
             result = await worker.run(task, stream=False)
@@ -172,7 +170,21 @@ async def attempt(root, case, arm, prepared, *, meter_cls=Meter, worker_cls=Work
         finally:
             await worker.close()
         if client.failed:
-            return dict(row, error=client.failed)
+            return dict(row, error=client.failed, http_status=getattr(client, "http_status", None))
+    return row
+
+
+async def attempt(root, case, arm, prepared, *, meter_cls=Meter, worker_cls=Worker):
+    files, suite, span, trace = prepared
+    work = root / "work"
+    (work / "more_itertools").mkdir(parents=True)
+    for key, source in files.items():
+        (work / key).write_text(source)
+    locations = locate(work / "more_itertools", trace) if arm == "hint" else []
+    task = prompt(case, trace, locations)
+    row = await execute(root, case, arm, task, locations, span, meter_cls, worker_cls)
+    if "error" in row:
+        return row
     changed = [key for key in files if files[key] != (work / key).read_text()]
     if changed == [SOURCE]:
         source = (work / SOURCE).read_text()

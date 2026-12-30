@@ -50,6 +50,8 @@ These tools operate at different layers. A terminal can keep a process reachable
 | [Pi Roam](https://pi.dev/roam) | [Server and collaboration review](PROJECTS.md#pi-roam-and-collaborative-sessions) | Local hosting, session workers, permission checks and explicit sharing. |
 | [Capy](https://capy.ai/) | [Product documentation review](ROADMAP.md#capy-orchestration-experiments) · parallel agents | Group child completions, separate attention from thread state, approve swarm budgets and distinguish [subscription billing](SUBSCRIPTIONS.md#capy-and-claude-subscriptions) from compute. |
 | [T3 Code](https://github.com/pingdotgg/t3code) | [Source review](SUBSCRIPTIONS.md#what-t3-code-and-oh-my-pi-contribute) · external agent control plane | Distinguish provider instances and sign-in methods. Keep child accounting separate and recheck worktree isolation before rollback. |
+| [Moonship](https://bgnresearch.com/moonship/) | [Source review](MOONSHIP.md) | Desktop attention, durable processes and Claude Code CLI profiles. |
+| [Letta swarm study](https://www.letta.com/blog/studying-swarm-architectures/) | [Comparison plan](MOONSHIP.md#worker-collaboration) | Isolate peer evidence sharing from model choice and worker count. |
 | [Paseo](https://paseo.sh/) | [Source](https://github.com/getpaseo/paseo/blob/863401de4767b849767d1d8146b12f0a7b2548eb/packages/server/src/server/agent-attention-policy.ts) and [workspace design](gui/REFERENCES.md) · multi-machine agent supervision | Focus and recent activity inform notification delivery. Try two clients focused on different goals. Suppress duplicate alerts without hiding a pending decision. |
 | [Turnstone](https://myturnstone.ai/facts) | Product docs · specialist identity, individual memory and shared Brain | [Argo specialists](../benchmarks/specialist_memory.py) have explicit sharing and scoped notes. Keep private recall canaries and stale-edit checks when adding a GUI for sharing. |
 | [Herdr](https://herdr.dev/) and [Herdr Core](https://github.com/herdrdev/herdr-core) | Product docs and [reconnect tests](https://github.com/herdrdev/herdr-core/blob/74d904e41df36f1470cdd4cbf9c8442e0b76064d/crates/herdr-core/tests/reconnect.rs) · persistent terminals and agent handoff | Herdr drops a spawn acknowledgment in a proxy test. Compare [Argo's lost approval response](../tests/test_daemon.py). Test reattaching after a server restart before adding remote launch. |
@@ -130,6 +132,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Archive search and dependency paths | [Protocol](../benchmarks/archive_paths_protocol.md) · [FTS5 replay](../benchmarks/archive_search.py) · [Dependency replay](../benchmarks/dependency_paths.py) |
 | Usage and memory controls | [Protocol](../benchmarks/usage_memory_protocol.md) · [Accounting and note replay](../benchmarks/usage_memory.py) |
 | Scheduled occurrences and desktop controls | [Protocol](../benchmarks/schedule_protocol.md) · [Crash and restart replay](../benchmarks/schedule_replay.py) |
+| Sidebar history cost | [Endpoint diagnostic](../benchmarks/sidebar_cost.py) · [Interpretation](MOONSHIP.md) |
 | Worker health, inbox and incremental search | [Protocol](../benchmarks/monitor_protocol.md) · [Worker replay](../benchmarks/worker_monitor.py) · [Archive replay](../benchmarks/incremental_archive.py) |
 | Strategy, calendar and archive churn | [Protocol](../benchmarks/strategy_protocol.md) · [Live strategies](../benchmarks/strategy.py) · [Calendar](../benchmarks/calendar_replay.py) · [Churn](../benchmarks/archive_churn.py) |
 | Shared proposal and coding comparisons | [Protocol](../benchmarks/shared_review_protocol.md) · [Supervisor](../benchmarks/shared_review.py) · [Repairs](../benchmarks/paired_repair.py) · [Routing replay](../benchmarks/strategy_replay.py) |
@@ -147,6 +150,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Traceback locations | [Protocol](../benchmarks/traceback_protocol.md) · [Reports](../benchmarks/traceback_cases.json) · [Runner](../benchmarks/traceback_navigation.py) |
 | Traceback-assisted repair | [Protocol](../benchmarks/trace_repair_protocol.md) · [Matched Argo worker runs](../benchmarks/trace_repair.py) |
 | Remaining-step reminders | [Protocol](../benchmarks/step_budget_protocol.md) · [Replay and worker comparison](../benchmarks/step_budget.py) |
+| Matched helper repairs | [Protocol](../benchmarks/paired_helpers_protocol.md) · [Two-file control and worker benchmark](../benchmarks/paired_helpers.py) |
 | Delegated criteria | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Compaction and handoff](../benchmarks/criteria_transfer.py) |
 | Conversation layout | [Protocol](../benchmarks/continuity_ui_protocol.md) · [Chromium replay](../benchmarks/chat_layout.py) |
 | Worktree verdicts | [Protocol](../benchmarks/review_verdict_protocol.md) · [Parser replay](../benchmarks/review_verdict.py) |

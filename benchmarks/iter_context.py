@@ -93,8 +93,10 @@ def grade(files, tests, source, *, capture=False, probe=None, generated=None):
     with tempfile.TemporaryDirectory() as root:
         path = Path(root)
         cfg = ArgoConfig(workspace=path, sandbox="bwrap")
-        (path / "more_itertools").mkdir()
-        for rel, value in (files | {SOURCE: source}).items():
+        if source is not None:
+            (path / "more_itertools").mkdir()
+            files = files | {SOURCE: source}
+        for rel, value in files.items():
             if rel != "test_more.py" and (generated is None or rel != "test_visible.py"):
                 (path / rel).write_text(value, encoding="utf8")
         result = {}

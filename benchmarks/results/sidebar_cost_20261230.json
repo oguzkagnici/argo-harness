@@ -1,0 +1,44 @@
+{
+  "python": "3.12.14",
+  "arch": "x86_64",
+  "cases": [
+    {
+      "tools_per_session": 10,
+      "total_bytes": 172080,
+      "rounds": 21,
+      "ms": {
+        "current": {
+          "median": 9.32,
+          "p95": 12.99
+        },
+        "fixed_listing": {
+          "median": 8.28,
+          "p95": 10.43
+        },
+        "fixed_listing_and_events": {
+          "median": 7.35,
+          "p95": 8.43
+        }
+      }
+    },
+    {
+      "tools_per_session": 1000,
+      "total_bytes": 16922880,
+      "rounds": 21,
+      "ms": {
+        "current": {
+          "median": 140.11,
+          "p95": 175.69
+        },
+        "fixed_listing": {
+          "median": 115.35,
+          "p95": 147.18
+        },
+        "fixed_listing_and_events": {
+          "median": 19.66,
+          "p95": 28.36
+        }
+      }
+    }
+  ]
+}

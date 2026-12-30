@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-30. The offline suite covers **750 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2026-12-30. The offline suite covers **755 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -66,6 +66,8 @@ reversed order, so agent prompts remain unchanged.
 [Remaining-step reminders](../benchmarks/README.md#step-budget-results)
 tied on all four new repairs. The selected chunked case improved once.
 Reminders remain benchmark-only.
+[Matched helper controls](../benchmarks/README.md#matched-helper-repairs) passed.
+Two provider interruptions left the live comparison ungraded.
 
 [Worktree review](../benchmarks/README.md#worktree-review-verdicts) now
 blocks ambiguous and unfinished approvals. The [position comparison](../benchmarks/README.md#long-worktree-assignments)

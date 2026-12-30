@@ -2279,3 +2279,11 @@ Keep the default agent unchanged. Before testing a conditional reminder,
 build a harder set where a second file may contain either a relevant
 dependency or an unrelated lead. Measure premature edits as well as
 step exhaustion. Do not use grader-only target labels to trigger nudges.
+
+## 2026-12-30 · Keep reminder policy unchanged
+
+The [matched helper controls](../benchmarks/README.md#matched-helper-repairs)
+distinguish passing the public example from satisfying both interfaces.
+Two interrupted provider blocks yielded no complete trial. Treat missing
+grades as unknown and close the pilot per protocol. Do not spend the
+remaining allowance on selected retries or infer a policy effect.

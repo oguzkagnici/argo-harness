@@ -81,10 +81,17 @@ is available. [Live repairs](../benchmarks/README.md#matched-repair-results)
 improved from 2/3 to 3/3 on traced tasks, but the gain did not repeat.
 Keep automatic injection disabled. [Remaining-step reminders](../benchmarks/README.md#step-budget-results)
 tied baseline at 4/4 fresh fixes and recovered one selected prior failure.
-Next build a matched set of multi-file repairs and single-file repairs
-with misleading helper frames. Validate incomplete fixes and measure
-baseline headroom before more live reminder trials. Track premature
-edits, verification steps, timeouts and cost at equal limits.
+[Matched helper repairs](../benchmarks/README.md#matched-helper-repairs)
+passed offline controls. Two interrupted blocks closed the pilot without
+a score. Before another live block, test provider interruption handling
+with scripted rate limits and publish a new budget and stop rule.
+
+Next compare [desktop progress rows](MOONSHIP.md#desktop-attention)
+with today's pending-request previews. Profile incremental scoped summaries
+before evaluating a native component. Separately compare bounded peer
+evidence with coordinator-only workers on dependent repairs and memory
+synthesis. Keep Claude CLI usage discovery behind compatibility tests.
+See [Moonship, Letta and runtime decisions](MOONSHIP.md).
 
 Measure human accuracy in tracing
 superseded notes before allowing changes to those records. Separately measure
