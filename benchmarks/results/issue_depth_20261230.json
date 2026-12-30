@@ -1,0 +1,203 @@
+{
+  "protocol": "40a2b29",
+  "rows": [
+    {
+      "project": "flask",
+      "issue": 5391,
+      "arms": {
+        "title": {
+          "cli.SeparatedPathType.convert": null
+        },
+        "block": {
+          "cli.SeparatedPathType.convert": 57
+        },
+        "both": {
+          "cli.SeparatedPathType.convert": 103
+        }
+      }
+    },
+    {
+      "project": "flask",
+      "issue": 5504,
+      "arms": {
+        "title": {
+          "app.Flask.open_resource": 2,
+          "app.Flask.open_instance_resource": 5,
+          "blueprints.Blueprint.open_resource": 3
+        },
+        "block": {
+          "app.Flask.open_resource": 1,
+          "app.Flask.open_instance_resource": 3,
+          "blueprints.Blueprint.open_resource": 2
+        },
+        "both": {
+          "app.Flask.open_resource": 1,
+          "app.Flask.open_instance_resource": 3,
+          "blueprints.Blueprint.open_resource": 2
+        }
+      }
+    },
+    {
+      "project": "flask",
+      "issue": 5774,
+      "arms": {
+        "title": {
+          "helpers.stream_with_context": 3
+        },
+        "block": {
+          "helpers.stream_with_context": 1
+        },
+        "both": {
+          "helpers.stream_with_context": 1
+        }
+      }
+    },
+    {
+      "project": "flask",
+      "issue": 5786,
+      "arms": {
+        "title": {
+          "testing.FlaskClient.open": null
+        },
+        "block": {
+          "testing.FlaskClient.open": 219
+        },
+        "both": {
+          "testing.FlaskClient.open": 148
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1253,
+      "arms": {
+        "title": {
+          "idtracking.Symbols.branch_update": null
+        },
+        "block": {
+          "idtracking.Symbols.branch_update": 349
+        },
+        "both": {
+          "idtracking.Symbols.branch_update": 350
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1573,
+      "arms": {
+        "title": {
+          "compiler.CodeGenerator._filter_test_common": 9,
+          "compiler.CodeGenerator.visit_Call": null
+        },
+        "block": {
+          "compiler.CodeGenerator._filter_test_common": 12,
+          "compiler.CodeGenerator.visit_Call": 75
+        },
+        "both": {
+          "compiler.CodeGenerator._filter_test_common": 14,
+          "compiler.CodeGenerator.visit_Call": 164
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1645,
+      "arms": {
+        "title": {
+          "environment.Environment.overlay": 2
+        },
+        "block": {
+          "environment.Environment.overlay": 2
+        },
+        "both": {
+          "environment.Environment.overlay": 4
+        }
+      }
+    },
+    {
+      "project": "jinja",
+      "issue": 1701,
+      "arms": {
+        "title": {
+          "runtime.BlockReference._async_call": 337,
+          "runtime.BlockReference.__call__": 355
+        },
+        "block": {
+          "runtime.BlockReference._async_call": 365,
+          "runtime.BlockReference.__call__": 373
+        },
+        "both": {
+          "runtime.BlockReference._async_call": 365,
+          "runtime.BlockReference.__call__": 373
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 2952,
+      "arms": {
+        "title": {
+          "serving.WSGIRequestHandler.log": null
+        },
+        "block": {
+          "serving.WSGIRequestHandler.log": 91
+        },
+        "both": {
+          "serving.WSGIRequestHandler.log": 104
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 2985,
+      "arms": {
+        "title": {
+          "datastructures.headers.Headers.__str__": 109,
+          "datastructures.headers.Headers.__repr__": 340
+        },
+        "block": {
+          "datastructures.headers.Headers.__str__": 141,
+          "datastructures.headers.Headers.__repr__": 412
+        },
+        "both": {
+          "datastructures.headers.Headers.__str__": 151,
+          "datastructures.headers.Headers.__repr__": 455
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 3065,
+      "arms": {
+        "title": {
+          "sansio.multipart.MultipartDecoder.last_newline": null,
+          "sansio.multipart.MultipartDecoder._parse_data": 8
+        },
+        "block": {
+          "sansio.multipart.MultipartDecoder.last_newline": null,
+          "sansio.multipart.MultipartDecoder._parse_data": 8
+        },
+        "both": {
+          "sansio.multipart.MultipartDecoder.last_newline": null,
+          "sansio.multipart.MultipartDecoder._parse_data": 93
+        }
+      }
+    },
+    {
+      "project": "werkzeug",
+      "issue": 3127,
+      "arms": {
+        "title": {
+          "datastructures.auth.WWWAuthenticate.to_header": 3
+        },
+        "block": {
+          "datastructures.auth.WWWAuthenticate.to_header": 4
+        },
+        "both": {
+          "datastructures.auth.WWWAuthenticate.to_header": 8
+        }
+      }
+    }
+  ]
+}

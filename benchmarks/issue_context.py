@@ -58,7 +58,46 @@ def compare(index, parts):
     return results
 
 
-def run(repos, cache):
+DEPTH = "40a2b29"
+PRIMARY = Path(__file__).with_name("results") / "issue_context_20261230.json"
+
+
+def rank_depth(index, parts, targets, reference):
+    title, lead, example = parts
+    result = {}
+    for arm, fields_used in (("title", (title,)), ("block", (title, example)), ("both", parts)):
+        query = "\n".join(s for s in fields_used if s)
+        ranked = index.search(query, "bm25", len(index.keys))
+        if ranked[:4] != list(reference[arm]["sources"]):
+            raise ValueError("Top four disagree with frozen rankings")
+        positions = {key: i for i, key in enumerate(ranked, 1)}
+        result[arm] = {key: positions.get(key) for key in targets}
+    return result
+
+
+def depth_summary(report):
+    rows = report["rows"]
+    if report["protocol"] != DEPTH or len(rows) != len(CASES):
+        raise ValueError("Incomplete rank diagnostic")
+    totals = {}
+    for arm in ("title", "block", "both"):
+        last = []
+        for row, case in zip(rows, CASES, strict=True):
+            ranks = row["arms"][arm]
+            if (row["issue"] != case["issue"] or row["project"] != case["project"]
+                    or set(ranks) != set(case["targets"])
+                    or any(v is not None and (type(v) is not int or v < 1) for v in ranks.values())):
+                raise ValueError("Malformed target ranks")
+            last.append(None if None in ranks.values() else max(ranks.values()))
+        totals[arm] = {f"at_{k}": sum(r is not None and r <= k for r in last) for k in (4, 10, 20)}
+        totals[arm]["unmatched"] = last.count(None)
+    return totals
+
+
+def run(repos, cache, *, depth=False):
+    if depth:
+        reference = json.loads(PRIMARY.read_text())
+        summarize(reference)
     rows = []
     for case in CASES:
         project = case["project"]
@@ -66,8 +105,13 @@ def run(repos, cache):
         index = Index(snapshot(repos[project], "jinja2" if project == "jinja" else project, case["fix"]))
         if missing := set(case["targets"]) - index.source.keys():
             raise ValueError(f"Missing target definitions: {missing}")
-        rows.append(dict(project=project, issue=case["issue"], arms=compare(index, parts)))
-    return dict(protocol=PROTOCOL, rows=rows)
+        if depth:
+            frozen = reference["rows"][len(rows)]["arms"]
+            arms = rank_depth(index, parts, case["targets"], frozen)
+        else:
+            arms = compare(index, parts)
+        rows.append(dict(project=project, issue=case["issue"], arms=arms))
+    return dict(protocol=DEPTH if depth else PROTOCOL, rows=rows)
 
 
 def summarize(report):
@@ -114,6 +158,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--run", type=Path)
+    mode.add_argument("--depth", type=Path)
     mode.add_argument("--score", type=Path)
     parser.add_argument("--cache", type=Path, help="Local issue JSON directory instead of gh api")
     for project in ("flask", "jinja", "werkzeug"):
@@ -125,8 +170,9 @@ if __name__ == "__main__":
         repos = {k: getattr(args, k) for k in ("flask", "jinja", "werkzeug")}
         if not all(repos.values()):
             parser.error("Supply --flask, --jinja and --werkzeug repository paths")
-        result = run(repos, args.cache)
-        with args.run.open("x") as out:
+        result = run(repos, args.cache, depth=bool(args.depth))
+        with (args.run or args.depth).open("x") as out:
             json.dump(result, out, indent=2)
             out.write("\n")
-    print(json.dumps(summarize(result), indent=2))
+    score = depth_summary if result["protocol"] == DEPTH else summarize
+    print(json.dumps(score(result), indent=2))

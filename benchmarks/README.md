@@ -4155,3 +4155,65 @@ the original 3121 title while preserving the matcher source. The second
 cohort tied, missing the required improvement in both cohorts. This
 post-hoc comparison measures leads for another read. No extra bodies
 were retrieved and no model token savings or repair gains were measured.
+
+## Issue context and code localization
+
+[Protocol](issue_context_protocol.md) at 3c9bf84 · [issue links and labels](issue_context_cases.json)
+· [recorded retrieval](results/issue_context_20261230.json) ·
+[rank diagnostic](results/issue_depth_20261230.json) at 40a2b29.
+
+Twelve previously unused reports from Flask, Jinja and Werkzeug, four
+per project. All had a fenced example, trace or output. The 18 targets
+are existing functions touched by the linked fixes. Five reports involved
+multiple functions. This manually selected sample includes a feature
+request and secondary edits. It cannot represent all coding issues.
+
+Use full clones from the navigation setup. Scoring is offline. A fresh
+run reads the current issue posts with GitHub CLI and fails on text drift.
+Optionally pass `--cache DIR` with `<project>-<issue>.json` files containing
+title, body, number and a boolean pull field. Only hashes, labels, ranks,
+identifiers and sizes are retained in the repository. No report code
+is executed. Neither command uses an LLM.
+
+    python -m benchmarks.issue_context --score benchmarks/results/issue_context_20261230.json
+    python -m benchmarks.issue_context --score benchmarks/results/issue_depth_20261230.json
+    python -m benchmarks.issue_context --flask /tmp/nav-flask --jinja /tmp/nav-jinja --werkzeug /tmp/nav-werkzeug --run /tmp/context.json
+    python -m benchmarks.issue_context --flask /tmp/nav-flask --jinja /tmp/nav-jinja --werkzeug /tmp/nav-werkzeug --depth /tmp/depth.json
+
+Use the same BM25 index over each pre-fix package. Every query includes
+the title. Prose and first fenced block each contribute up to 600 characters.
+Fusion combines separate field rankings with Argo's reciprocal rank fusion.
+First counts reports with a target at rank one. Complete requires every
+target in four slots. Extra bytes count source outside the labeled functions
+and may include useful dependencies. Bytes are UTF-8 totals across 12 reports.
+
+| Input | First | Any | Complete | Targets / 18 | Query bytes | Source bytes | Extra bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Title | 0 | 4 | 3 | 5 | 742 | 39,813 | 31,809 |
+| + prose | 1 | 3 | 3 | 5 | 4,332 | 52,886 | 44,989 |
+| + block | 2 | 4 | 4 | 6 | 4,680 | 42,651 | 34,047 |
+| + both (primary) | 2 | 3 | 3 | 5 | 8,270 | 54,192 | 46,295 |
+| Fusion | 2 | 3 | 3 | 5 | 8,270 | 53,932 | 46,035 |
+
+Titles found one complete case per project. Adding the block completed
+Flask 5504 by moving open_instance_resource from rank 5 to 3, the only
+complete multi-function result. With prose as well, Werkzeug 3127's
+to_header fell from rank 3 to 8. Primary coverage tied, displaced a hit
+and added 45.5% extra non-target bytes. No live repairs were triggered.
+
+### Where the missing targets ranked
+
+The follow-up checked the same top four against the frozen results
+before examining deeper ranks. Unmatched means at least one required
+function had no positive lexical score anywhere in the package.
+
+| Title plus | Complete at 4 | At 10 | At 20 | Unmatched |
+| --- | ---: | ---: | ---: | ---: |
+| Nothing | 3 | 4 | 4 | 6 |
+| First block | 4 | 4 | 4 | 1 |
+| Both fields | 3 | 4 | 4 | 1 |
+
+The block made more targets searchable. Many still ranked far below
+20, including Flask 5391 at 57 and Werkzeug 2952 at 91. Increasing
+the shortlist alone to 20 would have added no complete cases for
+the block input. No model cost or repair performance was measured.

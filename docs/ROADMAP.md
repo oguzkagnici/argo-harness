@@ -72,11 +72,12 @@ found 7/8 complete target sets with a fourth symbol slot versus 3/8
 with four lexical results. Gains were confined to named targets.
 [Independent replication](../benchmarks/README.md#independent-fourth-slot-replication)
 tied at 4/8. Separate location hints tied at 5/8 on the same reports.
-Keep the existing search behavior. Next compare titles with bounded
-issue descriptions and reproduction excerpts on fresh reports using
-the same lexical index. Exclude maintainer replies and solution patches.
-Measure complete target coverage, lost hits and context size before
-committing to any live repair comparison.
+[Issue context](../benchmarks/README.md#issue-context-and-code-localization)
+tied titles at 3/12 complete cases. Examples alone reached 4/12 even
+at 20 slots. Keep existing retrieval. Next evaluate explicit traceback
+locations on new reports against lexical search. Check stale line
+numbers, external frames and absent traces. Require improved complete
+coverage without displaced targets before live repair comparisons.
 Include coordinated cross-file edits before changing worker defaults.
 
 Measure human accuracy in tracing

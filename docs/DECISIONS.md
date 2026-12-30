@@ -2235,3 +2235,14 @@ preserved that source and were smaller, but tied ordinary lexical
 hints at 5/8 complete locations on the same reports. Keep both variants
 offline and skip the live repair comparison. Test the value of issue
 descriptions and reproduction examples before changing ranking again.
+
+## Keep issue expansion out of automatic code search
+
+The [issue context comparison](../benchmarks/README.md#issue-context-and-code-localization)
+used opening reports and historical parent trees following the task
+structure of [SWE-bench](https://www.swebench.com/). The primary query
+completed 3/12 cases, tied titles and displaced one target. Examples
+alone completed one extra case. Their gain did not grow at 20 slots.
+Keep four slots for comparisons. Next test whether a stack trace can
+provide an accurate file and line anchor without changing retrieval for
+reports lacking usable frames. Measure stale and unrelated frames too.
