@@ -1,0 +1,130 @@
+[
+  {
+    "project": "flask",
+    "issue": 5160,
+    "url": "https://github.com/pallets/flask/issues/5160",
+    "fix": "bda295d37fa3809c95a93d01dd605d0222109889",
+    "targets": [
+      "helpers.get_root_path",
+      "scaffold._matching_loader_thinks_module_is_package",
+      "scaffold._find_package_path"
+    ],
+    "sha256": "1989e289b7ab4e9f9a6b4bf489034bf27e423d21dbe1a2c98a9bb30f22334256"
+  },
+  {
+    "project": "flask",
+    "issue": 5084,
+    "url": "https://github.com/pallets/flask/issues/5084",
+    "fix": "0ec9192cf25f5187d6521f2539489fa8d55336bb",
+    "targets": [
+      "__init__.__getattr__"
+    ],
+    "sha256": "0dcbbc7b76a74ff438f21d8af9a833bfde746d14055f1d2ed71b04bb5df6f744"
+  },
+  {
+    "project": "flask",
+    "issue": 4732,
+    "url": "https://github.com/pallets/flask/issues/4732",
+    "fix": "714ccefeca33db9e87e8ef4abd0008af05c32a4d",
+    "targets": [
+      "json.provider.DefaultJSONProvider.dumps",
+      "json.provider.DefaultJSONProvider.loads"
+    ],
+    "sha256": "5b7cfb2cf628784d631dd09fcbf56cb9a2d980bc26a0a513ac6c92b68e2a7554"
+  },
+  {
+    "project": "jinja",
+    "issue": 1781,
+    "url": "https://github.com/pallets/jinja/issues/1781",
+    "fix": "76af7110ead6083e75072f9e76242c9ce79b76ed",
+    "targets": [
+      "filters.do_unique"
+    ],
+    "sha256": "5f8d908e6153675c2f60aad3bf48a37b0b191410eef1b50798875f51b95bc55b"
+  },
+  {
+    "project": "jinja",
+    "issue": 1654,
+    "url": "https://github.com/pallets/jinja/issues/1654",
+    "fix": "746bb95780c17687b27b6d1bf4df1216f0da972c",
+    "targets": [
+      "bccache.Bucket.write_bytecode",
+      "bccache.FileSystemBytecodeCache.load_bytecode",
+      "bccache.FileSystemBytecodeCache.dump_bytecode"
+    ],
+    "sha256": "207a1c61de6e5628353a1437f108d596d16981357b28b5a9a793736e0152e57a"
+  },
+  {
+    "project": "jinja",
+    "issue": 1705,
+    "url": "https://github.com/pallets/jinja/issues/1705",
+    "fix": "aaa083d265307f44f00b010acec61b6eb8e3c3a7",
+    "targets": [
+      "loaders.PackageLoader.__init__"
+    ],
+    "sha256": "f2e653b944fc734ffa64d0f2048f2d0539cff7a571cdd12aa7b4edb360b03250"
+  },
+  {
+    "project": "jinja",
+    "issue": 1427,
+    "url": "https://github.com/pallets/jinja/issues/1427",
+    "fix": "f3bc9c6a915badd3871eb1bc5aae5421d2f6496d",
+    "targets": [
+      "compiler.CodeGenerator.visit_For"
+    ],
+    "sha256": "ef8e1d0a1e2f575ba68583c48e1b09317515bf50ff16eeef301ad56e9aafce42"
+  },
+  {
+    "project": "jinja",
+    "issue": 1467,
+    "url": "https://github.com/pallets/jinja/issues/1467",
+    "fix": "89310770585ed0fb8d10c46cf8d6f447bb807467",
+    "targets": [
+      "loaders.PackageLoader.__init__"
+    ],
+    "sha256": "5e20023bb53bfaa90fd992cdab173647d66847f6a40886189ffcf2ef489f0f3a"
+  },
+  {
+    "project": "werkzeug",
+    "issue": 3044,
+    "url": "https://github.com/pallets/werkzeug/issues/3044",
+    "fix": "60ea32c88ee1fc97559872fac55708af9c147a05",
+    "targets": [
+      "debug.tbtools.DebugFrameSummary.render_html"
+    ],
+    "sha256": "9cae8d599a897cb0c376b6a584e902e9eee812b89f18da63b6114b974017bd20"
+  },
+  {
+    "project": "werkzeug",
+    "issue": 2993,
+    "url": "https://github.com/pallets/werkzeug/issues/2993",
+    "fix": "d99f72d12698d86e7ebcb894f3c6c729e2b6c067",
+    "targets": [
+      "sansio.utils.get_host"
+    ],
+    "sha256": "a7cc6f5eeaf70b3649b31f0526aaded3d757e67f0df30906df0f6e51b126773d"
+  },
+  {
+    "project": "jinja",
+    "issue": 1637,
+    "url": "https://github.com/pallets/jinja/issues/1637",
+    "fix": "1b02fccaf4158caf5b6cf31cdfe203a4e9079ee8",
+    "targets": [
+      "loaders.FileSystemLoader.get_source",
+      "loaders.PackageLoader.get_source"
+    ],
+    "sha256": "ca094ffa86ce483e6da5f231f3ad1a54666a3e838e5faae1ff609dad54137c96"
+  },
+  {
+    "project": "werkzeug",
+    "issue": 2976,
+    "url": "https://github.com/pallets/werkzeug/issues/2976",
+    "fix": "e550ef8b313324d2efc0b9385be4c8c5739df36b",
+    "targets": [
+      "datastructures.structures.MultiDict.getlist",
+      "datastructures.structures._OrderedMultiDict.getlist",
+      "datastructures.structures.CombinedMultiDict.get"
+    ],
+    "sha256": "0e2d7e4c491651ed2ed0d66c36e988f0b10a9d70bd2cbd64caa7d0aa137f8e1b"
+  }
+]
