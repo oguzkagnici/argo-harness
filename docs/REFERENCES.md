@@ -151,6 +151,7 @@ Each link opens the implementation. The scripts are grouped by the question they
 | Traceback locations | [Protocol](../benchmarks/traceback_protocol.md) · [Reports](../benchmarks/traceback_cases.json) · [Runner](../benchmarks/traceback_navigation.py) |
 | Traceback-assisted repair | [Protocol](../benchmarks/trace_repair_protocol.md) · [Matched Argo worker runs](../benchmarks/trace_repair.py) |
 | Remaining-step reminders | [Protocol](../benchmarks/step_budget_protocol.md) · [Replay and worker comparison](../benchmarks/step_budget.py) |
+| Evidence preparation and memory synthesis | [Protocol](../benchmarks/current_protocol.md) · [Projection](../benchmarks/current_evidence.py) · [Blind selection and readers](../benchmarks/blind_memory.py) |
 | Ranked selection and desktop worker map | [Protocol](../benchmarks/ranked_protocol.md) · [Selection](../benchmarks/ranked_selection.py) · [Desktop replay](../benchmarks/worker_map.py) |
 | Early feedback and live scheduling | [Protocol](../benchmarks/checkpoint_protocol.md) · [One-bundle repair](../benchmarks/early_feedback.py) · [Live worker scheduling](../benchmarks/live_checkpoint.py) |
 | Contract verification and peer evidence | [Protocol](../benchmarks/contract_protocol.md) · [Label probes](../benchmarks/contract_repair.py) · [Checkpoint replay](../benchmarks/peer_evidence.py) |

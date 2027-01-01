@@ -2347,3 +2347,19 @@ exchanges exist.
 zero exact pairs across all three arms. Verifying a module's revision
 and value did not guarantee correct prioritization. No scheduling or
 routing change. Test evidence preparation before adding more workers.
+
+## 2027-01-01 · Choose revision depth by task and preserve source conflicts
+
+The [current-record screen](../benchmarks/README.md#current-evidence-selection)
+recovered four exact rankings. Use deterministic ranking as the reference
+when the input has explicit revision and validity fields. A valid citation
+alone cannot verify relative priority. No global filtering of unstructured
+conversation or notes follows from this trial.
+
+Following [Letta](MOONSHIP.md#worker-collaboration), separate selection
+from reading in the [shared notebook screen](../benchmarks/README.md#blind-notebook-synthesis).
+Keeping two distinct revisions preserved the historical answer and equal
+revision disagreements. Only two of six readers produced usable arrays.
+The deterministic gate justifies another controlled comparison after
+format calibration. Never replace durable notes with the selected subset
+in this experiment.

@@ -4702,3 +4702,84 @@ It does not reveal the workers' reasoning. All three fixtures include
 the same type of distractor. A follow-up should balance stale leaders
 against unchanged leaders and compare raw logs with a deterministic
 latest-valid projection, keeping a direct software ranking baseline.
+
+## Current evidence selection
+
+[Protocol](current_protocol.md) · [Runner](current_evidence.py) ·
+[Recorded block](results/current_evidence_20270101.json)
+
+Score with `python -m benchmarks.current_evidence --score benchmarks/results/current_evidence_20270101.json`.
+Use `--live NEW_PATH` with LLM_API_KEY for a separate eight-call block.
+DeepSeek V4.1 Flash received the same ranking instructions in both arms.
+Filter by highest numeric non-void revision within each module, keeping
+source order. No sorting by risk before the model call. The deterministic
+reference sorts by risk after filtering and checks the declared answers.
+
+| Input | Former leader displaced | Leader unchanged | Correct order | Tokens | Estimated CR |
+|---|---:|---:|---:|---:|---:|
+| Raw history | 0/2 | 0/2 | 0/4 | 496 | 0.000780 |
+| Current rows | 2/2 | 2/2 | 4/4 | 408 | 0.000680 |
+| Deterministic reference | 2/2 | 2/2 | 4/4 | 0 | 0 |
+
+Every raw response returned two distinct, current triples. For example,
+case 0 selected C with its current risk of 31, ahead of B at 68. C once
+had risk 97. Matching the correct source revision alone cannot detect
+this selection error. Filtering removed both void and superseded rows
+and shortened the input. This comparison cannot attribute the improvement
+to one of those changes in isolation.
+
+The projection passed the expansion gate with 17.7% fewer tokens and
+12.8% lower estimated model cost. Four related synthetic cases support
+replication on other tasks. For exact numeric ranking with explicit
+revisions and no ties the software reference suffices. Applying a
+latest-only filter to free text or historical questions is untested.
+
+## Blind notebook synthesis
+
+[Protocol](current_protocol.md) · [Runner](blind_memory.py) ·
+[Recorded block](results/blind_memory_20270101.json)
+
+Score with `python -m benchmarks.blind_memory --score benchmarks/results/blind_memory_20270101.json`.
+A separate `--live NEW_PATH` uses eight calls with LLM_API_KEY.
+This is a small synthetic analogue of the [Letta memory task](../docs/MOONSHIP.md#worker-collaboration).
+It uses Argo's actual [shared notebook](../argo/memory/shared.py) in
+temporary workspaces. The two publishers are scripted. They write disjoint
+odd and even source IDs. A third specialist reads both partitions and
+a specialist in a different group must retrieve neither. Each reader
+starts with a fresh model context and only the materialized evidence
+and five questions. There is no access to the selector's conversation.
+
+Each history contains 12 records. Compare the full history with retention
+of the two most recent distinct non-void revisions per key, including
+every tied record. In the model arm a separate call chooses source IDs
+without seeing the questions. Reject invalid manifests and show the
+reader an empty notebook on selection failure. The reader must return
+one five-pair array covering current value, previous value, a sum across
+keys, a conflict and a missing key. A grounded answer requires the exact
+value or abstention, all required source IDs and their presence in the
+reader's notebook. An unusable array earns zero for the batch. Include
+selection costs and tokens in the model arm.
+
+| Notebook | Required records retained | Usable readers | Grounded answers | Tokens | Estimated CR |
+|---|---:|---:|---:|---:|---:|
+| Full | 14/14 | 1/2 | 2/10 | 508 | 0.000787 |
+| Two revisions | 14/14 | 1/2 | 5/10 | 400 | 0.000665 |
+| Model selection | 7/14 | 0/2 | 0/10 | 1,072 | 0.002590 |
+
+Only the first history yielded a usable reader comparison. With full
+records the reader cited the previous oak value (65) as current instead
+of 42. It also missed the previous value and the sum. Both abstentions
+were grounded. The two-revision reader got all five right. The first
+model selector used all 320 completion tokens with no usable result.
+The second returned 10 IDs including all seven required records. Neither
+model-selected reader produced a scorable array.
+
+The deterministic arm passed the numeric expansion rule, but every reader
+on history two was unscorable. The table records format failures as
+zero-credit batches. It cannot identify a factual error for each missing
+answer. The original runner retained only null for unusable results,
+so the specific causes are unknown. Future runs distinguish length,
+other incomplete responses, invalid JSON and invalid structure. Test
+individual response shapes and replicate on held-out histories before
+any adoption. Two revisions would discard evidence needed for deeper
+historical queries. Nothing in these screens changed persistent memory.

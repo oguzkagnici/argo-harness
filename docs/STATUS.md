@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot for 2026-12-30. The offline suite covers **784 tests** (`.venv/bin/python -m pytest -q`).
+Snapshot for 2027-01-01. The offline suite covers **792 tests** (`.venv/bin/python -m pytest -q`).
 Live numbers live in [`benchmarks/README.md`](../benchmarks/README.md); rationale in
 [`DECISIONS.md`](DECISIONS.md). "Done" means implemented *and* tested; "measured" means we have a live number.
 
@@ -78,7 +78,10 @@ on fresh repairs. [Live worker selection](../benchmarks/README.md#live-worker-sc
 improved assignment-compliant coverage with no duplicates on three cases.
 The [ranked follow-up](../benchmarks/README.md#ranked-selection) found
 zero exact pairs across three strategies on fresh logs. Scheduling remains
-experimental. The [desktop worker map](gui/README.md#mission-view) adds
+experimental. [Current evidence](../benchmarks/README.md#current-evidence-selection)
+matched software ranking on four synthetic cases. [Notebook synthesis](../benchmarks/README.md#blind-notebook-synthesis)
+had only one usable paired history. Both remain benchmark-only.
+The [desktop worker map](gui/README.md#mission-view) adds
 collapsible dependency and delegation views to Goals.
 
 [Desktop progress rows](gui/README.md) are available in Appearance as a preview.

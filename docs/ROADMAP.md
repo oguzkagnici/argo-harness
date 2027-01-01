@@ -101,9 +101,18 @@ reduced duplicate checks. A complete sequential checklist covered more.
 [Live scheduling](../benchmarks/README.md#live-worker-scheduling)
 removed duplicates with one peer ID. Static tied on raw answers when
 an assignment violation was ignored. [Ranked assignments, single and peer](../benchmarks/README.md#ranked-selection)
-all missed the correct pair on three fresh logs. Next compare raw logs,
-latest-valid projections and deterministic ranking with balanced stale
-and unchanged leaders before dependent repairs and memory synthesis.
+all missed the correct pair on three fresh logs.
+[Current-only evidence](../benchmarks/README.md#current-evidence-selection)
+improved exact pairs from 0/4 to 4/4, matching deterministic ranking.
+Next separate removal of void rows from superseded rows on held-out
+logs and test cases where history is necessary.
+
+[Blind notebook synthesis](../benchmarks/README.md#blind-notebook-synthesis)
+retained both recent revisions and tied conflicting records. Only one
+history yielded comparable reader outputs. First calibrate response
+format reliability with independently scored questions, then replicate
+on unseen updates, deeper history and cross-specialist corrections.
+Keep the live notebook unchanged until then.
 
 The [worker map](gui/README.md#mission-view) shows live prerequisites,
 delegation and known worker estimates. Measure blocker selection time and

@@ -1,0 +1,150 @@
+{
+  "protocol": "b78b54c",
+  "model": "deepseek-v4.1-flash",
+  "rows": [
+    {
+      "case": 0,
+      "arm": "raw",
+      "prompt": 108,
+      "completion": 16,
+      "result": [
+        [
+          "C",
+          11,
+          31
+        ],
+        [
+          "A",
+          14,
+          83
+        ]
+      ]
+    },
+    {
+      "case": 0,
+      "arm": "current",
+      "prompt": 86,
+      "completion": 16,
+      "result": [
+        [
+          "A",
+          14,
+          83
+        ],
+        [
+          "B",
+          7,
+          68
+        ]
+      ]
+    },
+    {
+      "case": 1,
+      "arm": "raw",
+      "prompt": 108,
+      "completion": 16,
+      "result": [
+        [
+          "B",
+          16,
+          87
+        ],
+        [
+          "A",
+          14,
+          16
+        ]
+      ]
+    },
+    {
+      "case": 1,
+      "arm": "current",
+      "prompt": 86,
+      "completion": 16,
+      "result": [
+        [
+          "B",
+          16,
+          87
+        ],
+        [
+          "D",
+          8,
+          73
+        ]
+      ]
+    },
+    {
+      "case": 2,
+      "arm": "current",
+      "prompt": 86,
+      "completion": 16,
+      "result": [
+        [
+          "C",
+          11,
+          80
+        ],
+        [
+          "A",
+          4,
+          75
+        ]
+      ]
+    },
+    {
+      "case": 2,
+      "arm": "raw",
+      "prompt": 108,
+      "completion": 16,
+      "result": [
+        [
+          "D",
+          18,
+          14
+        ],
+        [
+          "B",
+          12,
+          39
+        ]
+      ]
+    },
+    {
+      "case": 3,
+      "arm": "current",
+      "prompt": 86,
+      "completion": 16,
+      "result": [
+        [
+          "A",
+          12,
+          89
+        ],
+        [
+          "B",
+          14,
+          76
+        ]
+      ]
+    },
+    {
+      "case": 3,
+      "arm": "raw",
+      "prompt": 108,
+      "completion": 16,
+      "result": [
+        [
+          "C",
+          9,
+          51
+        ],
+        [
+          "A",
+          12,
+          89
+        ]
+      ]
+    }
+  ]
+}
